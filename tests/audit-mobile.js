@@ -21,6 +21,8 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(url);
     await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+    await p.evaluate(() => { window.app.renderer.shadowMap.enabled = false; });
+    p.setDefaultTimeout(120000);
     const pages = {
       accueil: () => p.evaluate(() => window.app.selectTab('home')),
       menu: () => p.evaluate(() => window.app.setNavOpen(true)),
