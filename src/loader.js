@@ -1,0 +1,357 @@
+// Modèle 3D du chargeur sur roues articulé (environ 18 t, godet de 3 m³), par pièces nommées.
+// Axes : x vers l'avant (depuis l'axe de l'articulation centrale), y vers le haut, z vers la droite
+// de l'opérateur (le côté gauche, -z, porte la porte de la cabine et les marches).
+// Dimensions : empattement 3,30 m, voie 2,25 m, pneus de 1,60 m, longueur hors tout environ 8,4 m
+// (godet au sol), axe du godet à environ 4,3 m bras levé, articulation jusqu'à 40°.
+// Chaque pièce nommée (PARTS de data.js) est enregistrée dans this.parts[id] : liste de maillages.
+// Mouvements : lift (0 = godet au sol, 1 = bras levé), curl (radians, + = cavé), steer (radians).
+import * as THREE from 'three';
+
+const C = { yel: 0xe0a80d, dark: 0x2e3237, grey: 0x5b6168, steel: 0x9aa0a6, rod: 0xdfe3e6, tire: 0x1c1e21, glass: 0x9fc4d6,
+  red: 0xd0302f, orange: 0xff8a1a, black: 0x141618, seat: 0x33373c, light: 0xf4f1e0 };
+
+export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
+const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
+
+export class Loader {
+  constructor(scene) {
+    this.parts = {};
+    this.root = new THREE.Group();
+    scene.add(this.root);
+    this.rear = new THREE.Group(); this.root.add(this.rear);
+    this.front = new THREE.Group(); this.root.add(this.front);
+    this.state = { lift: 0.08, curl: 0.25, steer: 0 };
+    this.buildRear();
+    this.buildFront();
+    this.buildArm();
+    this.buildBucket();
+    this.buildLinkage();
+    this.buildSteering();
+    this.beaconOn = true;
+    this.update(this.state, 0);
+  }
+
+  // ---------------------------------------------------------- outils de construction
+  mat(color, o = {}) {
+    return new THREE.MeshStandardMaterial({ color, roughness: o.roughness ?? 0.62, metalness: o.metalness ?? 0.15, transparent: !!o.transparent, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0x000000, side: o.side || THREE.FrontSide, depthWrite: o.depthWrite ?? true });
+  }
+  reg(id, ...meshes) { if (id) (this.parts[id] = this.parts[id] || []).push(...meshes); }
+  add(geo, color, part, parent, x = 0, y = 0, z = 0, o = {}) {
+    const m = new THREE.Mesh(geo, this.mat(color, o));
+    m.position.set(x, y, z);
+    m.castShadow = o.shadow !== false; m.receiveShadow = true;
+    parent.add(m); this.reg(part, m);
+    return m;
+  }
+  box(w, h, d, color, part, parent, x, y, z, o) { return this.add(new THREE.BoxGeometry(w, h, d), color, part, parent, x, y, z, o); }
+  cyl(r, len, color, part, parent, x, y, z, axis = 'y', o = {}) {
+    const m = this.add(new THREE.CylinderGeometry(o.r2 ?? r, r, len, o.seg || 20), color, part, parent, x, y, z, o);
+    if (axis === 'x') m.rotation.z = Math.PI / 2;
+    if (axis === 'z') m.rotation.x = Math.PI / 2;
+    return m;
+  }
+  // plaque profilée (profil dans le plan xy, épaisseur selon z)
+  plate(pts, thick, color, part, parent, z, o = {}) {
+    const sh = new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b)));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false });
+    g.translate(0, 0, -thick / 2);
+    return this.add(g, color, part, parent, 0, 0, z, o);
+  }
+  // plaque entre deux points du profil (tôle du godet), largeur w selon z
+  strip(a, b, w, t, color, part, parent) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    const m = this.box(L + 0.02, t, w, color, part, parent, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0);
+    m.rotation.z = Math.atan2(dy, dx);
+    return m;
+  }
+  // vérin : corps fixé en a, tige qui sort vers b ; set(a, b) dans le repère du parent
+  cylinder(rb, rr, lmin, part, parent, color = C.yel) {
+    const g = new THREE.Group(); parent.add(g);
+    const bl = lmin * 0.92, rl = lmin * 0.92;
+    const barrel = this.cyl(rb, bl, color, part, g, 0, bl / 2, 0);
+    const rod = this.cyl(rr, rl, C.rod, part, g, 0, 0, 0, 'y', { metalness: 0.7, roughness: 0.28 });
+    const eye1 = this.cyl(rb * 0.9, rb * 1.6, C.dark, part, g, 0, 0, 0, 'z');
+    const eye2 = this.cyl(rr * 1.3, rb * 1.4, C.dark, part, g, 0, 0, 0, 'z');
+    const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+    return {
+      g,
+      set(a, b) {
+        dir.set(b.x - a.x, b.y - a.y, b.z - a.z);
+        const d = dir.length(); dir.normalize();
+        g.position.copy(a);
+        g.quaternion.setFromUnitVectors(up, dir);
+        rod.position.y = d - rl / 2; eye2.position.y = d;
+        eye1.rotation.set(Math.PI / 2, 0, 0); eye2.rotation.set(Math.PI / 2, 0, 0);
+      },
+    };
+  }
+  wheel(parent, x, z) {
+    const g = new THREE.Group(); g.position.set(x, RW, z); parent.add(g);
+    const prof = [];
+    const hw = 0.31;
+    for (let i = 0; i <= 12; i++) { const t = -Math.PI / 2 + (i / 12) * Math.PI; prof.push(new THREE.Vector2(0.62 + Math.cos(t) * 0.18, Math.sin(t) * hw)); }
+    prof.unshift(new THREE.Vector2(0.45, -hw)); prof.push(new THREE.Vector2(0.45, hw));
+    const tire = this.add(new THREE.LatheGeometry(prof, 40), C.tire, 'roues', g, 0, 0, 0, { roughness: 0.92 });
+    tire.rotation.x = Math.PI / 2;
+    // crampons en chevron
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2;
+      for (const s of [-1, 1]) {
+        const lug = this.box(0.16, 0.06, 0.3, C.tire, 'roues', g, Math.cos(a) * 0.79, Math.sin(a) * 0.79, s * 0.15, { roughness: 0.95, shadow: false });
+        lug.rotation.z = a + Math.PI / 2; lug.rotation.y = s * 0.45;
+      }
+    }
+    const side = Math.sign(z);
+    this.cyl(0.45, 0.5, C.yel, 'roues', g, 0, 0, 0, 'z');
+    this.cyl(0.2, 0.52, C.dark, 'roues', g, 0, 0, side * 0.02, 'z');
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; this.cyl(0.025, 0.06, C.steel, 'roues', g, Math.cos(a) * 0.3, Math.sin(a) * 0.3, side * 0.26, 'z', { metalness: 0.6 }); }
+    return g;
+  }
+
+  // ---------------------------------------------------------- châssis arrière, moteur, cabine
+  buildRear() {
+    const R = this.rear;
+    // longerons du châssis arrière
+    for (const z of [-0.45, 0.45]) this.plate([[-3.15, 0.55], [-0.15, 0.75], [-0.15, 1.35], [-3.15, 1.15]], 0.1, C.yel, 'chassisAr', R, z);
+    this.box(0.9, 0.12, 1.0, C.dark, 'chassisAr', R, -0.55, 1.36, 0);
+    // capot du moteur, grilles et portes
+    const hood = this.plate([[-3.12, 1.1], [-1.4, 1.2], [-1.4, 2.05], [-1.6, 2.28], [-2.95, 2.25], [-3.12, 2.05]], 1.56, C.yel, 'capot', R, 0);
+    void hood;
+    for (const z of [-0.79, 0.79]) for (let i = 0; i < 5; i++) this.box(1.1, 0.025, 0.02, C.dark, 'capot', R, -2.35, 1.42 + i * 0.13, z);
+    this.box(0.04, 0.7, 1.2, C.dark, 'capot', R, -3.13, 1.65, 0);
+    for (let i = 0; i < 6; i++) this.box(0.05, 0.03, 1.1, C.grey, 'capot', R, -3.15, 1.38 + i * 0.11, 0);
+    // contrepoids
+    this.plate([[-3.42, 0.42], [-3.05, 0.42], [-3.05, 1.35], [-3.25, 1.4], [-3.42, 1.25]], 2.1, C.dark, 'contrepoids', R, 0, { roughness: 0.75 });
+    this.box(0.05, 0.12, 0.3, C.red, 'contrepoids', R, -3.44, 1.05, -0.85);
+    this.box(0.05, 0.12, 0.3, C.red, 'contrepoids', R, -3.44, 1.05, 0.85);
+    // avertisseur de recul
+    this.box(0.1, 0.14, 0.2, C.black, 'alarmeRecul', R, -3.47, 0.62, 0.45);
+    this.cyl(0.05, 0.02, C.grey, 'alarmeRecul', R, -3.53, 0.62, 0.45, 'x');
+    // échappement et préfiltre
+    this.cyl(0.07, 0.75, C.black, 'echappement', R, -2.55, 2.62, 0.38, 'y', { metalness: 0.4 });
+    this.cyl(0.12, 0.35, C.dark, 'echappement', R, -2.05, 2.42, -0.38);
+    this.cyl(0.14, 0.05, C.black, 'echappement', R, -2.05, 2.62, -0.38);
+    // garde-boue arrière et mains courantes du capot
+    for (const s of [-1, 1]) {
+      this.box(1.7, 0.05, 0.72, C.yel, 'chassisAr', R, -WB, 1.78, s * TR);
+      this.box(0.05, 0.45, 0.72, C.yel, 'chassisAr', R, -WB - 0.85, 1.55, s * TR);
+      this.cyl(0.02, 1.2, C.yel, 'marchepied', R, -2.3, 2.38, s * 0.72, 'x');
+      for (const x of [-2.85, -1.75]) this.cyl(0.02, 0.12, C.yel, 'marchepied', R, x, 2.32, s * 0.72);
+    }
+    // essieu arrière oscillant
+    const ax = new THREE.Group(); ax.position.set(-WB, RW, 0); R.add(ax); this.rearAxle = ax;
+    this.cyl(0.17, 2.0, C.dark, 'essieuAr', ax, 0, 0, 0, 'z');
+    this.box(0.5, 0.42, 0.55, C.dark, 'essieuAr', ax, 0, 0.02, 0);
+    this.cyl(0.11, 0.9, C.grey, 'essieuAr', R, -WB, 1.12, 0, 'x', { metalness: 0.5 });
+    this.wheel(ax, 0, -TR).position.y = 0; this.wheel(ax, 0, TR).position.y = 0;
+    // cabine ROPS et FOPS
+    const cab = new THREE.Group(); R.add(cab);
+    this.box(1.5, 0.12, 1.5, C.dark, 'cabine', cab, -0.82, 1.44, 0);
+    const posts = [[-1.5, -0.7], [-1.5, 0.7], [-0.14, -0.7], [-0.14, 0.7]];
+    for (const [x, z] of posts) this.box(0.09, 1.95, 0.09, C.dark, 'cabine', cab, x, 2.47, z);
+    this.box(0.07, 1.9, 0.07, C.dark, 'cabine', cab, -0.92, 2.47, -0.7);
+    this.box(1.62, 0.14, 1.6, C.yel, 'cabine', cab, -0.82, 3.5, 0);
+    this.box(1.48, 0.06, 1.48, C.dark, 'cabine', cab, -0.82, 3.42, 0);
+    const glass = { transparent: true, opacity: 0.32, roughness: 0.1, metalness: 0.1, depthWrite: false, shadow: false };
+    this.box(0.02, 1.85, 1.36, C.glass, 'cabine', cab, -0.12, 2.47, 0, glass);
+    this.box(0.02, 1.85, 1.36, C.glass, 'cabine', cab, -1.52, 2.47, 0, glass);
+    this.box(1.34, 1.85, 0.02, C.glass, 'cabine', cab, -0.82, 2.47, 0.7, glass);
+    this.box(1.34, 1.85, 0.02, C.glass, 'cabine', cab, -0.82, 2.47, -0.7, glass);
+    this.box(0.04, 0.04, 0.3, C.dark, 'cabine', cab, -0.55, 2.4, -0.73);   // poignée de porte
+    // siège, ceinture, volant, console
+    this.box(0.5, 0.12, 0.5, C.seat, 'cabine', cab, -1.0, 1.98, 0);
+    this.box(0.12, 0.72, 0.5, C.seat, 'cabine', cab, -1.25, 2.38, 0).rotation.z = -0.15;
+    this.box(0.04, 0.04, 0.42, C.red, 'cabine', cab, -0.82, 2.08, 0);
+    const col = this.cyl(0.04, 0.7, C.black, 'cabine', cab, -0.42, 2.12, 0); col.rotation.z = 0.5;
+    const sw = this.add(new THREE.TorusGeometry(0.19, 0.025, 8, 24), C.black, 'cabine', cab, -0.58, 2.42, 0);
+    sw.rotation.set(0, Math.PI / 2, 0); sw.rotateX(-0.55);
+    this.box(0.5, 0.5, 0.2, C.dark, 'cabine', cab, -0.95, 1.75, 0.5);
+    const joy = this.cyl(0.02, 0.18, C.black, 'cabine', cab, -0.82, 2.08, 0.52); joy.rotation.z = 0.1;
+    // marches (côté gauche) et mains courantes de la porte
+    for (let i = 0; i < 3; i++) this.box(0.42, 0.04, 0.2, C.dark, 'marchepied', R, -0.62, 0.42 + i * 0.36, -0.98);
+    for (const x of [-0.85, -0.38]) this.box(0.04, 1.1, 0.04, C.dark, 'marchepied', R, x, 0.88, -0.98);
+    this.cyl(0.02, 1.1, C.yel, 'marchepied', cab, -1.55, 2.45, -0.75);
+    this.cyl(0.02, 1.1, C.yel, 'marchepied', cab, -0.08, 2.45, -0.78);
+    // rétroviseurs
+    for (const s of [-1, 1]) {
+      const arm = this.cyl(0.015, 0.5, C.black, 'retros', cab, -0.08, 3.1, s * 0.95, 'z'); void arm;
+      this.box(0.04, 0.32, 0.2, C.black, 'retros', cab, -0.02, 2.95, s * 1.22);
+      this.box(0.01, 0.28, 0.17, 0xbfd6e2, 'retros', cab, 0.005, 2.95, s * 1.22, { metalness: 0.8, roughness: 0.1 });
+    }
+    // phares de travail (toit, avant et arrière) et feux arrière
+    for (const s of [-1, 1]) {
+      this.box(0.12, 0.12, 0.2, C.black, 'phares', cab, -0.05, 3.5, s * 0.6);
+      this.box(0.01, 0.09, 0.16, C.light, 'phares', cab, 0.015, 3.5, s * 0.6, { emissive: 0x666655 });
+      this.box(0.12, 0.12, 0.2, C.black, 'phares', cab, -1.6, 3.5, s * 0.6);
+      this.box(0.01, 0.09, 0.16, C.light, 'phares', cab, -1.665, 3.5, s * 0.6, { emissive: 0x666655 });
+      this.box(0.05, 0.12, 0.2, C.light, 'phares', R, -3.15, 2.0, s * 0.62, { emissive: 0x444433 });
+    }
+    // gyrophare
+    this.cyl(0.09, 0.05, C.black, 'gyrophare', cab, -0.95, 3.6, -0.45);
+    this.beacon = this.cyl(0.075, 0.15, C.orange, 'gyrophare', cab, -0.95, 3.7, -0.45, 'y', { transparent: true, opacity: 0.9 });
+    this.beaconLight = new THREE.PointLight(0xff8a2a, 0, 6);
+    this.beaconLight.position.set(-0.95, 3.85, -0.45); cab.add(this.beaconLight);
+    // barre de verrouillage de l'articulation (rangée le long du châssis arrière, côté gauche)
+    this.cyl(0.035, 0.85, C.red, 'barreArt', R, -0.62, 1.22, -0.53, 'x');
+    for (const x of [-1.0, -0.24]) this.cyl(0.05, 0.08, C.red, 'barreArt', R, x, 1.22, -0.53, 'z');
+    // articulation centrale : chapes du châssis arrière
+    for (const y of [0.78, 1.38]) this.box(0.34, 0.08, 0.6, C.yel, 'articulation', R, -0.08, y, 0);
+  }
+
+  // ---------------------------------------------------------- châssis avant
+  buildFront() {
+    const F = this.front;
+    for (const z of [-0.45, 0.45]) this.plate([[0.05, 0.78], [2.25, 0.72], [2.45, 0.95], [2.4, 1.45], [1.35, 1.5], [1.2, 2.55], [0.7, 2.95], [0.45, 2.95], [0.45, 1.5], [0.05, 1.4]], 0.1, C.yel, 'chassisAv', F, z);
+    this.box(0.3, 0.1, 0.9, C.yel, 'chassisAv', F, 2.35, 1.42, 0);
+    this.box(0.3, 0.2, 0.9, C.yel, 'chassisAv', F, 0.6, 2.85, 0);
+    this.box(1.6, 0.08, 0.8, C.dark, 'chassisAv', F, 1.2, 0.8, 0);
+    // chapes de l'articulation et axes verticaux
+    for (const y of [0.86, 1.3]) this.box(0.34, 0.08, 0.5, C.yel, 'articulation', F, 0.12, y, 0);
+    for (const y of [0.82, 1.34]) this.cyl(0.1, 0.24, C.steel, 'articulation', F, 0, y, 0, 'y', { metalness: 0.6 });
+    // essieu avant, différentiel
+    this.cyl(0.18, 2.0, C.dark, 'chassisAv', F, WB, RW, 0, 'z');
+    this.box(0.55, 0.5, 0.6, C.dark, 'chassisAv', F, WB, RW, 0);
+    this.wheel(F, WB, -TR); this.wheel(F, WB, TR);
+    // garde-boue avant
+    for (const s of [-1, 1]) {
+      const fd = this.box(1.3, 0.05, 0.72, C.yel, 'chassisAv', F, WB - 0.1, 1.74, s * TR); fd.rotation.z = -0.1;
+      this.box(0.4, 0.05, 0.16, C.yel, 'chassisAv', F, WB - 0.3, 1.6, s * 0.6);
+    }
+    // supports des vérins de levage
+    for (const s of [-1, 1]) this.box(0.3, 0.3, 0.12, C.yel, 'chassisAv', F, 1.95, 1.0, s * 0.56);
+  }
+
+  // ---------------------------------------------------------- bras de levage (2 bras reliés par un tube)
+  buildArm() {
+    const g = this.armG = new THREE.Group();
+    g.position.set(ARM.px, ARM.py, 0);
+    this.front.add(g);
+    const L = ARM.len;
+    for (const s of [-1, 1]) {
+      this.plate([[-0.18, -0.2], [0.4, -0.24], [1.55, -0.3], [L - 0.2, -0.18], [L + 0.12, -0.08], [L + 0.12, 0.1], [L - 0.2, 0.16], [1.55, 0.32], [0.4, 0.22], [-0.18, 0.2]], 0.12, C.yel, 'bras', g, s * 0.62);
+      this.cyl(0.11, 0.16, C.steel, 'bras', g, 0, 0, s * 0.62, 'z', { metalness: 0.6 });
+    }
+    this.cyl(0.13, 1.12, C.yel, 'bras', g, 1.6, 0.05, 0, 'z');            // tube transversal
+    for (const s of [-1, 1]) this.box(0.3, 0.42, 0.12, C.yel, 'timonerie', g, 1.6, 0.3, s * 0.12);  // chapes du levier
+  }
+
+  // ---------------------------------------------------------- godet (repère : axe inférieur à l'origine)
+  buildBucket() {
+    const b = this.bucketG = new THREE.Group();
+    this.front.add(b);
+    const W = 3.0, P = [[0.70, 1.05], [0.36, 0.95], [0.18, 0.62], [0.12, 0.2], [0.14, -0.15], [0.32, -0.45], [1.52, -0.52]];
+    for (let i = 0; i < P.length - 1; i++) this.strip(P[i], P[i + 1], W, 0.035, C.yel, 'godet', b);
+    const outline = [[0.70, 1.05], [0.36, 0.95], [0.18, 0.62], [0.12, 0.2], [0.14, -0.15], [0.32, -0.45], [1.52, -0.52], [1.6, -0.48], [0.9, 0.95]];
+    for (const s of [-1, 1]) this.plate(outline, 0.04, C.yel, 'godet', b, s * (W / 2));
+    // renforts du dos
+    for (const z of [-0.9, 0, 0.9]) this.strip([0.08, -0.2], [0.12, 0.62], 0.08, 0.1, C.yel, 'godet', b);
+    // lame d'usure (boulonnée sous le bord) et dents
+    this.strip([1.36, -0.545], [1.68, -0.53], W - 0.04, 0.04, C.grey, 'lame', b);
+    for (let i = 0; i < 8; i++) {
+      const z = -1.31 + i * (2.62 / 7);
+      const t = this.add(new THREE.ConeGeometry(0.07, 0.36, 4), C.grey, 'dents', b, 1.82, -0.52, z, { metalness: 0.4 });
+      t.rotation.z = -Math.PI / 2; t.scale.set(1, 1, 0.55);
+      this.box(0.18, 0.06, 0.1, C.grey, 'dents', b, 1.62, -0.5, z);
+    }
+    // attache rapide : cadre, crochets et axes de verrouillage
+    this.box(0.08, 1.1, 1.36, C.dark, 'attache', b, 0.04, 0.38, 0);
+    for (const s of [-1, 1]) {
+      this.box(0.18, 0.2, 0.08, C.dark, 'attache', b, 0.0, 0.0, s * 0.62);
+      this.box(0.18, 0.2, 0.08, C.dark, 'attache', b, 0.12, 0.8, s * 0.12);
+      this.cyl(0.04, 0.2, C.red, 'attache', b, 0.02, -0.1, s * 0.4, 'z');
+    }
+    this.cyl(0.07, 1.4, C.steel, 'attache', b, 0, 0, 0, 'z', { metalness: 0.6 });
+    this.cyl(0.06, 0.4, C.steel, 'attache', b, 0.14, 0.8, 0, 'z', { metalness: 0.6 });
+    this.K = new THREE.Vector2(0.14, 0.8);   // axe de la biellette sur le godet
+  }
+
+  // ---------------------------------------------------------- timonerie en Z et vérins
+  buildLinkage() {
+    const F = this.front;
+    this.crank = new THREE.Group(); F.add(this.crank);
+    this.r1 = 0.55; this.r2 = 0.62;
+    this.box(this.r1 + this.r2 + 0.2, 0.22, 0.14, C.yel, 'timonerie', this.crank, (this.r1 - this.r2) / 2, 0, 0);
+    this.cyl(0.08, 0.3, C.steel, 'timonerie', this.crank, 0, 0, 0, 'z', { metalness: 0.6 });
+    this.link = this.box(1, 0.13, 0.12, C.yel, 'timonerie', F, 0, 0, 0);
+    this.liftCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.11, 0.06, 1.25, 'verinLevage', F) }));
+    this.tiltCyl = this.cylinder(0.12, 0.065, 1.2, 'verinCavage', F);
+    // longueur de la biellette : fixée à la pose de référence (bras bas, godet à plat)
+    this.Lk = null;
+  }
+  buildSteering() {
+    this.steerCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.08, 0.045, 0.95, 'verinsDir', this.root) }));
+  }
+
+  // ---------------------------------------------------------- mise à jour
+  armPoint(d, off) {
+    const a = this.armG.rotation.z;
+    return new THREE.Vector2(ARM.px + d * Math.cos(a) - off * Math.sin(a), ARM.py + d * Math.sin(a) + off * Math.cos(a));
+  }
+  update(st, t = 0) {
+    this.state = st;
+    const lift = Math.max(0, Math.min(1, st.lift));
+    const a = ARM.a0 + (ARM.a1 - ARM.a0) * lift;
+    this.armG.rotation.z = a;
+    const B = this.armPoint(ARM.len, 0);
+    this.bucketG.position.set(B.x, B.y, 0);
+    this.bucketG.rotation.z = st.curl;
+    // levier (timonerie en Z) : la biellette garde sa longueur
+    const Cp = this.armPoint(1.6, 0.38);
+    const cb = Math.cos(st.curl), sb = Math.sin(st.curl);
+    const K = new THREE.Vector2(B.x + this.K.x * cb - this.K.y * sb, B.y + this.K.x * sb + this.K.y * cb);
+    if (this.Lk === null) {
+      const phi0 = Math.atan2(K.y - Cp.y, K.x - Cp.x) - 1.1;
+      this.Lk = Math.hypot(Cp.x + this.r1 * Math.cos(phi0) - K.x, Cp.y + this.r1 * Math.sin(phi0) - K.y);
+      this.phi = phi0;
+    }
+    const d = Math.hypot(K.x - Cp.x, K.y - Cp.y), r1 = this.r1, Lk = this.Lk;
+    let phi = this.phi;
+    if (d < r1 + Lk && d > Math.abs(r1 - Lk)) {
+      const base = Math.atan2(K.y - Cp.y, K.x - Cp.x), al = Math.acos((r1 * r1 + d * d - Lk * Lk) / (2 * r1 * d));
+      const c1 = base - al, c2 = base + al;
+      const dn = (x) => Math.abs(Math.atan2(Math.sin(x - this.phi), Math.cos(x - this.phi)));
+      phi = dn(c1) <= dn(c2) ? c1 : c2;
+    }
+    this.phi = phi;
+    this.crank.position.set(Cp.x, Cp.y, 0);
+    this.crank.rotation.z = phi;
+    const low = new THREE.Vector2(Cp.x + r1 * Math.cos(phi), Cp.y + r1 * Math.sin(phi));
+    const upEnd = new THREE.Vector3(Cp.x - this.r2 * Math.cos(phi), Cp.y - this.r2 * Math.sin(phi), 0);
+    this.link.position.set((low.x + K.x) / 2, (low.y + K.y) / 2, 0);
+    this.link.scale.x = Math.hypot(K.x - low.x, K.y - low.y);
+    this.link.rotation.z = Math.atan2(K.y - low.y, K.x - low.x);
+    this.tiltCyl.set(new THREE.Vector3(0.6, 2.9, 0), upEnd);
+    for (const { s, c } of this.liftCyl) {
+      const p = this.armPoint(1.2, -0.28);
+      c.set(new THREE.Vector3(1.95, 1.0, s * 0.62), new THREE.Vector3(p.x, p.y, s * 0.62));
+    }
+    // articulation
+    this.front.rotation.y = st.steer;
+    const rot = (x, y, z) => new THREE.Vector3(x * Math.cos(st.steer) + z * Math.sin(st.steer), y, -x * Math.sin(st.steer) + z * Math.cos(st.steer));
+    for (const { s, c } of this.steerCyl) c.set(new THREE.Vector3(-0.85, 1.05, s * 0.52), rot(0.55, 1.05, s * 0.6));
+    // gyrophare
+    const on = this.beaconOn && Math.floor(t * 3) % 2 === 0;
+    this.beacon.material.emissive.setHex(on ? 0xff6a00 : 0x000000);
+    this.beaconLight.intensity = on ? 2.5 : 0;
+  }
+
+  // ---------------------------------------------------------- mise en évidence (vue 3D des pièces)
+  highlight(id) {
+    for (const [pid, list] of Object.entries(this.parts)) for (const m of list) {
+      const mt = m.material;
+      if (!mt || !mt.emissive) continue;
+      if (mt.userData.base === undefined) mt.userData.base = mt.emissive.getHex();
+      const on = id && id !== 'chargeur' && pid === id;
+      mt.emissive.setHex(on ? 0x2b7fd0 : mt.userData.base);
+      mt.emissiveIntensity = on ? 0.6 : 1;
+    }
+  }
+  bounds(id) {
+    const box = new THREE.Box3();
+    const list = id === 'chargeur' ? [this.root] : (this.parts[id] || []);
+    list.forEach((m) => box.expandByObject(m));
+    return box;
+  }
+  partCenter(id) { const b = this.bounds(id); return b.isEmpty() ? new THREE.Vector3(0, 1.8, 0) : b.getCenter(new THREE.Vector3()); }
+  partSize(id) { const b = this.bounds(id); return b.isEmpty() ? 6 : b.getSize(new THREE.Vector3()).length(); }
+}
