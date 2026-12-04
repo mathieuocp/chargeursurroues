@@ -1,0 +1,78 @@
+# Formation chargeur sur roues — consignes pour les agents
+
+Formation interactive « Conduite sécuritaire du chargeur sur roues » (Pavillon de l'Avenir, offerte par le
+Service aux entreprises Kamouraska–Rivière-du-Loup) : vignettes de sécurité, chargeur articulé en 3D (pièces
+nommées, levage, cavage, articulation), techniques de travail et signaux, stabilité et charge nominale, poste
+de conduite (voyants et commandes), quiz, vérification journalière. Site statique publié par GitHub Pages
+depuis `main`. Elle reprend la structure et le style du **simulateur de chariot élévateur**
+(`mathieuocp/simulateur-chariot-elevateur`) : en cas de doute sur une interface, faire comme le chariot.
+Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
+
+## Structure
+
+- `index.html` : toute la structure de la page (mêmes ID et classes que le chariot).
+- `app/style-chariot.css` : **copie exacte** du style du chariot. Ne jamais la modifier à la main :
+  `npm run style:sync` l'écrase. Les ajouts propres au chargeur et les couleurs SAE vont dans `app/style.css`
+  (chargé après ; variables `--sae-marine`, `--sae-bleu`, `--sae-bleu-clair`, etc. ; classe `theme-sae`).
+- `app/chargeur.js` : paquet **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier à
+  la main, mais le valider).
+- `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,
+  vérification), `src/illustrations.js` (SVG des vignettes, des signaux, des symboles et des schémas de
+  stabilité), `src/loader.js` (modèle 3D, pièces nommées), `src/explore.js` (catalogue 3D, boutons de
+  mouvement, quiz des pièces), `src/main.js` (application), `src/narrator.js`, `src/voice-text.js`, `src/typo.js`.
+- Axes du modèle 3D : x vers l'avant (origine à l'articulation centrale), y vers le haut, z vers la droite de
+  l'opérateur (porte et marches à gauche, -z). Pose : `lift` 0 à 1, `curl` en radians (+ = cavé), `steer` en radians.
+- Image d'accueil `assets/chargeur.png` : `npm run capture` (site servi sur le port 8765).
+- Thème : classes `theme-cahier theme-sae` sur `body`. Classes d'état : `mobile`, `touch`, `with-nav`,
+  `nav-open`, `compact`, `xp-catalog`, `xp-quiz`, `student`.
+
+## Contenu
+
+- Le PowerPoint de l'enseignant sert **seulement de plan des sujets** : ne pas en copier les images ni les
+  erreurs. Les illustrations sont dessinées (SVG) ou tirées du modèle 3D.
+- Références utilisées : LSST (art. 49, 51), RSST (art. 188.1 à 188.13, cadenassage), Code de sécurité pour
+  les travaux de construction (art. 5.2.1, lignes électriques), ISO 3471 (ROPS), ISO 3449 (FOPS),
+  ISO 14397-1 (charge nominale des chargeuses), ISO 6405 (symboles). Ne pas citer un article sans l'avoir vérifié.
+- Valeurs numériques de stabilité : fiche technique type (`STAB_EXAMPLE`), à présenter comme exemple.
+
+## Style partagé avec le chariot
+
+1. `npm run style:check` (code 1 si le style du chariot a changé).
+2. Si le style a changé : `npm run style:sync`, puis lire `docs/synchro-style.md` et reprendre les nouvelles
+   classes dans `index.html` et `src/main.js`. Vérifier les captures de `npm test`.
+
+Le flux `.github/workflows/style-chariot.yml` fait cette vérification chaque jour.
+
+## Après chaque modification
+
+1. `npm run build`.
+2. `npm test` : compilation + test de l'interface (bureau, téléviseur, iPad : sections, vue 3D, quiz,
+   vérification, panneaux sans chevauchement) + audit mobile (iPhone portrait et paysage). Playwright :
+   `npm i --no-save playwright@1.63.0`. Regarder les captures `tests/captures/*.png` des pages touchées.
+3. Si le modèle 3D change : vérifier les poses extrêmes (bras levé, godet déversé, articulation à 40°) et
+   refaire l'image d'accueil (`npm run capture`).
+
+## Publier (le propriétaire veut que chaque modification soit publiée)
+
+Utiliser la commande `/publier` (`.claude/skills/publier/SKILL.md`) : version (`npm run version:bump`), tests,
+commit, push, pull request vers `main`, **fusion**, puis vérification du déploiement GitHub Pages.
+
+## Narration
+
+Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après chaque fusion dans `main`.
+`tools/narration-texts.mjs` doit lister toutes les phrases passées à `speakPage()`.
+`forVoice` ne lit pas les références entre parenthèses (LSST, RSST, ISO…).
+
+## Ton et rédaction (français du Québec)
+
+Règles de création : `/formation-ecran`. Pour tout texte destiné à l'apprenant, appliquer `/ste100-writer`
+(`.claude/skills/ste100-writer/`, `references/francais-quebec.md`).
+- Professionnel, bref ; vouvoiement ; s'adresse à l'apprenant (« Abaissez le godet au sol »).
+- Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
+- Un terme pour une chose (liste en tête de `src/data.js`) : caver, déverser, godet, bras de levage…
+- **Loi 101** : noms de touches et de commandes en français.
+
+## Contraintes de l'environnement cloud
+
+- GitHub : seulement `gh api` (REST). Pas de `gh pr`, pas de GraphQL.
+- Si un heredoc est bloqué par le vérificateur (`.remove(`, `$$`), écrire le script dans un fichier puis l'exécuter.

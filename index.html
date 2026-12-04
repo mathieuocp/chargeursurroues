@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Conduite sécuritaire du chargeur sur roues</title>
+<meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues : règles de sécurité, pièces du chargeur en 3D, techniques de travail, stabilité et charge nominale, poste de conduite, quiz et vérification journalière. Narration vocale, en français.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
+<link rel="stylesheet" href="app/style-chariot.css?v=0.1.0">
+<link rel="stylesheet" href="app/style.css?v=0.1.0">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-accueil" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 16 5l12 10"/><path d="M7.5 12.5V27h17V12.5"/><path d="M13 27v-7.5h6V27"/></g>
+  </symbol>
+  <!-- 1. Sécurité : casque de sécurité -->
+  <symbol id="ic-securite" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.2 21.8C3.2 12 9.4 5.2 16.4 5.2c6.6 0 10.8 5.2 11.4 12.3l3 1.3c.8.3.6 1.5-.2 1.6L4.1 22.9c-.5 0-.9-.4-.9-1.1z"/>
+      <path d="M8.4 9.8c4.4-3.6 11.6-3.8 16.2.8"/><path d="M6.2 19.4h6.6"/>
+    </g>
+  </symbol>
+  <!-- 2. Le chargeur : chargeur vu de côté -->
+  <symbol id="ic-chargeur" viewBox="0 0 40 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 21V14h4l1-6h7v7h5"/><path d="M8 8v6"/><path d="M15 15l9-7 5 6"/><path d="M28 13l7 2-1 6h-7z"/>
+      <circle cx="8" cy="24" r="4"/><circle cx="21" cy="24" r="4"/>
+    </g>
+  </symbol>
+  <!-- 3. Techniques : godet -->
+  <symbol id="ic-godet" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 7l-2 8 2 10h22l-2-3H9L8 15l1-8z"/><path d="M12 8c3 3 7 5 12 6"/><path d="M14 19c2-2 6-3 10-2"/>
+    </g>
+  </symbol>
+  <!-- 4. Stabilité : balance -->
+  <symbol id="ic-balance" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 5v22M9 27h14"/><path d="M5 10h22"/><path d="M8 10l-4 9h8zM24 10l-4 9h8z"/><path d="M4 19c1 2 7 2 8 0M20 19c1 2 7 2 8 0"/>
+    </g>
+  </symbol>
+  <!-- 5. Poste de conduite : cadran -->
+  <symbol id="ic-tableau" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="7" width="26" height="18" rx="2"/><circle cx="11" cy="16" r="5"/><path d="M11 16l3-3"/><path d="M20 12h5M20 16h5M20 20h5"/>
+    </g>
+  </symbol>
+  <symbol id="ic-quiz" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="5" width="20" height="24" rx="1.5"/><path d="M12 5V3.5h8V5"/>
+      <path d="M10 12l1.6 1.6L14.5 10.5M10 19.5l1.6 1.6 2.9-3.1"/><path d="M17.5 12.5H22M17.5 20H22"/>
+    </g>
+  </symbol>
+  <!-- 6. Révision : mortier -->
+  <symbol id="ic-synthese" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12l14-6 14 6-14 6z"/><path d="M8 15v6.5c0 1.5 3.6 3.5 8 3.5s8-2 8-3.5V15"/><path d="M28 13v7"/>
+    </g>
+  </symbol>
+  <!-- Pratique : liste de vérification -->
+  <symbol id="ic-inspection" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="4" width="20" height="25" rx="1.5"/><path d="M10 11l1.5 1.5L14 10M10 17l1.5 1.5L14 16M10 23l1.5 1.5L14 22"/><path d="M17 11.5h5M17 17.5h5M17 23.5h5"/>
+    </g>
+  </symbol>
+</svg>
+<div id="app"></div>
+
+<!-- ===================== NAVIGATION ===================== -->
+<aside id="side-nav" class="menu-nav">
+  <div class="brand">
+    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
+    <div class="brand-title">Conduite sécuritaire du chargeur sur roues <small class="app-version brand-ver" title="Version"></small></div>
+  </div>
+  <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section"><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="app-version nav-ver" title="Version"></span>
+  <nav class="tabs" id="nav-tabs">
+    <button data-tab="home" class="active"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg></span><span class="step-n" aria-hidden="true"></span>Accueil</button>
+    <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
+    <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chargeur"/></svg></span><span class="step-n">2</span>Le chargeur</button>
+    <button data-tab="tech"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-godet"/></svg></span><span class="step-n">3</span>Techniques</button>
+    <button data-tab="stab"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-balance"/></svg></span><span class="step-n">4</span>Stabilité</button>
+    <button data-tab="dash"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-tableau"/></svg></span><span class="step-n">5</span>Poste de conduite</button>
+    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Révision</button>
+    <div class="nav-sep" aria-hidden="true">Pratique</div>
+    <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-inspection"/></svg></span><span class="step-n" aria-hidden="true"></span>Vérification</button>
+  </nav>
+  <div class="nav-foot">
+    <span class="logo-sae-wrap"><img class="logo-sae" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup"></span>
+    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
+  </div>
+</aside>
+
+<!-- ===================== MENU ===================== -->
+<div id="menu" class="screen">
+  <div class="menu-shell">
+    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <main class="menu-main">
+    <section id="tab-home" class="tab active">
+      <div class="home-intro">
+        <div>
+          <h2 class="tab-title home-title">Conduite sécuritaire du chargeur sur roues</h2>
+          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève plusieurs tonnes, et la machine cache de grandes zones à l'opérateur. Cette formation présente les <b>règles de sécurité</b>, les <b>pièces du chargeur</b>, les <b>techniques de travail</b>, la <b>stabilité</b> et la <b>charge nominale</b>, le <b>poste de conduite</b> et la <b>vérification journalière</b>. Elle prépare à la pratique sur un vrai chargeur, avec votre formateur.</p>
+          <div class="home-actions">
+            <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
+            <span class="home-dur" id="home-dur"></span>
+          </div>
+        </div>
+        <figure class="home-fig" id="home-fig"></figure>
+      </div>
+      <h3 class="path-title">Votre parcours</h3>
+      <ol class="path" id="course-path"></ol>
+      <div class="home-sae"><img src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup"><p>Formation offerte par le <b>Service aux entreprises Kamouraska–Rivière-du-Loup</b>.</p></div>
+      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation et la supervision que l'employeur doit donner (LSST, art. 51), ni le manuel de l'opérateur de la machine. Le contenu s'appuie sur la LSST, le RSST, le Code de sécurité pour les travaux de construction et les normes ISO citées. Les valeurs numériques des exemples viennent de fiches techniques types : utilisez celles de votre machine. Validez ce contenu avec la politique de l'établissement et les textes officiels. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
+    </section>
+    <section id="tab-theory" class="tab">
+      <header class="sec-head"></header>
+      <div id="theory" class="deck-host"></div>
+    </section>
+    <section id="tab-tech" class="tab">
+      <header class="sec-head"></header>
+      <div id="tech" class="deck-host"></div>
+    </section>
+    <section id="tab-stab" class="tab">
+      <header class="sec-head"></header>
+      <div id="stab"></div>
+    </section>
+    <section id="tab-dash" class="tab">
+      <header class="sec-head"></header>
+      <div id="dash"></div>
+    </section>
+    <section id="tab-ex" class="tab">
+      <header class="sec-head"></header>
+      <div id="ex-body"></div>
+    </section>
+    <section id="tab-synth" class="tab">
+      <header class="sec-head"></header>
+      <div class="review-row">
+        <button class="card vcard review-card" data-act="quiz-review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
+          <h3>Quiz de révision</h3><span class="meta"><span class="tag">12 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
+        <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
+      </div>
+      <h3 class="synth-h">Les 10 règles d'or</h3>
+      <div class="gold-grid" id="gold-grid"></div>
+      <div class="synth-cols">
+        <div><h3 class="synth-h">Suis-je prêt&nbsp;?</h3><ul class="ready-list" id="ready-list"></ul></div>
+        <div><h3 class="synth-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
+      </div>
+    </section>
+    <section id="tab-help" class="tab">
+      <h2 class="tab-title">Outils de l'animateur</h2>
+      <div class="tools-top">
+        <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : le formateur présente. Toutes les étapes sont ouvertes, dans l'ordre de son choix.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque étape s'ouvre quand la précédente est terminée.</label>
+          <button data-act="reset-progress">Effacer la progression</button>
+        </fieldset>
+        <fieldset class="mode-set"><legend>Narration</legend>
+          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des vignettes et des pages</label>
+          <p class="note" id="voice-info"></p>
+        </fieldset>
+      </div>
+      <details class="fold" open><summary>Guide de séance</summary>
+        <table class="rules-table guide-table">
+          <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant de lire le texte. Quand toutes les vignettes sont vues, faire le quiz de l'étape.</td></tr>
+          <tr><td>2. Le chargeur</td><td>Connaître ses pièces</td><td>30 min</td><td>Faire nommer la pièce allumée. Faire bouger le bras, le godet et l'articulation avec les boutons. Insister sur les pièces ★. Faire le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Techniques</td><td>Travailler avec méthode</td><td>45 min</td><td>Relier chaque vignette au travail du milieu (gravier, neige, chargement de camions). Faire répéter les signaux debout.</td></tr>
+          <tr><td>4. Stabilité</td><td>Respecter la charge nominale</td><td>30 min</td><td>Faire prédire le résultat avant de déplacer un curseur. Utiliser les valeurs de la fiche technique de la machine du milieu.</td></tr>
+          <tr><td>5. Poste de conduite</td><td>Lire les voyants</td><td>30 min</td><td>Montrer un symbole, faire dire sa couleur et l'action. Comparer avec le manuel de la machine du milieu : les symboles et leur place changent selon le fabricant.</td></tr>
+          <tr><td>6. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %.</td></tr>
+          <tr><td>Pratique : vérification</td><td>Inspecter avant le quart</td><td>15 min</td><td>Faire l'exercice en groupe, puis la vraie vérification autour d'un chargeur, avec la liste du fabricant.</td></tr>
+        </table>
+      </details>
+      <div class="help-grid">
+        <div>
+          <details class="fold keys-fold"><summary>Commandes au clavier et à la souris</summary>
+          <table class="keys">
+            <tr><td><kbd>←</kbd> · <kbd>→</kbd></td><td>Vignette ou pièce précédente · suivante</td></tr>
+            <tr><td>Souris (glisser) · molette</td><td>Tourner la vue 3D · zoom</td></tr>
+            <tr><td><kbd>Échap</kbd></td><td>Fermer le menu des sections (téléphone)</td></tr>
+          </table></details>
+        </div>
+        <div>
+          <h3>Réglages</h3>
+          <label class="chk">Taille de l'interface
+            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
+          </label>
+          <label class="chk">Qualité graphique
+            <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
+          </label>
+        </div>
+      </div>
+    </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== FENÊTRES ===================== -->
+<div id="inspection" class="screen hidden">
+  <div class="modal wide insp-modal">
+    <h2>Vérification journalière</h2>
+    <p class="meta">Pour chaque point, lisez le constat. Choisissez <b>Conforme</b> ou <b>Défectueux</b>. Un chargeur défectueux ne doit pas être utilisé.</p>
+    <div id="insp-list"></div>
+    <div id="insp-result" class="hidden"></div>
+    <div class="modal-actions">
+      <button id="insp-cancel">Retour</button>
+      <button id="insp-submit" class="primary">Valider la vérification ▶</button>
+    </div>
+  </div>
+</div>
+
+<div id="quiz" class="screen hidden">
+  <div class="modal quiz-big">
+    <div id="quiz-body"></div>
+  </div>
+</div>
+
+<!-- ===================== LE CHARGEUR (3D) ===================== -->
+<div id="explore" class="hidden">
+  <div id="xp-right">
+    <div id="xp-card" class="panel"><div id="xq-body"></div></div>
+    <div id="xp-side" class="panel">
+      <div class="xp-head">
+        <h3>Les pièces du chargeur</h3>
+        <div class="xp-prog"><span id="xp-prog-txt"></span><div class="xp-bar-t"><i id="xp-bar"></i></div></div>
+      </div>
+      <div id="xp-list"></div>
+      <div class="xp-nav">
+        <button data-act="xp-prev" aria-label="Pièce précédente">◀ Précédente</button>
+        <span id="xp-count"></span>
+        <button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ▶</button>
+      </div>
+      <div class="xp-quizzes">
+        <button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi 4 noms.">Quiz : nommer la pièce</button>
+      </div>
+    </div>
+  </div>
+  <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
+  <div id="xp-view" class="xp-cat-only">
+    <div class="xv-views" role="group" aria-label="Angle de vue">
+      <button data-view="proche">Gros plan</button><button data-view="iso">Isométrique</button><button data-view="cote">Côté</button><button data-view="face">Avant</button><button data-view="arriere">Arrière</button><button data-view="dessus">Dessus</button>
+    </div>
+    <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
+  </div>
+  <div id="xp-moves" role="group" aria-label="Mouvements du chargeur (maintenir le bouton)">
+    <span class="mv-g"><span class="mv-l">Bras</span><button data-mv="up" title="Lever le bras">▲ Lever</button><button data-mv="down" title="Abaisser le bras">▼ Abaisser</button></span>
+    <span class="mv-g"><span class="mv-l">Godet</span><button data-mv="curlIn" title="Caver le godet (vers l'arrière)">↺ Caver</button><button data-mv="curlOut" title="Déverser le godet (vers l'avant)">↻ Déverser</button></span>
+    <span class="mv-g"><span class="mv-l">Articulation</span><button data-mv="left" title="Tourner à gauche">◀ Gauche</button><button data-mv="right" title="Tourner à droite">Droite ▶</button></span>
+    <button data-act="xp-pose" class="mv-reset" title="Remettre en position de transport">Transport</button>
+  </div>
+  <section id="xp-foot" class="xp-cat-only"></section>
+  <div id="xp-label"></div>
+  <div id="xp-help">Cliquer sur une pièce · glisser = tourner · molette = zoom · ← → = précédente · suivante · <span class="app-version"></span></div>
+</div>
+
+<div id="narr-ctl" class="hidden" role="group" aria-label="Narration en cours">
+  <span class="nc-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="nc-label">Narration</span>
+  <button id="nc-toggle" type="button" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
+  <button id="nc-stop" type="button" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
+</div>
+
+<div id="loading">Chargement de la formation…</div>
+<!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
+<script src="assets/voix/index.js"></script>
+<script src="app/chargeur.js?v=0.1.0"></script>
+</body>
+</html>
