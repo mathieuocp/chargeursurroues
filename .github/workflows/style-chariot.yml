@@ -1,0 +1,85 @@
+# Vérifie chaque jour si le style du simulateur de chariot élévateur a changé.
+# Si oui : copie la nouvelle feuille de style (et les logos, les polices), compile, teste l'interface,
+# puis publie sur main. Si un test échoue : la mise à jour est poussée sur une branche à part et
+# un ticket (issue) explique ce qu'il faut adapter (rapport docs/synchro-style.md).
+name: Style (synchro avec le chariot)
+
+on:
+  schedule:
+    - cron: '17 10 * * *'   # tous les jours, 10 h 17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: style-chariot
+  cancel-in-progress: false
+
+jobs:
+  synchro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+
+      - name: Comparer avec le simulateur de chariot
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.CHARIOT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          if node tools/sync-style.mjs --check; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Copier le nouveau style
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.CHARIOT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node tools/sync-style.mjs
+
+      - name: Compiler et tester l'interface
+        id: tests
+        if: steps.check.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          npm test
+
+      - name: Publier sur main
+        if: steps.check.outputs.changed == 'true' && steps.tests.outcome == 'success'
+        run: |
+          node tools/version.js patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Style : synchronisé avec le simulateur de chariot ($(node -p "require('./style-source.json').commit.slice(0,7)"))"
+          git push
+
+      - name: Tests en échec — branche à part et ticket
+        if: steps.check.outputs.changed == 'true' && steps.tests.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          B="style-chariot/$(date +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$B"
+          git add -A
+          git commit -m "Style : synchronisation avec le chariot (tests à corriger)"
+          git push -f origin "$B"
+          {
+            echo "Le style du simulateur de chariot élévateur a changé, mais les tests de l'interface échouent avec la nouvelle feuille de style."
+            echo
+            echo "La mise à jour est sur la branche \`$B\`. Adaptez \`app/style.css\` (ou la structure de \`index.html\`), puis fusionnez."
+            echo
+            cat docs/synchro-style.md
+          } > /tmp/corps.md
+          gh api repos/${{ github.repository }}/issues -f title="Style du chariot modifié : adaptation requise" -F body=@/tmp/corps.md
