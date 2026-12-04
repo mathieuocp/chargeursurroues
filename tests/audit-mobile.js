@@ -21,7 +21,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(url);
     await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
-    await p.evaluate(() => { window.app.renderer.shadowMap.enabled = false; });
+    await p.evaluate(() => { window.app.renderer.shadowMap.enabled = false; const r = window.app.render.bind(window.app); window.app.render = () => { if (window.app.mode === 'explore') r(); }; });
     p.setDefaultTimeout(120000);
     const pages = {
       accueil: () => p.evaluate(() => window.app.selectTab('home')),

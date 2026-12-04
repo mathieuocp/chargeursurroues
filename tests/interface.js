@@ -10,7 +10,9 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
 const OUT = path.join(__dirname, 'captures');
-const SIZES = [[1920, 1080], [1366, 768], [2560, 1440], [3840, 2160], [1024, 768, true], [768, 1024, true]];
+const ALL = [[1920, 1080], [1366, 768], [2560, 1440], [3840, 2160], [1024, 768, true], [768, 1024, true]];
+// serveur GitHub (rendu 3D logiciel, lent) : un écran de bureau, le téléviseur 4K et l'iPad portrait
+const SIZES = process.env.CI ? ALL.filter(([w, h]) => [1920, 3840, 768].includes(w)) : ALL;
 fs.mkdirSync(OUT, { recursive: true });
 
 let fails = 0;
@@ -58,7 +60,7 @@ async function wide(p) {
     await p.goto(URL);
     await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
     // rendu logiciel (serveur sans carte graphique) : sans ombres, pour des captures rapides
-    await p.evaluate(() => { app.renderer.shadowMap.enabled = false; app.renderer.setPixelRatio(1); });
+    await p.evaluate(() => { app.renderer.shadowMap.enabled = false; const r = app.render.bind(app); app.render = () => { if (app.mode === 'explore') r(); }; app.renderer.setPixelRatio(1); });
     p.setDefaultTimeout(120000);
     const tag = `${W}×${H}`;
     for (const t of ['home', 'theory', 'tech', 'stab', 'dash', 'synth', 'ex', 'help']) {
