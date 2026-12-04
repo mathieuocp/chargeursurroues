@@ -57,6 +57,9 @@ async function wide(p) {
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|fonts\.g|ERR_FILE_NOT_FOUND|ERR_NAME|ERR_INTERNET|net::/.test(m.text())) errs.push(m.text()); });
     await p.goto(URL);
     await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+    // rendu logiciel (serveur sans carte graphique) : sans ombres, pour des captures rapides
+    await p.evaluate(() => { app.renderer.shadowMap.enabled = false; app.renderer.setPixelRatio(1); });
+    p.setDefaultTimeout(120000);
     const tag = `${W}×${H}`;
     for (const t of ['home', 'theory', 'tech', 'stab', 'dash', 'synth', 'ex', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
