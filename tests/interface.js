@@ -91,9 +91,9 @@ async function wide(p) {
     }
     await p.screenshot({ path: path.join(OUT, `${tag}-chargeur.png`) });
     // mouvements : maintenir « Lever » fait monter le bras
-    const lift = await p.evaluate(async () => {
-      const b0 = app.explorer.pose.lift; app.explorer.anim = null; app.explorer.hold = 'up';
-      await new Promise((r) => setTimeout(r, 600)); app.explorer.hold = null; return app.explorer.pose.lift - b0;
+    const lift = await p.evaluate(() => {
+      const E = app.explorer; E.anim = null; E.pose.lift = 0.1; E.hold = 'up';
+      E.animate(0.5); E.hold = null; return E.pose.lift - 0.1;
     });
     if (!(lift > 0.02)) fail(`${tag} : le bouton Lever ne fait pas monter le bras`);
     // quiz des pièces
