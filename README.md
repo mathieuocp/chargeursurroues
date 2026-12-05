@@ -60,10 +60,12 @@ les réglages. En mode individuel, chaque étape s'ouvre quand la précédente e
 
 ## Identité visuelle
 
-Couleurs du Service aux entreprises dans `app/style.css` (variables `--sae-marine` #1E516D, `--sae-bleu`
+Couleurs du Service aux entreprises, reprises du chariot (`app/style-chariot.css`, variables `--sae-marine` #1E516D, `--sae-bleu`
 #2B7399, `--sae-bleu-moyen` #4590B7, `--sae-bleu-clair` #78B9D9, `--sae-rouge` #DA3A42, `--sae-gris` #BABBBD,
 `--pavillon-rouge` #D61822). Le bleu clair remplace le jaune du chariot. Logos du Pavillon de l'Avenir, du SAE
 et du Centre de services scolaire dans la barre latérale ; mention du SAE à l'accueil.
+Thème clair du chariot : menu sur papier, boutons blancs à contour bleu, filets bleus SAE aux points
+d'accent. `app/style.css` n'ajoute que les numéros d'étape en bleu SAE et les encadrés de danger en rouge.
 
 ## Le style vient du simulateur de chariot
 
@@ -78,7 +80,8 @@ chariot a changé (`npm run style:check`, `npm run style:sync`, rapport `docs/sy
 npm install
 npm run build                # src/*.js → app/chargeur.js (esbuild)
 npm run watch                # reconstruit à chaque modification
-npm i --no-save playwright@1.63.0 && npm test   # compilation + interface + audit mobile (captures dans tests/captures/)
+npm i --no-save playwright@1.63.0 && npm test   # compilation + interface + orientation + audit mobile (captures dans tests/captures/)
+npm run test:orientation     # vues, caméras et commandes : gauche = gauche de l'opérateur, rien en miroir
 npm run capture              # image d'accueil assets/chargeur.png (site servi sur le port 8765)
 npm run version:bump         # numéro de version (?v= dans index.html et src/version.js)
 ```
@@ -120,6 +123,18 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.2.1
+
+- Style repris du chariot (version 1.85) : **thème clair**. Menu sur papier, section active sur fond blanc avec
+  un filet bleu, boutons blancs à contour bleu, filets bleus SAE sous les titres et sur les cartes. Le menu
+  garde ses neuf entrées et le logo à l'écran d'un portable (1366 × 768).
+- Les copies provisoires du style du chariot (niveaux d'expérience, barre du haut, texte de la narration)
+  sont retirées : la synchronisation les apporte.
+- Nouveau test **Orientation** (`npm run test:orientation`) : chaque vue des pièces (côté gauche : godet à
+  gauche de l'écran ; côté droit : godet à droite ; avant, arrière, dessus, isométrique, gros plan), l'accueil
+  3D, les caméras de conduite (arrière, cabine, dessus) et le sens de chaque commande (clavier, manette,
+  boutons à l'écran, tableau de bord). Aucune inversion trouvée.
 
 ### 0.2.0
 
