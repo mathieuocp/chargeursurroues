@@ -46,8 +46,8 @@ export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: "Je n'ai jamais conduit de chargeur sur roues.", student: true,
     path: "Faites les étapes dans l'ordre. Chaque étape s'ouvre quand la précédente est terminée.",
     start: "Commencer l'étape 1" },
-  { id: 'connais', t: 'Je connais déjà', d: "J'ai déjà conduit un chargeur ou une autre machine lourde.", student: true,
-    path: "Chaque étape commence par son quiz. Si vous manquez des questions, consultez les vignettes de l'étape, puis refaites le quiz.",
+  { id: 'connais', t: 'Je connais déjà', d: "J'ai déjà conduit un chargeur ou une autre machine lourde.", student: false,
+    path: "Toutes les étapes sont ouvertes. Commencez par le quiz de l'étape 1. Si vous manquez des questions, consultez les vignettes de l'étape, puis refaites le quiz. Faites ensuite le quiz des étapes suivantes.",
     start: "Faire le quiz de l'étape 1" },
   { id: 'experimente', t: 'Je suis expérimenté', d: 'Je conduis un chargeur depuis plusieurs années.', student: false,
     path: "Faites d'abord le quiz de révision sur toute la matière. Ensuite, revoyez les étapes où vous avez fait des erreurs.",
@@ -567,16 +567,37 @@ export const DRIVE_RULES = [
 // commandes : [clavier, manette (disposition Xbox standard), action]
 export const DRIVE_KEYS = [
   ['W ou ↑', 'Gâchette droite (RT)', 'Accélérateur'],
-  ['S, ↓ ou Espace', 'Gâchette gauche (LT)', 'Frein de service'],
+  ['S, ↓ ou Espace', 'Gâchette gauche (LT)', 'Frein de service (progressif)'],
   ['A, D ou ←, →', 'Manche gauche', 'Direction : articulation vers la gauche ou vers la droite'],
   ['E · X · Q', "Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière", 'Sélecteur de marche : marche avant · point mort · marche arrière'],
-  ['1 · 2', 'Pavé directionnel ↓ · ↑', 'Rapport 1 (7 km/h au plus) · rapport 2 (13 km/h au plus)'],
+  ['1 · 2', 'Pavé directionnel ↓ · ↑', 'Rapport 1 (7 km/h au plus) · rapport 2 (13 km/h au plus, niveau Normal)'],
   ['R · F', 'Manche droit : tirer · pousser', 'Lever · abaisser le bras'],
   ['T · G', 'Manche droit : à gauche · à droite', 'Caver · déverser le godet'],
-  ['P', 'Bouton X', 'Frein de stationnement'],
-  ['B', 'Bouton B', 'Ceinture'],
-  ['H', 'Bouton A', 'Klaxon'],
-  ['C', 'Bouton Y', 'Vue : arrière, cabine, dessus'],
-  ['Tab', 'Bouton Menu ☰', 'Aide-mémoire des commandes'],
-  ['Échap', 'Bouton Affichage ⧉', 'Quitter la conduite'],
+  ['P', 'Bouton gauche (X)', 'Frein de stationnement'],
+  ['B', 'Bouton droit (B)', 'Ceinture'],
+  ['H', 'Bouton du bas (A)', 'Klaxon'],
+  ['C', 'Bouton du haut (Y)', 'Vue : arrière, cabine, dessus'],
+  ['Tabulation', 'Bouton Affichage ⧉', 'Aide-mémoire des commandes'],
+  ['Échap', 'Bouton Menu ☰', 'Pause : reprendre, recommencer, changer de niveau, quitter'],
+  ['M', '—', 'Couper ou remettre le son (klaxon, alarme de recul)'],
 ];
+// commandes à l'écran (tactile) : [commande, action]
+export const DRIVE_TOUCH = [
+  ['◀ ▶ (pouce gauche)', "Direction : articulation vers la gauche ou vers la droite. Maintenez le bouton."],
+  ['AR · N · AV', 'Sélecteur de marche : marche arrière, point mort, marche avant'],
+  ['P', 'Frein de stationnement'],
+  ['Prêt à rouler', 'Ceinture bouclée, frein de stationnement desserré, marche avant (niveau Initiation)'],
+  ['Frein · Accél. (pouce droit)', "Frein de service et accélérateur. En marche avant ou arrière, le chargeur avance lentement sans accélérateur."],
+  ['Manche du godet (pouce droit)', 'Tirez vers vous : lever. Poussez : abaisser. À gauche : caver. À droite : déverser.'],
+  ['Caméra', 'Vue : arrière, cabine, dessus'],
+  ['Pause', 'Reprendre, aide-mémoire, recommencer, changer de niveau, quitter'],
+];
+// missions courtes de la conduite libre (dans l'ordre)
+export const DRIVE_MISSIONS = [
+  { id: 'ready', t: 'Prêt à rouler', d: 'Bouclez la ceinture, desserrez le frein de stationnement et choisissez la marche avant.', ok: 'Prêt à rouler.' },
+  { id: 'fill', t: 'Remplir le godet', d: 'Entrez dans le tas, godet à plat, puis cavez le godet en poussant.', ok: 'Godet rempli.' },
+  { id: 'truck', t: 'Charger le camion', d: 'Levez le godet près du camion, avancez jusqu\'à la ligne jaune, puis déversez dans la benne.', ok: 'Premier godet dans la benne.' },
+  { id: 'five', t: 'Charger 5 t', d: 'Continuez les cycles : tas, camion, tas. Godet bas pendant le transport.', ok: 'Objectif atteint : 5 t dans le camion.' },
+  { id: 'full', t: 'Remplir la benne', d: 'Remplissez la benne (environ 15 t). Le camion part, puis un camion vide le remplace.', ok: 'Benne pleine. Bon travail.' },
+];
+

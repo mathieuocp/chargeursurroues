@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { VERSION } from './version.js';
 import { Loader } from './loader.js';
 import { Explorer } from './explore.js';
-import { Drive } from './sim.js';
+import { Drive, driveKeysHTML, driveTouchHTML } from './sim.js';
 import { HomeTurntable } from './home3d.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
@@ -53,14 +53,8 @@ class App {
     this.read = { theory: store.get('theoryRead', {}) || {}, tech: store.get('techRead', {}) || {} };
     this.deckIdx = { theory: 0, tech: 0 };
     this.clock = new THREE.Clock();
-    this.initRenderer();
-    this.buildSite();
-    this.machine = new Loader(this.scene);
     this.narrator = new Narrator();
     this.narrator.setEnabled(true);
-    this.explorer = new Explorer(this);
-    this.home3d = new HomeTurntable(this);
-    this.drive = new Drive(this);
     this.bindUI();
     this.applyLook();
     this.applyTouch();
@@ -71,6 +65,32 @@ class App {
     this.applyLook();
     $('#loading').classList.add('hidden');
     this.syncNav();
+    // la 3D se prépare après le premier affichage de l'accueil (page visible plus tôt) ; une action de
+    // l'utilisateur (toucher, clic, touche) termine la préparation d'un coup avant d'être traitée
+    const early = () => this.ensure3D();
+    for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel']) addEventListener(ev, early, { capture: true, passive: true });
+    this.dropEarly = () => { for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel']) removeEventListener(ev, early, { capture: true }); };
+    requestAnimationFrame(() => setTimeout(() => this.ensure3D(), 0));
+    setTimeout(() => this.ensure3D(), 250);   // filet : onglet en arrière-plan (pas d'image affichée)
+  }
+
+  // moteur 3D, cour, chargeur, catalogue des pièces, accueil 3D et simulateur : une seule fois
+  ensure3D() {
+    if (this.ready3D) return;
+    this.ready3D = true;
+    if (this.dropEarly) this.dropEarly();
+    try {
+      this.initRenderer();
+    } catch (e) {
+      const l = $('#loading'); l.textContent = "La 3D n'est pas disponible dans ce navigateur (WebGL). Mettez le navigateur à jour ou essayez un autre navigateur."; l.classList.remove('hidden');
+      throw e;
+    }
+    this.buildSite();
+    this.machine = new Loader(this.scene);
+    this.explorer = new Explorer(this);
+    this.home3d = new HomeTurntable(this);
+    this.drive = new Drive(this);
+    this.syncSteps();
     this.loop();
   }
 
@@ -179,6 +199,7 @@ class App {
   }
 
   selectTab(t) {
+    if (t === 'discover') this.ensure3D();
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(1, i).find((s) => !this.stepReq(s.tab).done);
@@ -280,7 +301,7 @@ class App {
     $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     document.querySelectorAll('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
-    $('#home-fig').innerHTML = `<div class="home-stage"><img src="assets/chargeur.png?v=${VERSION}" alt="Le chargeur sur roues articulé de la formation, godet au sol"><canvas id="home-3d" aria-hidden="true"></canvas></div><figcaption>Le chargeur de la formation : châssis avant et arrière reliés par l'articulation centrale.</figcaption>`;
+    $('#home-fig').innerHTML = `<div class="home-stage"><img src="assets/chargeur.webp?v=${VERSION}" width="1200" height="750" decoding="async" alt="Le chargeur sur roues articulé de la formation, godet au sol"><canvas id="home-3d" aria-hidden="true"></canvas></div><figcaption>Le chargeur de la formation : châssis avant et arrière reliés par l'articulation centrale.</figcaption>`;
     const total = STEPS.reduce((a, s) => a + (s.min || 0), 0);
     $('#home-dur').textContent = `Durée : environ ${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')} en classe`;
     $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal} · ${st.min} min</span></button></li>`).join('');
@@ -529,6 +550,7 @@ class App {
 
   // ------------------------------------------------------------- pratique : conduite libre (simulateur)
   buildDrive() {
+    const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
     $('#drive-body').innerHTML = `<div class="ex-top">
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
         <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur dans la cour : le tas de gravier devant, le camion à droite, l'aire de dépôt à gauche" loading="lazy"></span>
@@ -540,8 +562,10 @@ class App {
         <p class="note">Le simulateur montre les principes. Il ne remplace pas la pratique sur un vrai chargeur, avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
     </div>
     <h3 class="synth-h">Commandes</h3>
-    <div class="drive-keys-wrap"><table class="keys drive-keys">${$('#drive-keys').innerHTML}</table>
-    <p class="note">À l'écran : les boutons du bas fonctionnent à la souris et au toucher (maintenez le bouton). Manette : disposition Xbox standard. Sur téléphone, tournez l'appareil à l'horizontale.</p></div>`;
+    <div class="drive-keys-wrap"><table class="keys drive-keys">${driveKeysHTML()}</table>
+    <p class="note">Manette : disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
+    <table class="keys drive-keys">${driveTouchHTML()}</table>
+    <p class="note">Téléphone et tablette : pouce gauche pour la direction, pouce droit pour les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div>`;
   }
 
   buildSynth() {
@@ -723,7 +747,7 @@ class App {
       case 'quiz-theory': case 'quiz-tech': case 'quiz-stab': case 'quiz-dash': case 'quiz-review': case 'quiz-signals':
         this.startQuiz(act.slice(5), from); break;
       case 'inspection': this.startInspection(); break;
-      case 'drive-start': this.drive.start(); break;
+      case 'drive-start': this.ensure3D(); this.drive.start(); break;
       case 'level-go': this.levelGo(); break;
       case 'font-up': this.stepScale(1); break;
       case 'font-down': this.stepScale(-1); break;
@@ -733,7 +757,7 @@ class App {
       case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else this.speakPage(pageVoice(this.currentTab || 'home')); break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'mode-toggle': this.settings.student = !this.settings.student; store.set('settings', this.settings); $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; }); this.syncMode(); break;
-      case 'reset-progress': this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); this.syncSteps(); this.flash('Progression effacée.'); break;
+      case 'reset-progress': this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); for (const k of Object.keys(DECKS)) this.resetDeck(k); store.set('partsSeen', []); if (this.explorer) this.explorer.seen = new Set(); this.syncSteps(); this.flash('Progression effacée.'); break;
       default: break;
     }
   }

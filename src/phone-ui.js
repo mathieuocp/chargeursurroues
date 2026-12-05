@@ -113,7 +113,7 @@ export function installPhoneUI(app, o) {
   // feuille « Parcours de formation »
   tabs.setAttribute('aria-label', 'Sections de la formation');
   tabs.insertAdjacentHTML('afterbegin', `<div class="nd-grip" aria-hidden="true"></div><div class="nd-head"><h2 class="nd-h">Parcours de formation</h2><button type="button" class="nd-close" data-nav-close aria-label="Fermer le parcours">${icon('close')}</button></div><p class="nd-title">${o.title || ''}</p>`);
-  tabs.insertAdjacentHTML('beforeend', '<div class="nd-foot"><small>Formation offerte par</small><img src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></div>');
+  tabs.insertAdjacentHTML('beforeend', '<div class="nd-foot"><small>Formation offerte par</small><img src="assets/logo-sae.webp" width="540" height="106" decoding="async" loading="lazy" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></div>');
   // feuille d'options, fond, barre d'onglets, coin de la narration
   const machineIco = (() => { const b = $(`.tabs button[data-tab="${o.machine}"] .ico`); return b ? b.innerHTML : icon('gear'); })();
   const practiceIco = (() => { const b = $(`.tabs button[data-tab="${o.practice}"] .ico`); return b ? b.innerHTML : icon('gamepad'); })();

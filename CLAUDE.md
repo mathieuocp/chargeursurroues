@@ -24,7 +24,9 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Conduite libre (simulateur) : `src/sim.js` (boucle à pas fixe 1/120 s, caméras, tableau de bord, Équilibre,
   messages), `src/sim-physics.js` (direction articulée, traction, hydraulique, remplissage, stabilité),
   `src/sim-yard.js` (cour, tas et aire de dépôt en grilles de hauteurs, camion), `src/sim-input.js` (clavier,
-  manette, commandes à l'écran), `src/gamepad.js` (repris du chariot). Monde : même repère que le modèle ; cap
+  manette, commandes à l'écran, manche tactile du godet), `src/gamepad.js` (repris du chariot). Messages : un seul
+  emplacement (`Drive.say`) ; textes avec jetons `{B}`, `{P}`, `{E}`, `{R}`… remplacés selon l'appareil (aucun nom de
+  touche sur écran tactile). Niveaux Initiation / Normal, missions (`DRIVE_MISSIONS`), pause et bilan dans `src/sim.js`. Monde : même repère que le modèle ; cap
   ψ + = virage à gauche. Toute nouvelle commande : clavier, manette, boutons à l'écran, `DRIVE_KEYS`
   (`src/data.js`, aide-mémoire et Outils) et README. Vérifier le sens (gauche = gauche de l'opérateur) par
   captures : `tests/interface.js` conduit le chargeur et vérifie le virage à gauche, le remplissage et le
@@ -34,7 +36,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   et le sens de chaque commande (clavier, manette, boutons). Toute nouvelle vue ou commande : l'y ajouter.
 - Axes du modèle 3D : x vers l'avant (origine à l'articulation centrale), y vers le haut, z vers la droite de
   l'opérateur (porte et marches à gauche, -z). Pose : `lift` 0 à 1, `curl` en radians (+ = cavé), `steer` en radians.
-- Image d'accueil `assets/chargeur.png` : `npm run capture` (site servi sur le port 8765).
+- Image d'accueil `assets/chargeur.png` : `npm run capture` (site servi sur le port 8765), puis la convertir en
+  `assets/chargeur.webp` (c'est le WebP qui est affiché ; logos aussi en WebP). Polices Barlow dans `assets/polices/`.
+- Démarrage : `App` construit d'abord l'interface, puis la 3D (`ensure3D()`) après la première image ou à la
+  première action. Toute fonction qui touche `app.machine`, `app.drive`, `app.explorer` hors d'un clic : appeler
+  `ensure3D()` d'abord. Les tests attendent `app.ready3D`.
 - Thème : classes `theme-cahier theme-sae` sur `body`. Classes d'état : `mobile`, `touch`, `with-nav`,
   `nav-open`, `compact`, `xp-catalog`, `xp-quiz`, `student`.
 

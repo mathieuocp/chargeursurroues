@@ -27,7 +27,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | Pratique | **Conduite libre** | Simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (avant et côté), conseils de sécurité, renversement. |
 
 À l'accueil, **Votre expérience** adapte le parcours : *Je découvre* (étapes dans l'ordre), *Je connais déjà*
-(chaque étape commence par son quiz), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
+(tout est ouvert ; commencer par le quiz de chaque étape), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
 (tout est ouvert). La barre du haut règle la **taille du texte** (A− / A+) et affiche le **texte de la
 narration** de la page.
 
@@ -36,17 +36,26 @@ narration** de la page.
 | Clavier | Manette (disposition Xbox standard) | Action |
 |---|---|---|
 | W ou ↑ | Gâchette droite (RT) | Accélérateur |
-| S, ↓ ou Espace | Gâchette gauche (LT) | Frein de service |
+| S, ↓ ou Espace | Gâchette gauche (LT) | Frein de service (progressif au clavier) |
 | A, D ou ←, → | Manche gauche | Direction (articulation) |
 | E · X · Q | Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière | Sélecteur de marche : marche avant · point mort · marche arrière |
-| 1 · 2 | Pavé directionnel ↓ · ↑ | Rapport 1 (7 km/h) · rapport 2 (13 km/h) |
+| 1 · 2 | Pavé directionnel ↓ · ↑ | Rapport 1 (7 km/h) · rapport 2 (13 km/h, niveau Normal) |
 | R · F | Manche droit : tirer · pousser | Lever · abaisser le bras |
 | T · G | Manche droit : à gauche · à droite | Caver · déverser le godet |
-| P · B · H · C | Bouton X · bouton B · bouton A · bouton Y | Frein de stationnement · ceinture · klaxon · vue (arrière, cabine, dessus) |
-| Tab · Échap | Bouton Menu ☰ · bouton Affichage ⧉ | Aide-mémoire · quitter |
+| P · B · H · C | Bouton gauche (X) · bouton droit (B) · bouton du bas (A) · bouton du haut (Y) | Frein de stationnement · ceinture · klaxon · vue (arrière, cabine, dessus) |
+| Tabulation | Bouton Affichage ⧉ | Aide-mémoire (la conduite attend) |
+| Échap | Bouton Menu ☰ | Pause : bilan, niveau, reprendre, recommencer, quitter (pavé ↑ ↓ et bouton du bas (A) dans le menu) |
+| M | — | Couper ou remettre le son |
 
-Les mêmes commandes sont à l'écran (souris et tactile : maintenir le bouton). Sur téléphone, la conduite se
-fait à l'horizontale.
+À l'écran (souris) : mêmes commandes en boutons. Écran tactile : pouce gauche = direction (◀ ▶), sélecteur
+AR · N · AV et P ; pouce droit = Frein, Accélérateur et **manche du godet** (tirer = lever, pousser = abaisser,
+gauche = caver, droite = déverser). Cibles d'au moins 48 px. Sur téléphone, la conduite se fait à l'horizontale
+(en portrait : pause et bouton Retour au menu). Manette connectée ou débranchée : message ; au débranchement, pause.
+
+Niveaux : **Initiation** (par défaut : 6 km/h au plus, rapport 1, bouton « Prêt à rouler », indicateur « Au-dessus de
+la benne », fenêtre de la benne plus large, alertes plus tôt) et **Normal**. Missions courtes : prêt à rouler,
+remplir le godet, charger le camion, 5 t, benne pleine (meilleur temps gardé). Un seul emplacement de message ;
+chaque conseil s'affiche une fois, puis il est compté (« ×n » dans le bilan de la pause).
 
 Physique (simplifiée, lisible) : direction articulée (modèle cinématique : les deux châssis tournent autour de
 l'articulation, l'arrière balaie vers l'extérieur du virage) ; convertisseur de couple (le chargeur avance
@@ -129,6 +138,27 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ### 0.4.0
 
+- **Conduite libre** : le godet ne traverse plus la benne ni les blocs (bras et godet arrêtés au contact, message
+  « Levez le bras, puis reculez » ; marche arrière possible pour se dégager). Pneus : contact au bord de la bande de
+  roulement. Après un renversement, plus de matériau qui coule. Benne : fenêtre de déversement réaliste (le matériau
+  tombe sous la lame), ligne jaune au sol, repère du rebord (2,45 m) sur la barre de hauteur, message selon l'erreur
+  (godet trop bas, matériau qui passe par-dessus, qui tombe avant ou au bout). Le camion plein part vraiment, puis un
+  camion vide recule à sa place ; pas de déversement pendant ce temps. Remplissage selon la technique (poussée,
+  cavage, levage) et non selon la vitesse ; conseil si l'entrée dans le tas est trop rapide ou si le godet n'est
+  pas cavé. Godet comble : 5,8 t, sous la charge nominale. Cônes hors du trajet tas – camion.
+- **Pause** (Échap, bouton Menu ☰, bouton à l'écran) avec bilan, choix du niveau, Commandes, Recommencer et Quitter.
+  Le bouton Affichage ⧉ ouvre l'aide-mémoire (il ne quitte plus). Aide-mémoire lisible (fond sombre) ; sur écran
+  tactile, il décrit les commandes à l'écran.
+- **Niveaux Initiation et Normal**, **missions courtes** avec message de réussite, **un seul emplacement de message**
+  (conseils une fois par parcours, comptés « ×n » dans le bilan), noms de commandes selon l'appareil (aucun nom de
+  touche sur écran tactile ; noms français de la manette), « Manette connectée / débranchée ».
+- **Tactile** : pouce gauche pour la direction, pouce droit pour les pédales et le manche du godet ; cibles d'au moins
+  48 px (plus grandes sur iPad) ; barre du haut en icônes de 44 px ; compteurs Godet et Camion visibles sur téléphone ;
+  en portrait, la conduite est en pause et un bouton ramène au menu.
+- **Chargement plus rapide** : polices Barlow servies par le site (plus de Google Fonts), logos et image d'accueil en
+  WebP, 3D préparée après le premier affichage de l'accueil.
+- Niveau « Je connais déjà » : toutes les étapes ouvertes (le texte promettait un parcours qui n'existait pas).
+  « Effacer la progression » remet aussi les vignettes lues et les pièces vues à zéro.
 - **Sécurité** : pentes, le côté lourd reste du côté du haut (godet chargé : godet en haut ; godet vide : arrière
   en haut, montée en marche arrière). Lignes électriques : 3 m seulement sous 125 000 V, mêmes distances hors
   chantier, conduite complète après un contact (911 et Hydro-Québec, saut pieds joints, petits sauts sur 10 m).
