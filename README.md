@@ -20,7 +20,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | 1 | **Sécurité** | 13 vignettes illustrées : formation et manuel, messages de sécurité, ÉPI, 3 points d'appui, ceinture, renversement (ROPS et FOPS), piétons et angles morts, articulation centrale, lignes électriques, pentes, circuit hydraulique, stationnement, entretien et cadenassage. Quiz de l'étape. |
 | 2 | **Le chargeur** | Modèle 3D d'un chargeur articulé d'environ 18 t : 25 pièces (17 essentielles) avec leur rôle et leur règle de sécurité. Boutons pour lever et abaisser le bras, caver et déverser le godet, tourner l'articulation. Quiz « nommer la pièce ». |
 | 3 | **Techniques de travail** | 9 vignettes : transport, travail au tas, nivellement, chargement d'un camion, surplomb, fourches, bras de manutention, signaux du signaleur (8 signaux), plein de carburant. Quiz de l'étape et quiz des signaux. |
-| 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet, 80 % ou 60 % fourches). Schéma de côté interactif (outil, articulation, charge) et schéma arrière (hauteur du godet, pente). Quiz. |
+| 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet ; fourches 80 % ou 60 %, ISO 14397-1 et EN 474-3 selon la fiche technique). Schéma de côté interactif (outil, articulation, charge), schéma arrière (hauteur du godet, pente, ligne de basculement de l'essieu oscillant) et poids du godet plein (volume × densité, godet de 3,1 m³). Quiz. |
 | 5 | **Poste de conduite** | 28 symboles : voyants d'alerte, témoins et interrupteurs, commandes. Couleur, fonction et quoi faire. Quiz (symbole → fonction). |
 | 6 | **Révision** | Quiz de révision (12 questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
 | Pratique | **Vérification journalière** | 16 points à vérifier ; une défectuosité est parfois cachée. |
@@ -38,7 +38,7 @@ narration** de la page.
 | W ou ↑ | Gâchette droite (RT) | Accélérateur |
 | S, ↓ ou Espace | Gâchette gauche (LT) | Frein de service |
 | A, D ou ←, → | Manche gauche | Direction (articulation) |
-| E · X · Q | Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière | Inverseur : marche avant · point mort · marche arrière |
+| E · X · Q | Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière | Sélecteur de marche : marche avant · point mort · marche arrière |
 | 1 · 2 | Pavé directionnel ↓ · ↑ | Rapport 1 (7 km/h) · rapport 2 (13 km/h) |
 | R · F | Manche droit : tirer · pousser | Lever · abaisser le bras |
 | T · G | Manche droit : à gauche · à droite | Caver · déverser le godet |
@@ -118,11 +118,30 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Code de sécurité pour les travaux de construction, art. 5.2.1 (distances des lignes électriques).
 - ISO 3471 (structures de protection au retournement, ROPS) et ISO 3449 (protection contre les chutes
   d'objets, FOPS).
-- ISO 14397-1 (chargeuses : charge nominale) ; ISO 6405 (symboles des commandes et des voyants).
+- ISO 14397-1 (chargeuses : charge nominale) ; EN 474-3 (fourches, selon la fiche technique) ; ISO 6405 (symboles
+  des commandes et des voyants).
+- ISO 3864-2 et ANSI Z535.4 (mots-indicateurs DANGER, AVERTISSEMENT, ATTENTION, AVIS).
+- Hydro-Québec, sécurité près du réseau (conduite à tenir après un contact avec une ligne).
 - Manuels d'opérateur et fiches techniques types de chargeurs sur roues de 15 à 20 t.
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.4.0
+
+- **Sécurité** : pentes, le côté lourd reste du côté du haut (godet chargé : godet en haut ; godet vide : arrière
+  en haut, montée en marche arrière). Lignes électriques : 3 m seulement sous 125 000 V, mêmes distances hors
+  chantier, conduite complète après un contact (911 et Hydro-Québec, saut pieds joints, petits sauts sur 10 m).
+  Stationnement : commandes hydrauliques verrouillées, cales en pente. Mots-indicateurs : ATTENTION corrigé,
+  AVIS ajouté.
+- **Le chargeur** : pneus (pas de soudage ni de chauffage d'une jante avec le pneu monté, position pendant le
+  gonflage). Godet de 3,1 m³ partout. Termes uniformes : sélecteur de marche, point mort, alarme de recul.
+- **Stabilité** : poids du godet plein (volume × densité) avec un tableau de densités ; ligne de basculement
+  de l'essieu oscillant dans le schéma arrière ; mention EN 474-3 pour les fourches.
+- **Révision** : règles d'or 7, 9 et 10 corrigées. **Vérification** : jantes, alarme de recul.
+- **Quiz** réécrits (48 questions) : choix de réponse plausibles et de longueur semblable, 7 nouvelles mises en
+  situation (contact électrique, stationnement en pente, jante, vue cachée, matériau plus dense, direction de
+  secours), explications qui donnent la raison.
 
 ### 0.3.0
 
@@ -158,7 +177,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 ### 0.2.0
 
 - **Pratique · Conduite libre** : simulateur du chargeur sur roues dans une cour de gravier (tas, camion à
-  benne, aire de dépôt, cônes). Direction articulée, inverseur, rapports, frein de service et de
+  benne, aire de dépôt, cônes). Direction articulée, sélecteur de marche, rapports, frein de service et de
   stationnement, ceinture, bras et godet. Le godet se remplit au tas et se vide dans la benne ou l'aire de
   dépôt (tonnes livrées). Tableau Équilibre (avant et côté), conseils de sécurité, renversement en virage
   rapide avec le godet levé. Clavier, manette Xbox, souris et tactile. Vues arrière, cabine et dessus.

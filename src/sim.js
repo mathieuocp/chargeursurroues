@@ -106,7 +106,7 @@ export class Drive {
     const S = this.sim;
     if (g !== S.gear && g !== 'N' && S.gear !== 'N' && Math.abs(S.v) > 0.3) this.say('reverse-moving', 'Arrêtez le chargeur avant de changer de sens de marche.', 'bad');
     S.gear = g;
-    if (g === 'AR') this.say('reverse', 'Marche arrière : regardez derrière vous et dans les rétroviseurs. L\'avertisseur de recul sonne.', 'info', 30);
+    if (g === 'AR') this.say('reverse', 'Marche arrière : regardez derrière vous et dans les rétroviseurs. L\'alarme de recul sonne.', 'info', 30);
   }
 
   // ------------------------------------------------------------- messages de sécurité
@@ -143,7 +143,7 @@ export class Drive {
     if (!this.doneSaid && S.delivered.truck >= 5) {
       this.doneSaid = true;
       this.app.progressSet('drive');
-      this.say('done', 'Bon travail : plus de 5 t dans le camion. Continuez, ou quittez la conduite (Échap).', 'good', 0);
+      this.say('done', 'Objectif atteint : plus de 5 t dans le camion. Continuez, ou quittez la conduite (Échap).', 'good', 0);
     }
     this.rules(inp, dt);
     this.sync(dt);
@@ -158,7 +158,7 @@ export class Drive {
     if (S.tip) return;
     if (inp.throttle > 0.2) {
       if (S.park) this.say('park', 'Le frein de stationnement est serré. Desserrez-le (P).', 'warn');
-      else if (S.gear === 'N') this.say('neutral', "L'inverseur est au point mort. Choisissez la marche avant (E) ou la marche arrière (Q).", 'warn');
+      else if (S.gear === 'N') this.say('neutral', "Le sélecteur de marche est au point mort. Choisissez la marche avant (E) ou la marche arrière (Q).", 'warn');
     }
     if (kmh > 1 && !S.belt) this.say('belt', 'Bouclez la ceinture (B). En cas de renversement, elle vous garde dans la cabine.', 'bad', 12);
     // godet levé pendant le déplacement
@@ -267,7 +267,7 @@ export class Drive {
   }
   clearGrains() { for (const g of this.grains) this.app.scene.remove(g); this.grains = []; }
 
-  // ------------------------------------------------------------- sons : klaxon et avertisseur de recul
+  // ------------------------------------------------------------- sons : klaxon et alarme de recul
   beep(f, d, vol = 0.12) {
     if (this.muted) return;
     try {

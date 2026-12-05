@@ -12,7 +12,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const INTRO = [
   "Le chargeur sur roues creuse, ramasse, transporte et charge des matériaux : gravier, sable, terre, neige, pierre concassée.",
-  "Le modèle présenté est un **chargeur articulé d'environ 18 t**, avec un godet de **3 m³**. Le **châssis avant** porte le bras et le godet. Le **châssis arrière** porte la cabine, le moteur et le contrepoids.",
+  "Le modèle présenté est un **chargeur articulé d'environ 18 t**, avec un godet de **3,1 m³**. Le **châssis avant** porte le bras et le godet. Le **châssis arrière** porte la cabine, le moteur et le contrepoids.",
   "Le chargeur fait **3 mouvements de travail** : le **levage** du bras, le **cavage** du godet (vers l'arrière ou vers l'avant) et l'**articulation** pour tourner.",
   "Les boutons sous la vue font bouger le bras, le godet et l'articulation. Observez les vérins pendant le mouvement.",
 ];

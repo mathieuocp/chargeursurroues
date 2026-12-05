@@ -49,7 +49,7 @@ export class LoaderSim {
     this.psi = 0;                       // cap du châssis arrière
     this.gamma = 0;                     // articulation
     this.v = 0;                         // vitesse (m/s), + = marche avant
-    this.gear = 'N'; this.range = 1;    // inverseur (AV, N, AR), rapport 1 ou 2
+    this.gear = 'N'; this.range = 1;    // sélecteur de marche (AV, N, AR), rapport 1 ou 2
     this.park = true; this.belt = false;
     this.lift = 0.06; this.curl = 0.2;  // bras et godet (pose de transport)
     this.load = 0;                      // matériau dans le godet (m³)

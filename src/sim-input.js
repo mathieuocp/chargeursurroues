@@ -1,7 +1,7 @@
 // Simulateur de conduite : entrées. Clavier, manette (Gamepad API, disposition standard Xbox, voir
 // gamepad.js) et commandes à l'écran (souris et tactile : boutons maintenus).
 // Sortie de get() : { throttle 0..1, brake 0..1, steer −1..1 (+ = vers la gauche), lift −1..1
-// (+ = lever), curl −1..1 (+ = caver) }. Les actions ponctuelles (inverseur, frein de stationnement,
+// (+ = lever), curl −1..1 (+ = caver) }. Les actions ponctuelles (sélecteur de marche, frein de stationnement,
 // caméra…) passent par onAction(nom).
 import { findGamePad } from './gamepad.js';
 
