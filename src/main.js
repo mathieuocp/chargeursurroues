@@ -13,7 +13,7 @@ import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION,
-  WELCOME_VOICE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE,
+  WELCOME_VOICE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -387,7 +387,7 @@ class App {
         </div>
         <div class="stab-panel">
           <h3>2. Stabilité sur le côté : vue arrière</h3>
-          <p class="note">Schéma de principe. Levez le godet et augmentez la pente transversale. Observez le centre de gravité.</p>
+          <p class="note">Schéma de principe. L'essieu arrière oscille : la machine bascule sur une ligne entre la roue avant du côté bas et l'axe de l'essieu arrière. Levez le godet et augmentez la pente transversale.</p>
           <div class="stab-ctl">
             <label class="st-range">Hauteur du godet <span><input type="range" id="st-h" min="0" max="1" step="0.05" value="0.1"><b id="st-h-t"></b></span></label>
             <label class="st-range">Pente transversale <span><input type="range" id="st-sl" min="0" max="35" step="1" value="5"><b id="st-sl-t"></b></span></label>
@@ -396,6 +396,7 @@ class App {
           <div class="stab-out" id="st-rear-out"></div>
         </div>
       </div>
+      ${this.weightHTML()}
       <div class="stab-foot"><button class="primary" data-act="quiz-stab" data-from="stab">Quiz de stabilité ▶</button><p class="note">Les valeurs réelles de charge de basculement et de charge nominale sont sur la fiche technique et dans le manuel de votre machine. Elles changent avec l'outil, les pneus, le lest et les options.</p></div>`;
     const side = () => {
       const tool = TOOL_RATIO.find((t) => t.id === $('#st-tool').value), art = $('#st-art').value;
@@ -406,7 +407,7 @@ class App {
       const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ Charge trop lourde : elle dépasse la charge nominale. La marge de sécurité est perdue.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
       $('#st-side-out').innerHTML = `<div class="calc-key"><span>Charge de basculement (${art === 'ligne' ? 'machine droite' : 'articulation complète'})</span><b>${kg(tip)}</b></div>
         <div class="calc-key"><span>Charge nominale : ${tool.pct} % (${esc(tool.n.toLowerCase())})</span><b>${kg(rated)}</b></div>
-        <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p>`;
+        <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p><p class="note">${esc(tool.d)}</p>`;
     };
     const rear = () => {
       const h = +$('#st-h').value, sl = +$('#st-sl').value;
@@ -414,13 +415,25 @@ class App {
       $('#st-sl-t').textContent = `${sl}°`;
       const r = stabRear({ height: h, slope: sl });
       $('#st-rear').innerHTML = r.svg;
-      $('#st-rear-out').innerHTML = r.tips ? '<p class="bad"><b>✖ Le centre de gravité passe à l\'extérieur de la roue du côté bas : la machine se renverse.</b></p>'
+      $('#st-rear-out').innerHTML = r.tips ? '<p class="bad"><b>✖ Le centre de gravité passe au-delà de la ligne de basculement : la machine se renverse.</b></p>'
         : r.margin < 0.35 ? '<p class="warn-t"><b>⚠ Marge très faible : abaissez le godet et sortez de la pente.</b></p>'
-          : `<p class="good"><b>✔ Le centre de gravité reste entre les roues.</b> ${h >= 0.6 ? 'Le godet haut monte le centre de gravité : la marge diminue vite dans une pente.' : ''}</p>`;
+          : `<p class="good"><b>✔ Le centre de gravité reste en deçà de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet haut monte le centre de gravité : la marge diminue vite dans une pente.' : ''}</p>`;
     };
     $('#stab').addEventListener('input', (e) => { if (e.target.closest('.stab-panel')) { side(); rear(); } });
     $('#stab').addEventListener('change', () => { side(); rear(); });
     side(); rear();
+  }
+
+  // Poids du godet plein : volume × densité, comparé à la charge nominale (godet, articulation complète)
+  weightHTML() {
+    const E = STAB_EXAMPLE, rated = E.baseBraq * TOOL_RATIO[0].pct / 100, vol = String(E.godet).replace('.', ',');
+    const rows = DENSITY.map((m) => {
+      const w = Math.round(E.godet * m.v * 10) * 100, okW = w <= rated;
+      return `<div class="calc-key"><span>${esc(m.n)} : ${vol} m³ × ${String(m.v).replace('.', ',')} t/m³</span><b class="${okW ? 'good' : 'bad'}">${kg(w)} ${okW ? '✔ permis' : '✖ trop lourd'}</b></div>`;
+    }).join('');
+    return `<div class="stab-panel stab-weight" style="margin-top:14px"><h3>3. Poids du godet plein</h3>${WEIGHT_TEXT.map((t) => `<p>${strong(t)}</p>`).join('')}
+      <p class="note">Exemple : godet de ${vol} m³. Charge nominale du godet, articulation complète : ${kg(rated)}. Densités moyennes : la densité réelle change avec l'humidité.</p>
+      <div class="stab-out">${rows}</div></div>`;
   }
 
   // ------------------------------------------------------------- étape 5 : poste de conduite

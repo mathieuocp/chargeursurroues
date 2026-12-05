@@ -168,9 +168,9 @@ export const ILLUS = {
     ${arrow(158, 70, 112, 92, { c: BLU, w: 1.2, dash: '3 2' })}${caption(160, 118, 'Toujours dans')}${caption(160, 126, 'la cabine')}`),
 
   symboles: () => {
-    const tag = (x, y, word, bg, fg) => `<g transform="translate(${x} ${y})"><rect width="200" height="38" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/><rect width="200" height="15" fill="${bg}" stroke="${INK}" stroke-width="1.2"/>${warnTri(14, 8, 0.62)}${txt(100, 11.2, word, { size: 9, fill: fg, anchor: 'middle', weight: 800 })}<path d="M12 24 H120 M12 31 H96" stroke="${GRY}" stroke-width="1.6"/>${loaderMini(168, 34)}</g>`;
-    const loaderMini = (x, y) => `<g transform="translate(${x - 120} ${y - 140})">${loaderSide({ x: 120, y: 140, s: 3.4, lift: 0.1 })}</g>`;
-    return svg(`${tag(20, 8, 'DANGER', RED, '#fff')}${tag(20, 58, 'AVERTISSEMENT', '#f08a1a', INK)}${tag(20, 108, 'ATTENTION', YEL, INK)}`);
+    const tag = (x, y, word, bg, fg, tri = true) => `<g transform="translate(${x} ${y})"><rect width="200" height="32" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/><rect width="200" height="14" fill="${bg}" stroke="${INK}" stroke-width="1.2"/>${tri ? warnTri(14, 7.5, 0.58) : ''}${txt(100, 10.6, word, { size: 8.6, fill: fg, anchor: 'middle', weight: 800 })}<path d="M12 21 H120 M12 27 H96" stroke="${GRY}" stroke-width="1.5"/>${loaderMini(168, 29)}</g>`;
+    const loaderMini = (x, y) => `<g transform="translate(${x - 120} ${y - 140})">${loaderSide({ x: 120, y: 140, s: 2.9, lift: 0.1 })}</g>`;
+    return svg(`${tag(20, 4, 'DANGER', RED, '#fff')}${tag(20, 43, 'AVERTISSEMENT', '#f08a1a', INK)}${tag(20, 82, 'ATTENTION', YEL, INK)}${tag(20, 121, 'AVIS', BLU, '#fff', false)}`);
   },
 
   epi: () => {
@@ -199,7 +199,7 @@ export const ILLUS = {
     <path d="M94 40 Q90 22 120 22 Q150 22 146 40 L150 98 L90 98 Z" fill="#3c4148" stroke="${INK}" stroke-width="1.2"/><path d="M84 98 H156 L152 126 H88 Z" fill="#3c4148" stroke="${INK}" stroke-width="1.2"/>
     <path d="M90 104 Q120 116 150 104" stroke="${RED}" stroke-width="6"/><rect x="113" y="104" width="14" height="9" fill="${STEEL}" stroke="${INK}"/>
     ${ok(206, 34)}${txt(206, 52, 'Ceinture', { size: 6, anchor: 'middle' })}
-    <g transform="translate(26 70)"><rect x="-14" y="-24" width="28" height="48" fill="${WHT}" stroke="${INK}"/>${txt(0, -12, 'F', { size: 8, anchor: 'middle', weight: 800 })}${txt(0, 3, 'N', { size: 9, anchor: 'middle', weight: 800, fill: BLU })}${txt(0, 18, 'R', { size: 8, anchor: 'middle', weight: 800 })}<rect x="-9" y="-6" width="18" height="12" fill="none" stroke="${BLU}" stroke-width="1.6"/></g>${txt(26, 104, 'Neutre', { size: 6, anchor: 'middle' })}
+    <g transform="translate(26 70)"><rect x="-14" y="-24" width="28" height="48" fill="${WHT}" stroke="${INK}"/>${txt(0, -12, 'F', { size: 8, anchor: 'middle', weight: 800 })}${txt(0, 3, 'N', { size: 9, anchor: 'middle', weight: 800, fill: BLU })}${txt(0, 18, 'R', { size: 8, anchor: 'middle', weight: 800 })}<rect x="-9" y="-6" width="18" height="12" fill="none" stroke="${BLU}" stroke-width="1.6"/></g>${txt(26, 104, 'Point mort', { size: 6, anchor: 'middle' })}
     <g transform="translate(210 100)"><circle r="12" fill="${WHT}" stroke="${RED}" stroke-width="2"/>${txt(0, 4, 'P', { size: 11, anchor: 'middle', weight: 800, fill: RED })}</g>${txt(210, 124, 'Frein serré', { size: 6, anchor: 'middle' })}`),
 
   rops: () => {
@@ -246,14 +246,19 @@ export const ILLUS = {
   },
 
   pente: () => {
-    const t = 14;
-    const y0 = 150, x0 = 10, ang = -t * D, len = 230;
-    const gx = (d) => x0 + d * Math.cos(ang), gy = (d) => y0 + d * Math.sin(ang);
-    const up = { x: gx(80), y: gy(80), s: 11, tilt: t, lift: 0.08, curl: 14, load: true };
-    return svg(`<path d="M${x0} ${y0} L${r2(gx(len))} ${r2(gy(len))} L${r2(gx(len))} ${y0} Z" fill="${CONC}" stroke="${INK}" stroke-width="1.2"/>
-      ${loaderSide(up)}${arrow(gx(118), gy(118) - 54, gx(158), gy(158) - 54, { c: GRN, w: 1.6 })}${txt(gx(160) + 4, gy(160) - 52, 'Montée : marche avant', { size: 6.2, fill: GRN, anchor: 'end' })}
-      ${arrow(gx(60), gy(60) - 54, gx(20), gy(20) - 54, { c: GRN, w: 1.6 })}${txt(gx(4), gy(4) - 64, 'Descente : marche arrière', { size: 6.2, fill: GRN })}
-      ${txt(230, 14, 'Godet du côté du haut', { size: 6.5, fill: INK, anchor: 'end' })}`);
+    // deux cas : godet chargé (godet du côté du haut), godet vide (arrière du côté du haut)
+    const t = 12, ang = -t * D, len = 112;
+    const panel = (x0, y0, loaded) => {
+      const gx = (d) => x0 + d * Math.cos(ang), gy = (d) => y0 + d * Math.sin(ang);
+      const m = loaded ? { x: gx(56), y: gy(56), s: 7.2, tilt: t, lift: 0.08, curl: 14, load: true }
+        : { x: gx(56), y: gy(56), s: 7.2, tilt: -t, dir: -1, lift: 0.08, curl: 14 };
+      return `<path d="M${x0} ${y0} L${r2(gx(len))} ${r2(gy(len))} L${r2(gx(len))} ${y0} Z" fill="${CONC}" stroke="${INK}" stroke-width="1.1"/>${loaderSide(m)}
+        ${txt(x0 + 2, y0 - 96, loaded ? 'Godet chargé' : 'Godet vide', { size: 6.6, weight: 800 })}
+        ${txt(x0 + 2, y0 - 87, loaded ? 'Godet du côté du haut' : 'Arrière du côté du haut', { size: 5.4, fill: GRN })}
+        ${txt(x0 + 2, y0 - 79, loaded ? 'Montée : marche avant' : 'Montée : marche arrière', { size: 5.4, fill: GRN })}
+        ${txt(x0 + 2, y0 - 71, loaded ? 'Descente : marche arrière' : 'Descente : marche avant', { size: 5.4, fill: GRN })}`;
+    };
+    return svg(`${panel(4, 150, true)}${panel(124, 150, false)}<path d="M120 46 V150" stroke="${GRY}" stroke-width=".6" stroke-dasharray="2 2"/>`, '0 40 240 116');
   },
 
   hydraulique: () => svg(`<rect x="10" y="60" width="120" height="16" fill="${GRY}" stroke="${INK}" stroke-width="1.2"/><rect x="130" y="64" width="70" height="8" fill="${STEEL}" stroke="${INK}"/>
@@ -264,7 +269,7 @@ export const ILLUS = {
     ${warnTri(206, 126, 1.1)}${txt(160, 154, 'Pièces chaudes', { size: 6, fill: INK })}`),
 
   stationnement: () => svg(`${ground(8, 232, 140)}${loaderSide({ x: 110, y: 140, s: 15, lift: 0.0, curl: 0 })}
-    ${ok(30, 24)}${txt(42, 22, 'Godet à plat au sol', { size: 6.2, upper: true })}${txt(42, 30, 'Frein serré · neutre', { size: 6.2 })}${txt(42, 38, 'Moteur arrêté · clé retirée', { size: 6.2 })}
+    ${ok(30, 24)}${txt(42, 22, 'Godet à plat au sol', { size: 6.2, upper: true })}${txt(42, 30, 'Frein serré · point mort', { size: 6.2 })}${txt(42, 38, 'Commandes verrouillées', { size: 6.2 })}${txt(42, 46, 'Moteur arrêté · clé retirée', { size: 6.2 })}
     <g transform="translate(206 40)"><circle r="12" fill="${WHT}" stroke="${RED}" stroke-width="2"/>${txt(0, 4, 'P', { size: 11, anchor: 'middle', weight: 800, fill: RED })}</g>`),
 
   entretien: () => svg(`${ground(8, 232, 140)}${loaderSide({ x: 104, y: 140, s: 14, lift: 0.0, curl: 0 })}
@@ -387,13 +392,17 @@ export function stabSide({ load, tip, rated }) {
     ${tilting ? `${txt(130, 20, 'Les roues arrière quittent le sol', { size: 7, fill: RED, anchor: 'middle', weight: 800 })}` : ''}</svg>`;
 }
 // Vue arrière : centre de gravité, pente transversale, hauteur du godet (schéma de principe).
-// Retourne aussi la marge : distance horizontale du centre de gravité à la roue du côté bas (m).
+// L'essieu arrière oscille : la machine bascule sur une ligne entre la roue avant du côté bas et l'axe
+// d'oscillation de l'essieu arrière. À la position du centre de gravité (environ 45 % de l'empattement
+// en arrière de l'essieu avant), cette ligne est plus proche du centre que la roue.
+// Retourne aussi la marge : distance horizontale du centre de gravité à la ligne de basculement (m).
 export function stabRear({ height, slope }) {
   const s = 26, cx = 120, gy = 140, half = 1.12;      // voie : 2,25 m
   const cgH = 1.25 + height * 1.15;                    // hauteur du centre de gravité (schéma de principe)
   const a = slope * D;
   const T = (px, py) => { const x = px * Math.cos(a) + py * Math.sin(a), y = -px * Math.sin(a) + py * Math.cos(a); return [cx + x * s, gy - y * s]; };
-  const cg = T(0, cgH), low = T(half + 0.3, 0);
+  const f = 0.45, pivH = 0.95, edge = half + 0.3;      // f : position du centre de gravité ; pivH : hauteur de l'axe d'oscillation
+  const cg = T(0, cgH), low = T(edge * (1 - f), pivH * f), pivot = T(0, pivH), wheel = T(edge, 0);
   const margin = (low[0] - cg[0]) / s;
   const tips = cg[0] >= low[0];
   let g = poly([T(-5, 0), T(5, 0), T(5, -0.5), T(-5, -0.5)], CONC, 1);
@@ -402,7 +411,9 @@ export function stabRear({ height, slope }) {
   g += poly([T(-0.8, 0.9), T(0.8, 0.9), T(0.8, 2.3), T(-0.8, 2.3)], YEL, 1) + poly([T(-0.75, 2.3), T(0.75, 2.3), T(0.7, 3.4), T(-0.7, 3.4)], GLASS, 1);
   g += `<circle cx="${r2(cg[0])}" cy="${r2(cg[1])}" r="5" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/><path d="M${r2(cg[0] - 5)} ${r2(cg[1])} H${r2(cg[0] + 5)} M${r2(cg[0])} ${r2(cg[1] - 5)} V${r2(cg[1] + 5)}" stroke="${INK}"/>`;
   g += `<path d="M${r2(cg[0])} ${r2(cg[1] + 6)} V${gy + 8}" stroke="${tips ? RED : BLU}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+  g += `<path d="M${r2(pivot[0])} ${r2(pivot[1])} L${r2(wheel[0])} ${r2(wheel[1])}" stroke="${RED}" stroke-width="1.3" stroke-dasharray="4 2"/>`;
+  g += `<circle cx="${r2(pivot[0])}" cy="${r2(pivot[1])}" r="2.2" fill="${RED}" stroke="none"/><circle cx="${r2(low[0])}" cy="${r2(low[1])}" r="2.6" fill="${WHT}" stroke="${RED}" stroke-width="1.2"/>`;
   g += `<path d="M${r2(low[0])} ${r2(low[1])} V${gy + 10}" stroke="${RED}" stroke-width="1"/>`;
   return { margin, tips, svg: `<svg class="th-svg stab-svg" viewBox="0 0 240 178" fill="none" stroke-linejoin="round" stroke-linecap="round">${g}
-    ${txt(8, 14, 'Vue arrière · schéma de principe', { size: 6, fill: GRY })}${tips ? txt(120, 30, 'La machine bascule sur le côté', { size: 7, fill: RED, anchor: 'middle', weight: 800 }) : ''}</svg>` };
+    ${txt(8, 14, 'Vue arrière · schéma de principe', { size: 6, fill: GRY })}${txt(8, 22, 'Tirets rouges : ligne de basculement (roue avant à axe de l\'essieu arrière)', { size: 5, fill: RED, upper: false })}${tips ? txt(120, 30, 'La machine bascule sur le côté', { size: 7, fill: RED, anchor: 'middle', weight: 800 }) : ''}</svg>` };
 }

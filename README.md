@@ -20,7 +20,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | 1 | **Sécurité** | 13 vignettes illustrées : formation et manuel, messages de sécurité, ÉPI, 3 points d'appui, ceinture, renversement (ROPS et FOPS), piétons et angles morts, articulation centrale, lignes électriques, pentes, circuit hydraulique, stationnement, entretien et cadenassage. Quiz de l'étape. |
 | 2 | **Le chargeur** | Modèle 3D d'un chargeur articulé d'environ 18 t : 25 pièces (17 essentielles) avec leur rôle et leur règle de sécurité. Boutons pour lever et abaisser le bras, caver et déverser le godet, tourner l'articulation. Quiz « nommer la pièce ». |
 | 3 | **Techniques de travail** | 9 vignettes : transport, travail au tas, nivellement, chargement d'un camion, surplomb, fourches, bras de manutention, signaux du signaleur (8 signaux), plein de carburant. Quiz de l'étape et quiz des signaux. |
-| 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet, 80 % ou 60 % fourches). Schéma de côté interactif (outil, articulation, charge) et schéma arrière (hauteur du godet, pente). Quiz. |
+| 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet ; fourches 80 % ou 60 %, ISO 14397-1 et EN 474-3 selon la fiche technique). Schéma de côté interactif (outil, articulation, charge), schéma arrière (hauteur du godet, pente, ligne de basculement de l'essieu oscillant) et poids du godet plein (volume × densité, godet de 3,1 m³). Quiz. |
 | 5 | **Poste de conduite** | 28 symboles : voyants d'alerte, témoins et interrupteurs, commandes. Couleur, fonction et quoi faire. Quiz (symbole → fonction). |
 | 6 | **Révision** | Quiz de révision (12 questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
 | Pratique | **Vérification journalière** | 16 points à vérifier ; une défectuosité est parfois cachée. |
@@ -73,6 +73,21 @@ Les phrases dites par la voix sont listées par `tools/narration-texts.mjs`. À 
 Les textes suivent le français du Québec et les règles de rédaction simplifiée de la compétence
 `.claude/skills/ste100-writer` : phrases courtes, impératif, une idée par phrase, la raison avant l'action.
 
+## Historique des versions
+
+### Non publié
+
+- **Sécurité** : pentes, le côté lourd reste du côté du haut (godet chargé : godet en haut ; godet vide : arrière
+  en haut, montée en marche arrière). Lignes électriques : 3 m seulement sous 125 000 V, mêmes distances hors
+  chantier, conduite complète après un contact (911 et Hydro-Québec, saut pieds joints, petits sauts sur 10 m).
+  Stationnement : commandes hydrauliques verrouillées, cales en pente. Mots-indicateurs : ATTENTION corrigé,
+  AVIS ajouté.
+- **Le chargeur** : pneus (pas de soudage ni de chauffage d'une jante avec le pneu monté, position pendant le
+  gonflage). Godet de 3,1 m³ partout. Termes uniformes : sélecteur de marche, point mort, alarme de recul.
+- **Stabilité** : poids du godet plein (volume × densité) avec un tableau de densités ; ligne de basculement
+  de l'essieu oscillant dans le schéma arrière ; mention EN 474-3 pour les fourches.
+- **Révision** : règles d'or 7, 9 et 10 corrigées. **Vérification** : jantes, alarme de recul.
+
 ## Sources
 
 - Loi sur la santé et la sécurité du travail (LSST), art. 49 et 51.
@@ -80,6 +95,9 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Code de sécurité pour les travaux de construction, art. 5.2.1 (distances des lignes électriques).
 - ISO 3471 (structures de protection au retournement, ROPS) et ISO 3449 (protection contre les chutes
   d'objets, FOPS).
-- ISO 14397-1 (chargeuses : charge nominale) ; ISO 6405 (symboles des commandes et des voyants).
+- ISO 14397-1 (chargeuses : charge nominale) ; EN 474-3 (fourches, selon la fiche technique) ; ISO 6405 (symboles
+  des commandes et des voyants).
+- ISO 3864-2 et ANSI Z535.4 (mots-indicateurs DANGER, AVERTISSEMENT, ATTENTION, AVIS).
+- Hydro-Québec, sécurité près du réseau (conduite à tenir après un contact avec une ligne).
 - Manuels d'opérateur et fiches techniques types de chargeurs sur roues de 15 à 20 t.
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).

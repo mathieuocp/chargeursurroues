@@ -1,4 +1,4 @@
-// Modèle 3D du chargeur sur roues articulé (environ 18 t, godet de 3 m³), par pièces nommées.
+// Modèle 3D du chargeur sur roues articulé (environ 18 t, godet de 3,1 m³), par pièces nommées.
 // Axes : x vers l'avant (depuis l'axe de l'articulation centrale), y vers le haut, z vers la droite
 // de l'opérateur (le côté gauche, -z, porte la porte de la cabine et les marches).
 // Dimensions : empattement 3,30 m, voie 2,25 m, pneus de 1,60 m, longueur hors tout environ 8,4 m
@@ -124,7 +124,7 @@ export class Loader {
     this.plate([[-3.42, 0.42], [-3.05, 0.42], [-3.05, 1.35], [-3.25, 1.4], [-3.42, 1.25]], 2.1, C.dark, 'contrepoids', R, 0, { roughness: 0.75 });
     this.box(0.05, 0.12, 0.3, C.red, 'contrepoids', R, -3.44, 1.05, -0.85);
     this.box(0.05, 0.12, 0.3, C.red, 'contrepoids', R, -3.44, 1.05, 0.85);
-    // avertisseur de recul
+    // alarme de recul
     this.box(0.1, 0.14, 0.2, C.black, 'alarmeRecul', R, -3.47, 0.62, 0.45);
     this.cyl(0.05, 0.02, C.grey, 'alarmeRecul', R, -3.53, 0.62, 0.45, 'x');
     // échappement et préfiltre

@@ -58,14 +58,15 @@ export const THEORY = [
   },
   {
     t: 'Messages de sécurité', w: 'Symboles', ill: 'symboles',
-    d: "Les autocollants de la machine montrent les **dangers** à des endroits précis : articulation, ventilateur, pièces chaudes, système sous pression.",
+    d: "Les autocollants de la machine montrent les **dangers** à des endroits précis : articulation, ventilateur, pièces chaudes, système sous pression. Le **mot-indicateur** donne le niveau du danger (ISO 3864-2 ; ANSI Z535.4).",
     p: [
       "**DANGER** (rouge) : danger qui cause la mort ou une blessure grave si vous ne l'évitez pas.",
       "**AVERTISSEMENT** (orange) : danger qui **peut** causer la mort ou une blessure grave.",
-      "**ATTENTION** (jaune) : danger qui peut causer une blessure mineure, ou un dommage à la machine.",
+      "**ATTENTION** (jaune) : danger qui peut causer une blessure mineure ou modérée.",
+      "**AVIS** (bleu) : risque de dommage à la machine. Ce message ne signale pas de danger pour une personne.",
       "Gardez les autocollants **propres et lisibles**. Remplacez un autocollant abîmé ou manquant.",
     ],
-    img: "Les trois mots-indicateurs, du plus grave au moins grave : DANGER, AVERTISSEMENT, ATTENTION.",
+    img: "Les mots-indicateurs, du plus grave au moins grave : DANGER, AVERTISSEMENT, ATTENTION. AVIS signale seulement un risque de dommage à la machine.",
   },
   {
     t: 'Équipements de protection', w: 'ÉPI', ill: 'epi',
@@ -96,10 +97,10 @@ export const THEORY = [
       "Démarrez le moteur **seulement assis** dans le siège de l'opérateur.",
       "Bouclez la **ceinture de sécurité** avant de démarrer. Gardez-la bouclée pendant tout le travail.",
       "Avant de démarrer, vérifiez que **personne** n'est près de la machine. **Klaxonnez.**",
-      "Vérifiez que le **frein de stationnement** est serré et que le sélecteur de marche est au **neutre**.",
+      "Vérifiez que le **frein de stationnement** est serré et que le **sélecteur de marche** est au **point mort**.",
       "Par temps froid, laissez le moteur et l'huile hydraulique **se réchauffer** avant un travail lourd.",
     ],
-    img: "Ceinture bouclée, sélecteur de marche au neutre, frein de stationnement serré : la machine est prête à démarrer.",
+    img: "Ceinture bouclée, sélecteur de marche au point mort, frein de stationnement serré : la machine est prête à démarrer.",
   },
   {
     t: 'Cabine ROPS et FOPS', w: 'Renversement', ill: 'rops',
@@ -118,7 +119,7 @@ export const THEORY = [
     d: "Le godet, la cabine et le capot cachent de **grandes zones** autour du chargeur. En marche arrière, l'opérateur voit mal un piéton.",
     p: [
       "Gardez les **piétons** hors du rayon d'action. Si une personne entre dans la zone, **arrêtez**.",
-      "Avant de reculer, regardez **derrière vous** et dans les **rétroviseurs**. Vérifiez l'**avertisseur de recul**.",
+      "Avant de reculer, regardez **derrière vous** et dans les **rétroviseurs**. Vérifiez l'**alarme de recul**.",
       "Si vous ne voyez pas bien, utilisez un **signaleur**. Gardez le contact visuel avec lui.",
       "Gardez les vitres, les rétroviseurs et la caméra **propres**.",
       "Ne transportez **jamais de passager**. Ne levez jamais une personne dans le godet.",
@@ -139,25 +140,27 @@ export const THEORY = [
     t: 'Lignes électriques et terrain', w: 'Électricité', ill: 'ligne',
     d: "Un godet levé près d'une **ligne électrique** peut créer un arc. Le courant passe dans la machine et dans le sol autour.",
     p: [
-      "Respectez la **distance d'approche minimale** : **3 m** pour une tension de moins de 125 000 V (Code de sécurité pour les travaux de construction, art. 5.2.1).",
-      "Cette distance est de **5 m** jusqu'à 250 000 V, de **8 m** jusqu'à 550 000 V et de **12 m** au-dessus de 550 000 V.",
-      "Avant de creuser, faites localiser les **conduites souterraines** (Info-Excavation).",
-      "Restez loin du **bord d'une excavation** et des sols mous : le sol peut s'affaisser sous le poids du chargeur.",
-      "Si la machine touche une ligne : **restez dans la cabine** et éloignez les personnes. Sortez seulement en cas de feu, en sautant pieds joints, sans toucher la machine et le sol en même temps.",
+      "Respectez la **distance d'approche minimale** : **3 m** sous 125 000 V, **5 m** jusqu'à 250 000 V, **8 m** jusqu'à 550 000 V, **12 m** au-dessus (Code de sécurité pour les travaux de construction, art. 5.2.1).",
+      "Ces distances s'appliquent aux chantiers de construction. Ailleurs (carrière, déneigement, ferme), respectez les **mêmes distances**.",
+      "Avant de creuser, faites localiser les **conduites souterraines** (Info-Excavation). Restez loin du **bord d'une excavation** : le sol peut s'affaisser.",
+      "Si la machine touche une ligne : **restez dans la cabine**. Éloignez les personnes. Appelez ou faites appeler le **911** et **Hydro-Québec**.",
+      "S'il y a un feu, **sautez** loin de la machine, **pieds joints**. Ne touchez jamais la machine et le sol en même temps.",
+      "Ensuite, éloignez-vous à **petits sauts**, pieds joints, sur au moins **10 m**. Ne revenez pas avant l'accord d'Hydro-Québec.",
     ],
-    img: "Le godet levé reste à plus de 3 m d'une ligne de moins de 125 000 V. Le bord de l'excavation est à éviter.",
+    img: "Le godet levé reste à 3 m ou plus d'une ligne de moins de 125 000 V. Plus la tension est haute, plus la distance est grande.",
   },
   {
     t: 'Pentes et renversement', w: 'Pentes', ill: 'pente',
-    d: "En **travers d'une pente** ou avec le godet levé, le chargeur peut **se renverser** sur le côté.",
+    d: "En **travers d'une pente** ou avec le godet levé, le chargeur peut **se renverser** sur le côté. Si le **côté lourd** est en bas, la machine peut aussi basculer vers le bas.",
     p: [
       "Montez et descendez les pentes **en ligne droite**. Ne roulez pas en travers d'une pente.",
-      "Avec un godet chargé, gardez le **godet du côté du haut** de la pente : montez en **marche avant**, descendez en **marche arrière**.",
-      "Gardez le godet **bas** pendant les déplacements. Ne tournez pas dans une pente.",
-      "En descente, ne mettez **jamais** le sélecteur au **neutre** : vous perdez le frein moteur.",
-      "Adaptez la **vitesse** au terrain. Ralentissez avant de tourner.",
+      "Gardez toujours le **côté lourd** de la machine du côté du haut de la pente.",
+      "**Godet chargé** : le godet est le côté lourd. Montez en **marche avant**. Descendez en **marche arrière**.",
+      "**Godet vide** : l'arrière est le côté lourd. Montez en **marche arrière**. Descendez en **marche avant**.",
+      "Gardez le godet **bas**. Ne tournez pas dans une pente. Adaptez la **vitesse** au terrain.",
+      "En descente, ne mettez **jamais** le sélecteur de marche au **point mort** : vous perdez le frein moteur.",
     ],
-    img: "Chargé, le godet reste du côté du haut de la pente : montée en marche avant, descente en marche arrière.",
+    img: "Le côté lourd reste du côté du haut. Godet chargé : le godet est en haut. Godet vide : l'arrière est en haut.",
   },
   {
     t: 'Hydraulique, chaleur et incendie', w: 'Hydraulique', ill: 'hydraulique',
@@ -175,13 +178,14 @@ export const THEORY = [
     t: 'Stationnement et arrêt', w: 'Stationnement', ill: 'stationnement',
     d: "Un chargeur laissé en marche ou le godet levé peut **bouger** ou **descendre** quand une personne est proche.",
     p: [
-      "Stationnez sur un sol **plat et ferme**, loin de la circulation.",
-      "**Déposez le godet à plat au sol.** Mettez le sélecteur au **neutre**.",
-      "Serrez le **frein de stationnement**. Laissez tourner le moteur au ralenti quelques minutes, puis arrêtez-le.",
-      "Retirez la **clé**. Descendez avec 3 points d'appui.",
-      "Ne quittez **jamais** la cabine si le moteur tourne et si le sélecteur est en **marche avant** ou en **marche arrière**.",
+      "Stationnez sur un sol **plat et ferme**, loin de la circulation. Si la machine est en pente, placez des **cales** sous les roues, du côté du bas.",
+      "**Déposez le godet à plat au sol.** Mettez le sélecteur de marche au **point mort**. Serrez le **frein de stationnement**.",
+      "Un geste involontaire sur un levier peut faire bouger le bras. **Verrouillez les commandes hydrauliques.**",
+      "Laissez tourner le moteur au ralenti quelques minutes, puis arrêtez-le. Retirez la **clé**.",
+      "Ne quittez pas la cabine moteur en marche, sauf si la procédure du site le permet.",
+      "Descendez avec 3 points d'appui.",
     ],
-    img: "Godet à plat au sol, frein serré, moteur arrêté, clé retirée : la machine ne peut pas bouger.",
+    img: "Godet à plat au sol, frein serré, commandes verrouillées, moteur arrêté, clé retirée : la machine ne peut pas bouger.",
   },
   {
     t: 'Entretien, graissage et cadenassage', w: 'Entretien', ill: 'entretien',
@@ -327,7 +331,7 @@ export const PARTS = [
   { id: 'verinsDir', g: 1, s: true, n: 'Vérins de direction', d: "Deux vérins hydrauliques, un de chaque côté de l'articulation, plient le chargeur quand l'opérateur tourne le volant.", r: "Les vérins bougent dès que quelqu'un tourne le volant, moteur en marche. Installez la barre de verrouillage pour l'entretien.", anim: 'steer' },
   { id: 'barreArt', g: 1, s: true, n: "Barre de verrouillage de l'articulation", d: "La barre rouge relie les deux châssis. Elle empêche l'articulation de bouger.", r: "Installez-la pour l'entretien, le remorquage et le transport. Retirez-la et rangez-la avant de conduire." },
   { id: 'essieuAr', g: 1, s: false, n: 'Essieu arrière oscillant', d: "L'essieu arrière pivote autour d'un axe central. Les 4 roues restent au sol sur un terrain inégal.", r: "L'essieu qui oscille ne protège pas contre le renversement. En travers d'une pente, la machine peut basculer." },
-  { id: 'roues', g: 1, s: true, n: 'Roues et pneus', d: 'Quatre grandes roues motrices avec des pneus à crampons. La pression des pneus change la stabilité.', r: "Vérifiez la pression et l'état des pneus chaque jour. Le gonflage se fait dans une cage, par une personne formée." },
+  { id: 'roues', g: 1, s: true, n: 'Roues et pneus', d: 'Quatre grandes roues motrices avec des pneus à crampons. La pression des pneus change la stabilité.', r: "Vérifiez la pression et l'état des pneus chaque jour. Ne soudez pas et ne chauffez pas une jante si le pneu est monté : le pneu peut exploser. Faites gonfler le pneu dans une cage, par une personne formée. Pendant le gonflage, tenez-vous à côté de la bande de roulement, jamais devant la jante." },
   { id: 'contrepoids', g: 1, s: true, n: 'Contrepoids', d: "Masse de fonte à l'arrière. Il équilibre le poids du godet chargé devant l'essieu avant.", r: "Ne retirez jamais le contrepoids. N'ajoutez pas de poids sans l'accord du fabricant." },
   { id: 'capot', g: 1, s: false, n: 'Capot du moteur', d: 'Le capot protège le moteur, le radiateur et le filtre à air. Des portes donnent accès aux points de vérification.', r: 'Arrêtez le moteur avant d\'ouvrir le capot. Le ventilateur peut tourner et les pièces sont chaudes.' },
   { id: 'bras', g: 2, s: true, n: 'Bras de levage', d: 'Le bras de levage relie le châssis avant au godet. Il monte et descend le godet.', r: "Ne passez jamais sous le bras levé. Pour l'entretien, déposez le godet au sol ou bloquez le bras avec le support du fabricant.", anim: 'lift' },
@@ -343,7 +347,7 @@ export const PARTS = [
   { id: 'retros', g: 3, s: true, n: 'Rétroviseurs', d: "Les rétroviseurs montrent les côtés et l'arrière de la machine.", r: 'Réglez et nettoyez les rétroviseurs avant le quart. Regardez aussi derrière vous avant de reculer.' },
   { id: 'phares', g: 3, s: false, n: 'Phares de travail', d: "Les phares éclairent la zone de travail à l'avant et à l'arrière.", r: 'Allumez les phares par faible lumière. Gardez les lentilles propres.' },
   { id: 'gyrophare', g: 3, s: true, n: 'Gyrophare', d: 'Le gyrophare signale la machine aux piétons et aux autres véhicules.', r: 'Allumez le gyrophare pendant le travail, selon les règles du site.' },
-  { id: 'alarmeRecul', g: 3, s: true, n: 'Avertisseur de recul', d: "L'avertisseur sonne quand le sélecteur est en marche arrière.", r: "Vérifiez qu'il sonne avant le quart. Il ne remplace pas votre regard vers l'arrière." },
+  { id: 'alarmeRecul', g: 3, s: true, n: 'Alarme de recul', d: "L'alarme sonne quand le sélecteur de marche est en marche arrière.", r: "Vérifiez qu'il sonne avant le quart. Il ne remplace pas votre regard vers l'arrière." },
   { id: 'echappement', g: 3, s: false, n: 'Échappement et préfiltre à air', d: "Le tuyau d'échappement sort les gaz du moteur. Le préfiltre retient les grosses poussières avant le filtre à air.", r: 'Le tuyau est très chaud. Videz le préfiltre selon le manuel.' },
 ];
 
@@ -377,7 +381,7 @@ export const SYMBOLS = [
   { id: 'levage', g: 2, c: 'cmd', n: 'Levier de levage', d: 'Quatre positions : lever, neutre, abaisser, flottement.', act: 'Le levier revient au neutre quand vous le relâchez, sauf en position de flottement.' },
   { id: 'cavage', g: 2, c: 'cmd', n: 'Levier de cavage', d: "Trois positions : caver (vers l'arrière), neutre, déverser (vers l'avant).", act: 'Déversez lentement. Un godet levé et trop cavé peut verser le matériau vers la cabine.' },
   { id: 'kickdown', g: 2, c: 'cmd', n: 'Bouton de rétrogradation', d: 'Un bouton sur le levier fait descendre la transmission au 1er rapport, pour plus de force dans le tas.', act: "Utilisez-le à l'entrée du tas, à basse vitesse." },
-  { id: 'avar', g: 2, c: 'cmd', n: 'Sélecteur de marche', d: 'Choisit le sens de marche : marche avant (F), neutre (N), marche arrière (R).', act: 'Ralentissez avant de changer de sens. Au neutre pour démarrer et pour stationner.' },
+  { id: 'avar', g: 2, c: 'cmd', n: 'Sélecteur de marche', d: 'Choisit le sens de marche : marche avant (F), point mort (N), marche arrière (R).', act: 'Ralentissez avant de changer de sens. Mettez le sélecteur au point mort pour démarrer et pour stationner.' },
   { id: 'klaxon', g: 2, c: 'cmd', n: 'Klaxon', d: 'Avertit les personnes autour de la machine.', act: 'Klaxonnez avant de démarrer et avant de bouger près des piétons.' },
   { id: 'cle', g: 2, c: 'cmd', n: 'Clé de contact', d: 'Positions : arrêt (0), contact (I), démarrage (II).', act: "Au contact, tous les voyants s'allument quelques secondes : c'est le test des voyants." },
 ];
@@ -389,15 +393,28 @@ export const symVoice = (s) => `${s.n}. ${s.d} ${s.act}`;
 export const STAB_EXAMPLE = { masse: 18724, baseLigne: 13586, baseBraq: 11682, godet: 3.1 };
 export const TOOL_RATIO = [
   { id: 'godet', n: 'Godet', pct: 50, d: "50 % de la charge de basculement, articulation complète (ISO 14397-1)." },
-  { id: 'fourche', n: 'Fourches, sol ferme et plat', pct: 80, d: '80 % de la charge de basculement, articulation complète (ISO 14397-1).' },
-  { id: 'fourche2', n: 'Fourches, terrain accidenté', pct: 60, d: '60 % de la charge de basculement, articulation complète (ISO 14397-1).' },
+  { id: 'fourche', n: 'Fourches, sol ferme et plat', pct: 80, d: "80 % de la charge de basculement, articulation complète (ISO 14397-1 et EN 474-3, selon la fiche technique)." },
+  { id: 'fourche2', n: 'Fourches, terrain accidenté', pct: 60, d: "60 % de la charge de basculement, articulation complète (ISO 14397-1 et EN 474-3, selon la fiche technique)." },
 ];
 export const STAB_TEXT = [
   { t: 'Charge de basculement', d: "La **charge de basculement** est la charge, au bout de l'outil, qui soulève les roues arrière du sol. La machine pivote alors sur l'**essieu avant**. Le fabricant la mesure avec la machine en ligne droite et avec l'**articulation complète**." },
   { t: 'Charge nominale', d: "La **charge nominale** est la charge permise au travail. Elle est une fraction de la charge de basculement : **50 %** pour un godet. Le reste est une **marge** pour les bosses, les freinages et les virages." },
   { t: 'Ce qui réduit la stabilité', d: "Un **virage** (le contrepoids se rapproche de la ligne de basculement), un **godet levé** (le centre de gravité monte), une **pente**, un **sol mou ou accidenté**, une **vitesse** trop grande et un outil plus lourd que prévu." },
 ];
-export const STAB_VOICE = "La charge de basculement est la charge qui soulève les roues arrière du sol. La charge nominale d'un godet est la moitié de la charge de basculement, avec l'articulation complète. Un virage, un godet levé, une pente ou un sol mou réduisent la stabilité.";
+// Poids d'un godet plein : volume du godet × densité du matériau, comparé à la charge nominale.
+// Densités moyennes de matériaux en vrac (t/m³) : la densité réelle change avec l'humidité et la granulométrie.
+export const DENSITY = [
+  { n: 'Neige mouillée', v: 0.6 },
+  { n: 'Terre', v: 1.6 },
+  { n: 'Pierre concassée', v: 1.7 },
+  { n: 'Gravier', v: 1.8 },
+  { n: 'Sable mouillé', v: 2.1 },
+];
+export const WEIGHT_TEXT = [
+  "Le godet plein pèse : **volume du godet × densité du matériau**. Comparez ce poids à la **charge nominale** du godet.",
+  "Le même godet peut être permis avec un matériau et trop lourd avec un autre. Si le matériau est lourd, remplissez moins le godet ou utilisez un godet plus petit.",
+];
+export const STAB_VOICE = "La charge de basculement est la charge qui soulève les roues arrière du sol. La charge nominale d'un godet est la moitié de la charge de basculement, avec l'articulation complète. Un virage, un godet levé, une pente ou un sol mou réduisent la stabilité. Pour connaître le poids du godet plein, multipliez le volume du godet par la densité du matériau. Comparez ce poids à la charge nominale.";
 
 // ------------------------------------------------------------------ Questionnaires
 // s : étape ; c : index de la bonne réponse (les choix sont mélangés à l'affichage).
@@ -408,18 +425,19 @@ export const QUIZ = [
   { s: 'theory', q: 'Le chargeur commence à se renverser. Que faites-vous ?', a: ['Je reste dans la cabine, ceinture bouclée, et je tiens le volant', 'Je saute du côté du haut', 'Je saute du côté du bas', "J'ouvre la porte pour sortir vite"], c: 0, e: "La cabine ROPS protège seulement l'opérateur qui reste attaché dans la cabine." },
   { s: 'theory', q: 'Que protège la cabine FOPS ?', a: ["La chute d'objets sur la cabine", 'Le renversement seulement', 'Le bruit du moteur', 'Les vibrations du siège'], c: 0, e: "FOPS : protection contre la chute d'objets (ISO 3449). ROPS : protection en cas de renversement (ISO 3471)." },
   { s: 'theory', q: 'Pourquoi est-il interdit de se tenir entre les châssis avant et arrière ?', a: ["L'articulation se ferme quand la machine tourne et écrase la personne", 'Le moteur y est trop bruyant', 'Le contrepoids peut tomber', "L'huile hydraulique y est trop chaude"], c: 0, e: "L'articulation centrale est une zone d'écrasement. Installez la barre de verrouillage pour l'entretien." },
-  { s: 'theory', q: "Quelle distance minimale garder d'une ligne électrique de moins de 125 000 V ?", a: ['3 m', '1 m', '5 m', 'Aucune si le godet est vide'], c: 0, e: '3 m pour moins de 125 000 V (Code de sécurité pour les travaux de construction, art. 5.2.1). La distance augmente avec la tension.' },
-  { s: 'theory', q: 'Le godet chargé, comment descendre une pente ?', a: ['En marche arrière, godet bas et du côté du haut', 'En marche avant, godet levé', 'En travers de la pente', 'Au neutre, pour aller plus doucement'], c: 0, e: 'Chargé : le godet reste du côté du haut. Montée en marche avant, descente en marche arrière.' },
+  { s: 'theory', q: "Quelle distance minimale garder d'une ligne électrique de moins de 125 000 V ?", a: ['3 m', '1 m', '5 m', 'Aucune si le godet est vide'], c: 0, e: '3 m pour moins de 125 000 V (Code de sécurité pour les travaux de construction, art. 5.2.1). La distance augmente avec la tension.' },
+  { s: 'theory', q: 'Le godet chargé, comment descendre une pente ?', a: ['En marche arrière, godet bas et du côté du haut', 'En marche avant, godet levé', 'En travers de la pente', 'Au point mort, pour aller plus doucement'], c: 0, e: 'Chargé : le godet reste du côté du haut. Montée en marche avant, descente en marche arrière.' },
+  { s: 'theory', q: 'Le godet est vide. Comment monter une pente ?', a: ["En marche arrière : l'arrière, le côté lourd, reste du côté du haut", 'En marche avant : le godet vide reste du côté du haut', 'En marche avant, godet levé pour mieux voir le sommet', 'En diagonale, pour réduire la pente'], c: 0, e: "Godet vide, le contrepoids rend l'arrière plus lourd. Gardez le côté lourd du côté du haut : montez en marche arrière, descendez en marche avant." },
   { s: 'theory', q: "Comment chercher une fuite d'huile hydraulique ?", a: ['Avec un carton ou une planche', 'Avec la main, en gants', 'Avec le doigt sur le raccord', 'Moteur à plein régime, en regardant de près'], c: 0, e: "Un jet fin d'huile sous pression peut percer la peau. Si l'huile entre sous la peau, allez à l'urgence." },
   { s: 'theory', q: 'Avant de quitter le chargeur, où placer le godet ?', a: ['À plat au sol', 'Levé, pour le voir de loin', 'Cavé à mi-hauteur', 'Sur le tas de matériau'], c: 0, e: 'Un godet au sol ne peut pas descendre. Serrez aussi le frein, arrêtez le moteur et retirez la clé.' },
-  { s: 'theory', q: 'En descente, pourquoi ne pas mettre le sélecteur au neutre ?', a: ['Le frein moteur ne retient plus la machine', 'La direction se bloque', 'Le godet monte seul', 'Le klaxon ne fonctionne plus'], c: 0, e: 'Au neutre, seul le frein de service retient la machine. La vitesse peut augmenter vite.' },
+  { s: 'theory', q: 'En descente, pourquoi ne pas mettre le sélecteur de marche au point mort ?', a: ['Le frein moteur ne retient plus la machine', 'La direction se bloque', 'Le godet monte seul', 'Le klaxon ne fonctionne plus'], c: 0, e: 'Au point mort, seul le frein de service retient la machine. La vitesse peut augmenter vite.' },
   { s: 'theory', q: "Un piéton entre dans votre rayon d'action. Que faites-vous ?", a: ["J'arrête la machine jusqu'à ce qu'il sorte de la zone", 'Je klaxonne et je continue', 'Je lève le godet pour passer au-dessus', 'Je recule plus vite'], c: 0, e: 'Le chargeur a de grands angles morts. Arrêtez tant qu\'une personne est dans la zone.' },
   { s: 'theory', q: "Avant l'entretien du chargeur, que faut-il faire ?", a: ["Déposer le godet, installer la barre d'articulation et cadenasser", 'Laisser le moteur au ralenti', 'Lever le godet pour avoir de la place', 'Seulement retirer la clé'], c: 0, e: 'Le cadenassage empêche un démarrage imprévu (RSST, art. 188.1 à 188.13).' },
   { s: 'tech', q: 'À quelle hauteur transporter un godet chargé ?', a: ['Bas, juste assez pour franchir les obstacles', 'Le plus haut possible', 'À la hauteur de la cabine', 'Au ras du sol, en le traînant'], c: 0, e: 'Un godet bas garde le centre de gravité bas et laisse voir la route.' },
   { s: 'tech', q: 'Comment entrer dans un tas de matériau ?', a: ['En ligne droite, godet à plat, à vitesse réduite', 'En virage, godet levé', 'À pleine vitesse, pour remplir d\'un coup', 'En faisant patiner les roues'], c: 0, e: 'Entrée droite et lente, puis levage et cavage par petits coups. Les roues ne patinent pas.' },
   { s: 'tech', q: "Pendant le chargement d'un camion, où reste le chauffeur ?", a: ['Dans sa cabine ou hors de la zone', 'À côté de la benne, pour guider', 'Sur le marchepied du camion', 'Devant le chargeur'], c: 0, e: "Le godet ne passe jamais au-dessus d'une personne ni de la cabine du camion." },
   { s: 'tech', q: 'Le tas forme un surplomb au-dessus de la machine. Que faites-vous ?', a: ['Je fais tomber le surplomb à partir du haut, à distance', 'Je creuse sous le surplomb', 'Je pousse le tas avec la cabine', 'Je continue : la cabine FOPS me protège'], c: 0, e: 'Ne creusez jamais sous un surplomb : le matériau peut tomber sur la machine.' },
-  { s: 'tech', q: 'Quand faut-il retirer une fourche du service ?', a: ['Quand la lame a perdu 10 % de son épaisseur', 'Seulement si elle casse', 'Quand la peinture est usée', 'Après 1 000 heures, même en bon état'], c: 0, e: 'Une lame usée de 10 % perd beaucoup de résistance. Ne la réparez jamais par soudage.' },
+  { s: 'tech', q: 'Quand faut-il retirer une fourche du service ?', a: ['Quand la lame a perdu 10 % de son épaisseur', 'Seulement si elle casse', 'Quand la peinture est usée', 'Après 1 000 heures, même en bon état'], c: 0, e: 'Une lame usée de 10 % perd beaucoup de résistance. Ne la réparez jamais par soudage.' },
   { s: 'tech', q: 'Une charge suspendue au bras de manutention balance au vent. Que faites-vous ?', a: ['Je ne lève pas, ou je dépose la charge', 'Je lève plus haut pour passer', 'Je roule plus vite', 'Je retiens la charge avec la main'], c: 0, e: 'Une charge qui balance réduit la stabilité et peut frapper une personne.' },
   { s: 'tech', q: 'Vous perdez le signaleur de vue. Que faites-vous ?', a: ["J'arrête la manœuvre", 'Je continue lentement', 'Je klaxonne et je continue', 'Je devine le signal suivant'], c: 0, e: 'Sans contact visuel avec le signaleur, arrêtez.' },
   { s: 'tech', q: 'Pourquoi faire le plein à la fin du quart ?', a: ["Pour limiter l'eau de condensation dans le réservoir", 'Parce que le moteur est encore chaud', 'Pour réchauffer le moteur', 'Pour vider le filtre à air'], c: 0, e: "Un réservoir plein contient peu d'air humide : il se forme moins d'eau la nuit." },
@@ -427,6 +445,7 @@ export const QUIZ = [
   { s: 'stab', q: "Pour un godet, la charge nominale est égale à quel pourcentage de la charge de basculement (articulation complète) ?", a: ['50 %', '80 %', '100 %', '25 %'], c: 0, e: 'ISO 14397-1 : godet, 50 % de la charge de basculement avec l\'articulation complète.' },
   { s: 'stab', q: 'Pourquoi la charge de basculement baisse-t-elle quand le chargeur est articulé ?', a: ['Le contrepoids se rapproche de la ligne de basculement', 'Le godet devient plus léger', 'Les pneus se gonflent', 'Le moteur tourne moins vite'], c: 0, e: 'En virage, le châssis arrière pivote : le contrepoids est moins loin de la ligne de basculement.' },
   { s: 'stab', q: 'Pourquoi un godet chargé levé haut est-il dangereux en déplacement ?', a: ['Le centre de gravité monte : la machine bascule plus facilement sur le côté', 'Le godet se vide seul', 'Le moteur chauffe', 'La direction devient plus dure'], c: 0, e: 'Plus le centre de gravité est haut, plus une petite pente ou un virage peut renverser la machine.' },
+  { s: 'stab', q: 'Godet de 3,1 m³, charge nominale de 5 841 kg. Quel matériau dépasse la charge nominale si le godet est plein ?', a: ['Le sable mouillé (2,1 t/m³)', 'Le gravier (1,8 t/m³)', 'La terre (1,6 t/m³)', 'La neige mouillée (0,6 t/m³)'], c: 0, e: 'Poids = volume × densité. Sable mouillé : 3,1 × 2,1 = 6,5 t, plus que 5 841 kg. Gravier : 3,1 × 1,8 = 5,6 t, permis.' },
   { s: 'stab', q: 'Que faut-il faire sur un terrain accidenté ?', a: ['Réduire la charge et la vitesse', 'Augmenter la pression des pneus au maximum', 'Lever le godet pour mieux voir', 'Garder la même charge que sur un sol plat'], c: 0, e: 'Les charges nominales sont données pour un sol ferme et plat. Sur un mauvais terrain, réduisez la charge.' },
   { s: 'dash', q: "Un voyant rouge s'allume pendant le travail. Que faites-vous ?", a: ["J'arrête la machine en lieu sûr et je règle le problème", "Je termine ma journée et j'avise ensuite", "Je l'ignore s'il n'y a pas de bruit", "J'accélère pour finir la tâche"], c: 0, e: 'Rouge : arrêt immédiat. Jaune : réparation à prévoir. Vert ou bleu : fonction en marche.' },
   { s: 'dash', q: 'À quoi sert la position de flottement ?', a: ['Laisser le godet suivre le sol pour niveler', 'Lever le godet plus vite', 'Bloquer le bras en haut', 'Freiner la machine'], c: 0, e: 'En flottement, le bras suit le sol sous son poids. Jamais avec le godet levé.' },
@@ -451,10 +470,10 @@ export const GOLDEN_RULES = [
   { r: "Gardez les piétons hors du rayon d'action", art: 'angleMort' },
   { r: "Ne vous tenez jamais dans l'articulation centrale", art: 'articulation' },
   { r: 'Roulez avec le godet bas', art: 'transport' },
-  { r: 'Montez et descendez les pentes en ligne droite, godet du côté du haut', art: 'pente' },
+  { r: 'En pente, roulez en ligne droite, le côté lourd du côté du haut', art: 'pente' },
   { r: "Respectez la charge nominale de l'outil", art: 'fourches' },
-  { r: 'Restez à 3 m ou plus des lignes électriques', art: 'ligne' },
-  { r: 'Au stationnement : godet au sol, frein serré, clé retirée', art: 'stationnement' },
+  { r: 'Restez à 3 m ou plus des lignes électriques, plus loin si la tension dépasse 125 000 V', art: 'ligne' },
+  { r: 'Au stationnement : godet au sol, frein serré, commandes verrouillées, clé retirée', art: 'stationnement' },
 ].map((g, i) => ({ ...g, v: `Règle ${i + 1}. ${g.r}.` }));
 
 export const READY = [
@@ -478,7 +497,7 @@ export const NEXT_PATH = [
 // ok : le point est conforme ; bad : la défectuosité qui peut être cachée à sa place.
 export const INSPECTION = [
   { k: 'tour', t: 'Tour de la machine', ok: 'Aucune personne ni objet sous la machine ou autour.', bad: "Une flaque d'huile fraîche est sous le châssis avant." },
-  { k: 'pneus', t: 'Pneus et roues', ok: 'Pression correcte, aucune coupure, tous les écrous en place.', bad: 'Un pneu avant a une coupure profonde sur le flanc.' },
+  { k: 'pneus', t: 'Pneus et roues', ok: 'Pression correcte, aucune coupure, tous les écrous en place. Aucune fissure ni soudure sur les jantes.', bad: 'Un pneu avant a une coupure profonde sur le flanc.' },
   { k: 'godet', t: 'Godet, lame et dents', ok: 'Lame boulonnée, dents et goupilles en place.', bad: 'Une dent manque et sa goupille est absente.' },
   { k: 'attache', t: 'Attache rapide', ok: 'Les deux axes de verrouillage sont sortis et engagés.', bad: "Un axe de verrouillage n'est pas engagé dans l'outil." },
   { k: 'hydro', t: 'Vérins et flexibles', ok: 'Aucune fuite, flexibles sans usure ni pli.', bad: "Un flexible du vérin de cavage est usé jusqu'à la tresse d'acier." },
@@ -490,7 +509,7 @@ export const INSPECTION = [
   { k: 'ceinture', t: 'Ceinture de sécurité', ok: 'La ceinture se boucle et se rétracte bien.', bad: 'La sangle de la ceinture est coupée.' },
   { k: 'voyants', t: 'Voyants et instruments', ok: "Au contact, tous les voyants s'allument. Moteur en marche, ils s'éteignent.", bad: 'Le voyant de pression de freinage reste allumé, moteur en marche.' },
   { k: 'feux', t: 'Klaxon, feux et gyrophare', ok: 'Le klaxon, les phares et le gyrophare fonctionnent.', bad: "Le gyrophare ne s'allume pas." },
-  { k: 'recul', t: 'Avertisseur de recul', ok: "L'avertisseur sonne en marche arrière.", bad: "L'avertisseur ne sonne pas en marche arrière." },
+  { k: 'recul', t: 'Alarme de recul', ok: "L'alarme sonne en marche arrière.", bad: "L'alarme ne sonne pas en marche arrière." },
   { k: 'freins', t: 'Freins et direction', ok: 'Les freins de service et de stationnement retiennent la machine. La direction répond.', bad: 'La machine avance lentement, frein de stationnement serré.' },
   { k: 'commandes', t: 'Bras et godet', ok: 'Le bras et le godet bougent sans à-coup. Le verrouillage des commandes fonctionne.', bad: 'Le godet levé descend seul, levier au neutre.' },
 ];

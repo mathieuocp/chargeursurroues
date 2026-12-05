@@ -12,7 +12,7 @@ export function clean(t) {
 export function forVoice(t) {
   return t
     // références de loi entre parenthèses : affichées à l'écran, pas dites par la voix
-    .replace(/\s*\((?:RSST|CSA|art\.|article)[^)]*\)/gi, '')
+    .replace(/\s*\((?:RSST|LSST|CSA|ISO|ANSI|EN \d|Code de sécurité|art\.|article)[^)]*\)/gi, '')
     // « plus » de comparaison (plus votre charge…, plus le chariot…, plus haut) se dit « plu » : la voix disait « pluss »
     .replace(/\b([Pp])lus (?=(?:votre|vos|le|la|les|l'|on|vous|il|elle|ils|elles|haut|bas|lourd|lourde|vite|loin|longue|long|grande|grand|forte|fort|stable|instable)\b)/g, '$1lu ')
     .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
