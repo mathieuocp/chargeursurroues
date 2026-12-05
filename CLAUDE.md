@@ -29,6 +29,9 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   (`src/data.js`, aide-mémoire et Outils) et README. Vérifier le sens (gauche = gauche de l'opérateur) par
   captures : `tests/interface.js` conduit le chargeur et vérifie le virage à gauche, le remplissage et le
   déversement.
+  `tests/orientation.js` (`npm run test:orientation`, compris dans `npm test`) vérifie par projection à l'écran
+  chaque vue des pièces (côté gauche = godet à gauche de l'écran), l'accueil, les trois caméras de conduite
+  et le sens de chaque commande (clavier, manette, boutons). Toute nouvelle vue ou commande : l'y ajouter.
 - Axes du modèle 3D : x vers l'avant (origine à l'articulation centrale), y vers le haut, z vers la droite de
   l'opérateur (porte et marches à gauche, -z). Pose : `lift` 0 à 1, `curl` en radians (+ = cavé), `steer` en radians.
 - Image d'accueil `assets/chargeur.png` : `npm run capture` (site servi sur le port 8765).

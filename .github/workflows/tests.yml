@@ -51,6 +51,9 @@ jobs:
       - name: Test de l'interface
         run: npm run test:interface
 
+      - name: Orientation (vues, caméras, commandes gauche et droite)
+        run: npm run test:orientation
+
       - name: Audit mobile (iPhone portrait et paysage)
         run: npm run test:mobile
 
