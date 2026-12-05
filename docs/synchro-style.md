@@ -1,249 +1,119 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `4d03fa0` — 2026-12-05
+Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `2d6c617` — 2026-12-05
 
 Fichiers copiés tels quels :
 
 - `app/style.css` → `app/style-chariot.css`
 
-## Variables ajoutées (4)
+## Variables ajoutées (2)
 
-- `--ab-h`
-- `--ic-check`
-- `--ph-card`
-- `--tb-space`
+- `--k`
+- `--tw`
 
 ## Variables retirées (0)
 
 _aucun_
 
-## Sélecteurs ajoutés (291)
+## Sélecteurs ajoutés (90)
 
-- `#i-more`
-- `#menu .top-tools.tt-tight #nc-inline :is(.nci-rate`
-- `#menu .top-tools.tt-tighter :is(.tt-font`
-- `#mute-btn svg.i`
-- `#nc-inline`
-- `#nc-inline .i-play`
-- `#nc-inline .nci-rate`
-- `#nc-inline .nci-stop`
-- `#nc-inline .nci-toggle`
-- `#nc-inline .nci-toggle:hover`
-- `#nc-inline .nci-vol`
-- `#nc-inline .nci-vol svg`
-- `#nc-inline .nci-vol-in`
-- `#nc-inline .nci-vol.mute svg`
-- `#nc-inline button`
-- `#nc-inline button svg`
-- `#nc-inline button:disabled`
-- `#nc-inline button:hover`
-- `#nc-inline.hidden`
-- `#nc-inline.paused .i-pause`
-- `#nc-inline.paused .i-play`
-- `#nc-inline:not(.hidden)`
-- `#nc-toggle svg.i`
-- `#rotate-hint .rh-ico svg.i`
-- `#touch)`
-- `.ab-actions`
-- `.ab-more svg.i`
-- `.ab-prog`
-- `.ab-title`
-- `.ab-voice.speaking .talk-w1`
-- `.ab-voice.speaking .talk-w2`
-- `.gear-btn svg.i`
-- `.m-scrim`
-- `.m-sheet`
-- `.m-sheet .ms-chev`
-- `.m-sheet .ms-close`
-- `.m-sheet .ms-grip`
-- `.m-sheet .ms-group`
-- `.m-sheet .ms-head`
-- `.m-sheet .ms-head h2`
-- `.m-sheet .ms-ico`
-- `.m-sheet .ms-ico svg`
-- `.m-sheet .ms-ico-talk`
-- `.m-sheet .ms-ico-talk svg`
-- `.m-sheet .ms-lab`
-- `.m-sheet .ms-lab small`
-- `.m-sheet .ms-row`
-- `.m-sheet .ms-row + .ms-row`
-- `.m-sheet .ms-step`
-- `.m-sheet .ms-step .ms-pct`
-- `.m-sheet .ms-step .ms-pct.manual`
-- `.m-sheet .ms-step button`
-- `.m-sheet .ms-step button:disabled`
-- `.m-sheet .ms-step button:not(:disabled):active`
-- `.m-sheet .ms-switch`
-- `.m-sheet .ms-switch::after`
-- `.m-sheet .ms-val`
-- `.m-sheet .ms-ver`
-- `.m-sheet .ms-voice[aria-checked="true"] .ms-switch`
-- `.m-sheet .ms-voice[aria-checked="true"] .ms-switch::after`
-- `.m-sheet button.ms-row:active`
-- `.m-tabbar`
-- `.m-tabbar button`
-- `.m-tabbar button .sec-ico`
-- `.m-tabbar button span`
-- `.m-tabbar button.on`
-- `.m-tabbar button:active .sec-ico`
-- `.narr-dock`
-- `.narr-dock #nc-inline :is(.nci-rate`
-- `.narr-dock #nc-inline button`
-- `.narr-dock.on`
-- `.nci-stop)`
-- `.nci-toggle svg.i`
-- `.nci-vol`
-- `.nci-vol)`
-- `.nd-foot`
-- `.nd-head`
-- `.nd-title`
-- `.nt-burger`
-- `.sec-tools)`
-- `.seen svg.i`
-- `.sm-arrows svg.i`
-- `.talk-ico.i`
-- `.talk-w1`
-- `.talk-w2`
-- `.tt-sep)`
-- `.vcard-play svg.i`
-- `.voice-btn.speaking .talk-w1`
-- `.voice-btn.speaking .talk-w2`
-- `.xq-opts) button`
-- `body.mobile #nc-inline .nci-vol`
-- `body.mobile #nc-inline:not(.hidden)`
-- `body.mobile.phone-ui #xp-right`
-- `body.phone-ui`
-- `body.phone-ui #menu`
-- `body.phone-ui #menu .top-tools`
-- `body.phone-ui #narr-ctl`
-- `body.phone-ui #narr-ctl .nc-grip`
-- `body.phone-ui #nav-tabs`
-- `body.phone-ui #nav-tabs:focus`
-- `body.phone-ui #nav-toggle`
-- `body.phone-ui #nav-toggle .nt-burger`
-- `body.phone-ui #nav-toggle .nt-caret`
-- `body.phone-ui #nav-toggle .nt-cur`
-- `body.phone-ui #nav-toggle:active`
-- `body.phone-ui #side-nav`
-- `body.phone-ui #side-nav .ab-title`
-- `body.phone-ui #side-nav .brand`
-- `body.phone-ui #side-nav .nav-foot`
-- `body.phone-ui #side-nav .nav-ver`
-- `body.phone-ui #side-nav .nd-close`
-- `body.phone-ui #side-nav .tabs .nav-sep`
-- `body.phone-ui #side-nav .tabs .nav-ver-menu`
-- `body.phone-ui #side-nav .tabs button.locked`
-- `body.phone-ui #side-nav .tabs button[data-tab]`
-- `body.phone-ui #side-nav .tabs button[data-tab] .ico`
-- `body.phone-ui #side-nav .tabs button[data-tab] .sec-ico`
-- `body.phone-ui #side-nav .tabs button[data-tab] .step-n`
-- `body.phone-ui #side-nav .tabs button[data-tab].active`
-- `body.phone-ui #side-nav .tabs button[data-tab].active .step-n`
-- `body.phone-ui #side-nav .tabs button[data-tab].active::before`
-- `body.phone-ui #side-nav .tabs button[data-tab].visited::after`
-- `body.phone-ui #side-nav :focus-visible`
-- `body.phone-ui #side-nav.menu-nav`
-- `body.phone-ui #side-nav.menu-nav > .tabs`
-- `body.phone-ui #side-nav::before`
-- `body.phone-ui #tab-help .btn-row`
-- `body.phone-ui #tab-help .chk:has(input[type="radio"])`
-- `body.phone-ui #tab-help .chk:has(input[type="radio"]) input`
-- `body.phone-ui #tab-help .hist-actions`
-- `body.phone-ui #tab-help .pup-bar`
-- `body.phone-ui #tab-help .pup-btns`
-- `body.phone-ui #tab-help .pup-val`
-- `body.phone-ui #tab-help button`
-- `body.phone-ui #tab-help p:has(> button)`
-- `body.phone-ui #tab-help table`
-- `body.phone-ui #tab-help td`
-- `body.phone-ui #tab-help td .mini`
-- `body.phone-ui #tab-help th`
-- `body.phone-ui #xp-side`
-- `body.phone-ui .ab-actions`
-- `body.phone-ui .ab-actions #nc-inline .nci-toggle`
-- `body.phone-ui .ab-actions #nc-inline :is(.nci-rate`
-- `body.phone-ui .ab-actions #nc-inline button`
-- `body.phone-ui .ab-actions #nc-inline button svg.i`
-- `body.phone-ui .ab-actions #nc-inline button:disabled`
-- `body.phone-ui .ab-actions #nc-inline:not(.hidden)`
-- `body.phone-ui .ab-btn`
-- `body.phone-ui .ab-btn:active`
-- `body.phone-ui .ab-more svg`
-- `body.phone-ui .ab-prog`
-- `body.phone-ui .ab-prog i`
-- `body.phone-ui .ab-title`
-- `body.phone-ui .ab-title b`
-- `body.phone-ui .ab-title small`
-- `body.phone-ui .ab-voice .talk-ico`
-- `body.phone-ui .ab-voice.off .talk-ico`
-- `body.phone-ui .ab-voice.off::after`
-- `body.phone-ui .ab-voice:not(.off)`
-- `body.phone-ui .m-sheet`
-- `body.phone-ui .m-sheet :focus-visible`
-- `body.phone-ui .m-sheet:focus`
-- `body.phone-ui .m-sheet:not([hidden])`
-- `body.phone-ui .menu-main`
-- `body.phone-ui .menu-main > .tab`
-- `body.phone-ui .menu-main > .tab *`
-- `body.phone-ui .menu-main canvas`
-- `body.phone-ui .menu-main img`
-- `body.phone-ui .menu-main svg`
-- `body.phone-ui .menu-main video`
-- `body.phone-ui .menu-main:has(#tab-theory.active)`
-- `body.phone-ui .menu-nav > .tabs`
-- `body.phone-ui .menu-shell`
-- `body.phone-ui .modal`
-- `body.phone-ui .narr-sheet .ns-box`
-- `body.phone-ui .nd-close svg`
-- `body.phone-ui .nd-foot`
-- `body.phone-ui .nd-foot img`
-- `body.phone-ui .nd-foot small`
-- `body.phone-ui .nd-grip`
-- `body.phone-ui .nd-h`
-- `body.phone-ui .nd-head`
-- `body.phone-ui .nd-title`
-- `body.phone-ui .proc-panel`
-- `body.phone-ui .screen`
-- `body.phone-ui .sec-strip`
-- `body.phone-ui .sec-strip > *`
-- `body.phone-ui .sec-strip::-webkit-scrollbar`
-- `body.phone-ui :is(#hud > .panel`
-- `body.phone-ui.ab-top #side-nav`
-- `body.phone-ui.ab-top #side-nav .ab-title`
-- `body.phone-ui.ab-top #side-nav::before`
-- `body.phone-ui.nav-open #side-nav.menu-nav > .tabs`
-- `body.phone-ui.nav-open .m-scrim`
-- `body.phone-ui.sheet-open .m-scrim`
-- `body.phone-ui.with-nav #hud`
-- `body.phone-ui.with-nav #proc`
-- `body.phone-ui.with-nav #proc .proc-panel`
-- `body.phone-ui.with-nav #quiz`
-- `body.phone-ui.with-nav #quiz .modal`
-- … 91 de plus
+- `#cam-tags .cam-tag`
+- `#cam-tags .cam-tag.edge::after`
+- `#cam-tags .cam-tag.edge[data-dir="d"]::before`
+- `#cam-tags .cam-tag.edge[data-dir="g"]::before`
+- `#cam-tags .cam-tag.me`
+- `#cam-tags .cam-tag.me::after`
+- `#cam-tags .cam-tag::after`
+- `#cam-tags .cam-tag[hidden]`
+- `#ctx-acts`
+- `#ctx-acts .ctx-btn`
+- `#ctx-acts .ctx-btn .i`
+- `#ctx-acts .ctx-btn kbd`
+- `#ctx-acts .ctx-btn.big`
+- `#ctx-acts .ctx-btn.dock`
+- `#ctx-acts .ctx-btn.ok`
+- `#ctx-acts.hidden`
+- `#fork-big`
+- `#fork-big #fb-ok`
+- `#fork-big #fb-ok.bad`
+- `#fork-big #fb-ok.ok`
+- `#fork-big #fb-ok.warn`
+- `#fork-big b`
+- `#fork-big small`
+- `#fork-big.hidden`
+- `#hud #cam-tags`
+- `#hud .g-stop`
+- `#hud-tr .btn-row:not(.cam-shots)`
+- `#hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child`
+- `#hud-tr .btn-row:not(.cam-shots) .icon-btn:not(:first-child)`
+- `#hud-tr .cam-shots`
+- `#hud-tr .cam-shots .icon-btn`
+- `#hud-tr .free-end`
+- `#touch .tb .i`
+- `#touch .tk-col`
+- `#touch .tk-left`
+- `#touch .tk-levers`
+- `#touch .tk-pedals`
+- `#touch .tk-pp`
+- `#xp-view .xv-views button .i`
+- `#xp-whole`
+- `#xp-whole .i`
+- `#xp-whole[hidden]`
+- `.brief-drive .bd-btn`
+- `.brief-drive .bd-btn b`
+- `.brief-drive .bd-btn span`
+- `.brief-drive .bd-btn.on`
+- `.brief-drive .bd-row`
+- `.brief-drive h4`
+- `.home-fig.live`
+- `.mobile) #toasts .toast:is(.info`
+- `.padcard .pc-name`
+- `.progress)`
+- `.warn)`
+- `======= #app canvas`
+- `body #tab-home .home-fig.live`
+- `body.free-ex #hud-tr .free-end`
+- `body.intro #hud-tr .cam-shots`
+- `body.mobile #hud-tr .cam-shots .cs-t`
+- `body.mobile.cam-fork #hud-steps #step-text`
+- `body.mobile.cam-fork #hud-steps :is(.steps-title`
+- `body.mobile.cam-fork.in-play #hud #hud-steps`
+- `body.phone-ui.touch #touch`
+- `body.student .sec-head .sec-reset`
+- `body.touch #ctx-acts`
+- `body.touch #ctx-acts .ctx-btn`
+- `body.touch #ctx-acts .ctx-btn .i`
+- `body.touch #ctx-acts .ctx-btn.big`
+- `body.touch #fork-big`
+- `body.touch #hud-tr .cam-shots .cs-t`
+- `body.touch #touch .tb`
+- `body.touch #touch .tg`
+- `body.touch #touch .tk-levers`
+- `body.touch #touch .tl`
+- `body.touch #touch .tp.accel`
+- `body.touch #touch .tp.brake`
+- `body.touch.cam-fork #hud-steps #step-text`
+- `body.touch.cam-fork #hud-steps :is(.steps-title`
+- `body.touch.cam-fork.in-play #hud #hud-steps`
+- `body.warn-on:is(.touch`
+- `body:not(.mobile) #hud-tr .cam-shots`
+- `body:not(.mobile) #hud-tr .cam-shots .cs-t`
+- `body:not(.mobile) #hud-tr .cam-shots .icon-btn`
+- `body:not(.mobile) #hud-tr .cam-shots .icon-btn .i`
+- `body:not(.touch) #ctx-acts`
+- `body:not(.touch) #fork-big`
+- `font-face`
+- `media (max-height: 340px)`
+- `media (min-height: 600px)`
+- `media (min-width: 801px) and (max-width: 1000px) and (orientation: portrait)`
+- `media (min-width: 801px) and (max-width: 1280px) and (min-height: 501px)`
 
-## Sélecteurs retirés (20)
+## Sélecteurs retirés (3)
 
-- `#menu .top-tools .nc-inline`
-- `#menu .top-tools .nc-inline .i-play`
-- `#menu .top-tools .nc-inline .nci-rate`
-- `#menu .top-tools .nc-inline .nci-stop`
-- `#menu .top-tools .nc-inline .nci-toggle`
-- `#menu .top-tools .nc-inline .nci-toggle:hover`
-- `#menu .top-tools .nc-inline .nci-vol`
-- `#menu .top-tools .nc-inline .nci-vol svg`
-- `#menu .top-tools .nc-inline .nci-vol-in`
-- `#menu .top-tools .nc-inline .nci-vol.mute svg`
-- `#menu .top-tools .nc-inline button`
-- `#menu .top-tools .nc-inline button svg`
-- `#menu .top-tools .nc-inline button:disabled`
-- `#menu .top-tools .nc-inline button:hover`
-- `#menu .top-tools .nc-inline.hidden`
-- `#menu .top-tools .nc-inline.paused .i-pause`
-- `#menu .top-tools .nc-inline.paused .i-play`
-- `#menu .top-tools .nc-inline:not(.hidden)`
-- `body.mobile #menu .top-tools .nc-inline .nci-vol`
-- `body.mobile #menu .top-tools .nc-inline:not(.hidden)`
+- `#touch .tb.ok`
+- `#touch .tc-btns`
+- `#touch .tc-row`
 
-## Classes disparues du chariot mais utilisées ici (1)
+## Classes disparues du chariot mais utilisées ici (0)
 
-- `.nc-inline` : à remplacer ou à redéfinir dans `app/style.css`
+_aucune : rien à adapter_
