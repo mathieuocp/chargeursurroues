@@ -13,7 +13,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 > (LSST, art. 51), ni le manuel de l'opérateur de la machine. Validez le contenu avec la politique de
 > l'établissement et les textes officiels. Le contenu a été élaboré avec l'aide de l'intelligence artificielle.
 
-## Contenu (environ 3 h 40 en classe)
+## Contenu (environ 4 h 10 en classe)
 
 | Étape | Section | Contenu |
 |---|---|---|
@@ -24,6 +24,36 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | 5 | **Poste de conduite** | 28 symboles : voyants d'alerte, témoins et interrupteurs, commandes. Couleur, fonction et quoi faire. Quiz (symbole → fonction). |
 | 6 | **Révision** | Quiz de révision (12 questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
 | Pratique | **Vérification journalière** | 16 points à vérifier ; une défectuosité est parfois cachée. |
+| Pratique | **Conduite libre** | Simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (avant et côté), conseils de sécurité, renversement. |
+
+À l'accueil, **Votre expérience** adapte le parcours : *Je découvre* (étapes dans l'ordre), *Je connais déjà*
+(chaque étape commence par son quiz), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
+(tout est ouvert). La barre du haut règle la **taille du texte** (A− / A+) et affiche le **texte de la
+narration** de la page.
+
+### Conduite libre : commandes
+
+| Clavier | Manette (disposition Xbox standard) | Action |
+|---|---|---|
+| W ou ↑ | Gâchette droite (RT) | Accélérateur |
+| S, ↓ ou Espace | Gâchette gauche (LT) | Frein de service |
+| A, D ou ←, → | Manche gauche | Direction (articulation) |
+| E · X · Q | Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière | Inverseur : marche avant · point mort · marche arrière |
+| 1 · 2 | Pavé directionnel ↓ · ↑ | Rapport 1 (7 km/h) · rapport 2 (13 km/h) |
+| R · F | Manche droit : tirer · pousser | Lever · abaisser le bras |
+| T · G | Manche droit : à gauche · à droite | Caver · déverser le godet |
+| P · B · H · C | Bouton X · bouton B · bouton A · bouton Y | Frein de stationnement · ceinture · klaxon · vue (arrière, cabine, dessus) |
+| Tab · Échap | Bouton Menu ☰ · bouton Affichage ⧉ | Aide-mémoire · quitter |
+
+Les mêmes commandes sont à l'écran (souris et tactile : maintenir le bouton). Sur téléphone, la conduite se
+fait à l'horizontale.
+
+Physique (simplifiée, lisible) : direction articulée (modèle cinématique : les deux châssis tournent autour de
+l'articulation, l'arrière balaie vers l'extérieur du virage) ; convertisseur de couple (le chargeur avance
+doucement en prise) ; bras et godet hydrauliques ; remplissage selon la pénétration dans le tas et le cavage,
+débordement si le godet est trop à plat ; le tas se creuse et s'éboule (angle de talus) ; stabilité avant
+(moment de la charge et du freinage / charge de basculement de la fiche type) et sur le côté (accélération
+en virage × hauteur du centre de gravité).
 
 Les **Outils** (roue dentée) contiennent le mode (en classe ou individuel), la narration, le guide de séance et
 les réglages. En mode individuel, chaque étape s'ouvre quand la précédente est terminée.
@@ -59,7 +89,12 @@ npm run version:bump         # numéro de version (?v= dans index.html et src/ve
 | `src/illustrations.js` | Illustrations SVG (style dessin technique) : vignettes, signaux, symboles, schémas de stabilité. |
 | `src/loader.js` | Modèle 3D du chargeur articulé (pièces nommées, levage, cavage, articulation). |
 | `src/explore.js` | Catalogue 3D des pièces, boutons de mouvement, quiz des pièces. |
-| `src/main.js` | Application : menus, étapes, vignettes, stabilité, poste de conduite, quiz, vérification. |
+| `src/home3d.js` | Accueil : le chargeur seul en 3D, caméra en orbite, mouvements occasionnels. |
+| `src/main.js` | Application : menus, étapes, vignettes, stabilité, poste de conduite, quiz, vérification, niveaux d'expérience, taille du texte, texte de la narration. |
+| `src/sim.js` | Conduite libre : boucle à pas fixe, caméras (arrière, cabine, dessus), tableau de bord, Équilibre, messages. |
+| `src/sim-physics.js` | Physique du chargeur : direction articulée, traction, hydraulique, remplissage, déversement, stabilité. |
+| `src/sim-yard.js` | La cour : tas et aire de dépôt (grilles de hauteurs), camion à benne, cônes. |
+| `src/sim-input.js`, `src/gamepad.js` | Clavier, manette (Gamepad API, repris du chariot), commandes à l'écran. |
 | `src/narrator.js`, `src/voice-text.js` | Narration (enregistrements fr-CA ou voix de l'ordinateur). |
 
 ### Narration
@@ -83,3 +118,21 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - ISO 14397-1 (chargeuses : charge nominale) ; ISO 6405 (symboles des commandes et des voyants).
 - Manuels d'opérateur et fiches techniques types de chargeurs sur roues de 15 à 20 t.
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
+
+## Nouveautés
+
+### 0.2.0
+
+- **Pratique · Conduite libre** : simulateur du chargeur sur roues dans une cour de gravier (tas, camion à
+  benne, aire de dépôt, cônes). Direction articulée, inverseur, rapports, frein de service et de
+  stationnement, ceinture, bras et godet. Le godet se remplit au tas et se vide dans la benne ou l'aire de
+  dépôt (tonnes livrées). Tableau Équilibre (avant et côté), conseils de sécurité, renversement en virage
+  rapide avec le godet levé. Clavier, manette Xbox, souris et tactile. Vues arrière, cabine et dessus.
+- Accueil : choix **Votre expérience** (quatre parcours).
+- Barre du haut : **taille du texte** (A− / A+) et **texte de la narration**.
+- Vue 3D des pièces : vues **Côté gauche** (porte et marches) et **Côté droit** au lieu d'un seul « Côté ».
+- Mode individuel : la vérification journalière et la conduite libre comptent dans la progression.
+- Accueil : le chargeur en **3D tourne** lentement et fait de temps en temps un mouvement (bras, godet,
+  articulation, gyrophare). L'image fixe reste si la 3D n'est pas disponible ; arrêt si l'appareil demande moins d'animations.
+- Vue 3D des pièces : la pièce choisie est **centrée** dans la partie visible du cadre et l'occupe à environ 80 %.
+

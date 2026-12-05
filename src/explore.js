@@ -139,6 +139,7 @@ export class Explorer {
 
   overview() {
     this.idx = -1;
+    this.userZoom = false;
     this.app.machine.highlight(null);
     Object.assign(this.orbit, { yaw: 0.9, pitch: 0.3, dist: 13 });
     this.orbit.target.set(0.3, 1.7, 0);
@@ -151,6 +152,7 @@ export class Explorer {
 
   select(i) {
     this.hideLabel = false;
+    this.userZoom = false;
     const n = PARTS.length;
     this.idx = (i + n) % n;
     const p = PARTS[this.idx], crane = this.app.machine;
@@ -203,7 +205,9 @@ export class Explorer {
 
   setView(mode) { this.viewMode = mode; this.applyView(); }
   applyView() {
-    const V = { iso: [0.9, 0.3], cote: [0, 0.08], face: [Math.PI / 2, 0.1], arriere: [-Math.PI / 2, 0.15], dessus: [0.0001, 1.3] };
+    this.userZoom = false;
+    // yaw : angle de la caméra autour du chargeur (0 = côté droit, +z ; π/2 = devant, +x ; π = côté gauche, −z)
+    const V = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face: [Math.PI / 2, 0.1], arriere: [-Math.PI / 2, 0.15], dessus: [0.0001, 1.3] };
     if (this.viewMode !== 'proche') {
       const [y, p] = V[this.viewMode] || V.iso;
       this.orbit.yaw = y; this.orbit.pitch = p;
@@ -216,6 +220,42 @@ export class Explorer {
     this.syncViewBtns();
   }
   syncViewBtns() { $$('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === this.viewMode)); }
+
+  // Catalogue : le centre de la silhouette (coins de la boîte projetés à l'écran) va au centre de la partie
+  // visible du cadre, sous la barre des vues et au-dessus de la consigne « Glisser pour tourner ».
+  // Sans zoom choisi par l'utilisateur, la silhouette occupe environ 80 % de cette zone.
+  centerInFrame(cam, dist, k) {
+    const view = $('#xp-view');
+    if (!view) return;
+    const r = view.getBoundingClientRect();
+    if (r.height < 40) return;
+    const bar = view.querySelector('.xv-views'), hint = view.querySelector('.xv-hint');
+    const top = bar ? bar.getBoundingClientRect().bottom - r.top + 6 : 0;
+    // bas : consigne « Glisser pour tourner » ou boutons de mouvement posés sur le cadre
+    let bot = hint ? r.bottom - hint.getBoundingClientRect().top + 4 : 0;
+    const mv = $('#xp-moves'), m = mv && mv.getClientRects().length ? mv.getBoundingClientRect() : null;
+    if (m && m.top < r.bottom && m.top > r.top + r.height * 0.4 && m.left < r.right && m.right > r.left) bot = Math.max(bot, r.bottom - m.top + 6);
+    const y1 = 1 - 2 * top / r.height, y0 = -1 + 2 * bot / r.height;   // zone utile en coordonnées écran (−1…1)
+    const b = this.lastBox, v = new THREE.Vector3();
+    let minX = 9, maxX = -9, minY = 9, maxY = -9;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam);
+      if (v.z > 1) return;   // un coin derrière la caméra : pas de correction
+      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+    }
+    const ex = (minX + maxX) / 2, ey = (minY + maxY) / 2 - (y0 + y1) / 2;
+    // écart à l'écran → déplacement du point visé dans le plan de l'image (droite et haut de la caméra)
+    const th = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+    const g = Math.min(1, k * 1.5);
+    this.frameAdj.addScaledVector(right, ex * dist * th * cam.aspect * g).addScaledVector(up, ey * dist * th * g);
+    if (this.frameAdj.length() > 4) this.frameAdj.setLength(4);
+    // échelle : silhouette ≈ 80 % de la zone utile (sauf zoom choisi à la molette)
+    if (this.userZoom) return;
+    const s = Math.max((maxX - minX) / 2, (maxY - minY) / (y1 - y0)) / 0.8;
+    if (Number.isFinite(s) && s > 0.05) this.fitScale = clamp((this.fitScale || 1) * (1 + (s - 1) * g * 0.6), Math.min(1, 1.2 / Math.max(0.1, this.cam.dist)), 3);   // 1,2 m au moins : la pièce garde son contexte
+  }
 
   // Catalogue : index | fiche + vue encadrée ; sécurité en bas, sur toute la largeur
   layoutCatalog() {
@@ -314,7 +354,7 @@ export class Explorer {
       if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz) this.pick(e);
       drag = null;
     });
-    el.addEventListener('wheel', (e) => { if (this.app.mode !== 'explore') return; this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 1.5, 30); }, { passive: true });
+    el.addEventListener('wheel', (e) => { if (this.app.mode !== 'explore') return; this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 1.5, 30); this.userZoom = true; }, { passive: true });
   }
   pick(e) {
     const app = this.app;
@@ -352,16 +392,34 @@ export class Explorer {
   update(dt) {
     this.animate(dt);
     const c = this.cam, o = this.orbit, k = this.snap ? 1 : Math.min(1, dt * 4);
+    this.snap0 = this.snap;
     this.snap = false;
     let dy = o.yaw - c.yaw;
     while (dy > Math.PI) dy -= 2 * Math.PI;
     while (dy < -Math.PI) dy += 2 * Math.PI;
     c.yaw += dy * k; c.pitch += (o.pitch - c.pitch) * k; c.dist += (o.dist - c.dist) * k;
     c.target.lerp(o.target, k);
-    const cam = this.app.camera, t = c.target;
-    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist, Math.max(0.3, t.y + Math.sin(c.pitch) * c.dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
-    cam.lookAt(t);
+    const cam = this.app.camera;
     this.layoutCatalog();
+    // catalogue : la silhouette de la pièce (ou du chargeur) est centrée dans la partie visible du cadre
+    const frame = document.body.classList.contains('xp-catalog');
+    const adj = this.frameAdj || (this.frameAdj = new THREE.Vector3());
+    let dist = c.dist;
+    if (frame) {
+      const id = this.idx < 0 ? 'chargeur' : PARTS[this.idx].id;
+      const b = this.app.machine.bounds(id);
+      this.lastBox = b.isEmpty() ? null : b;
+      if (this.frameId !== `${id}|${this.viewMode}`) { this.frameId = `${id}|${this.viewMode}`; this.fitScale = 1; adj.set(0, 0, 0); }
+      if (!this.userZoom && this.fitScale) dist *= this.fitScale;
+      const r = $('#xp-view').getBoundingClientRect();
+      if (r.height > 0) cam.aspect = r.width / r.height;
+      cam.updateProjectionMatrix();
+    } else { adj.set(0, 0, 0); this.lastBox = null; this.fitScale = 1; this.frameId = null; }
+    const t = c.target.clone().add(adj);
+    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist, Math.max(0.3, t.y + Math.sin(c.pitch) * dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist);
+    cam.lookAt(t);
+    cam.updateMatrixWorld();
+    if (frame && this.lastBox) this.centerInFrame(cam, dist, this.snap0 ? 1 : Math.min(1, dt * 4));
     // étiquette flottante au-dessus de la pièce
     const lab = $('#xp-label');
     if (this.idx < 0 || this.hideLabel) { lab.style.display = 'none'; return; }

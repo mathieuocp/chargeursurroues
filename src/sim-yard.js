@@ -1,0 +1,212 @@
+// Simulateur de conduite : la cour de travail.
+// Repère du monde : x vers l'avant du chargeur au départ, y vers le haut, z vers la droite de l'opérateur
+// au départ (même repère que le modèle, src/loader.js). Le chargeur part de l'origine, face à +x.
+// Contenu : sol de gravier, tas de gravier (grille de hauteurs qui se creuse et s'éboule), aire de dépôt
+// (grille de hauteurs qui reçoit le matériau), camion à benne, cônes.
+import * as THREE from 'three';
+
+export const DENSITY = 1.7;          // t/m³ (gravier)
+const REPOSE = Math.tan(36 * Math.PI / 180);   // pente maximale du matériau (angle de talus naturel)
+
+// Grille de hauteurs carrée : centre (cx, cz), côté size (m), n cellules par côté
+export class Heightfield {
+  constructor(scene, { cx, cz, size, n, color, floor, init }) {
+    Object.assign(this, { cx, cz, size, n });
+    this.cell = size / n;
+    this.h = new Float32Array((n + 1) * (n + 1));
+    if (init) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) this.h[j * (n + 1) + i] = init(this.x(i) - cx, this.z(j) - cz);
+    this.initial = this.h.slice();
+    const g = new THREE.PlaneGeometry(size, size, n, n);
+    g.rotateX(-Math.PI / 2);
+    this.geo = g;
+    // couleur par sommet : sol à plat (floor), matériau dès qu'il y en a (color)
+    this.cFloor = new THREE.Color(floor); this.cMat = new THREE.Color(color);
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1 }));
+    this.mesh.position.set(cx, 0, cz);
+    this.mesh.receiveShadow = true; this.mesh.castShadow = true;
+    scene.add(this.mesh);
+    this.dirty = true;
+    this.active = 0;      // images restantes d'éboulement
+    this.sync();
+  }
+  x(i) { return this.cx - this.size / 2 + i * this.cell; }
+  z(j) { return this.cz - this.size / 2 + j * this.cell; }
+  reset() { this.h.set(this.initial); this.dirty = true; this.sync(); }
+  inside(x, z, m = 0) { const hs = this.size / 2 - m; return Math.abs(x - this.cx) < hs && Math.abs(z - this.cz) < hs; }
+  // hauteur interpolée au point (x, z) du monde
+  height(x, z) {
+    const n = this.n, fx = (x - this.cx + this.size / 2) / this.cell, fz = (z - this.cz + this.size / 2) / this.cell;
+    if (fx < 0 || fz < 0 || fx > n || fz > n) return 0;
+    const i = Math.min(n - 1, Math.floor(fx)), j = Math.min(n - 1, Math.floor(fz)), u = fx - i, v = fz - j, H = this.h, w = n + 1;
+    return (H[j * w + i] * (1 - u) + H[j * w + i + 1] * u) * (1 - v) + (H[(j + 1) * w + i] * (1 - u) + H[(j + 1) * w + i + 1] * u) * v;
+  }
+  // volume total (m³)
+  volume() { let v = 0; for (const x of this.h) v += x; return v * this.cell * this.cell; }
+  // retire du matériau au-dessus du niveau y, dans les cellules pour lesquelles test(x, z) est vrai ; au plus vol m³
+  take(test, y, vol) {
+    const w = this.n + 1, A = this.cell * this.cell, list = [];
+    let E = 0;
+    for (let j = 0; j <= this.n; j++) for (let i = 0; i <= this.n; i++) {
+      const k = j * w + i, e = this.h[k] - y;
+      if (e > 0 && test(this.x(i), this.z(j))) { list.push([k, e]); E += e * A; }
+    }
+    if (E <= 0 || vol <= 0) return 0;
+    const t = Math.min(vol, E), f = t / E;
+    for (const [k, e] of list) this.h[k] -= e * f;
+    this.dirty = true; this.active = 90;
+    return t;
+  }
+  // ajoute vol m³ autour du point (x, z), en cloche de rayon r
+  add(x, z, vol, r = 0.7) {
+    const w = this.n + 1, A = this.cell * this.cell, cells = [];
+    let W = 0;
+    for (let j = 0; j <= this.n; j++) {
+      const dz = this.z(j) - z; if (Math.abs(dz) > r) continue;
+      for (let i = 0; i <= this.n; i++) {
+        const dx = this.x(i) - x; if (Math.abs(dx) > r) continue;
+        const q = 1 - (dx * dx + dz * dz) / (r * r);
+        if (q > 0 && i > 0 && j > 0 && i < this.n && j < this.n) { cells.push([j * w + i, q]); W += q; }
+      }
+    }
+    if (!W) return false;
+    for (const [k, q] of cells) this.h[k] += vol * q / W / A;
+    this.dirty = true; this.active = 120;
+    return true;
+  }
+  // éboulement : le matériau trop pentu glisse vers la cellule voisine (angle de talus naturel)
+  relax() {
+    if (this.active <= 0) return;
+    this.active--;
+    const n = this.n, w = n + 1, H = this.h, lim = REPOSE * this.cell;
+    let moved = 0;
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 1; j < n; j++) for (let i = 1; i < n; i++) {
+        const k = j * w + i;
+        for (const d of [1, w, -1, -w]) {
+          const diff = H[k] - H[k + d];
+          if (diff > lim) { const m = (diff - lim) * 0.25; H[k] -= m; H[k + d] += m; moved += m; }
+        }
+      }
+    }
+    // bords : le matériau qui atteint le bord reste à plat (pas de mur)
+    if (moved > 1e-4) this.dirty = true; else this.active = 0;
+  }
+  sync() {
+    if (!this.dirty) return;
+    this.dirty = false;
+    const pos = this.geo.attributes.position, n = this.n, w = n + 1;
+    // PlaneGeometry tournée : sommets rangés en lignes de z croissant, colonnes de x croissant
+    const col = this.geo.attributes.color, c = new THREE.Color();
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const k = j * w + i, h = this.h[k];
+      pos.setY(k, Math.max(0.012, h));
+      c.copy(this.cFloor).lerp(this.cMat, Math.min(1, h / 0.12));
+      col.setXYZ(k, c.r, c.g, c.b);
+    }
+    pos.needsUpdate = true; col.needsUpdate = true;
+    this.geo.computeVertexNormals();
+    this.geo.computeBoundingSphere();
+  }
+}
+
+// rectangle orienté (obstacle) : centre, demi-longueurs, angle (autour de y), hauteur du dessus
+export class Box2 {
+  constructor(cx, cz, hx, hz, ang, top) { Object.assign(this, { cx, cz, hx, hz, ang, top }); }
+  local(x, z) { const dx = x - this.cx, dz = z - this.cz, c = Math.cos(this.ang), s = Math.sin(this.ang); return [dx * c - dz * s, dx * s + dz * c]; }
+  contains(x, z, m = 0) { const [u, v] = this.local(x, z); return Math.abs(u) < this.hx + m && Math.abs(v) < this.hz + m; }
+}
+
+export class Yard {
+  constructor(scene) {
+    this.g = new THREE.Group(); this.g.visible = false; scene.add(this.g);
+    const g = this.g;
+    const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.9, metalness: o.m ?? 0 });
+    const box = (w, h, d, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+    // sol : grande aire de gravier compacté, allée de départ marquée
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), M(0xb3ab9c, { r: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+    const paint = M(0xf2f2ee, { r: 0.8 });
+    const line = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), paint); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.01, z); g.add(m); };
+    // case de départ (stationnement)
+    line(-5, -2.2, 10, 0.12); line(-5, 2.2, 10, 0.12); line(-10, 0, 0.12, 4.5);
+    // tas de gravier : devant le chargeur (x ≈ 22), grille de 18 m
+    this.pile = new Heightfield(g, { cx: 23, cz: 0, size: 18, n: 72, color: 0x8f8574, floor: 0xb3ab9c,
+      init: (dx, dz) => { const r = Math.hypot(dx, dz * 1.15); const t = Math.max(0, 1 - r / 6.2); return Math.min(2.9, 3.6 * t) + (t > 0 ? 0.05 * Math.sin(dx * 3.1) * Math.sin(dz * 2.7) : 0); } });
+    // aire de dépôt : à gauche du départ (côté -z), bordée de blocs de béton
+    this.zone = new Heightfield(g, { cx: 8, cz: -17, size: 9, n: 36, color: 0x8f8574, floor: 0x9f988b, init: () => 0 });
+    const conc = M(0xc9c6bd, { r: 0.95 });
+    for (let i = 0; i < 6; i++) box(1.5, 0.75, 0.75, conc, 8 - 3.75 + i * 1.5, 0.375, -21.9);
+    for (const x of [3.1, 12.9]) for (let i = 0; i < 3; i++) box(0.75, 0.75, 1.5, conc, x, 0.375, -20.5 + i * 1.5);
+    line(8, -12.6, 9.6, 0.15);
+    this.zoneBox = new Box2(8, -17.3, 4.4, 4.4, 0, 0);
+    this.blocks = [new Box2(8, -21.9, 4.6, 0.4, 0, 0.75), new Box2(3.1, -19, 0.4, 2.3, 0, 0.75), new Box2(12.9, -19, 0.4, 2.3, 0, 0.75)];
+    // camion à benne : à droite du départ (côté +z), de côté, cabine vers +x
+    this.truck = this.buildTruck(M, box);
+    // cônes : couloir de circulation entre le départ et le tas
+    this.cones = [];
+    const coneMat = M(0xff6a13, { r: 0.6 }), white = M(0xffffff, { r: 0.6 });
+    for (const [x, z] of [[4, -4.5], [8, -4.5], [12, -4.5], [4, 4.5], [8, 4.5], [12, 4.5], [-2, 9], [-2, -9]]) {
+      const c = new THREE.Group(); c.position.set(x, 0, z); g.add(c);
+      const body = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.7, 16), coneMat); body.position.y = 0.35; body.castShadow = true; c.add(body);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.1, 16), white); band.position.y = 0.42; c.add(band);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.42), coneMat); foot.position.y = 0.02; c.add(foot);
+      this.cones.push({ g: c, x, z, down: false, x0: x, z0: z });
+    }
+    // panneaux d'aire (poteaux) pour se repérer
+    const post = M(0x2b7399, { r: 0.6 });
+    box(0.12, 2.2, 0.12, post, 2.6, 1.1, -12.8); box(1.4, 0.6, 0.06, M(0x1e516d), 2.6, 2.3, -12.8);
+  }
+
+  buildTruck(M, box) {
+    const t = new THREE.Group(); this.g.add(t);
+    const X = 10, Z = 15;          // centre de la benne
+    t.position.set(X, 0, Z);
+    const yel = M(0xd8d4ca, { r: 0.7 }), dark = M(0x2e3237, { r: 0.7 }), red = M(0xb5322c, { r: 0.6 }), glass = M(0x8fb3c4, { r: 0.2 });
+    // châssis et roues
+    box(9.2, 0.35, 1.0, dark, 0.9, 0.95, 0, t);
+    const tire = M(0x1c1e21, { r: 0.95 });
+    for (const x of [-2.0, -0.6, 4.6]) for (const s of [-1, 1]) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 20), tire); w.rotation.x = Math.PI / 2; w.position.set(x, 0.55, s * 1.05); w.castShadow = true; t.add(w);
+    }
+    // benne (intérieur : 5,4 m × 2,3 m, fond à 1,35 m, rebords à 2,45 m)
+    box(5.6, 0.12, 2.5, red, -0.9, 1.29, 0, t);
+    box(5.6, 1.15, 0.1, red, -0.9, 1.9, -1.25, t); box(5.6, 1.15, 0.1, red, -0.9, 1.9, 1.25, t);
+    box(0.1, 1.15, 2.5, red, -3.7, 1.9, 0, t); box(0.12, 1.5, 2.5, red, 1.9, 2.05, 0, t);
+    box(0.9, 0.12, 2.5, red, 2.35, 2.75, 0, t);   // pare-cabine
+    // cabine
+    box(1.9, 1.9, 2.4, yel, 3.6, 2.05, 0, t);
+    box(0.05, 0.8, 2.0, glass, 4.56, 2.45, 0, t);
+    box(1.2, 0.7, 0.05, glass, 3.6, 2.45, 1.21, t); box(1.2, 0.7, 0.05, glass, 3.6, 2.45, -1.21, t);
+    // matériau dans la benne
+    const load = new THREE.Mesh(new THREE.BoxGeometry(5.3, 1, 2.3), M(0x8f8574, { r: 1 }));
+    load.position.set(-0.9, 1.35, 0); load.visible = false; load.castShadow = true; t.add(load);
+    return {
+      g: t, load, X, Z, vol: 0, cap: 9,          // 9 m³ ≈ 15 t
+      bed: new Box2(X - 0.9, Z, 2.7, 1.15, 0, 1.35),
+      // obstacles : benne (dessus à 2,45 m), cabine (3,0 m), roues et châssis
+      obstacles: [new Box2(X - 0.9, Z, 2.85, 1.3, 0, 2.5), new Box2(X + 3.6, Z, 1.05, 1.3, 0, 3.0), new Box2(X + 2.35, Z, 0.5, 1.3, 0, 2.85)],
+    };
+  }
+
+  // matériau versé dans la benne
+  setTruckLoad(vol) {
+    const T = this.truck;
+    T.vol = vol;
+    const h = Math.min(1.25, vol / (5.3 * 2.3));
+    T.load.visible = vol > 0.02;
+    T.load.scale.y = Math.max(0.02, h);
+    T.load.position.y = 1.35 + T.load.scale.y / 2;
+  }
+
+  reset() {
+    this.pile.reset(); this.zone.reset(); this.setTruckLoad(0); this.truck.leave = 0;
+    for (const c of this.cones) { c.down = false; c.x = c.x0; c.z = c.z0; c.g.position.set(c.x0, 0, c.z0); c.g.rotation.set(0, 0, 0); }
+  }
+
+  update(dt = 0) {
+    const T = this.truck;
+    if (T.leave > 0) { T.leave -= dt; if (T.leave <= 0) { T.leave = 0; this.setTruckLoad(0); } }
+    for (const hf of [this.pile, this.zone]) { hf.relax(); hf.sync(); }
+  }
+}

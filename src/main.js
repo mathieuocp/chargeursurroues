@@ -8,12 +8,15 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { VERSION } from './version.js';
 import { Loader } from './loader.js';
 import { Explorer } from './explore.js';
+import { Drive } from './sim.js';
+import { HomeTurntable } from './home3d.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION,
   WELCOME_VOICE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE,
+  LEVELS, levelOf, DRIVE_RULES, PARTS,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -29,6 +32,8 @@ const store = {
 export const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
 // texte lu à l'ouverture d'une étape (narration des pages)
 export const pageVoice = (t) => (t === 'home' ? WELCOME_VOICE : t === 'stab' ? `${stepOf(t).voice} ${STAB_VOICE}` : (stepOf(t) || {}).voice);
+// paliers de la taille du texte (boutons A− / A+ de la barre du haut)
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
 const COLOR_NAME = { rouge: 'Rouge', jaune: 'Jaune', vert: 'Vert', bleu: 'Bleu', cmd: 'Commande' };
 
 // les deux séries de vignettes : étape 1 (sécurité) et étape 3 (techniques de travail)
@@ -53,6 +58,8 @@ class App {
     this.narrator = new Narrator();
     this.narrator.setEnabled(true);
     this.explorer = new Explorer(this);
+    this.home3d = new HomeTurntable(this);
+    this.drive = new Drive(this);
     this.bindUI();
     this.applyLook();
     this.applyTouch();
@@ -98,7 +105,8 @@ class App {
 
   // cour de gravier : sol, tas de gravier, cônes
   buildSite() {
-    const s = this.scene;
+    const s = this.site = new THREE.Group();
+    this.scene.add(s);
     const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48), new THREE.MeshStandardMaterial({ color: 0xa9a294, roughness: 0.95 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
     const pad = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshStandardMaterial({ color: 0x9b9384, roughness: 1 }));
@@ -118,7 +126,8 @@ class App {
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
     if (this.mode === 'explore') this.explorer.update(dt);
-    else if (this.mode !== 'shot') { this.machine.update(this.machine.state, t); this.idleCamera(t); }
+    else if (this.mode === 'drive') this.drive.update(dt);
+    else if (this.mode !== 'shot') { if (!this.home3d.update(dt)) this.machine.update(this.machine.state, t); this.idleCamera(t); }
     this.render();
   }
 
@@ -153,8 +162,11 @@ class App {
     this.syncNav();
   }
   syncNav() {
-    document.body.classList.toggle('with-nav', true);
-    document.body.classList.remove('in-play', 'demo');
+    const drv = this.mode === 'drive';
+    document.body.classList.toggle('with-nav', !drv);
+    document.body.classList.toggle('in-play', drv);
+    document.body.classList.toggle('driving', drv);
+    document.body.classList.remove('demo');
   }
   navWidth() {
     if (!document.body.classList.contains('with-nav') || innerWidth <= 800) return 0;
@@ -212,6 +224,8 @@ class App {
     if (tab === 'stab') return { done: !!p.stabQuiz, text: 'réussir le quiz de stabilité' };
     if (tab === 'dash') return { done: !!p.dashQuiz, text: 'réussir le quiz du poste de conduite' };
     if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
+    if (tab === 'ex') return { done: !!p.inspection, text: 'réussir la vérification journalière' };
+    if (tab === 'drive') return { done: !!p.drive, text: 'charger le camion au simulateur' };
     return { done: true, text: '' };
   }
   unlocked(tab) {
@@ -258,7 +272,10 @@ class App {
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
-    $('#home-fig').innerHTML = `<img src="assets/chargeur.png?v=${VERSION}" alt="Le chargeur sur roues articulé de la formation, godet au sol"><figcaption>Le chargeur de la formation : châssis avant et arrière reliés par l'articulation centrale.</figcaption>`;
+    $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    document.querySelectorAll('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
+    this.syncLevel();
+    $('#home-fig').innerHTML = `<div class="home-stage"><img src="assets/chargeur.png?v=${VERSION}" alt="Le chargeur sur roues articulé de la formation, godet au sol"><canvas id="home-3d" aria-hidden="true"></canvas></div><figcaption>Le chargeur de la formation : châssis avant et arrière reliés par l'articulation centrale.</figcaption>`;
     const total = STEPS.reduce((a, s) => a + (s.min || 0), 0);
     $('#home-dur').textContent = `Durée : environ ${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')} en classe`;
     $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal} · ${st.min} min</span></button></li>`).join('');
@@ -277,6 +294,7 @@ class App {
     this.buildStab();
     this.buildDash();
     this.buildEx();
+    this.buildDrive();
     this.buildSynth();
     this.syncSteps();
     this.syncVoiceBtn();
@@ -491,6 +509,23 @@ class App {
     res.scrollIntoView({ block: 'nearest' });
   }
 
+  // ------------------------------------------------------------- pratique : conduite libre (simulateur)
+  buildDrive() {
+    $('#drive-body').innerHTML = `<div class="ex-top">
+      <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
+        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur dans la cour : le tas de gravier devant, le camion à droite, l'aire de dépôt à gauche" loading="lazy"></span>
+        <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
+        <span class="free-d">Dans la cour : un tas de gravier, un camion à benne, une aire de dépôt et des cônes. Remplissez le godet au tas. Videz-le dans la benne ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
+        <span class="free-go">Prendre les commandes ▶</span></span></button></div>
+      <div class="ex-welcome"><h3>Avant de prendre les commandes</h3>
+        <ul class="rules-list drive-rules">${DRIVE_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
+        <p class="note">Le simulateur montre les principes. Il ne remplace pas la pratique sur un vrai chargeur, avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
+    </div>
+    <h3 class="synth-h">Commandes</h3>
+    <div class="drive-keys-wrap"><table class="keys drive-keys">${$('#drive-keys').innerHTML}</table>
+    <p class="note">À l'écran : les boutons du bas fonctionnent à la souris et au toucher (maintenez le bouton). Manette : disposition Xbox standard. Sur téléphone, tournez l'appareil à l'horizontale.</p></div>`;
+  }
+
   buildSynth() {
     $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${ILLUS[g.art] ? ILLUS[g.art]() : ''}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${esc(g.r)}</span></button>`).join('');
     $$('#gold-grid .gold').forEach((b) => b.addEventListener('click', () => {
@@ -519,7 +554,7 @@ class App {
     });
     addEventListener('keydown', (e) => {
       if (e.target.closest && e.target.closest('input, select, textarea')) return;
-      if (e.key === 'Escape') { this.setNavOpen(false); return; }
+      if (e.key === 'Escape') { this.setNavOpen(false); this.closeNarrSheet(); return; }
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const d = e.key === 'ArrowLeft' ? -1 : 1;
       if (this.mode === 'explore' && !this.explorer.quiz) { this.explorer.step(d); return; }
@@ -543,6 +578,7 @@ class App {
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
     this.syncMode();
     $('#insp-cancel').onclick = () => this.backToMenu('ex');
+    $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
   }
@@ -575,7 +611,86 @@ class App {
     document.body.classList.toggle('compact', innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
+    this.uiScale = k;
+    const pct = $('#menu .tt-pct');
+    if (pct) {
+      pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
+      pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
+      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#menu .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
+    }
   }
+
+  // Boutons A− / A+ : taille du texte de toute l'interface, par paliers ; dir = 0 : taille automatique
+  stepScale(dir) {
+    const k = this.uiScale || 1;
+    let v = 'auto';
+    if (dir > 0) v = String(UI_STEPS.find((x) => x > k + 0.001) ?? UI_STEPS[UI_STEPS.length - 1]);
+    else if (dir < 0) v = String([...UI_STEPS].reverse().find((x) => x < k - 0.001) ?? UI_STEPS[0]);
+    this.settings.scale = v;
+    store.set('settings', this.settings);
+    const sel = $('#opt-scale');
+    if (sel) {
+      if (![...sel.options].some((o) => o.value === v)) sel.add(new Option(`${Math.round(parseFloat(v) * 100)} %`, v));
+      sel.value = v;
+    }
+    this.applyLook();
+    this.fitSlideText();
+  }
+
+  // ------------------------------------------------------------- niveaux d'expérience (accueil)
+  // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
+  setLevel(id) {
+    const l = levelOf(id);
+    if (!l) return;
+    this.settings.level = id;
+    this.settings.student = !!l.student;
+    store.set('settings', this.settings);
+    document.querySelectorAll('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; });
+    this.syncMode();
+    this.syncLevel();
+  }
+  syncLevel() {
+    const lv = this.settings.level, l = levelOf(lv);
+    document.querySelectorAll('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    $('#level-path').textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste complet pour tous.";
+    $('#level-go').textContent = l ? l.start : "Commencer l'étape 1";
+  }
+  levelGo() {
+    if (!this.settings.level) this.setLevel('decouvre');
+    const lv = this.settings.level;
+    if (lv === 'connais') this.startQuiz('theory', 'theory');
+    else if (lv === 'experimente') this.startQuiz('review', 'synth');
+    else this.selectTab('theory');
+  }
+
+  // ------------------------------------------------------------- texte de la narration
+  narrSheet() {
+    const t = this.mode === 'explore' ? 'discover' : this.currentTab || 'home', st = stepOf(t) || {};
+    const sec = [];
+    const pv = pageVoice(t);
+    if (pv) sec.push({ h: st.title || 'Accueil', p: [pv] });
+    if (DECKS[t]) DECKS[t].slides.forEach((x) => sec.push({ h: x.t, p: [x.d, ...x.p] }));
+    if (t === 'discover') PARTS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.r] }));
+    if (t === 'stab') STAB_TEXT.forEach((x) => sec.push({ h: x.t, p: [x.d] }));
+    if (t === 'dash') SYMBOLS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.act] }));
+    if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
+    if (t === 'drive') sec.push({ h: 'Avant de prendre les commandes', p: DRIVE_RULES });
+    return { title: st.n && !st.practice ? `${st.n}. ${st.title}` : (st.title || 'Accueil'), sections: sec };
+  }
+  openNarrSheet() {
+    const { title, sections } = this.narrSheet();
+    $('#ns-sub').textContent = title;
+    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => `<p>${strong(x)}</p>`).join('')}</section>`).join('') : "<p>Cette page n'a pas de narration.</p>";
+    const body = $('#ns-body'), len = html.replace(/<[^>]+>/g, '').length, wide = innerWidth > 800;
+    body.className = 'ns-body';
+    body.innerHTML = `<div class="ns-flow">${html}</div>`;
+    body.querySelector('.ns-flow').style.columnCount = !wide ? '1' : len > 2600 ? '3' : len > 900 ? '2' : '1';
+    $('#narr-sheet').classList.remove('hidden');
+    body.scrollTop = 0;
+    $('#narr-sheet .ns-close').focus();
+  }
+  closeNarrSheet() { $('#narr-sheet').classList.add('hidden'); }
   applyTouch() {
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
     document.body.classList.toggle('touch', coarse);
@@ -589,6 +704,13 @@ class App {
       case 'quiz-theory': case 'quiz-tech': case 'quiz-stab': case 'quiz-dash': case 'quiz-review': case 'quiz-signals':
         this.startQuiz(act.slice(5), from); break;
       case 'inspection': this.startInspection(); break;
+      case 'drive-start': this.drive.start(); break;
+      case 'level-go': this.levelGo(); break;
+      case 'font-up': this.stepScale(1); break;
+      case 'font-down': this.stepScale(-1); break;
+      case 'font-reset': this.stepScale(0); break;
+      case 'narr-text': this.openNarrSheet(); break;
+      case 'narr-text-close': this.closeNarrSheet(); break;
       case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else this.speakPage(pageVoice(this.currentTab || 'home')); break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'mode-toggle': this.settings.student = !this.settings.student; store.set('settings', this.settings); $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; }); this.syncMode(); break;
