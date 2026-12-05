@@ -136,6 +136,23 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.5.0
+
+- **Vue des pièces, même logique que les autres formations** : au départ, vue d'ensemble du chargeur, en trois
+  quarts avant, centrée dans la partie de l'écran que les panneaux ne couvrent pas (bureau, téléviseur, iPad,
+  téléphone en portrait et en paysage). Bouton **Ensemble** pour y revenir.
+- **Pièce choisie** : la caméra se déplace en douceur (environ 0,8 s ; aucun mouvement si l'appareil demande de réduire les
+  animations) jusqu'à une vue à hauteur des yeux d'une personne debout, du côté où la pièce est
+  visible. Une pièce basse cachée sous la machine est vue accroupi ; une pièce cachée (essieu arrière entre les roues,
+  vérin de l'autre côté) rend transparentes les pièces placées devant. Distance selon la taille de la pièce : une
+  petite pièce est vue de près, une grande avec un peu de contexte.
+- **Centre de rotation** : la pièce choisie est au centre de la zone visible et reste le centre de rotation.
+  La molette et le pincement à deux doigts zooment vers elle, avec des limites adaptées à sa taille.
+- **Accueil** : le chargeur 3D remplit mieux son cadre (distance calculée sur la boîte du chargeur et la forme du cadre).
+- Fonction commune de cadrage `src/cadrage.js` (zone visible, décalage de la caméra, distance, masquage).
+  Le test d'orientation vérifie aussi que chaque pièce est au centre de la zone visible et non masquée
+  (bureau et iPhone en paysage), même après une rotation et un zoom.
+
 ### 0.4.0
 
 - **Conduite libre** : le godet ne traverse plus la benne ni les blocs (bras et godet arrêtés au contact, message

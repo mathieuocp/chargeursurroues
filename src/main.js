@@ -150,6 +150,7 @@ class App {
     requestAnimationFrame(() => this.loop());
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
+    if (this.mode !== 'explore' && this.camera.view && this.camera.view.enabled) this.camera.clearViewOffset();
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (this.mode === 'drive') this.drive.update(dt);
     else if (this.mode !== 'shot') { if (!this.home3d.update(dt)) this.machine.update(this.machine.state, t); this.idleCamera(t); }

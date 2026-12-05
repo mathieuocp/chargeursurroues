@@ -19,7 +19,9 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,
   vérification), `src/illustrations.js` (SVG des vignettes, des signaux, des symboles et des schémas de
   stabilité), `src/loader.js` (modèle 3D, pièces nommées), `src/explore.js` (catalogue 3D, boutons de
-  mouvement, quiz des pièces, centrage de la pièce dans le cadre), `src/home3d.js` (accueil : chargeur 3D
+  mouvement, quiz des pièces, vue « à hauteur des yeux » de chaque pièce), `src/cadrage.js` (fonction commune aux
+  4 formations : zone 3D visible sous les panneaux, `setViewOffset` pour centrer la pièce dans cette zone, distance
+  d'après la boîte, lancer de rayons contre le masquage ; la cible d'orbite = centre de la pièce), `src/home3d.js` (accueil : chargeur 3D
   en orbite sur le calque 7, copié dans `#home-3d` ; l'image reste dessous en secours), `src/main.js` (application), `src/narrator.js`, `src/voice-text.js`, `src/typo.js`.
 - Conduite libre (simulateur) : `src/sim.js` (boucle à pas fixe 1/120 s, caméras, tableau de bord, Équilibre,
   messages), `src/sim-physics.js` (direction articulée, traction, hydraulique, remplissage, stabilité),

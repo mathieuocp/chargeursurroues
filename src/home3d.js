@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { direction, distanceCadre } from './cadrage.js';
 
 // ---------------------------------------------------------------------------
 // Accueil : le chargeur seul, en 3D, sans décor. La caméra en fait le tour comme un drone (vitesse et
@@ -89,6 +90,7 @@ export class HomeTurntable {
     b.min.y = Math.max(0, b.min.y);
     const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
     this.center = c;
+    this.box = b;
     this.size = s;
     this.radius = Math.max(1.4, Math.hypot(s.x, s.z) / 2);
     this.height = s.y;
@@ -118,15 +120,21 @@ export class HomeTurntable {
       const w = Math.max(40, Math.round(box.width)), h = Math.max(40, Math.round(box.height));
       if (h > innerHeight || w > innerWidth) return true;
       if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) { cv.width = Math.round(w * pr); cv.height = Math.round(h * pr); }
-      // caméra : tour du chargeur, distance qui le fait tenir dans le cadre
+      // caméra : tour du chargeur ; distance calculée sur la boîte du chargeur (fonction commune de cadrage) :
+      // le chargeur occupe environ 86 % du cadre sous l'angle le plus large, la distance reste fixe pendant le tour
       const cam = this.cam;
       cam.aspect = w / h;
-      const tv = Math.tan(FOV * deg / 2), th = tv * Math.min(1, cam.aspect);
-      const R = Math.max(this.radius, this.height * 0.55);
-      const dist = R / th * 1.02 + R * 0.25;
       const C = this.center;
+      if (this.distKey !== `${w}x${h}`) {
+        this.distKey = `${w}x${h}`;
+        const zone = { x: 0, y: 0, w, h, W: w, H: h };
+        let d = 0;
+        for (let k = 0; k < 24; k++) d = Math.max(d, distanceCadre(cam, this.box, C, direction(k * Math.PI / 12, ELEV), zone, 0.86));
+        this.dist = d;
+      }
+      const dist = this.dist;
       cam.position.set(C.x + Math.sin(this.angle) * Math.cos(ELEV) * dist, C.y + Math.sin(ELEV) * dist, C.z + Math.cos(this.angle) * Math.cos(ELEV) * dist);
-      cam.lookAt(C.x, C.y - 0.1, C.z);
+      cam.lookAt(C.x, C.y, C.z);
       cam.updateProjectionMatrix();
       const root = a.machine.root;
       this.shadow.position.set(root.position.x + C.x * 0.6, 0.005, root.position.z);

@@ -120,6 +120,43 @@ const HELPERS = () => {
   });
   check(mv.left > 0 && /Gauche/.test(mv.labL) && mv.right < 0 && /Droite/.test(mv.labR), 'vue 3D : boutons Gauche / Droite de l\'articulation', mv);
   check(mv.up > 0 && /Lever/.test(mv.labUp) && mv.down < 0 && mv.curlIn > 0 && /Caver/.test(mv.labIn) && mv.curlOut < 0, 'vue 3D : boutons Lever, Abaisser, Caver, Déverser', mv);
+  // cadrage de chaque pièce : centre de la pièce dans la zone 3D visible (sous aucun panneau), pièce non masquée ;
+  // après une rotation et un zoom, la pièce reste au centre (centre de rotation = centre de la pièce)
+  const framing = async (page, label) => {
+    const r = await page.evaluate(() => {
+      const E = app.explorer, out = [];
+      E.setFilter('all');
+      for (const b of document.querySelectorAll('.xp-item')) {
+        E.select(+b.dataset.part); E.snap = true; for (let k = 0; k < 4; k++) E.update(1 / 30);
+        const f = E.framing(), Z = f.zone;
+        out.push({ id: f.id, inX: (f.x - Z.x) / Z.w, inY: (f.y - Z.y) / Z.h, vis: +f.vis.toFixed(2) });
+      }
+      // rotation et zoom sur le godet
+      E.select([...document.querySelectorAll('.xp-item')].findIndex((b) => /Godet/.test(b.textContent)));
+      E.snap = true; E.update(1 / 30);
+      E.orbit.yaw += 0.7; E.orbit.pitch += 0.2; E.orbit.dist *= 0.7; E.userZoom = true;
+      for (let k = 0; k < 60; k++) E.update(1 / 30);
+      const f = E.framing(), Z = f.zone;
+      E.overview(); E.snap = true; E.update(1 / 30);
+      return { parts: out, zoom: { inX: (f.x - Z.x) / Z.w, inY: (f.y - Z.y) / Z.h } };
+    });
+    const bad = r.parts.filter((q) => Math.abs(q.inX - 0.5) > 0.08 || Math.abs(q.inY - 0.5) > 0.08 || q.vis < 0.35);
+    check(!bad.length, `${label} : chaque pièce (${r.parts.length}) est au centre de la zone 3D visible et non masquée`, bad);
+    check(Math.abs(r.zoom.inX - 0.5) < 0.05 && Math.abs(r.zoom.inY - 0.5) < 0.05, `${label} : après rotation et zoom, la pièce reste au centre`, r.zoom);
+  };
+  await framing(p, 'cadrage 1920×1080');
+  {
+    const { devices } = require('playwright');
+    const c2 = await b.newContext({ ...devices['iPhone 13 landscape'], deviceScaleFactor: 1 });
+    const p2 = await c2.newPage();
+    p2.on('pageerror', (e) => errs.push(e.message));
+    await p2.goto(URL);
+    await p2.waitForFunction(() => window.app && window.app.mode && window.app.ready3D, null, { timeout: 120000, polling: 250 });
+    await p2.evaluate(() => { app.renderer.shadowMap.enabled = false; app.selectTab('discover'); });
+    p2.setDefaultTimeout(120000);
+    await framing(p2, 'cadrage iPhone paysage');
+    await c2.close();
+  }
   await p.evaluate(() => app.explorer.exit('home'));
 
   // ---------------------------------------------------------------- 3. accueil : caméra qui tourne

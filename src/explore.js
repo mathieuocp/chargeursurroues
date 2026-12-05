@@ -4,11 +4,24 @@
 // Quiz en classe : « nommer la pièce » (4 choix).
 import * as THREE from 'three';
 import { PARTS, PART_GROUPS, stepOf } from './data.js';
+import { direction, zoneVisible, decaler, distanceCadre, masquage, pointsDe } from './cadrage.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+const rectOf = (el) => {
+  if (!el || !el.getClientRects().length) return null;
+  const cs = getComputedStyle(el);
+  return cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 ? null : el.getBoundingClientRect();
+};
+// angle de vue préféré (yaw : 0 = côté droit +z, π/2 = avant +x, π = côté gauche −z) ; sinon selon la position de la pièce
+const PREF_YAW = { chassisAv: 1.0, chassisAr: -2.0, essieuAr: 0.35, barreArt: 3.4, marchepied: 3.4, articulation: 2.6, verinsDir: 2.6, alarmeRecul: -1.9, contrepoids: -1.9, echappement: -1.9 };
+// vues fixes du catalogue : [yaw, pitch]
+// grands ensembles couverts par leurs propres pièces : angle prévu seulement, les pièces devant deviennent transparentes
+const FIXE = new Set(['chassisAv', 'chassisAr']);
+const VIEWS = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face: [Math.PI / 2, 0.1], arriere: [-Math.PI / 2, 0.15], dessus: [0.0001, 1.3] };
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const INTRO = [
   "Le chargeur sur roues creuse, ramasse, transporte et charge des matériaux : gravier, sable, terre, neige, pierre concassée.",
@@ -48,6 +61,7 @@ export class Explorer {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.anim = null; this.hold = b.dataset.mv; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) { /* */ } });
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, stop);
     });
+    $$('[data-act="xp-all"]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.overview(); }));
     const rs = $('#xp-moves [data-act="xp-pose"]');
     if (rs) rs.addEventListener('click', (e) => { e.stopPropagation(); this.anim = null; this.pose = { lift: 0.08, curl: 0.25, steer: 0 }; });
   }
@@ -131,6 +145,9 @@ export class Explorer {
     $('#xp-label').style.display = 'none';
     app.machine.highlight(null);
     this.idx = -1;
+    this.tw = null;
+    this.unghost();
+    app.camera.clearViewOffset();
     app.mode = 'menu';
     app.showScreen('#menu');
     if (tab) app.selectTab(tab);
@@ -141,8 +158,8 @@ export class Explorer {
     this.idx = -1;
     this.userZoom = false;
     this.app.machine.highlight(null);
-    Object.assign(this.orbit, { yaw: 0.9, pitch: 0.3, dist: 13 });
-    this.orbit.target.set(0.3, 1.7, 0);
+    this.viewMode = 'iso';
+    this.refit(true);
     $('#xp-label').style.display = 'none';
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.remove('active'));
@@ -157,16 +174,13 @@ export class Explorer {
     this.idx = (i + n) % n;
     const p = PARTS[this.idx], crane = this.app.machine;
     this.anim = p.anim ? { kind: p.anim, t: 0 } : null;
-    if (!p.anim) this.pose = { lift: 0.08, curl: 0.25, steer: 0 };
+    this.pose = p.anim === 'curl' ? { lift: 0.45, curl: 0.55, steer: 0 } : { lift: 0.08, curl: 0.25, steer: 0 };   // début du mouvement montré
     crane.update(this.pose, 0);
     crane.highlight(p.id);
-    const size = crane.partSize(p.id);
-    this.orbit.target.copy(crane.partCenter(p.id));
-    this.orbit.dist = clamp(size * 1.5, 2.6, 16);
-    if (p.id === 'chargeur') { this.orbit.target.set(0.3, 1.7, 0); this.orbit.dist = 13; }
-    if (['barreArt', 'marchepied'].includes(p.id)) { this.orbit.yaw = 3.4; this.orbit.pitch = 0.2; }
-    if (['articulation', 'verinsDir'].includes(p.id)) { this.orbit.yaw = 2.6; this.orbit.pitch = 0.75; this.orbit.dist = Math.max(this.orbit.dist, 6); }
-    if (p.id === 'alarmeRecul' || p.id === 'contrepoids' || p.id === 'echappement') { this.orbit.yaw = -1.9; this.orbit.pitch = 0.3; }
+    // vue « à hauteur de personne » sur la pièce (vue d'ensemble pour le chargeur entier)
+    this.viewMode = p.id === 'chargeur' ? 'iso' : 'proche';
+    this.layoutCatalog();
+    this.refit(true);
     $('#xp-label').textContent = p.n;
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
@@ -174,8 +188,7 @@ export class Explorer {
     const act = $('.xp-item.active');
     if (this.catalog()) {
       this.syncProgress();
-      this.viewMode = size < 2.2 ? 'proche' : (this.viewMode && this.viewMode !== 'proche' ? this.viewMode : 'iso');
-      this.applyView();
+      this.syncViewBtns();
       this.fillSheet();
       if (act) requestAnimationFrame(() => act.scrollIntoView({ block: 'nearest' }));
       return;
@@ -204,57 +217,121 @@ export class Explorer {
   }
 
   setView(mode) { this.viewMode = mode; this.applyView(); }
-  applyView() {
-    this.userZoom = false;
-    // yaw : angle de la caméra autour du chargeur (0 = côté droit, +z ; π/2 = devant, +x ; π = côté gauche, −z)
-    const V = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face: [Math.PI / 2, 0.1], arriere: [-Math.PI / 2, 0.15], dessus: [0.0001, 1.3] };
-    if (this.viewMode !== 'proche') {
-      const [y, p] = V[this.viewMode] || V.iso;
-      this.orbit.yaw = y; this.orbit.pitch = p;
-      if (this.idx < 0 || PARTS[this.idx].id === 'chargeur') { this.orbit.dist = 13; this.orbit.target.set(0.3, 1.7, 0); }
-      else this.orbit.dist = Math.max(this.orbit.dist, 7);
-    } else if (this.idx >= 0) {
-      this.orbit.pitch = 0.2;
-      this.orbit.dist = clamp(this.app.machine.partSize(PARTS[this.idx].id) * 1.6, 2.2, 7);
-    }
-    this.syncViewBtns();
-  }
+  applyView() { this.userZoom = false; this.refit(true); this.syncViewBtns(); }
   syncViewBtns() { $$('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === this.viewMode)); }
 
-  // Catalogue : le centre de la silhouette (coins de la boîte projetés à l'écran) va au centre de la partie
-  // visible du cadre, sous la barre des vues et au-dessus de la consigne « Glisser pour tourner ».
-  // Sans zoom choisi par l'utilisateur, la silhouette occupe environ 80 % de cette zone.
-  centerInFrame(cam, dist, k) {
-    const view = $('#xp-view');
-    if (!view) return;
-    const r = view.getBoundingClientRect();
-    if (r.height < 40) return;
-    const bar = view.querySelector('.xv-views'), hint = view.querySelector('.xv-hint');
-    const top = bar ? bar.getBoundingClientRect().bottom - r.top + 6 : 0;
-    // bas : consigne « Glisser pour tourner » ou boutons de mouvement posés sur le cadre
-    let bot = hint ? r.bottom - hint.getBoundingClientRect().top + 4 : 0;
-    const mv = $('#xp-moves'), m = mv && mv.getClientRects().length ? mv.getBoundingClientRect() : null;
-    if (m && m.top < r.bottom && m.top > r.top + r.height * 0.4 && m.left < r.right && m.right > r.left) bot = Math.max(bot, r.bottom - m.top + 6);
-    const y1 = 1 - 2 * top / r.height, y0 = -1 + 2 * bot / r.height;   // zone utile en coordonnées écran (−1…1)
-    const b = this.lastBox, v = new THREE.Vector3();
-    let minX = 9, maxX = -9, minY = 9, maxY = -9;
-    for (let i = 0; i < 8; i++) {
-      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam);
-      if (v.z > 1) return;   // un coin derrière la caméra : pas de correction
-      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+  // Pour les tests : où tombe le centre de la pièce choisie (pixels du canevas) et part de la pièce vue sans obstacle
+  framing() {
+    const m = this.app.machine, cam = this.app.camera, id = this.idx < 0 ? 'chargeur' : PARTS[this.idx].id;
+    m.root.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+    const box = this.partBox(id), c = box.getCenter(new THREE.Vector3()), p = c.clone().project(cam), Z = this.zone();
+    const meshes = [], own = new Set();
+    m.root.traverse((x) => { if (x.isMesh && x.visible && !x.userData.ghost) meshes.push(x); });
+    (m.parts[id] || []).forEach((x) => x.traverse((y) => own.add(y)));
+    return { id, zone: Z, x: (p.x * 0.5 + 0.5) * Z.W, y: (-p.y * 0.5 + 0.5) * Z.H, vis: id === 'chargeur' ? 1 : masquage(cam.position, pointsDe(m.parts[id] || []), meshes, own) };
+  }
+
+  // Zone 3D visible : le canevas (ou le cadre du catalogue) moins les panneaux posés dessus.
+  zone() {
+    if (document.body.classList.contains('xp-catalog')) {
+      const v = $('#xp-view'), r = v.getBoundingClientRect();
+      return zoneVisible({ x: r.left, y: r.top, w: r.width, h: r.height }, [v.querySelector('.xv-views'), v.querySelector('.xv-hint'), $('#xp-moves')].map(rectOf));
     }
-    const ex = (minX + maxX) / 2, ey = (minY + maxY) / 2 - (y0 + y1) / 2;
-    // écart à l'écran → déplacement du point visé dans le plan de l'image (droite et haut de la caméra)
-    const th = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
-    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
-    const g = Math.min(1, k * 1.5);
-    this.frameAdj.addScaledVector(right, ex * dist * th * cam.aspect * g).addScaledVector(up, ey * dist * th * g);
-    if (this.frameAdj.length() > 4) this.frameAdj.setLength(4);
-    // échelle : silhouette ≈ 80 % de la zone utile (sauf zoom choisi à la molette)
-    if (this.userZoom) return;
-    const s = Math.max((maxX - minX) / 2, (maxY - minY) / (y1 - y0)) / 0.8;
-    if (Number.isFinite(s) && s > 0.05) this.fitScale = clamp((this.fitScale || 1) * (1 + (s - 1) * g * 0.6), Math.min(1, 1.2 / Math.max(0.1, this.cam.dist)), 3);   // 1,2 m au moins : la pièce garde son contexte
+    return zoneVisible({ x: 0, y: 0, w: innerWidth, h: innerHeight }, ['#side-nav', '#m-tabbar', '#xp-right', '#xp-moves', '#xp-help'].map((q) => rectOf($(q))));
+  }
+
+  // Boîte de la pièce ; pièce animée : boîte de tout le mouvement (la pièce reste dans l'image)
+  partBox(id) {
+    const m = this.app.machine, p = PARTS[this.idx];
+    if (id === 'chargeur') { const b = m.bounds('chargeur'); b.min.y = Math.max(0, b.min.y); return b; }
+    const poses = { lift: [{ lift: 0.08, curl: 0.25, steer: 0 }, { lift: 0.93, curl: 0.45, steer: 0 }], curl: [{ lift: 0.45, curl: 0.55, steer: 0 }, { lift: 0.45, curl: -0.75, steer: 0 }], steer: [{ lift: 0.08, curl: 0.25, steer: 0.68 }, { lift: 0.08, curl: 0.25, steer: -0.68 }] }[p && p.anim] || [];
+    const box = poses.length ? new THREE.Box3() : m.bounds(id).clone();
+    if (poses.length) {
+      for (const q of poses) { m.update(q, 0); m.root.updateMatrixWorld(true); box.union(m.bounds(id)); }
+      m.update(this.pose, 0); m.root.updateMatrixWorld(true);
+    }
+    return box;
+  }
+
+  // Vue visée : cible = centre de la pièce (centre de rotation), distance d'après sa taille et la zone visible.
+  // Gros plan : caméra à hauteur des yeux d'une personne debout (plus haut pour une pièce haute), du côté
+  // où la pièce est visible (lancer de rayons : l'angle change si la pièce est cachée).
+  // pièces transparentes devant la pièce choisie (rétablies au changement de pièce)
+  ghost(pos, pts, meshes, own) {
+    const rc = new THREE.Raycaster(), dir = new THREE.Vector3(), set = new Set();
+    for (const p of pts) {
+      const len = dir.copy(p).sub(pos).length();
+      rc.set(pos, dir.normalize()); rc.far = len - 0.05;
+      for (const h of rc.intersectObjects(meshes, false)) if (!own.has(h.object)) set.add(h.object);
+    }
+    this.ghosts = [];
+    for (const o of set) {
+      const mt = o.material;
+      if (!mt || Array.isArray(mt)) continue;
+      this.ghosts.push([mt, mt.transparent, mt.opacity, mt.depthWrite]);
+      mt.transparent = true; mt.opacity = 0.22; mt.depthWrite = false; mt.needsUpdate = true;
+      o.userData.ghost = true;
+    }
+  }
+  unghost() {
+    for (const [mt, t, op, dw] of this.ghosts || []) { mt.transparent = t; mt.opacity = op; mt.depthWrite = dw; mt.needsUpdate = true; }
+    this.ghosts = [];
+    if (this.app.machine) this.app.machine.root.traverse((x) => { if (x.userData.ghost) delete x.userData.ghost; });
+  }
+
+  refit(smooth) {
+    const app = this.app, m = app.machine, cam = app.camera;
+    if (!m) return;
+    this.unghost();
+    m.root.updateMatrixWorld(true);
+    const id = this.idx < 0 ? 'chargeur' : PARTS[this.idx].id;
+    const Z = this.zone(), box = this.partBox(id), c = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3()).length();
+    const whole = id === 'chargeur';
+    const fill = whole ? 0.78 : clamp(0.36 + 0.05 * size, 0.38, 0.6);
+    const minD = whole ? 4 : 1.8;   // 1,8 m au moins : la pièce garde son contexte
+    const o = this.orbit;
+    let yaw, pitch, d;
+    if (this.viewMode !== 'proche' || whole) {
+      [yaw, pitch] = VIEWS[this.viewMode] || VIEWS.iso;
+      d = Math.max(minD, distanceCadre(cam, box, c, direction(yaw, pitch), Z, fill));
+    } else {
+      const meshes = [], own = new Set();
+      m.root.traverse((x) => { if (x.isMesh && x.visible) meshes.push(x); });
+      (m.parts[id] || []).forEach((x) => x.traverse((y) => own.add(y)));
+      const pts = pointsDe(m.parts[id] || []);
+      const base = PREF_YAW[id] ?? (c.x > 1 ? 1.1 : c.x < -2 ? -1.9 : c.z < -0.4 ? 2.5 : 0.7);
+      let best = null;
+      // hauteur des yeux debout, puis accroupi (pièce basse cachée sous la machine), puis plus haut (pièce cachée par le dessus)
+      search: for (const pf of FIXE.has(id) ? [null] : [null, 0.03, 0.6, 0.95]) {
+        for (const off of FIXE.has(id) ? [0] : [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.1, -2.1, Math.PI]) {
+          const y = base + off;
+          let p = pf === null ? 0.25 : pf, dd = minD;
+          for (let it = 0; it < 3; it++) {
+            dd = Math.max(minD, distanceCadre(cam, box, c, direction(y, p), Z, fill));
+            if (pf === null) p = clamp(Math.asin(clamp((Math.max(1.6, c.y + 0.25 * dd) - c.y) / dd, -1, 1)), -0.15, 0.9);
+          }
+          const pos = c.clone().addScaledVector(direction(y, p), dd);
+          if (pos.y < 0.3) continue;
+          const vis = masquage(pos, pts, meshes, own);
+          const score = vis - (pf === null ? 0 : 0.12) - 0.04 * Math.abs(off);   // préférées : hauteur des yeux, angle prévu
+          if (!best || score > best.score + 1e-6) best = { y, p, dd, vis, score };
+          if (vis >= 0.75) break search;
+        }
+      }
+      ({ y: yaw, p: pitch, dd: d } = best);
+      this.visible = best.vis;
+      // pièce cachée sous d'autres pièces (essieu entre les roues, vérin de l'autre côté) : les pièces devant deviennent transparentes
+      if (best.vis < 0.6 && !FIXE.has(id)) this.ghost(c.clone().addScaledVector(direction(yaw, pitch), d), pts, meshes, own);
+    }
+    o.target.copy(c); o.yaw = yaw; o.pitch = pitch; o.dist = d;
+    this.fitDist = d;
+    this.zoneKey = `${Math.round(Z.w)}x${Math.round(Z.h)}x${Math.round(Z.W)}x${Math.round(Z.H)}`;
+    const still = app.settings.reduceMotion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (smooth && !this.snap && !still) {
+      const C = this.cam;
+      this.tw = { t: 0, dur: 0.8, from: { yaw: C.yaw, pitch: C.pitch, dist: C.dist, target: C.target.clone() } };
+    } else this.tw = null;
   }
 
   // Catalogue : index | fiche + vue encadrée ; sécurité en bas, sur toute la largeur
@@ -342,19 +419,41 @@ export class Explorer {
   bindPointer() {
     const el = this.app.renderer.domElement;
     let drag = null;
-    el.addEventListener('pointerdown', (e) => { if (this.app.mode !== 'explore') return; drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
+    const pts = new Map();   // doigts posés (pincement = zoom vers le centre de la pièce)
+    const zoom = (f) => {
+      const fd = this.fitDist || 10;
+      this.orbit.dist = clamp(this.orbit.dist * f, Math.max(0.6, fd * 0.4), Math.max(30, fd * 3));
+      this.userZoom = true; this.tw = null;
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (this.app.mode !== 'explore') return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      drag = pts.size === 1 ? { x: e.clientX, y: e.clientY, moved: 0 } : null;
+    });
     window.addEventListener('pointermove', (e) => {
-      if (!drag || this.app.mode !== 'explore') return;
+      if (this.app.mode !== 'explore') return;
+      if (pts.has(e.pointerId) && pts.size === 2) {
+        const [a, b] = [...pts.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const [c, d] = [...pts.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y);
+        if (d0 > 10 && d1 > 10) zoom(d0 / d1);
+        return;
+      }
+      if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.moved += Math.abs(dx) + Math.abs(dy);
       drag.x = e.clientX; drag.y = e.clientY;
+      if (drag.moved > 3) this.tw = null;
       this.orbit.yaw -= dx * 0.006; this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.005, -0.6, 1.35);
     });
-    window.addEventListener('pointerup', (e) => {
-      if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz) this.pick(e);
+    const up = (e) => {
+      pts.delete(e.pointerId);
+      if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz && e.type === 'pointerup') this.pick(e);
       drag = null;
-    });
-    el.addEventListener('wheel', (e) => { if (this.app.mode !== 'explore') return; this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 1.5, 30); this.userZoom = true; }, { passive: true });
+    };
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', (e) => { if (this.app.mode !== 'explore') return; zoom(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: true });
   }
   pick(e) {
     const app = this.app;
@@ -391,35 +490,44 @@ export class Explorer {
 
   update(dt) {
     this.animate(dt);
-    const c = this.cam, o = this.orbit, k = this.snap ? 1 : Math.min(1, dt * 4);
-    this.snap0 = this.snap;
+    const c = this.cam, o = this.orbit, cam = this.app.camera;
+    this.layoutCatalog();
+    // zone visible (panneaux, cadre) : la vue est recalculée si sa taille change
+    const Z = this.zone();
+    const key = `${Math.round(Z.w)}x${Math.round(Z.h)}x${Math.round(Z.W)}x${Math.round(Z.H)}`;
+    if (key !== this.zoneKey && !this.userZoom) this.refit(false);
+    if (this.snap) { this.tw = null; c.yaw = o.yaw; c.pitch = o.pitch; c.dist = o.dist; c.target.copy(o.target); }
     this.snap = false;
     let dy = o.yaw - c.yaw;
     while (dy > Math.PI) dy -= 2 * Math.PI;
     while (dy < -Math.PI) dy += 2 * Math.PI;
-    c.yaw += dy * k; c.pitch += (o.pitch - c.pitch) * k; c.dist += (o.dist - c.dist) * k;
-    c.target.lerp(o.target, k);
-    const cam = this.app.camera;
-    this.layoutCatalog();
-    // catalogue : la silhouette de la pièce (ou du chargeur) est centrée dans la partie visible du cadre
-    const frame = document.body.classList.contains('xp-catalog');
-    const adj = this.frameAdj || (this.frameAdj = new THREE.Vector3());
-    let dist = c.dist;
-    if (frame) {
-      const id = this.idx < 0 ? 'chargeur' : PARTS[this.idx].id;
-      const b = this.app.machine.bounds(id);
-      this.lastBox = b.isEmpty() ? null : b;
-      if (this.frameId !== `${id}|${this.viewMode}`) { this.frameId = `${id}|${this.viewMode}`; this.fitScale = 1; adj.set(0, 0, 0); }
-      if (!this.userZoom && this.fitScale) dist *= this.fitScale;
+    if (this.tw) {
+      // déplacement en douceur vers la pièce choisie (environ 0,8 s)
+      const T = this.tw, F = T.from;
+      T.t = Math.min(1, T.t + dt / T.dur);
+      const e = ease(T.t);
+      let fy = o.yaw - F.yaw;
+      while (fy > Math.PI) fy -= 2 * Math.PI;
+      while (fy < -Math.PI) fy += 2 * Math.PI;
+      c.yaw = F.yaw + fy * e; c.pitch = F.pitch + (o.pitch - F.pitch) * e;
+      c.dist = Math.exp(Math.log(F.dist) + (Math.log(o.dist) - Math.log(F.dist)) * e);
+      c.target.lerpVectors(F.target, o.target, e);
+      if (T.t >= 1) this.tw = null;
+    } else {
+      const k = Math.min(1, dt * 10);
+      c.yaw += dy * k; c.pitch += (o.pitch - c.pitch) * k; c.dist += (o.dist - c.dist) * k;
+      c.target.lerp(o.target, k);
+    }
+    if (document.body.classList.contains('xp-catalog')) {
       const r = $('#xp-view').getBoundingClientRect();
       if (r.height > 0) cam.aspect = r.width / r.height;
-      cam.updateProjectionMatrix();
-    } else { adj.set(0, 0, 0); this.lastBox = null; this.fitScale = 1; this.frameId = null; }
-    const t = c.target.clone().add(adj);
-    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist, Math.max(0.3, t.y + Math.sin(c.pitch) * dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist);
+    } else cam.aspect = innerWidth / innerHeight;
+    decaler(cam, Z);   // le centre de rotation est au centre de la zone visible
+    cam.updateProjectionMatrix();
+    const t = c.target;
+    cam.position.set(t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist, Math.max(0.3, t.y + Math.sin(c.pitch) * c.dist), t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
     cam.lookAt(t);
     cam.updateMatrixWorld();
-    if (frame && this.lastBox) this.centerInFrame(cam, dist, this.snap0 ? 1 : Math.min(1, dt * 4));
     // étiquette flottante au-dessus de la pièce
     const lab = $('#xp-label');
     if (this.idx < 0 || this.hideLabel) { lab.style.display = 'none'; return; }
@@ -427,7 +535,6 @@ export class Explorer {
     const box = crane.bounds(id);
     if (box.isEmpty()) return;
     const ctr = box.getCenter(new THREE.Vector3());
-    cam.updateMatrixWorld();
     const p = new THREE.Vector3(ctr.x, box.max.y, ctr.z).project(cam);
     const fr = document.body.classList.contains('xp-catalog') ? $('#xp-view').getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
     lab.style.left = `${fr.left + (p.x * 0.5 + 0.5) * fr.width}px`;

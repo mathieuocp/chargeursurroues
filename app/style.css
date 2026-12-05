@@ -85,6 +85,13 @@ body.theme-sae #narr-ctl #nc-toggle, body.theme-sae #menu .top-tools .nc-inline 
 #xp-moves button { font: inherit; font-size: 14px; font-weight: 700; padding: 7px 10px; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; border: 1px solid #9aa3ab; color: var(--text); cursor: pointer; }
 #xp-moves button.on { background: var(--sae-bleu-clair); border-color: var(--sae-bleu); color: #0f2a3a; }
 #xp-moves .mv-reset { background: var(--surface-2); }
+body.xp-catalog #xp-moves .mv-all { display: none; }
+body.phone-ui #xp-moves .mv-all .mv-t { display: none; }
+body.phone-ui #xp-moves .mv-all svg.i { margin: 0; }
+.xv-views .xv-all { display: inline-flex; align-items: center; gap: 4px; }
+.xv-views .xv-all svg.i { margin: 0 !important; }
+body.theme-cahier #xp-view .xv-views button.xv-all { color: var(--sae-marine); border-right: 1px solid var(--line); }
+#xp-moves .mv-all { display: inline-flex; align-items: center; background: var(--sae-marine); border-color: var(--sae-marine); color: #fff; }
 body.xp-quiz #xp-moves { display: none; }
 /* hors catalogue (tablette, téléphone) : en haut à gauche, au-dessus de la vue, loin du panneau des pièces */
 body:not(.xp-catalog) #xp-moves { top: calc(58px + env(safe-area-inset-top)); bottom: auto; left: 10px; transform: none; justify-content: flex-start; }
@@ -425,3 +432,8 @@ body.phone-ui .menu-main select, body.phone-ui .menu-main input { max-width: 100
 body.phone-ui .menu-main table { width: 100%; max-width: 100%; table-layout: fixed; }
 body.phone-ui .menu-main th, body.phone-ui .menu-main td { overflow-wrap: anywhere; }
 body:not(.mobile) #side-nav .tabs button { white-space: normal; }
+
+/* Catalogue : barre des vues compacte (le cadre 3D garde la plus grande zone visible) */
+body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; }
+body.xp-catalog #xp-view .xv-views button { padding: 5px 7px; font-size: 12px; }
+@media (min-width: 1700px) { body.xp-catalog #xp-view .xv-views button { padding: 6px 12px; font-size: 13px; } }
