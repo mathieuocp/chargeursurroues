@@ -87,6 +87,9 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - **Stabilité** : poids du godet plein (volume × densité) avec un tableau de densités ; ligne de basculement
   de l'essieu oscillant dans le schéma arrière ; mention EN 474-3 pour les fourches.
 - **Révision** : règles d'or 7, 9 et 10 corrigées. **Vérification** : jantes, alarme de recul.
+- **Quiz** réécrits (48 questions) : choix de réponse plausibles et de longueur semblable, 7 nouvelles mises en
+  situation (contact électrique, stationnement en pente, jante, vue cachée, matériau plus dense, direction de
+  secours), explications qui donnent la raison.
 
 ## Sources
 
