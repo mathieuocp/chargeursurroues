@@ -58,7 +58,7 @@ async function wide(p) {
     p.on('pageerror', (e) => errs.push(e.message));
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|fonts\.g|ERR_FILE_NOT_FOUND|ERR_NAME|ERR_INTERNET|net::/.test(m.text())) errs.push(m.text()); });
     await p.goto(URL);
-    await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+    await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D, null, { timeout: 120000, polling: 250 });
     // rendu logiciel (serveur sans carte graphique) : sans ombres, pour des captures rapides
     await p.evaluate(() => { app.renderer.shadowMap.enabled = false; const r = app.render.bind(app); app.render = () => { if (app.mode === 'explore' || app.mode === 'drive') r(); }; app.renderer.setPixelRatio(1); });
     p.setDefaultTimeout(120000);
@@ -128,6 +128,7 @@ async function wide(p) {
     const drv = await p.evaluate(() => {
       app.selectTab('drive'); app.drive.start();
       const D = app.drive, S = D.sim;
+      D.portraitPause = false;   // iPad en portrait : l'invitation à tourner l'appareil met la conduite en pause
       let cur = {};
       D.input.get = () => ({ throttle: 0, brake: 0, steer: 0, lift: 0, curl: 0, ...cur });
       const run = (sec, inp, until) => { for (let t = 0; t < sec; t += 1 / 30) { cur = typeof inp === 'function' ? inp() : inp; D.update(1 / 30); if (until && until()) break; } cur = {}; };

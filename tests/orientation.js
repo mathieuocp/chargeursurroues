@@ -49,7 +49,7 @@ const HELPERS = () => {
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(URL);
-  await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+  await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D, null, { timeout: 120000, polling: 250 });
   await p.evaluate(() => { app.renderer.shadowMap.enabled = false; app.renderer.setPixelRatio(1); });
   p.setDefaultTimeout(120000);
   await p.evaluate(HELPERS);
@@ -246,13 +246,19 @@ const HELPERS = () => {
     const t = (h) => document.querySelector(`#dr-pad [data-hold="${h}"]`).title;
     const s = { left: hold('left'), right: hold('right'), up: hold('up'), down: hold('down'), in: hold('in'), out: hold('out'), thr: hold('thr'),
       xLeft: pos('left'), xRight: pos('right'), tLeft: t('left'), tRight: t('right'), tUp: t('up'), tIn: t('in') };
+    // manche du godet à l'écran (tactile) : tirer vers soi = lever, pousser = abaisser, à gauche = caver
+    document.body.classList.add('touch');
+    const st = document.querySelector('#dp-stick'), sr = st.getBoundingClientRect(), cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
+    const drag = (dx, dy) => { st.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, clientX: cx + dx, clientY: cy + dy })); const o = I.get(); st.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); return o; };
+    s.stick = { pull: drag(0, 70), push: drag(0, -70), left: drag(-70, 0), right: drag(70, 0), size: sr.width };
+    document.body.classList.remove('touch');
     // gear changes with the shoulder buttons
     D.restart(); const S = D.sim; S.gear = 'N'; pad([0, 0, 0, 0], { 5: 1 }); const rb = S.gear; I.padPrev = []; S.gear = 'N'; pad([0, 0, 0, 0], { 4: 1 }); const lb = S.gear;
     return { k, g, s, rb, lb };
   });
   const K = inp.k;
   check(K.ArrowLeft.steer === 1 && K.KeyA.steer === 1 && K.ArrowRight.steer === -1 && K.KeyD.steer === -1, 'clavier : ← et A = gauche, → et D = droite', K);
-  check(K.ArrowUp.throttle === 1 && K.KeyW.throttle === 1 && K.ArrowDown.brake === 1, 'clavier : ↑ et W = accélérateur, ↓ = frein', K);
+  check(K.ArrowUp.throttle === 1 && K.KeyW.throttle === 1 && K.ArrowDown.brake > 0, 'clavier : ↑ et W = accélérateur, ↓ = frein (progressif)', K);
   check(K.KeyR.lift === 1 && K.KeyF.lift === -1 && K.KeyT.curl === 1 && K.KeyG.curl === -1, 'clavier : R lever, F abaisser, T caver, G déverser', K);
   const G = inp.g;
   check(G.stickL_left.steer > 0.5 && G.stickL_right.steer < -0.5, 'manette : manche gauche à gauche = articuler à gauche', G);
@@ -262,6 +268,8 @@ const HELPERS = () => {
   const Sx = inp.s;
   check(Sx.left.steer === 1 && Sx.right.steer === -1 && Sx.xLeft < Sx.xRight && /gauche/.test(Sx.tLeft) && /droite/.test(Sx.tRight), 'boutons à l\'écran : ◀ (à gauche) = articuler à gauche, ▶ = à droite', Sx);
   check(Sx.up.lift === 1 && Sx.down.lift === -1 && Sx.in.curl === 1 && Sx.out.curl === -1 && Sx.thr.throttle === 1 && /Lever/.test(Sx.tUp) && /Caver/.test(Sx.tIn), 'boutons à l\'écran : Lever, Abaisser, Caver, Déverser, Accélérateur', Sx);
+  const St = Sx.stick;
+  check(St.size > 100 && St.pull.lift > 0.5 && St.push.lift < -0.5 && St.left.curl > 0.5 && St.right.curl < -0.5, 'manche du godet à l\'écran : tirer = lever, pousser = abaisser, à gauche = caver, à droite = déverser', St);
   // aide-mémoire : libellés des commandes
   const keys = await p.evaluate(() => [...document.querySelectorAll('#dr-help tr')].map((r) => r.textContent).join('\n'));
   const sp = (t) => new RegExp(t.replace(/ /g, '\\s*'));

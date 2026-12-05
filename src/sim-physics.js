@@ -44,12 +44,16 @@ export class LoaderSim {
     this.reset();
   }
 
+  // niveau Initiation : vitesse réduite, rapport 1 seulement, fenêtre de la benne plus large
+  setLevel(lv) { this.level = lv; if (lv === 'initiation') this.range = 1; }
+  initiation() { return this.level !== 'normal'; }
+
   reset() {
     this.x = -4.5; this.z = 0;          // position de l'essieu arrière
     this.psi = 0;                       // cap du châssis arrière
     this.gamma = 0;                     // articulation
     this.v = 0;                         // vitesse (m/s), + = marche avant
-    this.gear = 'N'; this.range = 1;    // inverseur (AV, N, AR), rapport 1 ou 2
+    this.gear = 'N'; this.range = 1;    // sélecteur de marche (AV, N, AR), rapport 1 ou 2
     this.park = true; this.belt = false;
     this.lift = 0.06; this.curl = 0.2;  // bras et godet (pose de transport)
     this.load = 0;                      // matériau dans le godet (m³)
@@ -61,6 +65,9 @@ export class LoaderSim {
     this.dist = 0;
     this.aLong = 0; this.aLat = 0;
     this.pileDepth = 0;
+    this.pouring = 0; this.pourInto = null; this.inPile = false;
+    this.flatPush = 0;                  // temps passé à pousser dans le tas sans caver (s)
+    this.overBed = false;               // godet au-dessus de la benne (aide visuelle)
     this.joint();
   }
 
@@ -85,29 +92,55 @@ export class LoaderSim {
   // hauteur du godet (point le plus bas), pour l'affichage
   carryHeight() { return Math.max(0, this.bucketLow(this.lift, this.curl)); }
   // contenance retenue selon l'angle du godet : à plat, le matériau déborde ; cavé, le godet est comble
-  heldMax(curl = this.curl) { return BUCKET_CAP * 1.15 * clamp((curl + 0.45) / 0.7, 0, 1); }
+  // comble : 3,1 m³ × 1,1 = 3,4 m³ de gravier = 5,8 t, sous la charge nominale (50 % de 11 682 kg)
+  heldMax(curl = this.curl) { return BUCKET_CAP * 1.1 * clamp((curl + 0.45) / 0.7, 0, 1); }
   loadMass() { return this.load * DENSITY * 1000; }
 
   say(id, text, level = 'warn') { this.events.push({ id, text, level }); }
 
+  // godet (contour à sa hauteur) dans un obstacle : benne, cabine du camion, blocs de béton
+  bucketHit(lift = this.lift, curl = this.curl) {
+    const Y = this.yard, low = this.bucketLow(lift, curl);
+    const xs = [EDGE, HEEL, BACK].map((p) => this.bucket(p[0], p[1], lift, curl).x);
+    const bx = Math.max(...xs), bb = Math.min(...xs);
+    const pts = [[bx, -1.5], [bx, 0], [bx, 1.5], [bb, -1.5], [bb, 1.5], [(bx + bb) / 2, -1.5], [(bx + bb) / 2, 1.5]].map(([u, w]) => this.frontPt(u, w));
+    for (const o of Y.truck.obstacles) if (low < o.top && pts.some(([x, z]) => o.contains(x, z))) return 'truck';
+    for (const o of Y.blocks) if (low < o.top && pts.some(([x, z]) => o.contains(x, z))) return 'block';
+    return null;
+  }
+
   // ----------------------------------------------------------------- un pas de simulation
   // inp : { throttle 0..1, brake 0..1, steer −1..1 (vitesse d'articulation), lift −1..1, curl −1..1 }
   step(dt, inp) {
-    if (this.tip) { this.tip.t += dt; return; }
+    // renversement : la machine est couchée, plus rien ne bouge ni ne coule
+    if (this.tip) { this.tip.t += dt; this.v = 0; this.pouring = 0; return; }
     const Y = this.yard;
-    // ---- hydraulique : bras et godet ; le godet ne peut pas descendre sous le sol
+    // camion qui part ou qui revient : pas de déversement près de la benne
+    if (Y.truck.away && inp.curl < 0 && this.load > 0.05 && Math.hypot(this.jx - Y.truck.X, this.jz - Y.truck.Z) < 11) {
+      inp = { ...inp, curl: 0 };
+      this.say('truck-wait', 'Attendez le camion vide avant de déverser.', 'info');
+    }
+    // ---- hydraulique : bras et godet ; le godet ne peut pas descendre sous le sol ni entrer dans le camion
     const lr = inp.lift > 0 ? 0.18 : 0.27, cr = 0.65;
     const nl = clamp(this.lift + inp.lift * lr * dt, 0, 1), nc = clamp(this.curl + inp.curl * cr * dt, -0.85, 0.7);
-    const curlRate = (nc - this.curl) / dt;
-    if (this.bucketLow(nl, this.curl) > -0.03 || nl > this.lift) this.lift = nl;
-    if (this.bucketLow(this.lift, nc) > -0.03 || this.bucketLow(this.lift, nc) > this.bucketLow(this.lift, this.curl)) this.curl = nc;
+    const curl0 = this.curl, lift0 = this.lift;
+    const hit0 = this.bucketHit();
+    const blocked = (l, c) => { const h = this.bucketHit(l, c); return h && (!hit0 || this.bucketLow(l, c) < this.bucketLow() - 1e-4); };
+    if (nl !== this.lift) {
+      if ((this.bucketLow(nl, this.curl) > -0.03 || nl > this.lift) && !blocked(nl, this.curl)) this.lift = nl;
+      else if (nl < this.lift && this.bucketHit(nl, this.curl)) this.say('bucket-' + this.bucketHit(nl, this.curl), 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
+    }
+    if (nc !== this.curl) {
+      if ((this.bucketLow(this.lift, nc) > -0.03 || this.bucketLow(this.lift, nc) > this.bucketLow(this.lift, this.curl)) && !blocked(this.lift, nc)) this.curl = nc;
+    }
+    const curlRate = (this.curl - curl0) / dt, liftRate = (this.lift - lift0) / dt;
     // ---- direction articulée
     const gRate = 34 * DEG;                       // environ 2,4 s d'une butée à l'autre
     const ng = clamp(this.gamma + inp.steer * gRate * dt, -GAMMA_MAX, GAMMA_MAX);
     const dGamma = (ng - this.gamma) / dt;
     // ---- traction et freins
     const dir = this.gear === 'AV' ? 1 : this.gear === 'AR' ? -1 : 0;
-    const vmax = SPEEDS[this.range] / 3.6;
+    const vmax = (this.initiation() ? 6 : SPEEDS[this.range]) / 3.6;
     // convertisseur de couple : en prise, le chargeur avance doucement même sans accélérateur (environ 1,5 km/h) ;
     // l'accélérateur règle la vitesse visée jusqu'à la vitesse maximale du rapport
     let a = 0;
@@ -145,45 +178,57 @@ export class LoaderSim {
     this.gamma = ng;
     this.joint();
     // ---- obstacles : camion, blocs, tas (roues avant), cônes
-    const hit = this.collide();
+    // si la machine touchait déjà un obstacle avant ce pas (camion revenu, par exemple), elle peut s'en dégager
+    let hit = this.collide();
     if (hit) {
+      const now = [this.x, this.z, this.psi, this.gamma];
       [this.x, this.z, this.psi, this.gamma] = save; this.joint();
-      if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, { truck: 'Contact avec le camion. Reculez, puis approchez lentement, en ligne droite.', block: 'Contact avec les blocs de béton. Reculez et reprenez l\'approche.', pile: 'Les roues avant montent sur le tas. Ne montez pas sur le tas : reculez.' }[hit], 'bad');
-      this.v = 0;
+      const before = this.collide(true);
+      if (before && before === hit && hit !== 'pile' && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); hit = null; }
+      else {
+        if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, { truck: 'Contact avec le camion. Reculez, puis approchez lentement, en ligne droite.', block: 'Contact avec les blocs de béton. Reculez et reprenez l\'approche.', pile: 'Les roues avant montent sur le tas. Ne montez pas sur le tas : reculez.' }[hit], 'bad');
+        else if (hit === 'truck' && this.bucketHit() === 'truck') this.say('bucket-truck', 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
+        this.v = 0;
+      }
     }
+    if (!hit) this.cones();
     this.contact = hit;
     this.dist += this.v * dt;
     // décélération (pour le basculement vers l'avant) : freinage seulement, pas l'arrêt brusque d'un contact
     this.aLong = hit ? 0 : clamp(decel, 0, 6); this.aLat = this.v * psiRate;
     // ---- godet dans le tas : remplissage
-    this.scoop(dt, curlRate);
+    this.scoop(dt, curlRate, liftRate, inp, dir);
     // ---- déversement : le matériau qui dépasse la contenance retenue s'écoule par la lame
     this.spill(dt);
     // ---- stabilité
     this.stability();
   }
 
-  collide() {
+  // contour de la machine : châssis arrière (contrepoids), roues (bande de roulement : rayon 0,8 m devant et
+  // derrière chaque essieu) et châssis avant
+  bodyPts() {
+    const R = 0.8;
+    return [[-3.5, -1.25], [-3.5, 1.25], [-1.65 - R, -1.4], [-1.65 - R, 1.4], [-1.7, -1.45], [-1.7, 1.45], [0, -1.3], [0, 1.3],
+      [1.65 - R, -1.45], [1.65 - R, 1.45], [1.65, -1.45], [1.65, 1.45], [1.65 + R, -1.4], [1.65 + R, 1.4], [1.65 + R, 0]].map(([u, w]) => (u <= 0 ? this.rearPt(u, w) : this.frontPt(u, w)));
+  }
+  collide(pure = false) {
     const Y = this.yard, T = Y.truck;
-    const low = this.carryHeight();
-    // contour de la machine : châssis arrière et avant (roues), godet (avec sa hauteur)
-    const body = [[-3.5, -1.25], [-3.5, 1.25], [-1.7, -1.45], [-1.7, 1.45], [0, -1.3], [0, 1.3], [1.65, -1.45], [1.65, 1.45]].map(([u, w]) => (u <= 0 ? this.rearPt(u, w) : this.frontPt(u, w)));
-    const bx = this.bucket(...EDGE).x;
-    const bk = [[bx, -1.5], [bx, 0], [bx, 1.5], [bx - 1.2, -1.5], [bx - 1.2, 1.5]].map(([u, w]) => this.frontPt(u, w));
-    for (const o of T.obstacles) {
-      if (body.some(([x, z]) => o.contains(x, z))) return 'truck';
-      if (low < o.top && bk.some(([x, z]) => o.contains(x, z))) return 'truck';
-    }
-    for (const o of Y.blocks) {
-      if (body.some(([x, z]) => o.contains(x, z))) return 'block';
-      if (low < o.top && bk.some(([x, z]) => o.contains(x, z))) return 'block';
-    }
+    const body = this.bodyPts();
+    for (const o of T.obstacles) if (body.some(([x, z]) => o.contains(x, z))) return 'truck';
+    for (const o of Y.blocks) if (body.some(([x, z]) => o.contains(x, z))) return 'block';
+    const bh = this.bucketHit(); if (bh) return bh;
     // roues avant dans le tas
     for (const w of [-1.12, 1.12]) { const [x, z] = this.frontPt(1.65 + 0.6 * Math.sign(this.v || 1), w); if (Y.pile.height(x, z) > 0.75 && this.v > 0) return 'pile'; }
-    // cônes : renversés au contact
+    return null;
+  }
+  // cônes : renversés au contact
+  cones() {
+    const Y = this.yard;
+    const bx = this.bucket(...EDGE).x;
+    const bk = [[bx, -1.5], [bx, 0], [bx, 1.5], [bx - 1.2, -1.5], [bx - 1.2, 1.5]].map(([u, w]) => this.frontPt(u, w));
+    const pts = [...this.bodyPts(), ...bk];
     for (const c of Y.cones) {
       if (c.down) continue;
-      const pts = [...body, ...bk];
       if (pts.some(([x, z]) => Math.hypot(x - c.x, z - c.z) < 0.45) || this.insideMachine(c.x, c.z)) {
         c.down = true;
         const a = Math.atan2(c.z - this.jz, c.x - this.jx);
@@ -192,7 +237,6 @@ export class LoaderSim {
         this.say('cone', 'Cône renversé. Gardez une distance avec les obstacles. Regardez dans la direction de la marche.', 'bad');
       }
     }
-    return null;
   }
   insideMachine(x, z) {
     // point dans le rectangle du châssis arrière ou avant (godet compris)
@@ -202,7 +246,9 @@ export class LoaderSim {
     return false;
   }
 
-  scoop(dt, curlRate) {
+  // Remplissage : la quantité dépend de la technique (le godet pousse dans le tas avec la force de
+  // traction, et il cave), pas de la vitesse d'entrée. Sans cavage, le godet se remplit à moitié au plus.
+  scoop(dt, curlRate, liftRate, inp, dir) {
     const P = this.yard.pile;
     const e = this.bucket(...EDGE), ey = e.y;
     let depth = 0;
@@ -213,42 +259,69 @@ export class LoaderSim {
     }
     depth /= 7;
     this.pileDepth = depth;
+    const was = this.inPile;
     this.inPile = depth > 0.05;
-    if (!this.inPile) return;
-    // volume balayé : pénétration (vitesse d'avance) + rotation du godet vers l'arrière (cavage) + levage
-    const sweep = Math.max(0, this.v) + Math.max(0, curlRate) * 0.9;
+    if (!this.inPile) { this.flatPush = 0; return; }
+    // entrée dans le tas trop rapide : choc, conseil
+    if (!was && this.v > 4 / 3.6) { this.say('pile-fast', 'Approchez le tas lentement, en ligne droite.', 'warn'); this.v *= 0.5; }
+    // poussée : marche avant engagée, frein relâché (même si le chargeur est presque arrêté par le tas)
+    const push = dir > 0 && !this.park && inp.brake < 0.3 ? 0.55 + 0.45 * inp.throttle : 0;
+    const curl = Math.max(0, curlRate), up = Math.max(0, liftRate) * 4;   // lever dans le tas remplit aussi
     if (room <= 0.01) {
-      if (this.v > 0.2) this.say('full', this.load > BUCKET_CAP * 0.95 ? 'Le godet est plein. Cavez le godet, levez-le un peu, puis reculez.' : 'Le matériau déborde : le godet est trop à plat. Cavez le godet pour le remplir.', 'info');
+      if (push > 0) this.say('full', this.load > BUCKET_CAP * 0.95 ? 'Le godet est plein. Cavez le godet, levez-le un peu, puis reculez.' : 'Le matériau déborde : le godet est trop à plat. Cavez le godet pour le remplir.', 'info');
       return;
     }
+    this.flatPush = push > 0 && curl + up < 0.02 ? this.flatPush + dt : 0;
+    const flatMax = BUCKET_CAP * 0.5;
+    if (this.flatPush > 2 && this.load >= flatMax - 0.05) this.say('flat-push', 'Cavez le godet en poussant dans le tas : il se remplit.', 'info');
+    const pushPart = this.load < flatMax ? push * 0.9 : push * 0.3 * Math.min(1, (curl + up) / 0.3);
+    const sweep = pushPart + curl * 0.9 + (push > 0 ? up * 0.8 : 0);
     if (sweep <= 0) return;
-    const want = Math.min(room, depth * 2.9 * sweep * dt);
+    const want = Math.min(room, depth * 3.2 * sweep * dt);
     const a = this.psi + this.gamma, c = Math.cos(a), s = Math.sin(a);
     // bande de matériau juste devant la lame, sur la largeur du godet
     const test = (x, z) => { const dx = x - this.jx, dz = z - this.jz, u = dx * c - dz * s, w = dx * s + dz * c; return u > e.x - 0.9 && u < e.x + 0.7 && Math.abs(w) < 1.5; };
     this.load += P.take(test, ey + 0.02, want);
   }
 
+  // position d'un point dans le repère du camion : u le long du camion, w en travers (+ = côté opposé au chargeur)
+  truckLocal(x, z) {
+    const T = this.yard.truck, [u, w] = T.bed.local(x, z), [, wj] = T.bed.local(this.jx, this.jz);
+    return [u, wj < 0 ? w : -w];
+  }
+
   spill(dt) {
     const max = this.heldMax();
+    const Y = this.yard, T = Y.truck;
+    const ini = this.initiation(), margin = ini ? 0.6 : 0.3, minH = ini ? 2.0 : 2.2;
+    // aide : le point de versement serait au-dessus de la benne
+    {
+      const lip = this.bucket(...EDGE), [x, z] = this.frontPt(lip.x - 0.1, 0);
+      this.overBed = !T.away && T.bed.contains(x, z, margin) && lip.y > minH;
+    }
     if (this.load <= max + 1e-4) { this.pouring = 0; return; }
     const q = Math.min(this.load - max, 1.8 * dt);
     this.load -= q;
     this.pouring = q / dt;
+    // le matériau quitte la lame et tombe juste en dessous
     const lip = this.bucket(...EDGE);
-    const [x, z] = this.frontPt(lip.x + 0.25, 0);
+    const [x, z] = this.frontPt(lip.x - 0.1, 0);
     this.pourAt = [x, lip.y, z];
-    const Y = this.yard, T = Y.truck;
-    if (T.bed.contains(x, z, 0.2) && lip.y > 2.2) {
+    const [tu, tw] = this.truckLocal(x, z);
+    const nearTruck = !T.away && Math.abs(tu) < T.bed.hx + 1.5 && Math.abs(tw) < T.bed.hz + 2.5;
+    if (!T.away && T.bed.contains(x, z, margin) && lip.y > minH) {
       const room = Math.max(0, T.cap * 1.15 - T.vol), put = Math.min(q, room);
       Y.setTruckLoad(T.vol + put);
       this.delivered.truck += put * DENSITY;
       if (put < q) this.delivered.spilt += (q - put) * DENSITY;
-      if (T.vol >= T.cap && !(T.leave > 0)) { T.leave = 4; this.say('truck-full', 'La benne est pleine. Le camion part, puis un camion vide le remplace.', 'good'); }
+      if (T.vol >= T.cap && !T.away) { Y.truckLeave(); this.say('truck-full', 'La benne est pleine. Le camion part, puis un camion vide recule à sa place.', 'good'); }
       this.pourInto = 'truck';
-    } else if (T.obstacles.some((o) => o.contains(x, z, 0.3))) {
+    } else if (nearTruck) {
       this.delivered.spilt += q * DENSITY; this.pourInto = 'spill';
-      this.say('spill-truck', 'Le matériau tombe à côté de la benne. Centrez le godet au-dessus de la benne avant de déverser.', 'bad');
+      if (T.bed.contains(x, z, margin + 0.4) && lip.y <= minH) this.say('spill-low', 'Le godet est trop bas. Levez le godet plus haut que les rebords de la benne.', 'bad');
+      else if (Math.abs(tu) > T.bed.hx + margin) this.say('spill-end', 'Le matériau tombe au bout de la benne. Placez le godet au-dessus du centre de la benne.', 'bad');
+      else if (tw > 0) this.say('spill-over', 'Le matériau passe par-dessus la benne. Reculez un peu, puis déversez.', 'bad');
+      else this.say('spill-short', 'Le matériau tombe avant la benne. Avancez encore un peu, godet levé.', 'bad');
     } else if (Y.zone.inside(x, z, 0.8)) {
       Y.zone.add(x, z, q); this.delivered.zone += q * DENSITY; this.pourInto = 'zone';
     } else if (Y.pile.inside(x, z, 0.8)) {
@@ -256,7 +329,8 @@ export class LoaderSim {
       if (!this.inPile) this.say('spill-pile', 'Le matériau retombe sur le tas.', 'info');
     } else {
       this.delivered.spilt += q * DENSITY; this.pourInto = 'spill';
-      if (this.v !== 0 || this.load > 0.3) this.say('spill', 'Matériau renversé hors de l\'aire de dépôt. Gardez le godet cavé pendant le transport.', 'bad');
+      if (Math.abs(this.v) > 0.3) this.say('spill', 'Du matériau tombe du godet pendant le déplacement. Gardez le godet cavé pendant le transport.', 'bad');
+      else if (this.load > 0.3) this.say('spill-ground', 'Déversez seulement dans la benne du camion ou dans l\'aire de dépôt.', 'bad');
     }
   }
 

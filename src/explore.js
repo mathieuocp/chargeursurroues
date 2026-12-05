@@ -12,7 +12,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const INTRO = [
   "Le chargeur sur roues creuse, ramasse, transporte et charge des matériaux : gravier, sable, terre, neige, pierre concassée.",
-  "Le modèle présenté est un **chargeur articulé d'environ 18 t**, avec un godet de **3 m³**. Le **châssis avant** porte le bras et le godet. Le **châssis arrière** porte la cabine, le moteur et le contrepoids.",
+  "Le modèle présenté est un **chargeur articulé d'environ 18 t**, avec un godet de **3,1 m³**. Le **châssis avant** porte le bras et le godet. Le **châssis arrière** porte la cabine, le moteur et le contrepoids.",
   "Le chargeur fait **3 mouvements de travail** : le **levage** du bras, le **cavage** du godet (vers l'arrière ou vers l'avant) et l'**articulation** pour tourner.",
   "Les boutons sous la vue font bouger le bras, le godet et l'articulation. Observez les vérins pendant le mouvement.",
 ];
@@ -321,7 +321,7 @@ export class Explorer {
     this.hideLabel = true;
     const opts = shuffle([p, ...shuffle(PARTS.filter((x) => x !== p && x.id !== 'chargeur')).slice(0, 3)]);
     $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
-      <p class="xq-q">Quelle est la pièce allumée en bleu ?</p>
+      <p class="xq-q">Quelle est la pièce allumée en bleu&nbsp;?</p>
       <div class="xq-opts quiz-a">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.n)}</button>`).join('')}</div><div id="xq-fb"></div>`;
     $$('#xq-body [data-xq]').forEach((b) => b.addEventListener('click', () => {
       if (Q.answered === Q.k) return;

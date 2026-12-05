@@ -143,10 +143,10 @@ export class Yard {
     this.blocks = [new Box2(8, -21.9, 4.6, 0.4, 0, 0.75), new Box2(3.1, -19, 0.4, 2.3, 0, 0.75), new Box2(12.9, -19, 0.4, 2.3, 0, 0.75)];
     // camion à benne : à droite du départ (côté +z), de côté, cabine vers +x
     this.truck = this.buildTruck(M, box);
-    // cônes : couloir de circulation entre le départ et le tas
+    // cônes : sortie de la case de départ et coins de la cour (hors du trajet tas – camion – aire de dépôt)
     this.cones = [];
     const coneMat = M(0xff6a13, { r: 0.6 }), white = M(0xffffff, { r: 0.6 });
-    for (const [x, z] of [[4, -4.5], [8, -4.5], [12, -4.5], [4, 4.5], [8, 4.5], [12, 4.5], [-2, 9], [-2, -9]]) {
+    for (const [x, z] of [[0.5, -3.6], [3, -3.6], [0.5, 3.6], [3, 3.6], [-6, 9], [-6, -9]]) {
       const c = new THREE.Group(); c.position.set(x, 0, z); g.add(c);
       const body = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.7, 16), coneMat); body.position.y = 0.35; body.castShadow = true; c.add(body);
       const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.1, 16), white); band.position.y = 0.42; c.add(band);
@@ -174,6 +174,9 @@ export class Yard {
     box(5.6, 1.15, 0.1, red, -0.9, 1.9, -1.25, t); box(5.6, 1.15, 0.1, red, -0.9, 1.9, 1.25, t);
     box(0.1, 1.15, 2.5, red, -3.7, 1.9, 0, t); box(0.12, 1.5, 2.5, red, 1.9, 2.05, 0, t);
     box(0.9, 0.12, 2.5, red, 2.35, 2.75, 0, t);   // pare-cabine
+    // repère au sol, du côté du chargeur : arrêtez les roues avant sur cette ligne pour déverser
+    const stop = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.3), M(0xf2c200, { r: 0.8 }));
+    stop.rotation.x = -Math.PI / 2; stop.position.set(X - 0.9, 0.012, Z - 1.3 - 0.9); this.g.add(stop);
     // cabine
     box(1.9, 1.9, 2.4, yel, 3.6, 2.05, 0, t);
     box(0.05, 0.8, 2.0, glass, 4.56, 2.45, 0, t);
@@ -181,12 +184,24 @@ export class Yard {
     // matériau dans la benne
     const load = new THREE.Mesh(new THREE.BoxGeometry(5.3, 1, 2.3), M(0x8f8574, { r: 1 }));
     load.position.set(-0.9, 1.35, 0); load.visible = false; load.castShadow = true; t.add(load);
-    return {
+    const T = {
       g: t, load, X, Z, vol: 0, cap: 9,          // 9 m³ ≈ 15 t
       bed: new Box2(X - 0.9, Z, 2.7, 1.15, 0, 1.35),
       // obstacles : benne (dessus à 2,45 m), cabine (3,0 m), roues et châssis
       obstacles: [new Box2(X - 0.9, Z, 2.85, 1.3, 0, 2.5), new Box2(X + 3.6, Z, 1.05, 1.3, 0, 3.0), new Box2(X + 2.35, Z, 0.5, 1.3, 0, 2.85)],
+      away: null, off: 0,
     };
+    T.base = [T.bed, ...T.obstacles].map((b) => b.cx);
+    return T;
+  }
+
+  // benne pleine : le camion part vers l'avant (+x), puis un camion vide recule à sa place
+  truckLeave() { const T = this.truck; if (!T.away) T.away = { t: 0, back: false }; }
+  setTruckOffset(off) {
+    const T = this.truck;
+    T.off = off;
+    T.g.position.x = T.X + off;
+    [T.bed, ...T.obstacles].forEach((b, i) => { b.cx = T.base[i] + off; });
   }
 
   // matériau versé dans la benne
@@ -200,13 +215,21 @@ export class Yard {
   }
 
   reset() {
-    this.pile.reset(); this.zone.reset(); this.setTruckLoad(0); this.truck.leave = 0;
+    this.pile.reset(); this.zone.reset(); this.setTruckLoad(0); this.truck.away = null; this.setTruckOffset(0);
     for (const c of this.cones) { c.down = false; c.x = c.x0; c.z = c.z0; c.g.position.set(c.x0, 0, c.z0); c.g.rotation.set(0, 0, 0); }
   }
 
   update(dt = 0) {
     const T = this.truck;
-    if (T.leave > 0) { T.leave -= dt; if (T.leave <= 0) { T.leave = 0; this.setTruckLoad(0); } }
+    if (T.away) {
+      const A = T.away, D = 45;
+      A.t += dt;
+      if (A.t < 5) this.setTruckOffset(D * (A.t / 5) ** 2);                         // départ : accélère
+      else if (A.t < 11) {
+        if (!A.back) { A.back = true; this.setTruckLoad(0); }
+        const k = (A.t - 5) / 6; this.setTruckOffset(D * (1 - k) ** 2);           // camion vide : recule et ralentit
+      } else { this.setTruckOffset(0); T.away = null; A.done = true; this.truckBack = true; }
+    }
     for (const hf of [this.pile, this.zone]) { hf.relax(); hf.sync(); }
   }
 }

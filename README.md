@@ -20,14 +20,14 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | 1 | **Sécurité** | 13 vignettes illustrées : formation et manuel, messages de sécurité, ÉPI, 3 points d'appui, ceinture, renversement (ROPS et FOPS), piétons et angles morts, articulation centrale, lignes électriques, pentes, circuit hydraulique, stationnement, entretien et cadenassage. Quiz de l'étape. |
 | 2 | **Le chargeur** | Modèle 3D d'un chargeur articulé d'environ 18 t : 25 pièces (17 essentielles) avec leur rôle et leur règle de sécurité. Boutons pour lever et abaisser le bras, caver et déverser le godet, tourner l'articulation. Quiz « nommer la pièce ». |
 | 3 | **Techniques de travail** | 9 vignettes : transport, travail au tas, nivellement, chargement d'un camion, surplomb, fourches, bras de manutention, signaux du signaleur (8 signaux), plein de carburant. Quiz de l'étape et quiz des signaux. |
-| 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet, 80 % ou 60 % fourches). Schéma de côté interactif (outil, articulation, charge) et schéma arrière (hauteur du godet, pente). Quiz. |
+| 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet ; fourches 80 % ou 60 %, ISO 14397-1 et EN 474-3 selon la fiche technique). Schéma de côté interactif (outil, articulation, charge), schéma arrière (hauteur du godet, pente, ligne de basculement de l'essieu oscillant) et poids du godet plein (volume × densité, godet de 3,1 m³). Quiz. |
 | 5 | **Poste de conduite** | 28 symboles : voyants d'alerte, témoins et interrupteurs, commandes. Couleur, fonction et quoi faire. Quiz (symbole → fonction). |
 | 6 | **Révision** | Quiz de révision (12 questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
 | Pratique | **Vérification journalière** | 16 points à vérifier ; une défectuosité est parfois cachée. |
 | Pratique | **Conduite libre** | Simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (avant et côté), conseils de sécurité, renversement. |
 
 À l'accueil, **Votre expérience** adapte le parcours : *Je découvre* (étapes dans l'ordre), *Je connais déjà*
-(chaque étape commence par son quiz), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
+(tout est ouvert ; commencer par le quiz de chaque étape), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
 (tout est ouvert). La barre du haut règle la **taille du texte** (A− / A+) et affiche le **texte de la
 narration** de la page.
 
@@ -36,17 +36,26 @@ narration** de la page.
 | Clavier | Manette (disposition Xbox standard) | Action |
 |---|---|---|
 | W ou ↑ | Gâchette droite (RT) | Accélérateur |
-| S, ↓ ou Espace | Gâchette gauche (LT) | Frein de service |
+| S, ↓ ou Espace | Gâchette gauche (LT) | Frein de service (progressif au clavier) |
 | A, D ou ←, → | Manche gauche | Direction (articulation) |
-| E · X · Q | Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière | Inverseur : marche avant · point mort · marche arrière |
-| 1 · 2 | Pavé directionnel ↓ · ↑ | Rapport 1 (7 km/h) · rapport 2 (13 km/h) |
+| E · X · Q | Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière | Sélecteur de marche : marche avant · point mort · marche arrière |
+| 1 · 2 | Pavé directionnel ↓ · ↑ | Rapport 1 (7 km/h) · rapport 2 (13 km/h, niveau Normal) |
 | R · F | Manche droit : tirer · pousser | Lever · abaisser le bras |
 | T · G | Manche droit : à gauche · à droite | Caver · déverser le godet |
-| P · B · H · C | Bouton X · bouton B · bouton A · bouton Y | Frein de stationnement · ceinture · klaxon · vue (arrière, cabine, dessus) |
-| Tab · Échap | Bouton Menu ☰ · bouton Affichage ⧉ | Aide-mémoire · quitter |
+| P · B · H · C | Bouton gauche (X) · bouton droit (B) · bouton du bas (A) · bouton du haut (Y) | Frein de stationnement · ceinture · klaxon · vue (arrière, cabine, dessus) |
+| Tabulation | Bouton Affichage ⧉ | Aide-mémoire (la conduite attend) |
+| Échap | Bouton Menu ☰ | Pause : bilan, niveau, reprendre, recommencer, quitter (pavé ↑ ↓ et bouton du bas (A) dans le menu) |
+| M | — | Couper ou remettre le son |
 
-Les mêmes commandes sont à l'écran (souris et tactile : maintenir le bouton). Sur téléphone, la conduite se
-fait à l'horizontale.
+À l'écran (souris) : mêmes commandes en boutons. Écran tactile : pouce gauche = direction (◀ ▶), sélecteur
+AR · N · AV et P ; pouce droit = Frein, Accélérateur et **manche du godet** (tirer = lever, pousser = abaisser,
+gauche = caver, droite = déverser). Cibles d'au moins 48 px. Sur téléphone, la conduite se fait à l'horizontale
+(en portrait : pause et bouton Retour au menu). Manette connectée ou débranchée : message ; au débranchement, pause.
+
+Niveaux : **Initiation** (par défaut : 6 km/h au plus, rapport 1, bouton « Prêt à rouler », indicateur « Au-dessus de
+la benne », fenêtre de la benne plus large, alertes plus tôt) et **Normal**. Missions courtes : prêt à rouler,
+remplir le godet, charger le camion, 5 t, benne pleine (meilleur temps gardé). Un seul emplacement de message ;
+chaque conseil s'affiche une fois, puis il est compté (« ×n » dans le bilan de la pause).
 
 Physique (simplifiée, lisible) : direction articulée (modèle cinématique : les deux châssis tournent autour de
 l'articulation, l'arrière balaie vers l'extérieur du virage) ; convertisseur de couple (le chargeur avance
@@ -118,11 +127,51 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Code de sécurité pour les travaux de construction, art. 5.2.1 (distances des lignes électriques).
 - ISO 3471 (structures de protection au retournement, ROPS) et ISO 3449 (protection contre les chutes
   d'objets, FOPS).
-- ISO 14397-1 (chargeuses : charge nominale) ; ISO 6405 (symboles des commandes et des voyants).
+- ISO 14397-1 (chargeuses : charge nominale) ; EN 474-3 (fourches, selon la fiche technique) ; ISO 6405 (symboles
+  des commandes et des voyants).
+- ISO 3864-2 et ANSI Z535.4 (mots-indicateurs DANGER, AVERTISSEMENT, ATTENTION, AVIS).
+- Hydro-Québec, sécurité près du réseau (conduite à tenir après un contact avec une ligne).
 - Manuels d'opérateur et fiches techniques types de chargeurs sur roues de 15 à 20 t.
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.4.0
+
+- **Conduite libre** : le godet ne traverse plus la benne ni les blocs (bras et godet arrêtés au contact, message
+  « Levez le bras, puis reculez » ; marche arrière possible pour se dégager). Pneus : contact au bord de la bande de
+  roulement. Après un renversement, plus de matériau qui coule. Benne : fenêtre de déversement réaliste (le matériau
+  tombe sous la lame), ligne jaune au sol, repère du rebord (2,45 m) sur la barre de hauteur, message selon l'erreur
+  (godet trop bas, matériau qui passe par-dessus, qui tombe avant ou au bout). Le camion plein part vraiment, puis un
+  camion vide recule à sa place ; pas de déversement pendant ce temps. Remplissage selon la technique (poussée,
+  cavage, levage) et non selon la vitesse ; conseil si l'entrée dans le tas est trop rapide ou si le godet n'est
+  pas cavé. Godet comble : 5,8 t, sous la charge nominale. Cônes hors du trajet tas – camion.
+- **Pause** (Échap, bouton Menu ☰, bouton à l'écran) avec bilan, choix du niveau, Commandes, Recommencer et Quitter.
+  Le bouton Affichage ⧉ ouvre l'aide-mémoire (il ne quitte plus). Aide-mémoire lisible (fond sombre) ; sur écran
+  tactile, il décrit les commandes à l'écran.
+- **Niveaux Initiation et Normal**, **missions courtes** avec message de réussite, **un seul emplacement de message**
+  (conseils une fois par parcours, comptés « ×n » dans le bilan), noms de commandes selon l'appareil (aucun nom de
+  touche sur écran tactile ; noms français de la manette), « Manette connectée / débranchée ».
+- **Tactile** : pouce gauche pour la direction, pouce droit pour les pédales et le manche du godet ; cibles d'au moins
+  48 px (plus grandes sur iPad) ; barre du haut en icônes de 44 px ; compteurs Godet et Camion visibles sur téléphone ;
+  en portrait, la conduite est en pause et un bouton ramène au menu.
+- **Chargement plus rapide** : polices Barlow servies par le site (plus de Google Fonts), logos et image d'accueil en
+  WebP, 3D préparée après le premier affichage de l'accueil.
+- Niveau « Je connais déjà » : toutes les étapes ouvertes (le texte promettait un parcours qui n'existait pas).
+  « Effacer la progression » remet aussi les vignettes lues et les pièces vues à zéro.
+- **Sécurité** : pentes, le côté lourd reste du côté du haut (godet chargé : godet en haut ; godet vide : arrière
+  en haut, montée en marche arrière). Lignes électriques : 3 m seulement sous 125 000 V, mêmes distances hors
+  chantier, conduite complète après un contact (911 et Hydro-Québec, saut pieds joints, petits sauts sur 10 m).
+  Stationnement : commandes hydrauliques verrouillées, cales en pente. Mots-indicateurs : ATTENTION corrigé,
+  AVIS ajouté.
+- **Le chargeur** : pneus (pas de soudage ni de chauffage d'une jante avec le pneu monté, position pendant le
+  gonflage). Godet de 3,1 m³ partout. Termes uniformes : sélecteur de marche, point mort, alarme de recul.
+- **Stabilité** : poids du godet plein (volume × densité) avec un tableau de densités ; ligne de basculement
+  de l'essieu oscillant dans le schéma arrière ; mention EN 474-3 pour les fourches.
+- **Révision** : règles d'or 7, 9 et 10 corrigées. **Vérification** : jantes, alarme de recul.
+- **Quiz** réécrits (48 questions) : choix de réponse plausibles et de longueur semblable, 7 nouvelles mises en
+  situation (contact électrique, stationnement en pente, jante, vue cachée, matériau plus dense, direction de
+  secours), explications qui donnent la raison.
 
 ### 0.3.0
 
@@ -158,7 +207,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 ### 0.2.0
 
 - **Pratique · Conduite libre** : simulateur du chargeur sur roues dans une cour de gravier (tas, camion à
-  benne, aire de dépôt, cônes). Direction articulée, inverseur, rapports, frein de service et de
+  benne, aire de dépôt, cônes). Direction articulée, sélecteur de marche, rapports, frein de service et de
   stationnement, ceinture, bras et godet. Le godet se remplit au tas et se vide dans la benne ou l'aire de
   dépôt (tonnes livrées). Tableau Équilibre (avant et côté), conseils de sécurité, renversement en virage
   rapide avec le godet levé. Clavier, manette Xbox, souris et tactile. Vues arrière, cabine et dessus.

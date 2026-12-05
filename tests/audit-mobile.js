@@ -20,7 +20,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(url);
-    await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
+    await p.waitForFunction(() => window.app && window.app.mode && window.app.ready3D, null, { timeout: 120000, polling: 250 });
     await p.evaluate(() => { window.app.renderer.shadowMap.enabled = false; const r = window.app.render.bind(window.app); window.app.render = () => { if (window.app.mode === 'explore' || window.app.mode === 'drive') r(); }; });
     p.setDefaultTimeout(120000);
     const pages = {
