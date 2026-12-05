@@ -124,6 +124,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.2.2
+
+- Accueil : bouton **Conduite libre au simulateur** à côté de « Commencer l'étape 1 », et le texte d'accueil
+  présente le simulateur. Avant, on le trouvait seulement dans le menu, sous Pratique.
+
 ### 0.2.1
 
 - Style repris du chariot (version 1.85) : **thème clair**. Menu sur papier, section active sur fond blanc avec
