@@ -19,7 +19,19 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,
   vérification), `src/illustrations.js` (SVG des vignettes, des signaux, des symboles et des schémas de
   stabilité), `src/loader.js` (modèle 3D, pièces nommées), `src/explore.js` (catalogue 3D, boutons de
-  mouvement, quiz des pièces), `src/main.js` (application), `src/narrator.js`, `src/voice-text.js`, `src/typo.js`.
+  mouvement, quiz des pièces, centrage de la pièce dans le cadre), `src/home3d.js` (accueil : chargeur 3D
+  en orbite sur le calque 7, copié dans `#home-3d` ; l'image reste dessous en secours), `src/main.js` (application), `src/narrator.js`, `src/voice-text.js`, `src/typo.js`.
+- Conduite libre (simulateur) : `src/sim.js` (boucle à pas fixe 1/120 s, caméras, tableau de bord, Équilibre,
+  messages), `src/sim-physics.js` (direction articulée, traction, hydraulique, remplissage, stabilité),
+  `src/sim-yard.js` (cour, tas et aire de dépôt en grilles de hauteurs, camion), `src/sim-input.js` (clavier,
+  manette, commandes à l'écran), `src/gamepad.js` (repris du chariot). Monde : même repère que le modèle ; cap
+  ψ + = virage à gauche. Toute nouvelle commande : clavier, manette, boutons à l'écran, `DRIVE_KEYS`
+  (`src/data.js`, aide-mémoire et Outils) et README. Vérifier le sens (gauche = gauche de l'opérateur) par
+  captures : `tests/interface.js` conduit le chargeur et vérifie le virage à gauche, le remplissage et le
+  déversement.
+  `tests/orientation.js` (`npm run test:orientation`, compris dans `npm test`) vérifie par projection à l'écran
+  chaque vue des pièces (côté gauche = godet à gauche de l'écran), l'accueil, les trois caméras de conduite
+  et le sens de chaque commande (clavier, manette, boutons). Toute nouvelle vue ou commande : l'y ajouter.
 - Axes du modèle 3D : x vers l'avant (origine à l'articulation centrale), y vers le haut, z vers la droite de
   l'opérateur (porte et marches à gauche, -z). Pose : `lift` 0 à 1, `curl` en radians (+ = cavé), `steer` en radians.
 - Image d'accueil `assets/chargeur.png` : `npm run capture` (site servi sur le port 8765).

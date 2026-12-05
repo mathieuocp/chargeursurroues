@@ -35,7 +35,28 @@ export const STEPS = [
   { tab: 'ex', n: 7, title: 'Vérification journalière', icon: 'inspection', practice: true, goal: 'Inspecter avant le quart', min: 15,
     lead: 'Objectif : faire le tour du chargeur avant le quart de travail et reconnaître une défectuosité.',
     voice: "La vérification journalière. Avant chaque quart de travail, faites le tour du chargeur. Pour chaque point, lisez le constat et décidez s'il est conforme ou défectueux. Un chargeur défectueux ne doit pas être utilisé." },
+  { tab: 'drive', n: 8, title: 'Conduite libre', icon: 'conduite', practice: true, goal: 'Pratiquer le cycle de chargement', min: 30,
+    lead: 'Objectif : pratiquer au simulateur le cycle de travail : remplir le godet au tas, le transporter bas, le vider dans le camion.',
+    voice: "La conduite libre. Dans la cour, remplissez le godet au tas de gravier. Transportez la charge avec le godet bas. Videz le godet dans la benne du camion ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur. Le simulateur ne remplace pas la pratique sur un vrai chargeur, avec votre formateur." },
 ];
+
+// Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin et
+// l'ordre changent.
+export const LEVELS = [
+  { id: 'decouvre', t: 'Je découvre', d: "Je n'ai jamais conduit de chargeur sur roues.", student: true,
+    path: "Faites les étapes dans l'ordre. Chaque étape s'ouvre quand la précédente est terminée.",
+    start: "Commencer l'étape 1" },
+  { id: 'connais', t: 'Je connais déjà', d: "J'ai déjà conduit un chargeur ou une autre machine lourde.", student: true,
+    path: "Chaque étape commence par son quiz. Si vous manquez des questions, consultez les vignettes de l'étape, puis refaites le quiz.",
+    start: "Faire le quiz de l'étape 1" },
+  { id: 'experimente', t: 'Je suis expérimenté', d: 'Je conduis un chargeur depuis plusieurs années.', student: false,
+    path: "Faites d'abord le quiz de révision sur toute la matière. Ensuite, revoyez les étapes où vous avez fait des erreurs.",
+    start: 'Faire le quiz de révision' },
+  { id: 'enseignant', t: 'Je suis formateur', d: "J'anime la formation en classe.", student: false,
+    path: "Toutes les étapes sont ouvertes. Les outils de l'animateur sont dans le menu ⚙.",
+    start: "Ouvrir l'étape 1" },
+];
+export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const THEORY_STEPS = 6;
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
@@ -347,7 +368,7 @@ export const PARTS = [
   { id: 'retros', g: 3, s: true, n: 'Rétroviseurs', d: "Les rétroviseurs montrent les côtés et l'arrière de la machine.", r: 'Réglez et nettoyez les rétroviseurs avant le quart. Regardez aussi derrière vous avant de reculer.' },
   { id: 'phares', g: 3, s: false, n: 'Phares de travail', d: "Les phares éclairent la zone de travail à l'avant et à l'arrière.", r: 'Allumez les phares par faible lumière. Gardez les lentilles propres.' },
   { id: 'gyrophare', g: 3, s: true, n: 'Gyrophare', d: 'Le gyrophare signale la machine aux piétons et aux autres véhicules.', r: 'Allumez le gyrophare pendant le travail, selon les règles du site.' },
-  { id: 'alarmeRecul', g: 3, s: true, n: 'Alarme de recul', d: "L'alarme sonne quand le sélecteur de marche est en marche arrière.", r: "Vérifiez qu'il sonne avant le quart. Il ne remplace pas votre regard vers l'arrière." },
+  { id: 'alarmeRecul', g: 3, s: true, n: 'Alarme de recul', d: "L'alarme sonne quand le sélecteur de marche est en marche arrière.", r: "Vérifiez qu'elle sonne avant le quart. Elle ne remplace pas votre regard vers l'arrière." },
   { id: 'echappement', g: 3, s: false, n: 'Échappement et préfiltre à air', d: "Le tuyau d'échappement sort les gaz du moteur. Le préfiltre retient les grosses poussières avant le filtre à air.", r: 'Le tuyau est très chaud. Videz le préfiltre selon le manuel.' },
 ];
 
@@ -499,10 +520,12 @@ export const READY = [
   { s: "J'explique la charge de basculement et la charge nominale.", tab: 'stab' },
   { s: "Je sais quoi faire quand un voyant rouge ou jaune s'allume.", tab: 'dash' },
   { s: 'Je fais la vérification journalière sans oublier de point.', tab: 'ex' },
+  { s: 'Je transporte la charge avec le godet bas et je vide le godet au-dessus de la benne.', tab: 'drive' },
 ];
 
 export const NEXT_PATH = [
   { t: 'Vérification journalière', d: "L'exercice de la section Pratique, puis sur un vrai chargeur." },
+  { t: 'Conduite libre', d: 'Au simulateur : le cycle de chargement, du tas au camion.' },
   { t: 'Pratique supervisée', d: 'Sur un vrai chargeur, avec votre formateur, dans une zone dégagée.' },
   { t: 'Évaluation', d: "Le formateur évalue l'inspection, les manœuvres et le stationnement." },
   { t: "Autorisation de l'employeur", d: "L'employeur autorise l'opérateur pour les machines de son milieu." },
@@ -528,4 +551,32 @@ export const INSPECTION = [
   { k: 'recul', t: 'Alarme de recul', ok: "L'alarme sonne en marche arrière.", bad: "L'alarme ne sonne pas en marche arrière." },
   { k: 'freins', t: 'Freins et direction', ok: 'Les freins de service et de stationnement retiennent la machine. La direction répond.', bad: 'La machine avance lentement, frein de stationnement serré.' },
   { k: 'commandes', t: 'Bras et godet', ok: 'Le bras et le godet bougent sans à-coup. Le verrouillage des commandes fonctionne.', bad: 'Le godet levé descend seul, levier au neutre.' },
+];
+
+// ------------------------------------------------------------------ Pratique : conduite libre (simulateur)
+// Règles affichées avant la conduite et rappelées par les messages du simulateur.
+export const DRIVE_RULES = [
+  "Avant de rouler, bouclez la **ceinture**. Desserrez le **frein de stationnement**, puis choisissez le sens de marche.",
+  "Approchez le tas **en ligne droite**, le godet **à plat** au sol, à basse vitesse.",
+  "Dans le tas, **cavez** le godet par petits coups pour le remplir. Le godet trop à plat laisse déborder le matériau.",
+  "Transportez la charge avec le godet **bas**, à environ 40 cm du sol : le centre de gravité reste bas et vous voyez devant.",
+  "Levez le godet **seulement près du camion**, chargeur arrêté ou à très basse vitesse. Ne freinez pas brusquement avec le godet levé.",
+  "Ralentissez **avant** le virage. Un virage rapide avec le godet levé peut renverser le chargeur sur le côté.",
+  "Arrêtez le chargeur avant de **changer de sens de marche**. En marche arrière, regardez derrière vous.",
+];
+// commandes : [clavier, manette (disposition Xbox standard), action]
+export const DRIVE_KEYS = [
+  ['W ou ↑', 'Gâchette droite (RT)', 'Accélérateur'],
+  ['S, ↓ ou Espace', 'Gâchette gauche (LT)', 'Frein de service'],
+  ['A, D ou ←, →', 'Manche gauche', 'Direction : articulation vers la gauche ou vers la droite'],
+  ['E · X · Q', "Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière", 'Sélecteur de marche : marche avant · point mort · marche arrière'],
+  ['1 · 2', 'Pavé directionnel ↓ · ↑', 'Rapport 1 (7 km/h au plus) · rapport 2 (13 km/h au plus)'],
+  ['R · F', 'Manche droit : tirer · pousser', 'Lever · abaisser le bras'],
+  ['T · G', 'Manche droit : à gauche · à droite', 'Caver · déverser le godet'],
+  ['P', 'Bouton X', 'Frein de stationnement'],
+  ['B', 'Bouton B', 'Ceinture'],
+  ['H', 'Bouton A', 'Klaxon'],
+  ['C', 'Bouton Y', 'Vue : arrière, cabine, dessus'],
+  ['Tab', 'Bouton Menu ☰', 'Aide-mémoire des commandes'],
+  ['Échap', 'Bouton Affichage ⧉', 'Quitter la conduite'],
 ];

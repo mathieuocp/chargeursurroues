@@ -10,12 +10,14 @@ import * as THREE from 'three';
 const C = { yel: 0xe0a80d, dark: 0x2e3237, grey: 0x5b6168, steel: 0x9aa0a6, rod: 0xdfe3e6, tire: 0x1c1e21, glass: 0x9fc4d6,
   red: 0xd0302f, orange: 0xff8a1a, black: 0x141618, seat: 0x33373c, light: 0xf4f1e0 };
 
+export const WHEEL_BASE = 3.3, HALF_TRACK = 1.12, WHEEL_R = 0.8;
 export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
 const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
 
 export class Loader {
   constructor(scene) {
     this.parts = {};
+    this.wheels = [];          // groupes des 4 roues (rotation pendant la conduite)
     this.root = new THREE.Group();
     scene.add(this.root);
     this.rear = new THREE.Group(); this.root.add(this.rear);
@@ -87,6 +89,7 @@ export class Loader {
   }
   wheel(parent, x, z) {
     const g = new THREE.Group(); g.position.set(x, RW, z); parent.add(g);
+    this.wheels.push(g);
     const prof = [];
     const hw = 0.31;
     for (let i = 0; i <= 12; i++) { const t = -Math.PI / 2 + (i / 12) * Math.PI; prof.push(new THREE.Vector2(0.62 + Math.cos(t) * 0.18, Math.sin(t) * hw)); }
@@ -263,7 +266,43 @@ export class Loader {
     this.cyl(0.07, 1.4, C.steel, 'attache', b, 0, 0, 0, 'z', { metalness: 0.6 });
     this.cyl(0.06, 0.4, C.steel, 'attache', b, 0.14, 0.8, 0, 'z', { metalness: 0.6 });
     this.K = new THREE.Vector2(0.14, 0.8);   // axe de la biellette sur le godet
+    // matériau dans le godet (simulateur) : profil extrudé, recalculé par paliers de remplissage
+    this.heapMat = this.mat(0x8a7d68, { roughness: 1 });
+    this.heapGeo = [];
+    this.heap = new THREE.Mesh(new THREE.BufferGeometry(), this.heapMat);
+    this.heap.castShadow = true; this.heap.visible = false; b.add(this.heap);
   }
+
+  // remplissage du godet : 0 = vide, 1 = plein à ras, jusqu'à 1,25 = comble (dôme au-dessus du ras)
+  setFill(f) {
+    const h = this.heap;
+    h.visible = f > 0.01;
+    if (!h.visible) return;
+    const i = Math.max(1, Math.min(25, Math.round(f * 20)));
+    if (!this.heapGeo[i]) {
+      const k = Math.min(1, i / 20), dome = Math.max(0, i / 20 - 0.8) * 1.6;
+      const yt = -0.47 + 1.15 * k;                                  // niveau du matériau
+      const xm = (y) => 1.62 - 0.92 * (y + 0.5) / 1.55;             // ouverture du godet (lame → haut du dos)
+      const back = (y) => (y < -0.15 ? 0.32 - (y + 0.45) * 0.6 : 0.2);
+      const pts = [[back(-0.44), -0.44], [1.55, -0.5], [xm(yt), yt], [(xm(yt) + back(yt)) / 2, yt + dome], [back(yt), yt]];
+      const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 2.84, bevelEnabled: false });
+      g.translate(0, 0, -1.42);
+      this.heapGeo[i] = g;
+    }
+    h.geometry = this.heapGeo[i];
+  }
+
+  // point du godet (repère du godet : bx, by) dans le repère du châssis avant, pour une pose donnée
+  static bucketPoint(lift, curl, bx, by) {
+    const a = ARM.a0 + (ARM.a1 - ARM.a0) * Math.max(0, Math.min(1, lift));
+    const px = ARM.px + ARM.len * Math.cos(a), py = ARM.py + ARM.len * Math.sin(a);
+    const c = Math.cos(curl), s = Math.sin(curl);
+    return { x: px + bx * c - by * s, y: py + bx * s + by * c };
+  }
+
+  // rotation des roues : d = distance parcourue (m)
+  roll(d) { for (const w of this.wheels) w.rotation.z -= d / RW; }
 
   // ---------------------------------------------------------- timonerie en Z et vérins
   buildLinkage() {

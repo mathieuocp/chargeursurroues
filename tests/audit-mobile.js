@@ -21,7 +21,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(url);
     await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
-    await p.evaluate(() => { window.app.renderer.shadowMap.enabled = false; const r = window.app.render.bind(window.app); window.app.render = () => { if (window.app.mode === 'explore') r(); }; });
+    await p.evaluate(() => { window.app.renderer.shadowMap.enabled = false; const r = window.app.render.bind(window.app); window.app.render = () => { if (window.app.mode === 'explore' || window.app.mode === 'drive') r(); }; });
     p.setDefaultTimeout(120000);
     const pages = {
       accueil: () => p.evaluate(() => window.app.selectTab('home')),
@@ -37,7 +37,10 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
       quiz: () => p.evaluate(() => { window.app.startQuiz('dash', 'dash'); }),
       synthese: () => p.evaluate(() => window.app.backToMenu('synth')),
       verification: () => p.evaluate(() => window.app.selectTab('ex')),
-      inspection: () => p.evaluate(() => window.app.startInspection()),
+      conduitePage: () => p.evaluate(() => window.app.selectTab('drive')),
+      conduite: () => p.evaluate(() => window.app.drive.start()),
+      conduiteAide: () => p.evaluate(() => window.app.drive.action('help')),
+      inspection: () => p.evaluate(() => { window.app.drive.action('help'); window.app.drive.exit(); window.app.startInspection(); }),
       outils: () => p.evaluate(() => window.app.backToMenu('help')),
     };
     for (const [k, go] of Object.entries(pages)) {

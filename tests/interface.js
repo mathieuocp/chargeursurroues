@@ -60,10 +60,10 @@ async function wide(p) {
     await p.goto(URL);
     await p.waitForFunction(() => window.app && window.app.mode, null, { timeout: 20000 });
     // rendu logiciel (serveur sans carte graphique) : sans ombres, pour des captures rapides
-    await p.evaluate(() => { app.renderer.shadowMap.enabled = false; const r = app.render.bind(app); app.render = () => { if (app.mode === 'explore') r(); }; app.renderer.setPixelRatio(1); });
+    await p.evaluate(() => { app.renderer.shadowMap.enabled = false; const r = app.render.bind(app); app.render = () => { if (app.mode === 'explore' || app.mode === 'drive') r(); }; app.renderer.setPixelRatio(1); });
     p.setDefaultTimeout(120000);
     const tag = `${W}×${H}`;
-    for (const t of ['home', 'theory', 'tech', 'stab', 'dash', 'synth', 'ex', 'help']) {
+    for (const t of ['home', 'theory', 'tech', 'stab', 'dash', 'synth', 'ex', 'drive', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(250);
       await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
@@ -91,9 +91,9 @@ async function wide(p) {
     }
     await p.screenshot({ path: path.join(OUT, `${tag}-chargeur.png`) });
     // mouvements : maintenir « Lever » fait monter le bras
-    const lift = await p.evaluate(async () => {
-      const b0 = app.explorer.pose.lift; app.explorer.anim = null; app.explorer.hold = 'up';
-      await new Promise((r) => setTimeout(r, 600)); app.explorer.hold = null; return app.explorer.pose.lift - b0;
+    const lift = await p.evaluate(() => {
+      const E = app.explorer; E.anim = null; E.pose.lift = 0.1; E.hold = 'up';
+      E.animate(0.5); E.hold = null; return E.pose.lift - 0.1;
     });
     if (!(lift > 0.02)) fail(`${tag} : le bouton Lever ne fait pas monter le bras`);
     // quiz des pièces
@@ -123,6 +123,40 @@ async function wide(p) {
     if (!insp) fail(`${tag} : la vérification ne donne pas de résultat`);
     await p.screenshot({ path: path.join(OUT, `${tag}-verification.png`) });
     ok(`${tag} : vue 3D, quiz et vérification`);
+    // conduite libre : le simulateur démarre, le chargeur roule et tourne à gauche, le godet se remplit au tas
+    // et se vide dans la benne ; les panneaux du tableau de bord ne se chevauchent pas
+    const drv = await p.evaluate(() => {
+      app.selectTab('drive'); app.drive.start();
+      const D = app.drive, S = D.sim;
+      let cur = {};
+      D.input.get = () => ({ throttle: 0, brake: 0, steer: 0, lift: 0, curl: 0, ...cur });
+      const run = (sec, inp, until) => { for (let t = 0; t < sec; t += 1 / 30) { cur = typeof inp === 'function' ? inp() : inp; D.update(1 / 30); if (until && until()) break; } cur = {}; };
+      // vers le centre du tas : articulation proportionnelle à l'écart de cap du châssis avant
+      const toPile = () => { const [fx, fz] = S.frontPt(1.65, 0); let e = Math.atan2(-(0 - fz), 23 - fx) - S.psi - S.gamma; e = Math.atan2(Math.sin(e), Math.cos(e)); return { throttle: 0.6, steer: Math.max(-1, Math.min(1, (Math.max(-0.69, Math.min(0.69, 1.6 * e)) - S.gamma) * 4)) }; };
+      D.action('belt'); D.action('park'); D.action('gear-AV');
+      run(2, { lift: -1, curl: -1 }, () => S.curl < 0.03);
+      run(1.5, { throttle: 0.8 });
+      const psi0 = S.psi;
+      run(1, { throttle: 0.5, steer: 1 });
+      const left = S.psi > psi0 + 0.05 && S.jz < 0;
+      run(1, { throttle: 0.5, steer: -1 });
+      run(30, toPile, () => S.inPile && S.v < 0.05);
+      const load = S.load;
+      // godet plein (simulé), levé au-dessus de la benne, puis déversé
+      D.restart(); S.park = false; S.belt = true; S.load = 3; S.curl = 0.6; S.lift = 1;
+      S.psi = -Math.PI / 2; S.x = 9.1; S.z = 10.2 - 1.65; S.joint();
+      run(3, { curl: -1, brake: 1 });
+      return { left, load, truck: S.delivered.truck, err: S.contact };
+    });
+    if (!drv.left) fail(`${tag} : conduite : articuler à gauche ne fait pas tourner le chargeur à gauche`);
+    if (!(drv.load > 1)) fail(`${tag} : conduite : le godet ne se remplit pas au tas (${drv.load})`);
+    if (!(drv.truck > 3)) fail(`${tag} : conduite : le godet ne se vide pas dans la benne (${JSON.stringify(drv)})`);
+    await p.waitForTimeout(300);
+    await p.screenshot({ path: path.join(OUT, `${tag}-conduite.png`) });
+    const ovd = await overlaps(p, ['#dr-state', '#dr-eq', '#dr-goal', '#dr-top', '#dr-pad .dp-drive', '#dr-pad .dp-tool']);
+    if (ovd.length) fail(`${tag} conduite : panneaux superposés : ${ovd.join(', ')}`);
+    await p.evaluate(() => app.drive.exit());
+    ok(`${tag} : conduite libre (direction, remplissage, déversement)`);
     if (errs.length) fail(`${tag} : erreurs JavaScript : ${errs.slice(0, 3).join(' | ')}`);
     await c.close();
   }

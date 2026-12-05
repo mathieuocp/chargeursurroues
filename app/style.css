@@ -3,15 +3,8 @@
    Ce fichier applique l'identité visuelle du Service aux entreprises (SAE) Kamouraska–Rivière-du-Loup :
    le bleu clair SAE remplace le jaune sécurité du chariot. */
 
-:root {
-  --sae-marine: #1E516D;
-  --sae-bleu: #2B7399;
-  --sae-bleu-moyen: #4590B7;
-  --sae-bleu-clair: #78B9D9;
-  --sae-rouge: #DA3A42;
-  --sae-gris: #BABBBD;
-  --pavillon-rouge: #D61822;
-}
+/* Variables --sae-* : définies dans app/style-chariot.css (même identité SAE que le chariot). */
+:root { --pavillon-rouge: #D61822; }
 
 /* ---------------- thème : couleurs SAE ----------------
    Base : thème « manuel technique » du chariot (papier, encre, filets). L'encre devient le marine SAE,
@@ -27,19 +20,12 @@ body.theme-cahier.theme-sae {
   --info: var(--sae-bleu);
   --teal: var(--sae-bleu);
 }
-body.theme-cahier.theme-sae .menu-nav { box-shadow: inset -5px 0 0 var(--sae-bleu-clair); }
-body.theme-cahier.theme-sae button.primary:hover, body.theme-cahier.theme-sae .free-go:hover { background: var(--sae-bleu); border-color: var(--sae-bleu); }
-body.theme-cahier.theme-sae .sec-thumb.on, body.theme-cahier.theme-sae .gold.on { box-shadow: inset 0 -4px 0 var(--sae-bleu-clair); }
+/* Thème allégé du chariot (v1.84.1) : menu clair, boutons blancs à contour bleu, filets bleus SAE.
+   Rien ici ne remet d'aplat marine : seuls les numéros (bleu SAE au lieu du rouge) et les dangers diffèrent. */
 body.theme-cahier.theme-sae .th-danger { border-left-color: var(--sae-rouge); background: #fbecec; }
 body.theme-cahier.theme-sae .th-warn { color: var(--sae-rouge); }
-body.theme-cahier.theme-sae .sec-head { border-bottom-color: var(--sae-marine); }
-body.theme-cahier.theme-sae .path button { border-top-color: var(--sae-bleu-clair); }
-body.theme-cahier.theme-sae .path li.visited button { border-top-color: var(--sae-bleu); }
 body.theme-cahier.theme-sae #menu .top-tools .mode-badge::before { background: var(--sae-bleu-clair); }
 body.theme-sae #narr-ctl #nc-toggle, body.theme-sae #menu .top-tools .nc-inline .nci-toggle { background: var(--sae-bleu-clair); color: #0f2a3a; }
-@media (max-width: 800px) {
-  body.theme-cahier.theme-sae #nav-toggle { background: var(--sae-marine); color: #fff; box-shadow: inset 0 -4px 0 var(--sae-bleu-clair); }
-}
 
 /* ---------------- logos : Pavillon de l'Avenir et Service aux entreprises ---------------- */
 .nav-foot { gap: 8px; }
@@ -176,6 +162,18 @@ body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; m
 
 /* libellés du menu plus longs que ceux du chariot : retour à la ligne permis */
 body.theme-cahier #side-nav .tabs button, #side-nav .tabs button { white-space: normal; line-height: 1.05; }
+/* 9 entrées (le chariot en a 7) : libellés massifs du chariot, mais plus serrés pour que tout le menu et le logo
+   tiennent sans défilement sur un écran de portable */
+@media (min-width: 801px) and (max-height: 1100px) {
+  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { padding: 11px 12px; }
+}
+@media (min-width: 801px) and (max-height: 1000px) {
+  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { padding: 8px 10px; font-size: 1.36em; gap: 10px; }
+  body:not(.mobile) #side-nav .tabs .ico, body:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 30px; height: 30px; }
+}
+@media (min-width: 801px) and (max-height: 720px) {
+  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { padding: 5px 10px; font-size: 1.2em; }
+}
 
 /* téléphone */
 @media (max-width: 800px) {
@@ -192,3 +190,121 @@ body.theme-cahier #side-nav .tabs button, #side-nav .tabs button { white-space: 
   #xp-moves .mv-l { display: none; }
   #xp-moves button { font-size: 12px; padding: 5px 6px; }
 }
+
+/* ====================================================================
+   Pratique · Conduite libre (simulateur) : tableau de bord, Équilibre, messages, commandes à l'écran.
+   Panneaux sombres et translucides par-dessus la vue 3D ; taille selon --ui-scale.
+   ==================================================================== */
+#drive { position: fixed; inset: 0; z-index: 5; pointer-events: none; font-size: calc(15px * var(--ui-scale, 1)); color: #eef3f7; }
+#drive > * { pointer-events: auto; }
+#drive.hidden { display: none; }
+#drive .dr-panel { position: absolute; background: rgba(16, 24, 32, .84); border: 1px solid rgba(255, 255, 255, .12); border-radius: 10px; padding: .6em .8em; color: #eef3f7; backdrop-filter: blur(4px); box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+#drive .ptitle { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font: 700 .78em/1.2 'Barlow Condensed', 'Barlow', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #9fc9e0; border-bottom: 1px solid rgba(255, 255, 255, .14); padding-bottom: .35em; margin-bottom: .5em; }
+#drive .ptitle button { background: none; border: 0; color: inherit; font-size: 1.2em; padding: 0 4px; cursor: pointer; }
+#dr-state { left: 12px; top: 12px; width: 17em; }
+#dr-eq { left: 12px; width: 17em; top: calc(12px + 16.6em); }
+#dr-goal { left: 50%; transform: translateX(-50%); top: 12px; width: min(30em, 40vw); }
+#dr-top { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 40vw; }
+#dr-top button { font-size: .9em; padding: .45em .8em; background: rgba(16, 24, 32, .84); color: #fff; border: 1px solid rgba(255, 255, 255, .2); border-radius: 8px; cursor: pointer; }
+#dr-top button.primary { background: var(--sae-bleu); border-color: var(--sae-bleu); }
+#dr-top button:hover { filter: brightness(1.15); }
+.dr-speed { display: flex; align-items: baseline; gap: .35em; }
+.dr-speed b { font: 700 2.6em/1 'Barlow Condensed', 'Barlow', sans-serif; min-width: 1.4em; text-align: right; font-variant-numeric: tabular-nums; }
+.dr-speed small { color: #b8c6d2; margin-right: auto; }
+.dr-gear, .dr-range { font: 800 1.35em/1 'Barlow Condensed', sans-serif; padding: .15em .45em; border-radius: 6px; background: #2c3a47; min-width: 1.6em; text-align: center; }
+.dr-gear.g-AV { background: #2e8b57; } .dr-gear.g-AR { background: #c4313a; } .dr-gear.g-N { background: #50606e; }
+.dr-range::before { content: 'Rapport '; font-size: .55em; font-weight: 600; letter-spacing: .02em; vertical-align: .25em; color: #c9d6e0; }
+.dr-inds { display: flex; gap: 6px; margin: .5em 0; }
+#drive .ind { font-size: .8em; font-weight: 700; padding: .2em .6em; border-radius: 999px; background: rgba(255, 255, 255, .08); color: #b8c6d2; border: 1px solid rgba(255, 255, 255, .12); }
+#drive .ind.lit { background: #d9a400; color: #111; border-color: #f5c400; }
+#drive .ind.on { background: rgba(52, 208, 122, .22); color: #bff0d3; border-color: rgba(52, 208, 122, .5); }
+#drive .ind.bad { background: rgba(218, 58, 66, .28); color: #ffd3d5; border-color: rgba(218, 58, 66, .6); }
+.dr-vals { display: grid; grid-template-columns: 1fr 1fr; gap: .5em .6em; align-items: center; }
+.dr-vals small { display: block; font-size: .72em; color: #a9b8c4; text-transform: uppercase; letter-spacing: .05em; }
+.dr-vals b { font-size: 1.05em; }
+.dr-art { display: flex; align-items: center; gap: .4em; }
+.dr-art svg { width: 2.6em; height: 3.4em; flex: none; }
+.dr-art svg rect, .dr-art svg circle { fill: #78b9d9; stroke: #0f1a22; stroke-width: 1; }
+.dr-art svg #dr-art-front rect { fill: #e0a80d; }
+.dr-arm { display: flex; align-items: center; gap: .5em; }
+.dr-hbar { position: relative; width: .7em; height: 3.2em; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; flex: none; }
+.dr-hbar i { position: absolute; left: 0; right: 0; bottom: 0; background: #34d07a; }
+.dr-hbar i.warn { background: #f5b800; }
+.dr-hbar em { position: absolute; left: 0; right: 0; bottom: 23%; border-top: 2px dashed rgba(255, 255, 255, .6); }
+.dr-load { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: .4em; }
+.eq-row { display: grid; grid-template-columns: 3.4em 1fr 3.2em; align-items: center; gap: .5em; margin: .35em 0; font-weight: 700; }
+.eq-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.eq-bar { position: relative; height: .85em; border-radius: 5px; background: linear-gradient(90deg, rgba(52, 208, 122, .18) 0 60%, rgba(245, 184, 0, .2) 60% 85%, rgba(218, 58, 66, .25) 85%); overflow: hidden; }
+.eq-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; transition: width .1s linear; }
+.eq-bar i.good { background: #34d07a; } .eq-bar i.warn { background: #f5b800; } .eq-bar i.bad { background: #ff5a4e; }
+.eq-sub { text-transform: none; letter-spacing: 0; color: #a9b8c4; font-weight: 600; }
+.dr-goal-t { margin: 0 0 .4em; font-size: .92em; line-height: 1.35; }
+.dr-tally { display: flex; gap: 1em; flex-wrap: wrap; font-size: .9em; color: #c9d6e0; }
+.dr-tally b { color: #fff; font-size: 1.1em; margin-left: .2em; }
+#dr-msgs { position: absolute; left: 50%; transform: translateX(-50%); top: calc(12px + 7em); width: min(32em, 46vw); display: grid; gap: 6px; pointer-events: none; }
+.dr-msg { padding: .55em .8em; border-radius: 8px; font-weight: 600; line-height: 1.35; color: #fff; background: rgba(16, 24, 32, .9); border-left: 6px solid #78b9d9; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); transition: opacity .5s; }
+.dr-msg.m-warn { border-left-color: #f5b800; } .dr-msg.m-bad { border-left-color: #ff5a4e; background: rgba(70, 20, 25, .92); } .dr-msg.m-good { border-left-color: #34d07a; }
+.dr-msg.out { opacity: 0; }
+#dr-help { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(56em, 92vw); max-height: 80vh; overflow: auto; z-index: 3; }
+#dr-help.hidden { display: none; }
+#drive table.keys { width: 100%; border-collapse: collapse; font-size: .9em; }
+#drive table.keys td, #drive table.keys th { padding: .3em .5em; border-bottom: 1px solid rgba(255, 255, 255, .1); text-align: left; vertical-align: top; }
+#drive table.keys th { color: #9fc9e0; font-weight: 700; }
+#drive kbd { background: #2b3542; color: #fff; border: 1px solid rgba(255, 255, 255, .25); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; font: .9em/1.6 ui-monospace, monospace; }
+/* commandes à l'écran : conduite à gauche, bras et godet à droite */
+#dr-pad { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; pointer-events: none; }
+#dr-pad .dp-g { pointer-events: auto; display: grid; gap: 6px; padding: 8px; background: rgba(16, 24, 32, .7); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; }
+#dr-pad .dp-row { display: flex; gap: 6px; align-items: center; }
+#dr-pad button { min-width: 3.2em; min-height: 2.8em; padding: .3em .7em; font: 700 .95em/1 'Barlow', sans-serif; color: #fff; background: #34414d; border: 1px solid rgba(255, 255, 255, .2); border-radius: 8px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+#dr-pad button.on { background: var(--sae-bleu); border-color: #78b9d9; }
+#dr-pad .dp-seg { display: inline-flex; }
+#dr-pad .dp-seg button { border-radius: 0; min-width: 2.6em; }
+#dr-pad .dp-seg button:first-child { border-radius: 8px 0 0 8px; } #dr-pad .dp-seg button:last-child { border-radius: 0 8px 8px 0; }
+#dr-pad .dp-park.on { background: #d9a400; color: #111; }
+#dr-pad .dp-belt.on { background: #2e8b57; }
+#dr-pad .dp-thr { min-width: 8em; background: #2e6b4a; } #dr-pad .dp-thr.on { background: #34d07a; color: #111; }
+#dr-pad .dp-brake { min-width: 5em; background: #6b2e33; } #dr-pad .dp-brake.on { background: #ff5a4e; }
+#dr-pad .dp-l { width: 3.6em; font-size: .8em; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #a9b8c4; }
+#dr-pad .dp-tool button { min-width: 7em; }
+#dr-over { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 14, 19, .55); z-index: 4; }
+#dr-over.hidden { display: none; }
+.dr-over-box { width: min(34em, 92vw); background: #fff; color: var(--text, #1b2733); border-radius: 12px; padding: 1.2em 1.4em; border-top: 8px solid #c4313a; }
+.dr-over-box h2 { margin: 0 0 .5em; color: #c4313a; }
+.dr-over-box p { line-height: 1.5; }
+/* page « Conduite libre » du menu */
+.drive-rules li { margin-bottom: 6px; }
+.drive-keys-wrap { background: #fff; border: 1px solid var(--line); padding: 10px 14px; }
+.drive-keys { width: 100%; border-collapse: collapse; }
+.drive-keys td, .drive-keys th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#tab-help #drive-keys th, #tab-help #drive-keys td { text-align: left; padding: 4px 6px; }
+/* téléphone à l'horizontale et petites hauteurs : panneaux plus petits, sans le panneau des objectifs */
+@media (max-height: 560px) {
+  #drive { font-size: 11px; }
+  #dr-state { width: 15em; left: calc(6px + env(safe-area-inset-left, 0px)); top: 6px; padding: .4em .6em; }
+  #dr-state .ptitle, #dr-eq .ptitle, .dr-load, .dr-inds { display: none; }
+  #dr-eq { left: calc(6px + env(safe-area-inset-left, 0px)); top: calc(6px + 9.4em); width: 15em; padding: .3em .6em; }
+  #dr-goal { display: none; }
+  #dr-top { right: calc(6px + env(safe-area-inset-right, 0px)); top: 6px; max-width: 46vw; }
+  #dr-top button { padding: .35em .6em; }
+  #dr-msgs { top: 40px; width: min(26em, 40vw); }
+  #dr-pad { left: calc(6px + env(safe-area-inset-left, 0px)); right: calc(6px + env(safe-area-inset-right, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  #dr-pad .dp-g { padding: 5px; gap: 4px; }
+  #dr-pad button { min-height: 3.6em; min-width: 3.4em; font-size: 1.05em; }
+  #dr-pad .dp-tool button { min-width: 6em; }
+  #dr-pad .dp-thr { min-width: 7em; }
+}
+@media (max-width: 1100px) and (min-height: 561px) {
+  #dr-goal { top: auto; bottom: calc(12px + 8.5em); }
+  #dr-msgs { top: 60px; }
+}
+@media (orientation: portrait) and (max-width: 800px) {
+  body.driving #drive { display: none; }
+  body.driving #rotate-hint { display: flex; position: fixed; inset: 0; z-index: 200; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px; text-align: center; background: rgba(12, 16, 22, .94); color: #fff; font-size: 18px; line-height: 1.4; }
+}
+body.driving #side-nav, body.driving #nav-toggle { display: none !important; }
+
+/* ---------------- accueil : chargeur en 3D qui tourne (l'image fixe reste en dessous) ---------------- */
+.home-stage { position: relative; }
+#home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; border: 1px solid var(--line); box-sizing: border-box; }
+.home-fig.live #home-3d { display: block; }
+.home-fig.live img { visibility: hidden; }
