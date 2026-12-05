@@ -308,3 +308,13 @@ body.driving #side-nav, body.driving #nav-toggle { display: none !important; }
 #home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; border: 1px solid var(--line); box-sizing: border-box; }
 .home-fig.live #home-3d { display: block; }
 .home-fig.live img { visibility: hidden; }
+
+/* ===== Téléphone (v1.86 du chariot) : rien ne dépasse à droite ; menu de gauche : libellés sur deux lignes ===== */
+body.phone-ui .path { grid-template-columns: 1fr; }
+body.phone-ui .path button, body.phone-ui .path button > * { min-width: 0; overflow-wrap: anywhere; }
+body.phone-ui .help-grid { grid-template-columns: minmax(0, 1fr) !important; }
+body.phone-ui .help-grid > * { min-width: 0; }
+body.phone-ui .menu-main select, body.phone-ui .menu-main input { max-width: 100%; min-width: 0; }
+body.phone-ui .menu-main table { width: 100%; max-width: 100%; table-layout: fixed; }
+body.phone-ui .menu-main th, body.phone-ui .menu-main td { overflow-wrap: anywhere; }
+body:not(.mobile) #side-nav .tabs button { white-space: normal; }
