@@ -21,5 +21,6 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(800);
   await p.screenshot({ path: out });
   await b.close();
+  require('child_process').execFileSync('python3', ['-I', '-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2], quality=86)', out, out.replace(/\.png$/, '.webp')]);   // version WebP servie par la page
   console.log('Image enregistrée :', out);
 })();
