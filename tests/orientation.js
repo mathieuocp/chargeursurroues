@@ -178,6 +178,33 @@ const HELPERS = () => {
     const L = home[Math.PI.toFixed(2)], R = home['0.00'], F = home[(Math.PI / 2).toFixed(2)];
     check(L.g.x < L.cw.x && R.g.x > R.cw.x && F.st.x > F.all.x, 'accueil : même repère que la vue 3D (côté gauche : godet à gauche ; côté droit : godet à droite)', home);
   }
+  // visite guidée : la caméra bouge ; en plan d'ensemble, le chargeur reste entier dans le cadre
+  const tour = await p.evaluate(() => {
+    const H = app.home3d; if (!H.s) return null;
+    const out = { moved: 0, worst: 0, frames: 0, shots: new Set() };
+    const p0 = H.cam.position.clone();
+    for (let i = 0; i < 1500; i++) {          // 50 s de visite, simulées
+      H.update(1 / 30);
+      if (H.goal && H.goal.shot) out.shots.add(H.goal.shot);
+      const ov = H.goal && !H.goal.shot && !H.shot && Math.abs(H.s.dist.v) < 0.05;
+      if (ov && i % 3 === 0) {
+        const b = app.machine.bounds('chargeur'); let m = 0;
+        for (const x of [b.min.x, b.max.x]) for (const y of [Math.max(0, b.min.y), b.max.y]) for (const z of [b.min.z, b.max.z]) {
+          const q = b.min.clone().set(x, y, z).project(H.cam); m = Math.max(m, Math.abs(q.x), Math.abs(q.y));
+        }
+        out.worst = Math.max(out.worst, m); out.frames++;
+      }
+    }
+    out.moved = H.cam.position.distanceTo(p0);
+    out.shots = [...out.shots];
+    return out;
+  });
+  if (!tour) fail('accueil : la visite guidée ne démarre pas');
+  else {
+    check(tour.moved > 1, 'accueil : la caméra de la visite se déplace', tour);
+    check(tour.frames >= 8 && tour.worst <= 1.03, 'accueil : en plan d\'ensemble, le chargeur reste entier dans le cadre', tour);
+    check(tour.shots.length >= 2, 'accueil : la visite montre des plans rapprochés', tour);
+  }
 
   // ---------------------------------------------------------------- 4. conduite : caméras et commandes
   await p.evaluate(() => {

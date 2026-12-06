@@ -138,6 +138,20 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.7.0
+
+- **Accueil : visite guidée lente du chargeur**, comme un écran de veille pendant que le groupe s'installe.
+  La caméra fait le tour du chargeur en 50 s ; le chargeur remplit le cadre. Trois plans rapprochés par tour
+  (roue avant et articulation, godet, cabine), avec transitions douces et rotation de 10°/s au plus. Glisser,
+  molette ou pincement arrêtent la visite ; elle reprend après 15 s sans action ; double-clic : taille normale.
+  Mouvement réduit : orbite très lente seulement. La colonne du chargeur 3D est un peu plus large.
+- **Modèle 3D plus réaliste** : pneus arrondis (flancs et épaule bombés), crampons en chevron qui suivent la
+  courbure, jante en cuvette avec moyeu ; arêtes adoucies (cabine, capot, contrepoids, bras, châssis, godet au
+  profil lissé avec lèvre roulée) ; garde-boue avant cintré ; toit de cabine plus épais.
+- **Logos sur la machine** : Pavillon de l'Avenir et Centre de services scolaire de Kamouraska–Rivière-du-Loup
+  sur les deux flancs du capot ; SAE (blanc) au centre de l'arrière du contrepoids. Image de secours de
+  l'accueil refaite.
+
 ### 0.6.1
 
 - **Texte à la taille de lecture partout** : les pages Conduite, Vérification, Stabilité et Le poste ne sont plus

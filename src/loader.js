@@ -6,6 +6,13 @@
 // Chaque pièce nommée (PARTS de data.js) est enregistrée dans this.parts[id] : liste de maillages.
 // Mouvements : lift (0 = godet au sol, 1 = bras levé), curl (radians, + = cavé), steer (radians).
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+// Logos intégrés au paquet (data URL), comme le chariot : Pavillon de l'Avenir (version foncée, lisible sur le
+// jaune) et SAE (Service aux entreprises, qui offre la formation), comme sur le chariot élévateur
+import logoPavillon from './decal-pavillon-fonce.webp';
+import logoCss from './decal-css.webp';         // Centre de services scolaire de Kamouraska–Rivière-du-Loup
+import logoSae from './decal-sae-blanc.webp';   // version blanche : sur le contrepoids noir
 
 const C = { yel: 0xe0a80d, dark: 0x2e3237, grey: 0x5b6168, steel: 0x9aa0a6, rod: 0xdfe3e6, tire: 0x1c1e21, glass: 0x9fc4d6,
   red: 0xd0302f, orange: 0xff8a1a, black: 0x141618, seat: 0x33373c, light: 0xf4f1e0 };
@@ -37,6 +44,21 @@ export class Loader {
   mat(color, o = {}) {
     return new THREE.MeshStandardMaterial({ color, roughness: o.roughness ?? 0.62, metalness: o.metalness ?? 0.15, transparent: !!o.transparent, opacity: o.opacity ?? 1, emissive: o.emissive ?? 0x000000, side: o.side || THREE.FrontSide, depthWrite: o.depthWrite ?? true });
   }
+  // autocollant plat (logo) : image transparente, léger décalage de profondeur (pas de scintillement sur la tôle)
+  // ratio : hauteur / largeur de l'image ; rotY : orientation (0 : face au côté droit +z)
+  decal(url, ratio, w, part, parent, x, y, z, rotY) {
+    const tex = new THREE.TextureLoader().load(url);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;   // net même vu de biais
+    const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.05, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * ratio), mat);
+    m.position.set(x, y, z);
+    m.rotation.y = rotY;
+    m.receiveShadow = true;
+    m.userData.decal = true;
+    parent.add(m); this.reg(part, m);
+    return m;
+  }
   reg(id, ...meshes) { if (id) (this.parts[id] = this.parts[id] || []).push(...meshes); }
   add(geo, color, part, parent, x = 0, y = 0, z = 0, o = {}) {
     const m = new THREE.Mesh(geo, this.mat(color, o));
@@ -45,7 +67,12 @@ export class Loader {
     parent.add(m); this.reg(part, m);
     return m;
   }
-  box(w, h, d, color, part, parent, x, y, z, o) { return this.add(new THREE.BoxGeometry(w, h, d), color, part, parent, x, y, z, o); }
+  // boîte : arêtes arrondies (comme le chariot) dès que la pièce a de l'épaisseur ; tôles et filets minces : arêtes nettes
+  box(w, h, d, color, part, parent, x, y, z, o = {}) {
+    const m = Math.min(w, h, d), r = o.r ?? Math.min(0.04, m * 0.22);
+    const geo = o.sharp || m < 0.07 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, r);
+    return this.add(geo, color, part, parent, x, y, z, o);
+  }
   cyl(r, len, color, part, parent, x, y, z, axis = 'y', o = {}) {
     const m = this.add(new THREE.CylinderGeometry(o.r2 ?? r, r, len, o.seg || 20), color, part, parent, x, y, z, o);
     if (axis === 'x') m.rotation.z = Math.PI / 2;
@@ -53,10 +80,13 @@ export class Loader {
     return m;
   }
   // plaque profilée (profil dans le plan xy, épaisseur selon z)
+  // bord arrondi (o.bevel, en m) : les arêtes ne sont pas vives, la plaque garde ses dimensions
   plate(pts, thick, color, part, parent, z, o = {}) {
     const sh = new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b)));
-    const g = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false });
-    g.translate(0, 0, -thick / 2);
+    const bv = Math.min(o.bevel ?? Math.min(0.03, thick * 0.22), thick * 0.45);
+    const depth = thick - 2 * bv;
+    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bv > 0.002, bevelThickness: bv, bevelSize: bv, bevelOffset: -bv, bevelSegments: 2 });
+    g.translate(0, 0, -depth / 2);
     return this.add(g, color, part, parent, 0, 0, z, o);
   }
   // plaque entre deux points du profil (tôle du godet), largeur w selon z
@@ -87,27 +117,53 @@ export class Loader {
       },
     };
   }
+  // Pneu (géométrie commune aux 4 roues) : profil arrondi (flancs bombés, épaule ronde, bande de roulement
+  // légèrement bombée) ; crampons en chevron qui épousent la courbure de la bande et de l'épaule.
+  tireGeos() {
+    if (this.tireG) return this.tireG;
+    const rc = 0.6, a = 0.17, b = 0.33, n = 3.4;   // centre du profil, hauteur de l'arrondi, demi-largeur, rondeur
+    const R = (y) => rc + a * Math.max(0, 1 - Math.min(1, Math.abs(y) / b) ** n) ** (1 / n);
+    const prof = [new THREE.Vector2(0.47, -0.27), new THREE.Vector2(0.52, -0.305), new THREE.Vector2(0.57, -0.325)];
+    for (let i = 0; i <= 24; i++) {
+      const t = -Math.PI / 2 + (i / 24) * Math.PI, c = Math.cos(t), sn = Math.sin(t);
+      prof.push(new THREE.Vector2(rc + a * Math.abs(c) ** (2 / n), b * Math.sign(sn) * Math.abs(sn) ** (2 / n)));
+    }
+    prof.push(new THREE.Vector2(0.57, 0.325), new THREE.Vector2(0.52, 0.305), new THREE.Vector2(0.47, 0.27));
+    const tire = new THREE.LatheGeometry(prof, 40);
+    tire.rotateX(Math.PI / 2);
+    const lugs = [], N = 18, h = 0.08;
+    for (let i = 0; i < N; i++) for (const sd of [-1, 1]) {
+      const g = new THREE.BoxGeometry(1, 1, 1, 1, 1, 5), p = g.attributes.position;
+      const th0 = ((i + (sd > 0 ? 0.5 : 0)) / N) * Math.PI * 2;
+      for (let k = 0; k < p.count; k++) {
+        const u = p.getX(k), v = p.getY(k) + 0.5, w = p.getZ(k) + 0.5;
+        const lat = sd * (0.035 + w * 0.285), r = R(lat) - 0.012 + v * h * (1 - 0.35 * w);
+        const th = th0 + Math.abs(lat) * 0.95 + (u * 0.17 * (1 - 0.25 * w)) / r;
+        p.setXYZ(k, Math.cos(th) * r, Math.sin(th) * r, lat);
+      }
+      g.deleteAttribute('uv');
+      lugs.push(g);
+    }
+    const lug = mergeGeometries(lugs);
+    lug.computeVertexNormals();
+    // jante : rebord et fond en cuvette (vus par l'extérieur), voile plat, moyeu
+    const rim = new THREE.LatheGeometry([[0.505, -0.285], [0.47, -0.265], [0.445, -0.235], [0.44, -0.2], [0.44, 0.2], [0.445, 0.235], [0.47, 0.265], [0.505, 0.285]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
+    rim.rotateX(Math.PI / 2);
+    this.tireG = { tire, lug, rim };
+    return this.tireG;
+  }
   wheel(parent, x, z) {
     const g = new THREE.Group(); g.position.set(x, RW, z); parent.add(g);
     this.wheels.push(g);
-    const prof = [];
-    const hw = 0.31;
-    for (let i = 0; i <= 12; i++) { const t = -Math.PI / 2 + (i / 12) * Math.PI; prof.push(new THREE.Vector2(0.62 + Math.cos(t) * 0.18, Math.sin(t) * hw)); }
-    prof.unshift(new THREE.Vector2(0.45, -hw)); prof.push(new THREE.Vector2(0.45, hw));
-    const tire = this.add(new THREE.LatheGeometry(prof, 40), C.tire, 'roues', g, 0, 0, 0, { roughness: 0.92 });
-    tire.rotation.x = Math.PI / 2;
-    // crampons en chevron
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * Math.PI * 2;
-      for (const s of [-1, 1]) {
-        const lug = this.box(0.16, 0.06, 0.3, C.tire, 'roues', g, Math.cos(a) * 0.79, Math.sin(a) * 0.79, s * 0.15, { roughness: 0.95, shadow: false });
-        lug.rotation.z = a + Math.PI / 2; lug.rotation.y = s * 0.45;
-      }
-    }
-    const side = Math.sign(z);
-    this.cyl(0.45, 0.5, C.yel, 'roues', g, 0, 0, 0, 'z');
-    this.cyl(0.2, 0.52, C.dark, 'roues', g, 0, 0, side * 0.02, 'z');
-    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; this.cyl(0.025, 0.06, C.steel, 'roues', g, Math.cos(a) * 0.3, Math.sin(a) * 0.3, side * 0.26, 'z', { metalness: 0.6 }); }
+    const G = this.tireGeos(), side = Math.sign(z) || 1;
+    this.add(G.tire, C.tire, 'roues', g, 0, 0, 0, { roughness: 0.9 });
+    this.add(G.lug, C.tire, 'roues', g, 0, 0, 0, { roughness: 0.95 });
+    this.add(G.rim, C.yel, 'roues', g, 0, 0, 0, { side: THREE.DoubleSide, metalness: 0.25, roughness: 0.5 });
+    this.cyl(0.442, 0.04, C.yel, 'roues', g, 0, 0, side * 0.06, 'z', { seg: 40 });                 // voile de la jante
+    this.add(new THREE.TorusGeometry(0.43, 0.018, 6, 40), C.yel, 'roues', g, 0, 0, side * 0.085);   // soudure du voile
+    this.cyl(0.2, 0.2, C.dark, 'roues', g, 0, 0, side * 0.13, 'z', { seg: 24 });                  // moyeu
+    this.cyl(0.12, 0.06, C.grey, 'roues', g, 0, 0, side * 0.25, 'z', { seg: 20, metalness: 0.5 });
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; this.cyl(0.022, 0.05, C.steel, 'roues', g, Math.cos(a) * 0.29, Math.sin(a) * 0.29, side * 0.09, 'z', { seg: 6, metalness: 0.6 }); }
     return g;
   }
 
@@ -118,13 +174,22 @@ export class Loader {
     for (const z of [-0.45, 0.45]) this.plate([[-3.15, 0.55], [-0.15, 0.75], [-0.15, 1.35], [-3.15, 1.15]], 0.1, C.yel, 'chassisAr', R, z);
     this.box(0.9, 0.12, 1.0, C.dark, 'chassisAr', R, -0.55, 1.36, 0);
     // capot du moteur, grilles et portes
-    const hood = this.plate([[-3.12, 1.1], [-1.4, 1.2], [-1.4, 2.05], [-1.6, 2.28], [-2.95, 2.25], [-3.12, 2.05]], 1.56, C.yel, 'capot', R, 0);
+    const hood = this.plate([[-3.12, 1.1], [-1.4, 1.2], [-1.4, 2.05], [-1.6, 2.28], [-2.95, 2.25], [-3.12, 2.05]], 1.56, C.yel, 'capot', R, 0, { bevel: 0.08 });
     void hood;
-    for (const z of [-0.79, 0.79]) for (let i = 0; i < 5; i++) this.box(1.1, 0.025, 0.02, C.dark, 'capot', R, -2.35, 1.42 + i * 0.13, z);
+    for (const z of [-0.79, 0.79]) for (let i = 0; i < 4; i++) this.box(0.8, 0.025, 0.02, C.dark, 'capot', R, -1.95, 1.42 + i * 0.13, z);
+    // logos sur les deux flancs du capot, à l'arrière de la roue (partie toujours visible) : Pavillon de l'Avenir,
+    // et juste en dessous, même centre, Centre de services scolaire (comme sur le chariot élévateur)
+    for (const s of [-1, 1]) {
+      const ry = s > 0 ? 0 : Math.PI;
+      this.decal(logoPavillon, 355 / 900, 0.5, 'capot', R, -2.8, 1.98, s * 0.783, ry);
+      this.decal(logoCss, 344 / 871, 0.34, 'capot', R, -2.8, 1.77, s * 0.783, ry);
+    }
     this.box(0.04, 0.7, 1.2, C.dark, 'capot', R, -3.13, 1.65, 0);
     for (let i = 0; i < 6; i++) this.box(0.05, 0.03, 1.1, C.grey, 'capot', R, -3.15, 1.38 + i * 0.11, 0);
     // contrepoids
-    this.plate([[-3.42, 0.42], [-3.05, 0.42], [-3.05, 1.35], [-3.25, 1.4], [-3.42, 1.25]], 2.1, C.dark, 'contrepoids', R, 0, { roughness: 0.75 });
+    this.plate([[-3.42, 0.42], [-3.05, 0.42], [-3.05, 1.35], [-3.25, 1.4], [-3.42, 1.25]], 2.1, C.dark, 'contrepoids', R, 0, { roughness: 0.75, bevel: 0.1 });
+    // logo SAE (blanc) au centre de l'arrière du contrepoids, bien visible de l'arrière
+    this.decal(logoSae, 201 / 1024, 0.9, 'contrepoids', R, -3.423, 0.86, 0, -Math.PI / 2);
     this.box(0.05, 0.12, 0.3, C.red, 'contrepoids', R, -3.44, 1.05, -0.85);
     this.box(0.05, 0.12, 0.3, C.red, 'contrepoids', R, -3.44, 1.05, 0.85);
     // alarme de recul
@@ -136,8 +201,8 @@ export class Loader {
     this.cyl(0.14, 0.05, C.black, 'echappement', R, -2.05, 2.62, -0.38);
     // garde-boue arrière et mains courantes du capot
     for (const s of [-1, 1]) {
-      this.box(1.7, 0.05, 0.72, C.yel, 'chassisAr', R, -WB, 1.78, s * TR);
-      this.box(0.05, 0.45, 0.72, C.yel, 'chassisAr', R, -WB - 0.85, 1.55, s * TR);
+      this.box(1.7, 0.08, 0.74, C.yel, 'chassisAr', R, -WB, 1.78, s * TR);
+      this.box(0.08, 0.45, 0.74, C.yel, 'chassisAr', R, -WB - 0.85, 1.55, s * TR);
       this.cyl(0.02, 1.2, C.yel, 'marchepied', R, -2.3, 2.38, s * 0.72, 'x');
       for (const x of [-2.85, -1.75]) this.cyl(0.02, 0.12, C.yel, 'marchepied', R, x, 2.32, s * 0.72);
     }
@@ -153,8 +218,8 @@ export class Loader {
     const posts = [[-1.5, -0.7], [-1.5, 0.7], [-0.14, -0.7], [-0.14, 0.7]];
     for (const [x, z] of posts) this.box(0.09, 1.95, 0.09, C.dark, 'cabine', cab, x, 2.47, z);
     this.box(0.07, 1.9, 0.07, C.dark, 'cabine', cab, -0.92, 2.47, -0.7);
-    this.box(1.62, 0.14, 1.6, C.yel, 'cabine', cab, -0.82, 3.5, 0);
-    this.box(1.48, 0.06, 1.48, C.dark, 'cabine', cab, -0.82, 3.42, 0);
+    this.box(1.62, 0.24, 1.6, C.yel, 'cabine', cab, -0.82, 3.46, 0, { r: 0.05 });
+    this.box(1.48, 0.06, 1.48, C.dark, 'cabine', cab, -0.82, 3.32, 0);
     const glass = { transparent: true, opacity: 0.32, roughness: 0.1, metalness: 0.1, depthWrite: false, shadow: false };
     this.box(0.02, 1.85, 1.36, C.glass, 'cabine', cab, -0.12, 2.47, 0, glass);
     this.box(0.02, 1.85, 1.36, C.glass, 'cabine', cab, -1.52, 2.47, 0, glass);
@@ -217,7 +282,10 @@ export class Loader {
     this.wheel(F, WB, -TR); this.wheel(F, WB, TR);
     // garde-boue avant
     for (const s of [-1, 1]) {
-      const fd = this.box(1.3, 0.05, 0.72, C.yel, 'chassisAv', F, WB - 0.1, 1.74, s * TR); fd.rotation.z = -0.1;
+      // garde-boue avant cintré : suit la roue du dessus vers l'arrière
+      const arc = new THREE.CylinderGeometry(0.99, 0.99, 0.74, 22, 1, true, Math.PI / 2 + 0.35, 1.85); arc.rotateX(Math.PI / 2);
+      this.add(arc, C.yel, 'chassisAv', F, WB, RW, s * TR, { side: THREE.DoubleSide });
+      this.add(new THREE.TorusGeometry(0.99, 0.025, 6, 22, 1.85), C.yel, 'chassisAv', F, WB, RW, s * (TR + 0.37)).rotation.z = 0.35;   // bord roulé, côté extérieur
       this.box(0.4, 0.05, 0.16, C.yel, 'chassisAv', F, WB - 0.3, 1.6, s * 0.6);
     }
     // supports des vérins de levage
@@ -242,10 +310,13 @@ export class Loader {
   buildBucket() {
     const b = this.bucketG = new THREE.Group();
     this.front.add(b);
-    const W = 3.0, P = [[0.70, 1.05], [0.36, 0.95], [0.18, 0.62], [0.12, 0.2], [0.14, -0.15], [0.32, -0.45], [1.52, -0.52]];
+    const W = 3.0, P0 = [[0.70, 1.05], [0.36, 0.95], [0.18, 0.62], [0.12, 0.2], [0.14, -0.15], [0.32, -0.45], [0.7, -0.5], [1.52, -0.52]];
+    const curve = new THREE.CatmullRomCurve3(P0.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
+    const P = curve.getPoints(18).map((v) => [v.x, v.y]);
     for (let i = 0; i < P.length - 1; i++) this.strip(P[i], P[i + 1], W, 0.035, C.yel, 'godet', b);
-    const outline = [[0.70, 1.05], [0.36, 0.95], [0.18, 0.62], [0.12, 0.2], [0.14, -0.15], [0.32, -0.45], [1.52, -0.52], [1.6, -0.48], [0.9, 0.95]];
-    for (const s of [-1, 1]) this.plate(outline, 0.04, C.yel, 'godet', b, s * (W / 2));
+    const outline = [...P, [1.6, -0.48], [0.9, 0.95]];
+    for (const s of [-1, 1]) this.plate(outline, 0.05, C.yel, 'godet', b, s * (W / 2), { bevel: 0.015 });
+    this.cyl(0.05, W + 0.04, C.yel, 'godet', b, 0.7, 1.05, 0, 'z', { seg: 14 });   // lèvre supérieure roulée (pare-déversement)
     // renforts du dos
     for (const z of [-0.9, 0, 0.9]) this.strip([0.08, -0.2], [0.12, 0.62], 0.08, 0.1, C.yel, 'godet', b);
     // lame d'usure (boulonnée sous le bord) et dents
