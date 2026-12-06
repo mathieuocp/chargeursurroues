@@ -244,12 +244,8 @@ export class HomeTurntable {
     }
     if (crossed && !still) this.k = (this.k + 1) % CLOSE.length;   // plan manqué : on passe au suivant
     let dist = this.overDist(this.angle);
-    // bras levé ou machine articulée : la caméra recule un peu, le temps du mouvement (rien n'est coupé)
-    if (this.move && this.move.m.key !== 'beacon') {
-      const m = this.app.machine, b = m.bounds('chargeur');
-      b.min.y = Math.max(0, b.min.y);
-      dist = Math.max(dist, distanceCadre(this.cam, b, C, direction(this.angle, ELEV), this.zone, 0.97));
-    }
+    // bras levé ou machine articulée : la caméra recule un peu dès le début du mouvement (rien n'est coupé)
+    if (this.move && this.move.box) dist = Math.max(dist, distanceCadre(this.cam, this.move.box, C, direction(this.angle, ELEV), this.zone, 0.97));
     return { yaw: this.angle, elev: ELEV, dist, target: C };
   }
   nextShot(a) {
@@ -354,7 +350,10 @@ export class HomeTurntable {
     if (!this.move) {
       this.next -= dt;
       const S = CLOSE[this.k], left = ((((S.at - this.angle) % TAU) + TAU) % TAU) / (TAU / TURN);
-      if (this.next <= 0 && left > 11 && this.idle >= IDLE) this.move = { m: MOVES[this.order[this.n++ % this.order.length]], t: 0 };
+      if (this.next <= 0 && left > 11 && this.idle >= IDLE) {
+        const mv = MOVES[this.order[this.n++ % this.order.length]];
+        this.move = { m: mv, t: 0, box: mv.keys ? this.moveBox(mv) : null };
+      }
     }
     const st = { ...REST };
     let beacon = false;
@@ -367,6 +366,18 @@ export class HomeTurntable {
       if (t >= m.d) { this.move = null; this.next = 5 + Math.random() * 5; }
     }
     this.apply(st, beacon);
+  }
+
+  // boîte de tout le mouvement (poses clés), pour que la caméra recule avant que le bras monte
+  moveBox(mv) {
+    const m = this.app.machine, box = new THREE.Box3();
+    for (const [, v] of mv.keys) {
+      m.update({ ...REST, [mv.key]: REST[mv.key] + v }, this.time); m.root.updateMatrixWorld(true);
+      box.union(m.bounds('chargeur'));
+    }
+    m.update({ ...REST }, this.time); m.root.updateMatrixWorld(true);
+    box.min.y = Math.max(0, box.min.y);
+    return box;
   }
 
   apply(st, beacon) {

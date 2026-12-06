@@ -183,11 +183,13 @@ const HELPERS = () => {
     const H = app.home3d; if (!H.s) return null;
     const out = { moved: 0, worst: 0, frames: 0, shots: new Set() };
     const p0 = H.cam.position.clone();
-    for (let i = 0; i < 1500; i++) {          // 50 s de visite, simulées
-      H.update(1 / 30);
+    for (let i = 0; i < 500; i++) {           // 50 s de visite, simulées par pas de 0,1 s
+      H.update(0.1);
       if (H.goal && H.goal.shot) out.shots.add(H.goal.shot);
-      const ov = H.goal && !H.goal.shot && !H.shot && Math.abs(H.s.dist.v) < 0.05;
-      if (ov && i % 3 === 0) {
+      // plan d'ensemble établi (mouvements du bras compris) : pas de plan rapproché, caméra arrivée sur sa cible
+      const g = H.goal, s = H.s;
+      const ov = g && !g.shot && !H.shot && Math.hypot(s.tx.x - g.target.x, s.ty.x - g.target.y, s.tz.x - g.target.z) < 0.1 && Math.abs(s.dist.x - g.dist) < 0.3;
+      if (ov && i % 2 === 0) {
         const b = app.machine.bounds('chargeur'); let m = 0;
         for (const x of [b.min.x, b.max.x]) for (const y of [Math.max(0, b.min.y), b.max.y]) for (const z of [b.min.z, b.max.z]) {
           const q = b.min.clone().set(x, y, z).project(H.cam); m = Math.max(m, Math.abs(q.x), Math.abs(q.y));
