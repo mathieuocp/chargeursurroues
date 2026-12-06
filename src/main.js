@@ -153,12 +153,16 @@ class App {
   // ------------------------------------------------------------- boucle
   loop() {
     requestAnimationFrame(() => this.loop());
+    this.menuEl = this.menuEl || $('#menu');
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
     if (this.mode !== 'explore' && this.camera.view && this.camera.view.enabled) this.camera.clearViewOffset();
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (this.mode === 'drive') this.drive.update(dt);
     else if (this.mode !== 'shot') { if (!this.home3d.update(dt)) this.machine.update(this.machine.state, t); this.idleCamera(t); }
+    // pages du menu : le menu couvre toute la fenêtre, la vue 3D plein écran n'est pas dessinée (l'accueil dessine
+    // son chargeur lui-même) ; moins de travail pour la carte graphique, surtout sur un grand écran
+    if (this.mode === 'menu' && this.menuEl && !this.menuEl.classList.contains('hidden')) return;
     this.render();
   }
 

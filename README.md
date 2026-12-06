@@ -166,6 +166,8 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - **Conduite** : le godet ne traverse jamais le sol (un message dit quoi faire) ; vitesse maximale du
   rapport 2 réglable dans les Outils (10, 13, 16 ou 20 km/h) ; aucun son pendant la pause ; la caméra
   arrière recule à vitesse élevée et monte avec le godet levé (la benne reste visible).
+- **Moins de travail pour la carte graphique** : sur les pages du menu, la vue 3D plein écran (cachée par le
+  menu) n'est plus dessinée ; l'accueil dessine son chargeur lui-même.
 
 ### 0.5.0
 
