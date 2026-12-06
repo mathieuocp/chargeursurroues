@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.1
+
+- **Poste de conduite** : volant perpendiculaire à sa colonne, qui monte vers le conducteur (presque à plat, face tournée vers lui) ; pédales visibles au plancher, le haut penché vers l'avant ; la console du tableau de bord ne descend plus jusqu'au plancher.
+
 ### 0.8.0
 
 - **Caméras de conduite comme le chariot** : **Caméraman** (par défaut : la caméra choisit son plan, derrière en
