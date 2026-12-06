@@ -2,8 +2,11 @@
 // - sim-yard.js : la cour (tas qui se creuse, aire de dépôt, camion, cônes) ;
 // - sim-physics.js : direction articulée, traction, bras et godet, remplissage, stabilité ;
 // - sim-input.js : clavier, manette, commandes à l'écran (boutons et manche du godet).
-// Ce module relie le tout : pas fixe de 1/120 s, caméras (arrière, cabine, dessus), tableau de bord,
-// tableau Équilibre, missions, messages, pause, niveaux (Initiation, Normal), renversement.
+// - sim-site.js : le chantier (autres tas, trémie, rampe, roulotte, zone piétonne, piéton, panneaux, cibles) ;
+// - sim-camera.js : caméras (Caméraman, arrière, cabine, godet, dessus) ;
+// - sim-exercises.js : exercices notés, plan de la cour (minicarte).
+// Ce module relie le tout : pas fixe de 1/120 s, tableau de bord, tableau Équilibre, missions de la conduite
+// libre, étapes des exercices, règles notées, messages, pause, bilan, niveaux (Initiation, Normal), renversement.
 //
 // Messages : un seul emplacement, un message à la fois. Un conseil (faute mineure) s'affiche une seule fois
 // par parcours ; ensuite il est compté en silence (« ×n » dans le bilan de la pause). Les dangers du moment
@@ -13,26 +16,31 @@ import { Yard, DENSITY } from './sim-yard.js';
 import { LoaderSim } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
 import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS } from './data.js';
+import { SimCamera } from './sim-camera.js';
+import { EXERCISES, Minimap } from './sim-exercises.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nf = (n, d = 1) => n.toLocaleString('fr-CA', { minimumFractionDigits: d, maximumFractionDigits: d });
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
 const STEP = 1 / 120;
-const CAMS = [['chase', 'Arrière'], ['cab', 'Cabine'], ['top', 'Dessus']];
 const GEAR_NAME = { AV: 'Marche avant', N: 'Point mort', AR: 'Marche arrière' };
 const LEVEL_NAME = { initiation: 'Initiation', normal: 'Normal' };
 // noms des commandes selon l'appareil : {B} ceinture, {P} frein de stationnement, {E} marche avant,
 // {Q} marche arrière, {R} lever le bras, {T} caver, {Esc} pause. Sur écran tactile : aucun nom de touche.
 const KEYS = {
-  kb: { B: '(B)', P: '(P)', E: '(E)', Q: '(Q)', R: '(R)', T: '(T)', Esc: '(Échap)' },
-  pad: { B: '(bouton droit, B)', P: '(bouton gauche, X)', E: '(bouton supérieur droit, RB)', Q: '(bouton supérieur gauche, LB)', R: '(manche droit tiré)', T: '(manche droit à gauche)', Esc: '(bouton Menu ☰)' },
+  kb: { B: '(B)', P: '(P)', E: '(E)', Q: '(Q)', X: '(X)', R: '(R)', F: '(F)', T: '(T)', G: '(G)', H: '(H)', I: '(I)', Esc: '(Échap)' },
+  pad: { B: '(bouton droit, B)', P: '(bouton gauche, X)', E: '(bouton supérieur droit, RB)', Q: '(bouton supérieur gauche, LB)', X: '(bouton supérieur droit ou gauche, RB ou LB)', R: '(manche droit tiré)', F: '(manche droit poussé)', T: '(manche droit à gauche)', G: '(manche droit à droite)', H: '(bouton du bas, A)', I: '(clic du manche gauche, L3)', Esc: '(bouton Menu ☰)' },
   touch: {},
 };
 // dangers du moment : affichés chaque fois (avec un délai), comptés dans le bilan
-const DANGER = /^(turn-fast|front|hit-|bucket-|park-moving|reverse-moving)/;
+const DANGER = /^(turn-fast|front|hit-|bucket-|park-moving|reverse-moving|pedestrian|ped-cross|blind|speed)/;
 // fautes graves (bilan) : contacts avec le camion ou les blocs, cônes renversés ; le renversement arrête le parcours
-const GRAVE = /^(hit-truck|hit-block|bucket-|cone)/;
+const GRAVE = /^(hit-|bucket-|cone|pedestrian|ped-cross|blind)/;
+// points retirés par faute (au plus 3 fois par sujet) : faute grave, conseil
+const COST = { grave: 12, tip: 4 };
+// inspection avant usage : ce que la caméra montre pendant le tour du chargeur
+const INSPECT_SAY = ['Pneus : usure, coupures, pression.', 'Godet, dents et lame : fissures, usure.', 'Bras et vérins : fuites d\'huile, flexibles.', 'Articulation : barre de verrouillage rangée.', 'Cabine : vitres, rétroviseurs, ceinture, marches.'];
 const PRIO = { bad: 3, warn: 2, good: 2, info: 1 };
 
 // tableau des commandes (clavier et manette) : aide-mémoire de la conduite et page Pratique
@@ -51,11 +59,11 @@ export class Drive {
     this.sim = new LoaderSim(this.yard);
     this.sim.maxKmh = +(app.settings && app.settings.maxKmh) || 13;   // vitesse maximale du rapport 2 (Outils)
     this.input = new SimInput();
-    this.cam = 0;
+    this.cams = new SimCamera(this);
+    this.ex = null;
     this.msgT = {};
     this.acc = 0;
     this.time = 0;
-    this.camState = null;
     this.grains = [];
     this.faults = {}; this.shown = {}; this.missionsDone = {}; this.mission = 0;
     this.level = app.store.get('driveLevel', 'initiation') === 'normal' ? 'normal' : 'initiation';
@@ -74,11 +82,14 @@ export class Drive {
     $('#dr-help-touch').innerHTML = driveTouchHTML();
     $('#dr-mis').innerHTML = DRIVE_MISSIONS.map((m) => `<li data-m="${m.id}">${esc(m.t)}</li>`).join('');
     $('#dr-mis-of').textContent = String(DRIVE_MISSIONS.length);
+    this.map = new Minimap($('#dr-map-c'));
   }
 
   // ------------------------------------------------------------- entrer / sortir
-  start() {
+  // ex : exercice noté (src/sim-exercises.js) ; sans exercice : conduite libre
+  start(ex = null) {
     const app = this.app;
+    this.ex = ex;
     app.closeQuizInvite && app.closeQuizInvite();
     if (app.mode === 'explore') app.explorer.exit(null);
     app.narrator.stop();
@@ -91,7 +102,6 @@ export class Drive {
     this.input.reset();
     if (document.body.classList.contains('touch')) this.input.lastDevice = 'tactile';
     this.restart();
-    this.camState = null;
   }
   exit() {
     const app = this.app, m = app.machine;
@@ -104,9 +114,12 @@ export class Drive {
     this.yard.g.visible = false;
     app.site.visible = true;
     m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.setFill(0);
+    if (m.driverHead) m.driverHead.visible = true;
+    this.yard.targets.set([]);
     m.update({ lift: 0.08, curl: 0.25, steer: 0 }, 0);
     app.camera.up.set(0, 1, 0); app.camera.fov = 45; app.camera.near = 0.05; app.camera.updateProjectionMatrix();
     this.clearGrains();
+    if (app.buildDrive) app.buildDrive();
     app.backToMenu('drive');
   }
   restart() {
@@ -129,7 +142,14 @@ export class Drive {
     this.app.machine.root.rotation.set(0, 0, 0);
     this.app.machine.root.rotation.order = 'YXZ';
     this.clearGrains();
-    this.camState = null;
+    // exercice : position de départ, préparation, première étape
+    const st = this.ex && this.ex.start;
+    if (st) { this.sim.x = st.x; this.sim.z = st.z; this.sim.psi = st.psi; this.sim.joint(); this.sim.groundPose(); }
+    this.inspected = false; this.hornT = -99; this.revStart = false; this.lastV = 0;
+    this.step = 0; this.base = { ...this.sim.delivered }; this.done = false;
+    if (this.ex && this.ex.setup) this.ex.setup(this);
+    $('#drive').classList.toggle('dr-ex', !!this.ex);
+    this.cams.reset();
     this.syncMissions();
     this.syncLevel();
     this.sync(0);
@@ -174,8 +194,9 @@ export class Drive {
       case 'park': S.park = !S.park; if (S.park && Math.abs(S.v) > 1) this.say('park-moving', 'Le frein de stationnement ne sert pas à freiner en marche. Utilisez le frein de service.', 'bad'); break;
       case 'belt': S.belt = !S.belt; break;
       case 'ready': S.belt = true; S.park = false; this.setGear('AV'); break;
-      case 'camera': this.cam = (this.cam + 1) % CAMS.length; this.camState = null; break;
-      case 'horn': this.beep(330, 0.35, 0.18); break;
+      case 'camera': this.cams.next(); break;
+      case 'horn': this.beep(330, 0.35, 0.18); this.hornT = this.time; break;
+      case 'inspect': this.inspect(); break;
       case 'help': $('#dr-help').classList.toggle('hidden'); break;
       case 'help-pause': this.setPause(false); $('#dr-help').classList.remove('hidden'); break;
       case 'pause': this.setPause(!this.paused); break;
@@ -236,14 +257,64 @@ export class Drive {
     const F = Object.values(this.faults);
     const grave = F.filter((f) => f.grave), tips = F.filter((f) => !f.grave);
     const li = (f) => `<li>${esc(f.text)}${f.n > 1 ? ` <b>×${f.n}</b>` : ''}</li>`;
-    return `<p class="dr-sum">Temps ${mmss(this.time)} · Camion ${nf(D.truck)} t · Aire ${nf(D.zone)} t · Échappé ${nf(D.spilt)} t${best ? ` · Meilleur temps pour remplir la benne : ${mmss(best)}` : ''}</p>
-      <ol class="dr-mis dr-mis-sum">${mis}</ol>
+    const ex = this.ex ? `<p class="dr-score"><b>${this.score()}</b><span>points sur 100</span><span class="dr-score-t">${esc(this.ex.t)} · étape ${Math.min(this.step + 1, this.ex.steps.length)} sur ${this.ex.steps.length}</span></p>` : '';
+    return `${ex}<p class="dr-sum">Temps ${mmss(this.time)} · Camion ${nf(D.truck)} t · Aire ${nf(D.zone)} t${D.hopper ? ` · Trémie ${nf(D.hopper)} t` : ''} · Échappé ${nf(D.spilt)} t${best ? ` · Meilleur temps pour remplir la benne : ${mmss(best)}` : ''}</p>
+      ${this.ex ? '' : `<ol class="dr-mis dr-mis-sum">${mis}</ol>`}
       ${grave.length ? `<h3>Fautes graves</h3><ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}
       ${tips.length ? `<h3>Conseils</h3><ul class="dr-faults">${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p class="dr-sum">Aucune faute jusqu\'ici.</p>')}`;
   }
 
   // ------------------------------------------------------------- missions courtes
+  // note de l'exercice : 100 points, moins les fautes (au plus 3 fois par sujet)
+  score() {
+    let p = 100;
+    for (const f of Object.values(this.faults)) p -= (f.grave ? COST.grave : COST.tip) * Math.min(3, f.n);
+    return Math.max(0, p);
+  }
+  // étape en cours d'un exercice : texte, cibles au sol (seulement les deux prochaines)
+  syncStep() {
+    const ex = this.ex, N = ex.steps.length, st = ex.steps[Math.min(this.step, N - 1)];
+    $('#dr-goal-k').textContent = 'Étape';
+    $('#dr-mis-n').textContent = String(Math.min(this.step + 1, N));
+    $('#dr-mis-of').textContent = String(N);
+    $('#dr-mis-t').textContent = this.done ? 'Exercice terminé.' : ex.t + ' :';
+    $('#dr-mis-d').textContent = this.done ? '' : this.keys(st.text);
+    const T = [];
+    for (let k = this.step; k < N && T.length < 2 && !this.done; k++) { const d = ex.steps[k].dest && ex.steps[k].dest(this); if (d) T.push(d); }
+    this.targetList = T;
+    this.yard.targets.set(T);
+  }
+  exercise() {
+    const ex = this.ex;
+    if (!ex || this.done) return;
+    const st = ex.steps[this.step];
+    if (!st.check(this)) return;
+    this.step++;
+    this.base = { ...this.sim.delivered };
+    if (this.step >= ex.steps.length) { this.finish(); return; }
+    this.beep(880, 0.12, 0.06);
+    this.syncStep();
+  }
+  finish() {
+    this.done = true;
+    this.syncStep();
+    const sc = this.score(), best = this.app.store.get('driveEx', {}) || {};
+    const prev = best[this.ex.id];
+    if (prev === undefined || sc > prev) { best[this.ex.id] = sc; this.app.store.set('driveEx', best); }
+    this.app.progressSet('drive');
+    $('#dr-over').classList.toggle('win', sc >= 70);
+    $('#dr-over-t').textContent = sc >= 70 ? 'Exercice réussi' : 'Exercice terminé';
+    $('#dr-over-p').textContent = sc >= 70 ? 'Bon travail. Lisez le bilan : chaque faute retire des points.' : 'Moins de 70 points : recommencez l\'exercice. Lisez le bilan pour voir les fautes.';
+    $('#dr-over-b').innerHTML = this.summaryHTML();
+    $('#dr-over').classList.remove('hidden');
+    $('#dr-msgs').innerHTML = '';
+  }
+
   syncMissions() {
+    if (this.ex) { this.syncStep(); return; }
+    this.targetList = []; this.yard.targets.set([]);
+    $('#dr-goal-k').textContent = 'Mission';
+    $('#dr-mis-of').textContent = String(DRIVE_MISSIONS.length);
     const N = DRIVE_MISSIONS.length, end = this.mission >= N, m = DRIVE_MISSIONS[Math.min(this.mission, N - 1)];
     $('#dr-mis-n').textContent = String(Math.min(this.mission + 1, N));
     $('#dr-mis-t').textContent = end ? 'Missions terminées.' : m.t + '.';
@@ -251,6 +322,7 @@ export class Drive {
     $$('#dr-mis li').forEach((li) => li.classList.toggle('ok', !!this.missionsDone[li.dataset.m]));
   }
   missions() {
+    if (this.ex) { this.exercise(); return; }
     const S = this.sim, D = S.delivered, m = DRIVE_MISSIONS[this.mission];
     if (!m) return;
     const done = {
@@ -310,10 +382,12 @@ export class Drive {
     const hidden = innerWidth <= 800 && innerHeight > innerWidth;
     // aide-mémoire ouvert : la conduite attend aussi
     const help = !$('#dr-help').classList.contains('hidden');
-    if (this.paused || help || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(0); return; }
+    const over = !$('#dr-over').classList.contains('hidden');
+    if (this.paused || help || over || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(0); return; }
     this.acc += dt;
     let n = 0;
     const inp = this.input.get();
+    this.lastInp = inp;
     while (this.acc >= STEP && n < 12) {
       const d0 = S.dist;
       S.step(STEP, inp);
@@ -323,6 +397,15 @@ export class Drive {
     if (n >= 12) this.acc = 0;
     if (!S.tip) this.time += dt;
     this.yard.update(dt);
+    this.yard.walker.update(dt, S);
+    this.yard.targets.pulse(this.time);
+    this.mapT = (this.mapT || 0) - dt;
+    if (this.mapT <= 0) {
+      this.mapT = 0.1; this.map.draw(this);
+      // plan sous la barre de boutons (elle peut passer sur deux lignes)
+      const tb = $('#dr-top').getBoundingClientRect(), mp = $('#dr-map');
+      const top = Math.round(tb.bottom + 8) + 'px'; if (mp.style.top !== top) mp.style.top = top;
+    }
     if (this.yard.truck.away && !this.truckFullT) this.truckFullT = this.time;
     if (this.yard.truckBack) { this.yard.truckBack = false; this.say('truck-back', 'Le camion vide est en place.', 'info', 0); }
     for (const e of S.events.splice(0)) this.say(e.id, e.text, e.level);
@@ -350,6 +433,47 @@ export class Drive {
     if (this.raisedT > 1.2) this.say('raised', 'Godet levé pendant le déplacement. Abaissez le godet à environ 40 cm du sol.', 'warn');
     if (S.stab.side > (ini ? 0.5 : 0.6)) this.say('turn-fast', 'Virage trop rapide : ralentissez avant de tourner.', 'bad');
     if (S.stab.front > (ini ? 0.7 : 0.75)) this.say('front', 'Le chargeur est près de basculer vers l\'avant. Abaissez le godet et freinez doucement.', 'bad');
+    this.siteRules(dt);
+  }
+
+  // règles du chantier : vitesse, piéton, passage pour piétons, angle mort, klaxon, inspection, pente
+  siteRules(dt) {
+    const S = this.sim, W = this.yard.walker, kmh = Math.abs(S.kmh()), moving = Math.abs(S.v) > 0.3;
+    if (kmh > 10.5) this.say('speed', 'Vitesse trop élevée : 10 km/h au plus sur le chantier.', 'bad');
+    // piéton : distance au contour de la machine
+    let dmin = 99;
+    for (const [x, z] of S.bodyPts()) dmin = Math.min(dmin, Math.hypot(x - W.x, z - W.z));
+    { const b = S.bucket(1.75, -0.52), [bx, bz] = S.frontPt(b.x, 0); dmin = Math.min(dmin, Math.hypot(bx - W.x, bz - W.z) - 1.4); }
+    if (dmin < 0.45 && !S.tip && moving) { S.v = 0; this.over('pedestrian'); return; }
+    // en marche arrière : piéton derrière le chargeur (angle mort)
+    const [rx, rz] = S.rearPt(-3.5, 0), c = Math.cos(S.psi), sn = Math.sin(S.psi);
+    const du = (W.x - rx) * c - (W.z - rz) * sn, dw = (W.x - rx) * sn + (W.z - rz) * c;
+    if (S.v < -0.2 && du < 0 && du > -10 && Math.abs(dw) < 3) this.say('blind', 'Piéton derrière le chargeur, dans l\'angle mort. Arrêtez. Attendez qu\'il soit loin.', 'bad', 4);
+    else if (W.crossing() && moving && dmin < 6) this.say('ped-cross', 'Un piéton traverse : arrêtez-vous et laissez-le passer.', 'bad', 4);
+    else if (moving && dmin < 3.5) this.say('pedestrian', 'Piéton à moins de 3,5 m : arrêtez le chargeur.', 'bad', 4);
+    // départ : klaxonner avant de rouler (exercices) ; marche arrière : regarder derrière et klaxonner
+    const startMove = Math.abs(this.lastV) < 0.05 && Math.abs(S.v) >= 0.05;
+    if (startMove && this.ex && S.v < 0 && this.time - this.hornT > 8) this.say('reverse-horn', 'Avant de reculer, regardez derrière vous et klaxonnez {H}.', 'warn');
+    this.lastV = S.v;
+    // inspection avant usage : conduite libre et exercice « Inspection et départ »
+    if ((!this.ex || this.ex.inspect) && !this.inspected && Math.abs(S.dist) > 2) this.say('no-inspect', 'Faites l\'inspection avant usage au stationnement {I} : pneus, godet, vérins, fuites.', 'warn');
+    // pente : godet chargé du côté haut de la pente ; pas de virage dans la pente
+    if (S.onSlope && moving) {
+      const downhill = S.pitch * Math.sign(S.v) < 0;   // l'avant descend
+      if (S.load > 0.5 && downhill && S.v > 0) this.say('slope-load', 'Godet chargé : descendez la pente en marche arrière. Le godet reste du côté haut de la pente.', 'warn');
+      if (Math.abs(S.gamma) > 0.14) this.say('slope-turn', 'Ne tournez pas dans la pente : montez et descendez en ligne droite.', 'warn');
+    }
+  }
+
+  // inspection avant usage : le chargeur arrêté, la caméra fait le tour et nomme les points à vérifier
+  inspect() {
+    const S = this.sim;
+    if (Math.abs(S.v) > 0.1) { this.say('inspect-move', 'Arrêtez le chargeur pour faire l\'inspection.', 'info', 2); return; }
+    if (this.cams.tour) return;
+    this.cams.startTour(INSPECT_SAY.length * 1.9, (k) => this.say('inspect-' + k, INSPECT_SAY[k], 'info', 0, true), () => {
+      this.inspected = true;
+      this.say('inspect-ok', 'Inspection terminée : aucun défaut. Le chargeur peut être utilisé.', 'good', 0, true);
+    }, INSPECT_SAY.length);
   }
 
   // ------------------------------------------------------------- affichage : machine et tableau de bord
@@ -389,7 +513,7 @@ export class Drive {
     $('#dr-truck').textContent = `${nf(D.truck)} t`; $('#dr-truck-c').textContent = `${nf(D.truck)} t`;
     $('#dr-zone').textContent = `${nf(D.zone)} t`; $('#dr-spilt').textContent = `${nf(D.spilt)} t`;
     $('#dr-time').textContent = mmss(this.time);
-    $('#dr-cam').textContent = CAMS[this.cam][1];
+    $('#dr-cam').textContent = this.cams.label;
     $$('#dr-pad [data-dact^="gear-"]').forEach((b) => b.classList.toggle('on', b.dataset.dact === 'gear-' + S.gear));
     $$('#dr-pad [data-dact^="range-"]').forEach((b) => b.classList.toggle('on', b.dataset.dact === 'range-' + S.range));
     $('#dr-pad .dp-park').classList.toggle('on', S.park);
@@ -409,8 +533,8 @@ export class Drive {
       if (S.tip.t > 1.6 && $('#dr-over').classList.contains('hidden')) this.over(S.tip.kind);
     }
     const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), S.psi);
-    root.rotation.set(roll, S.psi, pitch);
-    root.position.set(S.jx, 0, S.jz);
+    root.rotation.set(roll, S.psi, pitch + S.pitch);
+    root.position.set(S.jx, S.y, S.jz);
     if (piv) {
       // garder le point d'appui (roues du côté bas ou essieu avant) immobile
       const q = new THREE.Quaternion().setFromEuler(root.rotation);
@@ -420,10 +544,13 @@ export class Drive {
   }
 
   over(kind) {
-    const T = { side: ['Le chargeur se renverse sur le côté', "La vitesse en virage était trop grande pour la hauteur de la charge. Avec le godet levé et chargé, le centre de gravité monte : le chargeur se renverse plus facilement. Ralentissez avant le virage. Transportez la charge avec le godet bas. Si le chargeur se renverse, restez dans la cabine, ceinture bouclée."],
+    $('#dr-over-b').innerHTML = '';
+    $('#dr-over').classList.remove('win');
+    const T = {
+      pedestrian: ['Le chargeur a heurté un piéton', "Le piéton était trop près de la machine. Ralentissez près des zones piétonnes. Arrêtez-vous au passage pour piétons. Si une personne approche, arrêtez le chargeur et attendez qu'elle soit loin. En marche arrière, regardez derrière vous."], side: ['Le chargeur se renverse sur le côté', "La vitesse en virage était trop grande pour la hauteur de la charge. Avec le godet levé et chargé, le centre de gravité monte : le chargeur se renverse plus facilement. Ralentissez avant le virage. Transportez la charge avec le godet bas. Si le chargeur se renverse, restez dans la cabine, ceinture bouclée."],
       front: ['Le chargeur bascule vers l\'avant', "Les roues arrière quittent le sol. La charge était trop loin devant, ou le freinage trop brusque avec le godet levé. Gardez la charge près de la machine et basse. Freinez doucement."] }[kind];
     $('#dr-over-t').textContent = T[0];
-    $('#dr-over-p').textContent = T[1] + (this.sim.belt ? '' : ' Votre ceinture n\'était pas bouclée : l\'opérateur peut être éjecté et écrasé par la cabine.');
+    $('#dr-over-p').textContent = T[1] + (this.sim.belt || kind === 'pedestrian' ? '' : ' Votre ceinture n\'était pas bouclée : l\'opérateur peut être éjecté et écrasé par la cabine.');
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';
   }
@@ -433,6 +560,7 @@ export class Drive {
     const S = this.sim, scene = this.app.scene;
     if (S.pouring > 0.05 && S.pourAt && !S.tip) {
       this.grainMat = this.grainMat || new THREE.MeshStandardMaterial({ color: 0x8f8574, roughness: 1 });
+      if (S.mat) this.grainMat.color.setHex(S.mat.color);
       this.grainGeo = this.grainGeo || new THREE.DodecahedronGeometry(0.09, 0);
       const k = Math.min(6, Math.ceil(S.pouring * 3));
       for (let i = 0; i < k && this.grains.length < 160; i++) {
@@ -449,7 +577,8 @@ export class Drive {
       const g = this.grains[i];
       g.userData.v -= 9.81 * dt;
       g.position.y += g.userData.v * dt;
-      const floor = T.bed.contains(g.position.x, g.position.z) ? 1.4 + T.load.scale.y : Math.max(this.yard.pile.height(g.position.x, g.position.z), this.yard.zone.height(g.position.x, g.position.z));
+      const Hb = this.yard.hopper.bed;
+      const floor = T.bed.contains(g.position.x, g.position.z) ? 1.4 + T.load.scale.y : Hb.contains(g.position.x, g.position.z) ? 2.1 : Math.max(this.yard.pileHeight(g.position.x, g.position.z), this.yard.zone.height(g.position.x, g.position.z), this.yard.ground(g.position.x, g.position.z));
       if (g.position.y < floor) { scene.remove(g); this.grains.splice(i, 1); }
     }
   }
@@ -473,47 +602,6 @@ export class Drive {
     } else this.bk = 0.8;
   }
 
-  // ------------------------------------------------------------- caméras
-  camera(dt) {
-    const S = this.sim, cam = this.app.camera, mode = CAMS[this.cam][0];
-    const fwd = (a) => new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
-    if (cam.aspect !== innerWidth / innerHeight) { cam.aspect = innerWidth / innerHeight; }
-    if (mode === 'cab') {
-      // œil de l'opérateur : sur le châssis arrière, regard dans l'axe du châssis arrière
-      const root = this.app.machine.root;
-      root.updateMatrixWorld();
-      const eye = new THREE.Vector3(-1.12, 3.02, 0).applyMatrix4(root.matrixWorld);
-      const look = new THREE.Vector3(8, 0.9, 0).applyMatrix4(root.matrixWorld);
-      cam.up.set(0, 1, 0); cam.fov = 70; cam.near = 0.05;
-      cam.position.copy(eye); cam.lookAt(look);
-    } else if (mode === 'chase') {
-      // derrière le chargeur, dans l'axe moyen des deux châssis (lissé) : en braquant à l'arrêt, la vue reste
-      // fixe et l'on voit l'avant et l'arrière pivoter en sens inverse autour de l'articulation
-      const H = S.psi + S.gamma / 2;
-      const c = this.camState || (this.camState = { psi: H });
-      let d = H - c.psi; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-      c.psi += d * Math.min(1, dt * 2.5);
-      // cadrage de l'action : plus de recul à vitesse élevée ; le regard monte avec le godet levé (benne visible)
-      const k = Math.min(1, dt * 1.5);
-      const back = 12.5 + 3 * Math.min(1, Math.abs(S.v) / (13 / 3.6)), up = Math.max(0, S.carryHeight() - 1.5) * 0.45;
-      c.back = c.back === undefined ? back : c.back + (back - c.back) * k;
-      c.up = c.up === undefined ? up : c.up + (up - c.up) * k;
-      const f = fwd(c.psi), tgt = new THREE.Vector3(S.jx, 1.6 + c.up, S.jz).addScaledVector(f, 2.5);
-      cam.up.set(0, 1, 0); cam.fov = 55; cam.near = 0.1;
-      cam.position.set(S.jx, 6.2 + c.up * 0.5, S.jz).addScaledVector(f, -c.back);
-      cam.lookAt(tgt);
-    } else {
-      // vue de dessus : l'avant du chargeur vers le haut de l'écran (la gauche reste à gauche)
-      const H = S.psi + S.gamma / 2;   // axe moyen des deux châssis
-      const c = this.camState || (this.camState = { psi: H });
-      let d = H - c.psi; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-      c.psi += d * Math.min(1, dt * 2);
-      const f = fwd(c.psi);
-      cam.fov = 50; cam.near = 0.5;
-      cam.position.set(S.jx, 40, S.jz).addScaledVector(f, 7);
-      cam.up.copy(f);
-      cam.lookAt(S.jx + f.x * 7, 0, S.jz + f.z * 7);
-    }
-    cam.updateProjectionMatrix();
-  }
+  // ------------------------------------------------------------- caméras (src/sim-camera.js)
+  camera(dt) { this.cams.update(dt); }
 }

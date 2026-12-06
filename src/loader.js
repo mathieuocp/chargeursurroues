@@ -10,6 +10,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Logos intégrés au paquet (data URL), comme le chariot : Pavillon de l'Avenir (version foncée, lisible sur le
 // jaune) et SAE (Service aux entreprises, qui offre la formation), comme sur le chariot élévateur
+import { addFace } from './face.js';
+import { makeHardHat } from './hardhat.js';
 import logoPavillon from './decal-pavillon-fonce.webp';
 import logoCss from './decal-css.webp';         // Centre de services scolaire de Kamouraska–Rivière-du-Loup
 import logoSae from './decal-sae-blanc.webp';   // version blanche : sur le contrepoids noir
@@ -226,15 +228,30 @@ export class Loader {
     this.box(1.34, 1.85, 0.02, C.glass, 'cabine', cab, -0.82, 2.47, 0.7, glass);
     this.box(1.34, 1.85, 0.02, C.glass, 'cabine', cab, -0.82, 2.47, -0.7, glass);
     this.box(0.04, 0.04, 0.3, C.dark, 'cabine', cab, -0.55, 2.4, -0.73);   // poignée de porte
-    // siège, ceinture, volant, console
-    this.box(0.5, 0.12, 0.5, C.seat, 'cabine', cab, -1.0, 1.98, 0);
-    this.box(0.12, 0.72, 0.5, C.seat, 'cabine', cab, -1.25, 2.38, 0).rotation.z = -0.15;
-    this.box(0.04, 0.04, 0.42, C.red, 'cabine', cab, -0.82, 2.08, 0);
-    const col = this.cyl(0.04, 0.7, C.black, 'cabine', cab, -0.42, 2.12, 0); col.rotation.z = 0.5;
-    const sw = this.add(new THREE.TorusGeometry(0.19, 0.025, 8, 24), C.black, 'cabine', cab, -0.58, 2.42, 0);
+    // poste de conduite : siège à suspension, volant sur colonne, tableau de bord, pédales,
+    // console de droite avec la manette du bras et du godet, conducteur assis (ceinture bouclée)
+    this.box(0.36, 0.36, 0.4, C.dark, 'cabine', cab, -1.0, 1.7, 0);                   // socle du siège (suspension)
+    this.box(0.52, 0.14, 0.52, C.seat, 'cabine', cab, -1.0, 1.96, 0);                 // assise
+    this.box(0.14, 0.78, 0.52, C.seat, 'cabine', cab, -1.28, 2.38, 0).rotation.z = -0.14;   // dossier
+    this.box(0.1, 0.18, 0.3, C.seat, 'cabine', cab, -1.36, 2.86, 0);                  // appui-tête
+    for (const s of [-1, 1]) this.box(0.34, 0.06, 0.08, C.seat, 'cabine', cab, -0.98, 2.22, s * 0.3);   // accoudoirs
+    // tableau de bord devant le volant, écran incliné, colonne et volant
+    this.box(0.3, 0.5, 1.1, C.dark, 'cabine', cab, -0.3, 1.78, 0);
+    const scr = this.box(0.04, 0.2, 0.32, C.black, 'cabine', cab, -0.4, 2.12, 0); scr.rotation.z = 0.5;
+    this.box(0.01, 0.15, 0.26, 0x3d6f8f, 'cabine', cab, -0.42, 2.12, 0, { emissive: 0x1b3a4f }).rotation.z = 0.5;
+    const col = this.cyl(0.045, 0.62, C.black, 'cabine', cab, -0.46, 2.12, 0); col.rotation.z = 0.55;
+    const sw = this.add(new THREE.TorusGeometry(0.19, 0.028, 8, 24), C.black, 'cabine', cab, -0.6, 2.42, 0);
     sw.rotation.set(0, Math.PI / 2, 0); sw.rotateX(-0.55);
-    this.box(0.5, 0.5, 0.2, C.dark, 'cabine', cab, -0.95, 1.75, 0.5);
-    const joy = this.cyl(0.02, 0.18, C.black, 'cabine', cab, -0.82, 2.08, 0.52); joy.rotation.z = 0.1;
+    this.cyl(0.035, 0.06, C.black, 'cabine', cab, -0.6, 2.42, 0, 'x');               // moyeu du volant
+    // pédales : frein (gauche) et accélérateur (droite), plaques inclinées
+    for (const [z, w] of [[-0.13, 0.14], [0.14, 0.12]]) { const p = this.box(0.04, 0.24, w, C.black, 'cabine', cab, -0.4, 1.66, z); p.rotation.z = 0.7; }
+    // console de droite : manette du bras et du godet, levier de direction et commandes
+    this.box(0.55, 0.5, 0.2, C.dark, 'cabine', cab, -0.95, 1.75, 0.5);
+    this.box(0.4, 0.05, 0.22, C.grey, 'cabine', cab, -0.9, 2.02, 0.5);
+    const joy = this.cyl(0.02, 0.16, C.black, 'cabine', cab, -0.8, 2.12, 0.5); joy.rotation.z = -0.15;
+    this.add(new THREE.SphereGeometry(0.04, 12, 9), C.black, 'cabine', cab, -0.79, 2.21, 0.5);   // poignée de la manette
+    for (const z of [0.44, 0.56]) this.box(0.05, 0.03, 0.04, z < 0.5 ? C.red : C.yel, 'cabine', cab, -1.02, 2.06, z);
+    this.buildDriver(cab);
     // marches (côté gauche) et mains courantes de la porte
     for (let i = 0; i < 3; i++) this.box(0.42, 0.04, 0.2, C.dark, 'marchepied', R, -0.62, 0.42 + i * 0.36, -0.98);
     for (const x of [-0.85, -0.38]) this.box(0.04, 1.1, 0.04, C.dark, 'marchepied', R, x, 0.88, -0.98);
@@ -264,6 +281,43 @@ export class Loader {
     for (const x of [-1.0, -0.24]) this.cyl(0.05, 0.08, C.red, 'barreArt', R, x, 1.22, -0.53, 'z');
     // articulation centrale : chapes du châssis arrière
     for (const y of [0.78, 1.38]) this.box(0.34, 0.08, 0.6, C.yel, 'articulation', R, -0.08, y, 0);
+  }
+
+  // Conducteur assis, style « bonhomme jouet » du cariste du chariot : formes rondes, peu de détails.
+  // Repère de la cabine : +x vers l'avant, +z à droite. Main gauche au volant, main droite sur la manette.
+  buildDriver(cab) {
+    const g = this.driver = new THREE.Group(); cab.add(g);
+    const M = (c, o = {}) => this.mat(c, { roughness: o.r ?? 0.7, emissive: o.e });
+    const skin = M(0xd9a37a), shirt = M(0x34495e), vest = M(0xff7a00, { e: 0x401800 }), pants = M(0x22313f), boot = M(0x2a1d12);
+    const rbx = (w, h, d, r, mat) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), mat); m.castShadow = true; g.add(m); return m; };
+    // membre entre deux points (a → b), section w × w
+    const seg = (a, b, w, mat) => {
+      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+      const m = rbx(w, w, A.distanceTo(B) + w * 0.6, w * 0.4, mat);
+      m.position.copy(A).add(B).multiplyScalar(0.5);
+      m.lookAt(m.position.clone().add(B.clone().sub(A)));
+      return m;
+    };
+    const ball = (p, r, mat) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat); m.position.set(...p); m.castShadow = true; g.add(m); return m; };
+    rbx(0.26, 0.16, 0.4, 0.06, pants).position.set(-1.0, 2.11, 0);                 // bassin
+    const torso = rbx(0.26, 0.5, 0.42, 0.1, vest); torso.position.set(-1.06, 2.42, 0); torso.rotation.z = -0.12;
+    rbx(0.05, 0.06, 0.44, 0.02, M(C.red)).position.set(-0.93, 2.16, 0);           // ceinture de sécurité bouclée
+    const head = new THREE.Group(); head.position.set(-1.0, 2.82, 0); head.rotation.y = Math.PI / 2; g.add(head);
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skin); hm.castShadow = true; head.add(hm);
+    addFace(head, 0.12);
+    head.add(makeHardHat(0.12, 0xffffff));
+    this.driverHead = head;
+    // jambes pliées, pieds sur les pédales
+    for (const s of [-1, 1]) {
+      const hip = [-0.95, 2.1, s * 0.11], knee = [-0.6, 2.2, s * 0.13], ankle = [-0.44, 1.7, s * 0.135];
+      seg(hip, knee, 0.135, pants); seg(knee, ankle, 0.115, pants);
+      ball(knee, 0.068, pants);
+      const b = rbx(0.18, 0.07, 0.11, 0.025, boot); b.position.set(-0.39, 1.68, s * 0.135); b.rotation.z = 0.7;
+    }
+    // bras : épaule → coude → main
+    const arm = (sh, el, hand) => { seg(sh, el, 0.085, shirt); seg(el, hand, 0.075, shirt); ball(el, 0.045, shirt); ball(hand, 0.045, skin).scale.set(1, 1.2, 1); };
+    arm([-1.04, 2.6, -0.24], [-0.86, 2.34, -0.3], [-0.6, 2.5, -0.16]);    // main gauche sur le volant
+    arm([-1.04, 2.6, 0.24], [-0.98, 2.3, 0.38], [-0.79, 2.24, 0.48]);     // main droite sur la manette
   }
 
   // ---------------------------------------------------------- châssis avant
@@ -313,7 +367,14 @@ export class Loader {
     const W = 3.0, P0 = [[0.70, 1.05], [0.36, 0.95], [0.18, 0.62], [0.12, 0.2], [0.14, -0.15], [0.32, -0.45], [0.7, -0.5], [1.52, -0.52]];
     const curve = new THREE.CatmullRomCurve3(P0.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
     const P = curve.getPoints(18).map((v) => [v.x, v.y]);
-    for (let i = 0; i < P.length - 1; i++) this.strip(P[i], P[i + 1], W, 0.035, C.yel, 'godet', b);
+    // coque continue (dessus, dos, fond jusqu'à la lame), épaisseur vers l'extérieur : le godet est fermé
+    const IN = [0.95, 0.35], T = 0.06, out = P.map((p, i) => {
+      const a = P[Math.max(0, i - 1)], c = P[Math.min(P.length - 1, i + 1)];
+      let nx = -(c[1] - a[1]), ny = c[0] - a[0]; const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
+      if ((p[0] - IN[0]) * nx + (p[1] - IN[1]) * ny < 0) { nx = -nx; ny = -ny; }
+      return [p[0] + nx * T, p[1] + ny * T];
+    });
+    this.plate([...P, ...out.reverse()], W, C.yel, 'godet', b, 0, { bevel: 0.012 });
     const outline = [...P, [1.6, -0.48], [0.9, 0.95]];
     for (const s of [-1, 1]) this.plate(outline, 0.05, C.yel, 'godet', b, s * (W / 2), { bevel: 0.015 });
     this.cyl(0.05, W + 0.04, C.yel, 'godet', b, 0.7, 1.05, 0, 'z', { seg: 14 });   // lèvre supérieure roulée (pare-déversement)

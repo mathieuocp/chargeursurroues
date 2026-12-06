@@ -217,10 +217,10 @@ const HELPERS = () => {
     window.__run = (sec, inp) => { for (let t = 0; t < sec; t += 1 / 30) { window.__cur = inp || {}; D.update(1 / 30); } window.__cur = {}; };
   });
   const cams = {};
-  for (const [i, name] of [[0, 'arriere'], [1, 'cabine'], [2, 'dessus']]) {
+  for (const [i, name] of [[1, 'arriere'], [2, 'cabine'], [4, 'dessus']]) {
     cams[name] = await p.evaluate((i) => {
       const D = app.drive, S = D.sim;
-      D.restart(); S.belt = true; S.park = true; D.cam = i; D.camState = null;
+      D.restart(); S.belt = true; S.park = true; D.cams.set(i); D.cams.blend = null; D.cams.snap = true;
       __run(0.5, {});
       const a = { g: __p('godet'), j: __p('articulation'), cw: __p('contrepoids') };
       __run(1.5, { steer: 1 });
@@ -240,6 +240,51 @@ const HELPERS = () => {
     if (n === 'dessus') check(C.gamma > 0.3 && C.b.g.x < C.a.g.x - 0.03 && C.b.cw.x < C.a.cw.x - 0.01, `conduite, vue ${n} : articuler à gauche : le godet et le contrepoids vont vers la gauche (intérieur du virage)`, C);
     else check(C.gamma > 0.3 && C.b.g.x < C.a.g.x - 0.05, `conduite, vue ${n} : articuler à gauche déplace le godet vers la gauche de l'écran`, C);
   }
+  // Caméraman et Godet : le chargeur (godet et contrepoids) reste dans le cadre ; vue Godet : godet près du centre
+  const auto = await p.evaluate(() => {
+    const D = app.drive, S = D.sim, r = {};
+    for (const [i, n] of [[0, 'cameraman'], [3, 'godet']]) {
+      D.restart(); S.belt = true; S.park = false; D.action('gear-AV'); D.cams.set(i); D.cams.blend = null; D.cams.snap = true;
+      __run(2, { throttle: 0.6 }); __run(1.5, { throttle: 0.4, steer: 1 });
+      r[n] = { g: __p('godet'), cw: __p('contrepoids'), label: document.querySelector('#dr-cam').textContent };
+    }
+    // fondu d'une vue à l'autre : pas de saut d'image (la caméra se déplace peu en 1/30 s)
+    D.cams.set(1); const p0 = app.camera.position.clone(); __run(1 / 30, {}); r.jump = app.camera.position.distanceTo(p0);
+    return r;
+  });
+  const inFrame = (q) => Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
+  check(inFrame(auto.cameraman.g) && inFrame(auto.cameraman.cw) && auto.cameraman.label === 'Caméraman', 'conduite, vue Caméraman : le godet et le contrepoids restent dans le cadre', auto.cameraman);
+  check(Math.abs(auto.godet.g.x) < 0.5 && Math.abs(auto.godet.g.y) < 0.6 && auto.godet.label === 'Godet', 'conduite, vue Godet : le godet est près du centre de l\'image', auto.godet);
+  check(auto.jump < 1.5, 'conduite : passage d\'une vue à l\'autre en fondu (pas de saut)', auto);
+  await p.screenshot({ path: path.join(OUT, 'orientation-conduite-cameraman.png') });
+
+  // exercices notés : cartes, étapes, cibles au sol (deux au plus), plan, note
+  const exr = await p.evaluate(() => {
+    const D = app.drive, out = { n: app.EXERCISES.length, ex: [] };
+    for (const ex of app.EXERCISES) {
+      D.start(ex);
+      __run(0.2, {});
+      const tg = D.yard.targets.items.filter((t) => t.t.visible).length;
+      const c = document.querySelector('#dr-map-c'), px = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3];
+      out.ex.push({ id: ex.id, title: document.querySelector('#dr-mis-t').textContent, step: document.querySelector('#dr-mis-d').textContent, tg, map: px, contact: D.sim.contact });
+    }
+    // exercice 1 : inspection (tour de la caméra), puis prêt à rouler : on passe à l'étape 3
+    D.start(app.EXERCISES[0]); D.action('inspect'); __run(11, {});
+    const insp = D.inspected; D.action('belt'); D.action('park'); D.action('gear-AV'); __run(0.2, {});
+    out.flow = { insp, step: D.step, score: D.score() };
+    // faute : piéton heurté arrête l'exercice
+    D.restart(); const W = D.yard.walker, S = D.sim; S.belt = true; S.park = false; D.action('gear-AV');
+    W.wait = 99; W.x = S.frontPt(4.2, 0)[0]; W.z = S.frontPt(4.2, 0)[1]; __run(3, { throttle: 1 });
+    out.ped = !document.querySelector('#dr-over').classList.contains('hidden');
+    document.querySelector('#dr-over').classList.add('hidden');
+    D.start(null);
+    return out;
+  });
+  check(exr.n >= 4 && exr.n <= 8, 'exercices : entre 4 et 8 exercices notés', exr.n);
+  for (const e of exr.ex) check(e.title.length > 3 && e.step.length > 10 && e.tg <= 2 && e.map > 0 && !e.contact, `exercice « ${e.id} » : consigne, au plus deux cibles, plan dessiné, départ sans contact`, e);
+  check(exr.flow.insp && exr.flow.step === 2 && exr.flow.score === 100, 'exercice 1 : inspection puis prêt à rouler : étape 3, note 100', exr.flow);
+  check(exr.ped, 'conduite : heurter le piéton arrête la conduite (bilan)', exr);
+
   // tableau de bord : articulation à gauche = texte « à gauche », avant du pictogramme penché vers la gauche
   const dash = await p.evaluate(() => {
     const D = app.drive; D.restart(); D.sim.park = true; __run(1, { steer: 1 });
@@ -249,17 +294,17 @@ const HELPERS = () => {
   });
   check(/gauche/.test(dash.t) && dash.tipX < dash.midX - 1, 'tableau de bord : articulation à gauche affichée à gauche (texte et pictogramme)', dash);
   // une capture de la vue cabine, articulée à gauche
-  await p.evaluate(() => { const D = app.drive; D.restart(); D.cam = 1; D.camState = null; D.sim.park = true; __run(1.5, { steer: 1 }); });
+  await p.evaluate(() => { const D = app.drive; D.restart(); D.cams.set(2); D.cams.blend = null; D.cams.snap = true; D.sim.park = true; __run(1.5, { steer: 1 }); });
   await p.waitForTimeout(500);
   await p.screenshot({ path: path.join(OUT, 'orientation-conduite-cabine-gauche.png') });
-  await p.evaluate(() => { const D = app.drive; D.restart(); D.cam = 2; D.camState = null; D.sim.park = true; __run(1.5, { steer: 1 }); });
+  await p.evaluate(() => { const D = app.drive; D.restart(); D.cams.set(4); D.cams.blend = null; D.cams.snap = true; D.sim.park = true; __run(1.5, { steer: 1 }); });
   await p.waitForTimeout(500);
   await p.screenshot({ path: path.join(OUT, 'orientation-conduite-dessus-gauche.png') });
 
   const drv = await p.evaluate(() => {
     const D = app.drive, S = D.sim, fwd = (a) => [Math.cos(a), -Math.sin(a)];
     const go = (gear, steer) => {
-      D.restart(); S.belt = true; S.park = false; D.action(gear); D.cam = 2; D.camState = null;
+      D.restart(); S.belt = true; S.park = false; D.action(gear); D.cams.set(4); D.cams.blend = null; D.cams.snap = true;
       __run(0.3, {});
       const x0 = S.jx, z0 = S.jz, psi0 = S.psi, start = __p('godet');
       __run(2.5, { throttle: 0.7, steer });
@@ -272,13 +317,13 @@ const HELPERS = () => {
     const still = { rear: S.psi - ps0, front: S.psi + S.gamma - ps0, gamma: S.gamma, moved: Math.hypot(S.x - rx0, S.z - rz0) };
     const av = go('gear-AV', 0), ar = go('gear-AR', 0), avL = go('gear-AV', 1), arL = go('gear-AR', 1);
     // vue de dessus : la marche avant monte à l'écran
-    D.restart(); S.belt = true; S.park = false; D.action('gear-AV'); D.cam = 2; D.camState = null; __run(0.3, {});
+    D.restart(); S.belt = true; S.park = false; D.action('gear-AV'); D.cams.set(4); D.cams.blend = null; D.cams.snap = true; __run(0.3, {});
     const m0 = __c('godet'); const V3 = m0.constructor; const s0 = m0.clone().project(app.camera);
     __run(2, { throttle: 0.7 });
     const camNow = app.camera; const s1 = __c('godet').project(camNow); const p0 = new V3(m0.x, m0.y, m0.z).project(camNow);
     // hydraulique
     D.restart(); S.park = true; S.lift = 0.3; S.curl = 0; __run(0.2, {});
-    D.cam = 1; D.camState = null; __run(0.1, {});
+    D.cams.set(2); D.cams.blend = null; D.cams.snap = true; __run(0.1, {});
     const l0 = S.lift, y0 = __c('godet').y, sy0 = __p('godet').y; __run(1.5, { lift: 1 }); const l1 = S.lift, y1 = __c('godet').y, sy1 = __p('godet').y;
     __run(1.5, { lift: -1 }); const l2 = S.lift;
     const c0 = S.curl, e0 = __c('lame').y; __run(0.8, { curl: 1 }); const c1 = S.curl, e1 = __c('lame').y; __run(1.6, { curl: -1 }); const c2 = S.curl;

@@ -583,7 +583,9 @@ export const DRIVE_KEYS = [
   ['P', 'Bouton gauche (X)', 'Frein de stationnement'],
   ['B', 'Bouton droit (B)', 'Ceinture'],
   ['H', 'Bouton du bas (A)', 'Klaxon'],
-  ['C', 'Bouton du haut (Y)', 'Vue : arrière, cabine, dessus'],
+  ['C', 'Bouton du haut (Y)', 'Vue : Caméraman, arrière, cabine, godet, dessus'],
+  ['J · L, glisser la souris, molette', 'Pavé directionnel ← →', 'Tourner la caméra autour du chargeur · zoom. Sans geste, la caméra revient seule après 4 s.'],
+  ['I', 'Clic du manche gauche (L3)', 'Inspection avant usage (chargeur arrêté) : la caméra fait le tour du chargeur'],
   ['Tabulation', 'Bouton Affichage ⧉', 'Aide-mémoire des commandes'],
   ['Échap', 'Bouton Menu ☰', 'Pause : reprendre, recommencer, changer de niveau, quitter'],
   ['M', '—', 'Couper ou remettre le son (klaxon, alarme de recul)'],
@@ -596,7 +598,9 @@ export const DRIVE_TOUCH = [
   ['Prêt à rouler', 'Ceinture bouclée, frein de stationnement desserré, marche avant (niveau Initiation)'],
   ['Frein · Accél. (pouce droit)', "Frein de service et accélérateur. En marche avant ou arrière, le chargeur avance lentement sans accélérateur."],
   ['Manche du godet (pouce droit)', 'Tirez vers vous : lever. Poussez : abaisser. À gauche : caver. À droite : déverser.'],
-  ['Caméra', 'Vue : arrière, cabine, dessus'],
+  ['Caméra', 'Vue : Caméraman, arrière, cabine, godet, dessus'],
+  ['Glisser un doigt sur la vue · pincer', 'Tourner la caméra autour du chargeur · zoom'],
+  ['Inspection', 'Inspection avant usage (chargeur arrêté) : la caméra fait le tour du chargeur'],
   ['Pause', 'Reprendre, aide-mémoire, recommencer, changer de niveau, quitter'],
 ];
 // missions courtes de la conduite libre (dans l'ordre)
