@@ -13,11 +13,11 @@ import { Drive, driveKeysHTML, driveTouchHTML } from './sim.js';
 import { HomeTurntable } from './home3d.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
-import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear } from './illustrations.js';
+import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION,
   WELCOME_VOICE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
-  LEVELS, levelOf, DRIVE_RULES, PARTS,
+  LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES,
 } from './data.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -30,11 +30,14 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('chargeur-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('chargeur-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
 };
-export const slideVoice = (s) => [s.t + '.', s.d, ...s.p].join(' ');
 // texte lu à l'ouverture d'une étape (narration des pages)
 export const pageVoice = (t) => (t === 'home' ? WELCOME_VOICE : t === 'stab' ? `${stepOf(t).voice} ${STAB_VOICE}` : (stepOf(t) || {}).voice);
 // paliers de la taille du texte (boutons A− / A+ de la barre du haut)
-const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (comme le chariot)
+const NARR_RATES = [0.8, 1, 1.15, 1.3, 1.5];        // vitesses de la narration (bouton 1×)
+const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+// texte d'une fiche (Sécurité, Techniques) : titre, danger, alinéas
+const slideTextHtml = (s) => `<h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>`;
 const COLOR_NAME = { rouge: 'Rouge', jaune: 'Jaune', vert: 'Vert', bleu: 'Bleu', cmd: 'Commande' };
 
 // les deux séries de vignettes : étape 1 (sécurité) et étape 3 (techniques de travail)
@@ -46,7 +49,7 @@ const DECKS = {
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, maxKmh: 13 }, store.get('settings', {}));
     this.store = store;
     this.mode = 'menu';
     this.progress = store.get('progress', {}) || {};
@@ -124,7 +127,9 @@ class App {
       r.setSize(innerWidth, innerHeight);
       this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix();
       if (this.settings.scale === 'auto') this.applyLook();
+      this.fitHome();
       this.fitSlideText();
+      this.fitPage();
     });
   }
 
@@ -148,12 +153,16 @@ class App {
   // ------------------------------------------------------------- boucle
   loop() {
     requestAnimationFrame(() => this.loop());
+    this.menuEl = this.menuEl || $('#menu');
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
     if (this.mode !== 'explore' && this.camera.view && this.camera.view.enabled) this.camera.clearViewOffset();
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (this.mode === 'drive') this.drive.update(dt);
     else if (this.mode !== 'shot') { if (!this.home3d.update(dt)) this.machine.update(this.machine.state, t); this.idleCamera(t); }
+    // pages du menu : le menu couvre toute la fenêtre, la vue 3D plein écran n'est pas dessinée (l'accueil dessine
+    // son chargeur lui-même) ; moins de travail pour la carte graphique, surtout sur un grand écran
+    if (this.mode === 'menu' && this.menuEl && !this.menuEl.classList.contains('hidden')) return;
     this.render();
   }
 
@@ -200,11 +209,16 @@ class App {
   }
 
   selectTab(t) {
+    // Outils et paramètres (engrenage) : on retient d'où l'on vient pour le bouton ✕ Retour
+    if (t === 'help' && (this.currentTab !== 'help' || this.mode !== 'menu')) {
+      const xp = this.mode === 'explore';
+      this.helpFrom = { tab: xp ? 'discover' : (this.currentTab || 'home'), xpIdx: xp && this.explorer ? this.explorer.idx : -1 };
+    }
     if (t === 'discover') this.ensure3D();
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(1, i).find((s) => !this.stepReq(s.tab).done);
-      if (prev) { this.flash(`Étape verrouillée. Terminez d'abord l'étape ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`); return; }
+      if (prev) { this.flash(`${stepOf(t).practice ? 'Pratique verrouillée' : 'Section verrouillée'}. Terminez d'abord la section ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`); return; }
     }
     this.setNavOpen(false);
     this.closeQuizInvite();
@@ -225,14 +239,16 @@ class App {
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
+    this.fitHome();
     this.enterStep(t);
-    if (DECKS[t]) requestAnimationFrame(() => this.fitSlideText());
+    requestAnimationFrame(() => { if (DECKS[t]) this.fitSlideText(); this.fitPage(); });
   }
   enterStep(t) {
     const st = stepOf(t);
     this.stepsSeen = this.stepsSeen || store.get('stepsSeen', {});
     if (st && st.n) { this.stepsSeen[t] = true; store.set('stepsSeen', this.stepsSeen); }
     this.syncSteps();
+    this.narrator.stop();
     if (st) this.speakPage(pageVoice(t));
   }
   setNavOpen(on) {
@@ -284,15 +300,95 @@ class App {
   }
 
   // narration des pages (option) : la voix lit la page affichée
-  speakPage(text) {
-    if (!this.settings.narrSlides || !text) return;
-    this.narrator.sayAll([text]);
+  speakPage(...texts) {
+    const list = texts.filter(Boolean);
+    if (!this.settings.narrSlides || !list.length) return;
+    const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    if (!active) return;   // la voix ne démarre qu'après une première action (règle des navigateurs)
+    this.narrator.prepare(list);
+    this.narrator.sayAll(list);
+  }
+  // ce que la voix lit pour la page affichée (bouton lecture quand rien n'est dit)
+  speakCurrent() {
+    const t = this.mode === 'explore' ? 'discover' : this.currentTab || 'home';
+    if (DECKS[t] && this.mode === 'menu') { this.speakPage(...slideVoiceParts(DECKS[t].slides[this.deckIdx[t]])); return; }
+    this.speakPage(pageVoice(t));
+  }
+  setNarrSlides(on) {
+    this.settings.narrSlides = on; store.set('settings', this.settings);
+    const c = $('#opt-narr-slides'); if (c) c.checked = on;
+    this.syncVoiceBtn();
+    if (!on) this.narrator.stop(); else this.speakCurrent();
+  }
+  narrToggle() {
+    const n = this.narrator;
+    if (n.current) { if (n.paused) n.resume(); else n.pause(); return; }
+    if (!this.settings.narrSlides) { this.setNarrSlides(true); return; }
+    this.speakCurrent();
+  }
+  narrStep(d) {
+    const n = this.narrator, k = this.currentTab;
+    if (d < 0) { n.go(-1); return; }
+    if (n.hasNext) { n.go(1); return; }
+    // fin du texte de la fiche : fiche suivante (Sécurité, Techniques)
+    if (this.mode === 'menu' && DECKS[k] && this.deckIdx[k] < DECKS[k].slides.length - 1) { this.deckUser = true; this.showSlide(k, this.deckIdx[k] + 1); }
+  }
+  setNarrVol(v) {
+    this.settings.narrVol = clamp(v, 0, 1);
+    this.narrator.setVolume(this.settings.narrVol);
+    store.set('settings', this.settings);
+    this.syncNarrVol();
+  }
+  syncNarrVol() {
+    const pct = Math.round((this.settings.narrVol ?? 1) * 100);
+    const vp = $('#vol-pop .vp-pct'); if (vp) vp.textContent = `${pct} %`;
+    $$('.nci-vol-in').forEach((r) => { if (document.activeElement !== r) r.value = String(pct); });
+    $$('.nci-vol').forEach((l) => { l.title = `Volume de la narration : ${pct} %`; l.classList.toggle('mute', pct === 0); });
+  }
+  // Porte-voix du menu : au survol, pendant la narration, une réglette règle le volume (la molette aussi)
+  initVolPop() {
+    const btn = $('#voice-btn');
+    if (!btn) return;
+    const pop = document.createElement('div');
+    pop.id = 'vol-pop'; pop.className = 'nci-vol hidden';
+    pop.setAttribute('role', 'group'); pop.setAttribute('aria-label', 'Volume de la narration');
+    pop.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" class="nci-vol-in" min="0" max="100" step="5" value="100" aria-label="Volume de la narration"><span class="vp-pct">100 %</span>';
+    document.body.appendChild(pop);
+    let timer = 0;
+    const active = () => !btn.classList.contains('off') && !document.body.classList.contains('phone-ui') && btn.offsetParent !== null;
+    const show = () => {
+      clearTimeout(timer);
+      if (!active()) return;
+      const r = btn.getBoundingClientRect();
+      pop.classList.toggle('hidden', false);
+      const nav = btn.closest('aside') || btn;
+      pop.style.left = `${Math.round(Math.max(r.right, nav.getBoundingClientRect().right) + 10)}px`;
+      pop.style.top = `${Math.round(r.top + r.height / 2 - pop.offsetHeight / 2)}px`;
+    };
+    const hide = () => { clearTimeout(timer); timer = setTimeout(() => pop.classList.add('hidden'), 350); };
+    for (const el of [btn, pop]) { el.addEventListener('pointerenter', show); el.addEventListener('pointerleave', hide); }
+    btn.addEventListener('click', () => requestAnimationFrame(() => { if (!active()) pop.classList.add('hidden'); }));
+    for (const el of [btn, pop]) el.addEventListener('wheel', (e) => {
+      if (pop.classList.contains('hidden')) return;
+      e.preventDefault();
+      this.setNarrVol((this.settings.narrVol ?? 1) + (e.deltaY < 0 ? 0.05 : -0.05));
+    }, { passive: false });
+  }
+  setNarrRate(r) {
+    this.settings.narrRate = r; store.set('settings', this.settings);
+    this.narrator.setRate(r);
+    const txt = `${String(r).replace('.', ',')}×`;
+    $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt}. Cliquez pour changer la vitesse.`; });
   }
   syncVoiceBtn() {
     const b = $('#voice-btn');
-    if (!b) return;
-    b.classList.toggle('off', !this.settings.narrSlides);
-    b.setAttribute('aria-pressed', String(!!this.settings.narrSlides));
+    if (b) {
+      const on = !!this.settings.narrSlides;
+      b.classList.toggle('off', !on);
+      b.setAttribute('aria-pressed', String(on));
+      b.title = on ? 'Narration activée : la voix lit les pages et les vignettes. Cliquez pour la couper.' : 'Narration coupée : cliquez pour que la voix lise les pages et les vignettes.';
+    }
+    if (this.narrator) this.syncNarrCtl();
   }
 
   // ------------------------------------------------------------- construction du menu
@@ -302,19 +398,16 @@ class App {
     $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     document.querySelectorAll('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
-    $('#home-fig').innerHTML = `<div class="home-stage"><img src="assets/chargeur.webp?v=${VERSION}" width="1200" height="750" decoding="async" alt="Le chargeur sur roues articulé de la formation, godet au sol"><canvas id="home-3d" aria-hidden="true"></canvas></div><figcaption>Le chargeur de la formation : châssis avant et arrière reliés par l'articulation centrale.</figcaption>`;
-    const total = STEPS.reduce((a, s) => a + (s.min || 0), 0);
-    $('#home-dur').textContent = `Durée : environ ${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')} en classe`;
-    $('#course-path').innerHTML = STEPS.filter((s) => s.tab !== 'home').map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal} · ${st.min} min</span></button></li>`).join('');
+    // accueil : image fixe seulement si la 3D est impossible ou trop lente (comme le chariot)
+    setTimeout(() => { const f = $('#home-fig'); if (f && !f.classList.contains('live')) { const im = f.querySelector('img[data-src]'); if (im && !im.getAttribute('src')) im.src = `${im.dataset.src}?v=${VERSION}`; f.classList.add('fallback'); } }, 15000);
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const kicker = st.practice ? '' : `Étape ${st.n} sur ${THEORY_STEPS}`;
       const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       head.classList.toggle('slim', !!st.practice);
-      head.innerHTML = `${ico(st.icon)}${num}<div>${kicker ? `<span class="kicker">${kicker}</span>` : ''}<h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
+      head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
     }
     $$('[data-reset]').forEach((b) => b.addEventListener('click', () => this.resetDeck(b.dataset.reset)));
     for (const k of Object.keys(DECKS)) this.buildDeck(k);
@@ -333,13 +426,11 @@ class App {
     const D = DECKS[k], R = this.read[k];
     $('#' + k).innerHTML = `<div class="sec-deck">
       <div class="sec-strip" role="tablist">${D.slides.map((s, i) => `<button class="sec-thumb${R[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
-        <span class="th-mini">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen">✔</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="${D.quiz}" data-from="${k}" title="Quiz de l'étape"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
-      <div class="sec-slide"></div>
-      <div class="deck-nav"><button data-deck-step="-1" aria-label="Vignette précédente">◀ Précédente</button><span class="deck-count"></span><button data-deck-step="1" class="primary" aria-label="Vignette suivante">Suivante ▶</button></div>
+        <span class="th-mini">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
+      <div class="sec-slide" id="${k === 'theory' ? 'sec-slide' : 'sec-slide-' + k}"></div>
     </div>`;
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, +b.dataset.slide); }));
-    $$(`#${k} [data-deck-step]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, this.deckIdx[k] + +b.dataset.deckStep); }));
     this.showSlide(k, 0, true);
   }
   resetDeck(k) {
@@ -355,22 +446,68 @@ class App {
     const sig = s.ill === 'signaux';
     box.classList.toggle('sig-slide', sig);
     box.innerHTML = `${sig ? this.signalsHTML() : `<figure class="th-fig">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`}
-      <div class="sec-text"><h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul></div>`;
+      <div class="sec-text">${slideTextHtml(s)}</div>`;
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    const cnt = $(`#${k} .deck-count`); if (cnt) cnt.textContent = `${i + 1} / ${n}`;
+    const th = $(`#${k} .sec-thumb[data-slide="${i}"]`);
+    if (th && !silent) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (sig) this.bindSignals(box);
     if (!silent) this.markRead(k, s);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.deckUser && !silent) this.speakPage(slideVoice(s));
+    if (this.deckUser && !silent) this.speakPage(...slideVoiceParts(s));
   }
+  // Texte des fiches aussi gros que possible sans défiler (comme le chariot) : image dans le tiers de gauche,
+  // texte dans les deux tiers de droite ; toutes les fiches d'une série ont la même taille de texte, celle de
+  // la plus longue (mesurée une fois pour chaque taille de fenêtre et de texte). L'image rapetisse d'abord.
   fitSlideText() {
-    for (const t of $$('.sec-slide .sec-text')) {
-      if (t.offsetParent === null) continue;
-      if (innerWidth <= 1000) { t.style.fontSize = ''; continue; }
-      let size = 1.25;
-      t.style.fontSize = size + 'em';
-      while (t.scrollHeight > t.clientHeight + 1 && size > 0.68) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
+    for (const k of Object.keys(DECKS)) {
+      const sl = $(`#${k} .sec-slide`), t = sl && sl.querySelector('.sec-text');
+      if (!t || t.offsetParent === null) continue;
+      const tab = $('#tab-' + k);
+      const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.classList.remove('fit-fig', 'sec-hug'); const c = sl.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = sl.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; };
+      if (innerWidth <= 1000 || sl.classList.contains('sig-slide')) { document.body.classList.remove('sec-stack'); unfit(); if (sl.classList.contains('sig-slide')) this.fitSignals(sl); continue; }
+      const z0 = this.uiScale || 1;
+      document.body.classList.remove('sec-stack');
+      sl.classList.remove('sec-hug');
+      if (innerWidth / z0 <= 700) { document.body.classList.add('sec-stack'); unfit(); continue; }
+      const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption'), svg = fig && fig.querySelector('.th-svg');
+      sl.classList.add('fit-fig');
+      const room = () => { const cs = getComputedStyle(sl); return sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+      const fitFig = () => {
+        if (!svg) return;
+        svg.style.maxHeight = '';
+        const over = fig.scrollHeight - room();
+        if (over > 0) svg.style.maxHeight = Math.max(80, svg.getBoundingClientRect().height / (sl.getBoundingClientRect().height / (sl.offsetHeight || 1) || 1) - over) + 'px';
+      };
+      const fits = () => t.scrollHeight <= t.clientHeight + 1;
+      const setAll = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); if (cap) cap.style.fontSize = (18 * 0.88 * Math.min(1, z + 0.1)).toFixed(1) + 'px'; fitFig(); };
+      const key = `${innerWidth}x${innerHeight}@${z0}`;
+      this.secFit = this.secFit || {};
+      if (!this.secFit[k] || this.secFit[k].key !== key) {
+        const keep = t.innerHTML, slides = DECKS[k].slides.filter((x) => x.ill !== 'signaux');
+        const need = () => { let z = 1; setAll(1); while (!fits() && z > 0.7) { z -= 0.04; setAll(z); } return z; };
+        const each = () => Math.min(...slides.map((x) => { t.innerHTML = slideTextHtml(x); return need(); }));
+        tab.classList.remove('sec-tight');
+        let tight = false, z = each();
+        if (z < 1) { tab.classList.add('sec-tight'); tight = true; z = each(); }
+        t.innerHTML = keep;
+        this.secFit[k] = { key, z, tight };
+      }
+      tab.classList.toggle('sec-tight', this.secFit[k].tight);
+      let z = this.secFit[k].z;
+      setAll(z);
+      while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
+      sl.classList.add('sec-hug');
     }
+  }
+  // Vignette « Signaux » : la grille des signaux se réduit pour tenir dans la fiche
+  fitSignals(sl) {
+    const g = sl.querySelector('.sig-grid');
+    if (!g) return;
+    g.style.zoom = '';
+    if (innerWidth <= 1000) return;
+    const f = sl.querySelector('.sig-fig'), over = () => f.scrollHeight > f.clientHeight + 1;
+    let z = 1;
+    while (over() && z > 0.5) { z -= 0.05; g.style.zoom = String(z); }
   }
   markRead(k, s) {
     const D = DECKS[k], R = this.read[k];
@@ -414,35 +551,77 @@ class App {
     }));
   }
 
+  // ------------------------------------------------------------- vignettes des sections 4 et 5
+  // Comme la section Sécurité : une rangée de vignettes (dessin + mot), la vignette Quiz à la fin, puis la
+  // page choisie qui remplit le reste de l'écran (sans ascenseur : elle se réduit juste assez).
+  // pages : [{ w : mot de la vignette, art : dessin SVG, html : contenu, voice : texte lu }]
+  buildPages(k, pages, quiz) {
+    this.pages = this.pages || {};
+    this.pages[k] = pages;
+    const seen = store.get('pagesSeen-' + k, {}) || {};
+    $('#' + k).innerHTML = `<div class="sec-deck pg-deck">
+      <div class="sec-strip" role="tablist">${pages.map((p, i) => `<button class="sec-thumb${seen[i] ? ' read' : ''}" role="tab" data-page="${i}" title="${esc(p.t || p.w)}">
+        <span class="th-mini">${p.art}</span><span class="th-word">${esc(p.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="${quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
+      <div class="sec-slide pg-slide" id="sec-slide-${k}"><div class="pg-in">${pages.map((p, i) => `<div class="pg-page" data-page="${i}" hidden>${p.html}</div>`).join('')}</div></div>
+    </div>`;
+    $$(`#${k} .sec-thumb[data-page]`).forEach((b) => b.addEventListener('click', () => this.showPage(k, +b.dataset.page, true)));
+    this.showPage(k, 0);
+  }
+  showPage(k, i, user = false) {
+    const pages = this.pages[k];
+    this.pageIdx = this.pageIdx || {};
+    this.pageIdx[k] = i;
+    $$(`#${k} .pg-page`).forEach((d) => { d.hidden = +d.dataset.page !== i; });
+    $$(`#${k} .sec-thumb[data-page]`).forEach((b) => { const on = +b.dataset.page === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    if (pages[i].show) pages[i].show();
+    if (user) {
+      const seen = store.get('pagesSeen-' + k, {}) || {};
+      seen[i] = true;
+      store.set('pagesSeen-' + k, seen);
+      const th = $(`#${k} .sec-thumb[data-page="${i}"]`);
+      if (th) { th.classList.add('read'); th.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+      if (pages[i].voice) this.speakPage(...[].concat(pages[i].voice));
+    }
+    requestAnimationFrame(() => this.fitPage());
+  }
+
   // ------------------------------------------------------------- étape 4 : stabilité et charge nominale
   buildStab() {
     const E = STAB_EXAMPLE;
-    $('#stab').innerHTML = `<div class="stab-text">${STAB_TEXT.map((b) => `<div class="stab-card"><h3>${esc(b.t)}</h3><p>${strong(b.d)}</p></div>`).join('')}</div>
-      <div class="stab-lab">
-        <div class="stab-panel">
-          <h3>1. Charge nominale : vue de côté</h3>
-          <p class="note">Exemple : chargeur de ${kg(E.masse)} avec un godet de ${String(E.godet).replace('.', ',')} m³ (fiche technique type). Choisissez l'outil et l'articulation, puis augmentez la charge.</p>
+    const pic = (body, vb = '0 0 240 160') => `<svg class="th-svg" viewBox="${vb}" fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+    const NOTE = "Les valeurs réelles de charge de basculement et de charge nominale sont sur la fiche technique et dans le manuel de votre machine. Elles changent avec l'outil, les pneus, le lest et les options.";
+    const SIDE_NOTE = STAB_NOTES.side, REAR_NOTE = STAB_NOTES.rear;
+    const pages = [
+      { w: 'Basculement', t: 'Charge de basculement et charge nominale', art: stabSide({ load: 3000, tip: 10000, rated: 5000 }),
+        html: `<div class="stab-text">${STAB_TEXT.map((b) => `<div class="stab-card"><h3>${esc(b.t)}</h3><p>${strong(b.d)}</p></div>`).join('')}</div><p class="note pg-note">${NOTE}</p>`,
+        voice: STAB_TEXT.map((b) => `${b.t}. ${b.d}`) },
+      { w: 'Vue de côté', t: 'Charge nominale : vue de côté', art: stabSide({ load: 9000, tip: 10000, rated: 5000 }), voice: SIDE_NOTE,
+        html: `<div class="stab-panel pg-lab">
+          <div class="pg-lab-l"><h3>Charge nominale : vue de côté</h3>
+          <p class="note">${SIDE_NOTE}</p>
           <div class="stab-ctl">
             <label>Outil <select id="st-tool">${TOOL_RATIO.map((t) => `<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select></label>
             <label>Articulation <select id="st-art"><option value="ligne">Machine droite</option><option value="braq" selected>Complète (40°)</option></select></label>
             <label class="st-range">Charge dans l'outil <span><input type="range" id="st-load" min="0" max="${Math.round(E.baseLigne * 1.15 / 100) * 100}" step="100" value="4000"><b id="st-load-t"></b></span></label>
           </div>
+          <div class="stab-out" id="st-side-out"></div></div>
           <div class="stab-fig" id="st-side"></div>
-          <div class="stab-out" id="st-side-out"></div>
-        </div>
-        <div class="stab-panel">
-          <h3>2. Stabilité sur le côté : vue arrière</h3>
-          <p class="note">Schéma de principe. L'essieu arrière oscille : la machine bascule sur une ligne entre la roue avant du côté bas et l'axe de l'essieu arrière. Levez le godet et augmentez la pente transversale.</p>
+        </div>` },
+      { w: 'Vue arrière', t: 'Stabilité sur le côté : vue arrière', art: stabRear({ height: 0.6, slope: 12 }).svg, voice: REAR_NOTE,
+        html: `<div class="stab-panel pg-lab">
+          <div class="pg-lab-l"><h3>Stabilité sur le côté : vue arrière</h3>
+          <p class="note">${REAR_NOTE}</p>
           <div class="stab-ctl">
             <label class="st-range">Hauteur du godet <span><input type="range" id="st-h" min="0" max="1" step="0.05" value="0.1"><b id="st-h-t"></b></span></label>
             <label class="st-range">Pente transversale <span><input type="range" id="st-sl" min="0" max="35" step="1" value="5"><b id="st-sl-t"></b></span></label>
           </div>
+          <div class="stab-out" id="st-rear-out"></div></div>
           <div class="stab-fig" id="st-rear"></div>
-          <div class="stab-out" id="st-rear-out"></div>
-        </div>
-      </div>
-      ${this.weightHTML()}
-      <div class="stab-foot"><button class="primary" data-act="quiz-stab" data-from="stab">Quiz de stabilité ▶</button><p class="note">Les valeurs réelles de charge de basculement et de charge nominale sont sur la fiche technique et dans le manuel de votre machine. Elles changent avec l'outil, les pneus, le lest et les options.</p></div>`;
+        </div>` },
+      { w: 'Poids du godet', t: 'Poids du godet plein', art: pic(`${ground(8, 232, 140)}${loaderSide({ x: 104, y: 140, s: 16, lift: 0.15, curl: 20, load: true })}`), html: this.weightHTML(), voice: WEIGHT_TEXT },
+    ];
+    this.buildPages('stab', pages, 'quiz-stab');
     const side = () => {
       const tool = TOOL_RATIO.find((t) => t.id === $('#st-tool').value), art = $('#st-art').value;
       const tip = art === 'ligne' ? E.baseLigne : E.baseBraq, rated = tip * tool.pct / 100, load = +$('#st-load').value;
@@ -476,29 +655,32 @@ class App {
       const w = Math.round(E.godet * m.v * 10) * 100, okW = w <= rated;
       return `<div class="calc-key"><span>${esc(m.n)} : ${vol} m³ × ${String(m.v).replace('.', ',')} t/m³</span><b class="${okW ? 'good' : 'bad'}">${kg(w)} ${okW ? '✔ permis' : '✖ trop lourd'}</b></div>`;
     }).join('');
-    return `<div class="stab-panel stab-weight" style="margin-top:14px"><h3>3. Poids du godet plein</h3>${WEIGHT_TEXT.map((t) => `<p>${strong(t)}</p>`).join('')}
+    return `<div class="stab-panel stab-weight"><h3>Poids du godet plein</h3>${WEIGHT_TEXT.map((t) => `<p>${strong(t)}</p>`).join('')}
       <p class="note">Exemple : godet de ${vol} m³. Charge nominale du godet, articulation complète : ${kg(rated)}. Densités moyennes : la densité réelle change avec l'humidité.</p>
       <div class="stab-out">${rows}</div></div>`;
   }
 
   // ------------------------------------------------------------- étape 5 : poste de conduite
   buildDash() {
-    $('#dash').innerHTML = `<div class="dash-wrap">
-      <div class="dash-left">
-        <div class="dash-legend"><span class="lg rouge">Rouge : arrêtez la machine en lieu sûr</span><span class="lg jaune">Jaune : attention, corrigez bientôt</span><span class="lg vert">Vert ou bleu : fonction en marche</span></div>
-        ${DASH_GROUPS.map((g, gi) => `<h3 class="dash-h">${esc(g)}</h3><div class="sym-grid">${SYMBOLS.filter((s) => s.g === gi).map((s) => `<button class="sym-btn c-${s.c}" data-sym="${s.id}" title="${esc(s.n)}">${symbolSVG(s.id)}<span>${esc(s.n)}</span></button>`).join('')}</div>`).join('')}
-      </div>
-      <aside class="dash-detail" id="dash-detail" aria-live="polite"></aside>
-    </div>
-    <div class="stab-foot"><button class="primary" data-act="quiz-dash" data-from="dash">Quiz du poste de conduite ▶</button><p class="note">Les symboles dessinés ici s'inspirent de la norme ISO 6405. Leur forme, leur couleur et leur place changent selon le fabricant : vérifiez dans le manuel de votre machine.</p></div>`;
-    const show = (id) => {
+    const legend = '<div class="dash-legend"><span class="lg rouge">Rouge : arrêtez la machine en lieu sûr</span><span class="lg jaune">Jaune : attention, corrigez bientôt</span><span class="lg vert">Vert ou bleu : fonction en marche</span></div>';
+    const NOTE = "Les symboles dessinés ici s'inspirent de la norme ISO 6405. Leur forme, leur couleur et leur place changent selon le fabricant : vérifiez dans le manuel de votre machine.";
+    const pages = DASH_GROUPS.map((g, gi) => {
+      const list = SYMBOLS.filter((x) => x.g === gi);
+      return { w: g, art: `<span class="dash-art">${list.slice(0, 4).map((x) => `<span class="c-${x.c}">${symbolSVG(x.id)}</span>`).join('')}</span>`,
+        html: `<div class="dash-wrap"><div class="dash-left">${legend}<div class="sym-grid">${list.map((x) => `<button class="sym-btn c-${x.c}" data-sym="${x.id}" title="${esc(x.n)}">${symbolSVG(x.id)}<span>${esc(x.n)}</span></button>`).join('')}</div><p class="note pg-note">${NOTE}</p></div>
+          <aside class="dash-detail" aria-live="polite"></aside></div>`,
+        show: () => show(list[0].id, gi) };
+    });
+    this.buildPages('dash', pages, 'quiz-dash');
+    function show(id, gi) {
       const s = SYMBOLS.find((x) => x.id === id);
       $$('#dash [data-sym]').forEach((b) => b.classList.toggle('on', b.dataset.sym === id));
-      $('#dash-detail').innerHTML = `<div class="dd-pic c-${s.c}">${symbolSVG(s.id)}</div><span class="dd-col c-${s.c}">${COLOR_NAME[s.c]}</span><h3>${esc(s.n)}</h3><p>${strong(s.d)}</p><p class="dd-act"><b>Quoi faire :</b> ${strong(s.act)}</p>`;
+      const box = $(`#dash .pg-page[data-page="${gi ?? s.g}"] .dash-detail`);
+      if (!box) return s;
+      box.innerHTML = `<div class="dd-pic c-${s.c}">${symbolSVG(s.id)}</div><span class="dd-col c-${s.c}">${COLOR_NAME[s.c]}</span><h3>${esc(s.n)}</h3><p>${strong(s.d)}</p><p class="dd-act"><b>Quoi faire :</b> ${strong(s.act)}</p>`;
       return s;
-    };
+    }
     $('#dash').addEventListener('click', (e) => { const b = e.target.closest('[data-sym]'); if (b) this.speakPage(symVoice(show(b.dataset.sym))); });
-    show(SYMBOLS[0].id);
   }
 
   // ------------------------------------------------------------- pratique : vérification journalière
@@ -510,8 +692,8 @@ class App {
       <p>L'exercice présente ${INSPECTION.length} points. Une défectuosité peut être cachée dans un point, ou aucune. Lisez chaque constat et décidez.</p>
       <p class="note">La liste du fabricant (manuel de l'opérateur) reste la référence. Elle peut contenir d'autres points.</p>
       <button class="primary big" data-act="inspection">Commencer la vérification ▶</button></div></div>
-      <h3 class="synth-h">Les points de la vérification</h3>
-      <ol class="insp-points">${INSPECTION.map((p) => `<li><b>${esc(p.t)}</b> <span>${esc(p.ok)}</span></li>`).join('')}</ol>`;
+      <details class="fold ex-points"><summary>Les ${INSPECTION.length} points de la vérification (état normal)</summary>
+      <ol class="insp-points">${INSPECTION.map((p) => `<li><b>${esc(p.t)}</b> <span>${esc(p.ok)}</span></li>`).join('')}</ol></details>`;
   }
   startInspection() {
     this.mode = 'inspection';
@@ -562,11 +744,11 @@ class App {
         <ul class="rules-list drive-rules">${DRIVE_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
         <p class="note">Le simulateur montre les principes. Il ne remplace pas la pratique sur un vrai chargeur, avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
     </div>
-    <h3 class="synth-h">Commandes</h3>
+    <details class="fold drive-fold"><summary>Commandes : clavier, manette et écran tactile</summary>
     <div class="drive-keys-wrap"><table class="keys drive-keys">${driveKeysHTML()}</table>
     <p class="note">Manette : disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
     <table class="keys drive-keys">${driveTouchHTML()}</table>
-    <p class="note">Téléphone et tablette : pouce gauche pour la direction, pouce droit pour les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div>`;
+    <p class="note">Téléphone et tablette : pouce gauche pour la direction, pouce droit pour les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div></details>`;
   }
 
   buildSynth() {
@@ -604,19 +786,30 @@ class App {
       if (this.mode === 'menu' && DECKS[this.currentTab]) { this.deckUser = true; this.showSlide(this.currentTab, this.deckIdx[this.currentTab] + d); }
     });
     $('#nav-toggle').addEventListener('click', () => this.setNavOpen(!document.body.classList.contains('nav-open')));
-    this.narrator.onchange = () => this.syncNarrCtl();
-    $('#nc-toggle').addEventListener('click', () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); });
-    $('#nc-stop').addEventListener('click', () => this.narrator.stop());
+    this.narrator.onchange = () => { this.syncNarrCtl(); this.syncReading(); };
+    $('#nc-toggle').addEventListener('click', () => this.narrToggle());
+    $('#nc-stop').addEventListener('click', () => this.setNarrSlides(false));
     const nci = $('#nc-inline');
     if (nci) {
-      nci.querySelector('.nci-toggle').addEventListener('click', () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); });
-      nci.querySelector('.nci-stop').addEventListener('click', () => this.narrator.stop());
-      const rate = nci.querySelector('.nci-rate'); if (rate) rate.style.display = 'none';
+      nci.querySelector('.nci-toggle').addEventListener('click', () => this.narrToggle());
+      nci.querySelector('.nci-stop').addEventListener('click', () => this.setNarrSlides(false));
+      $$('.nci-prev').forEach((b) => b.addEventListener('click', () => this.narrStep(-1)));
+      $$('.nci-next').forEach((b) => b.addEventListener('click', () => this.narrStep(1)));
+      const nextRate = () => { const i = NARR_RATES.indexOf(this.settings.narrRate || 1); this.setNarrRate(NARR_RATES[(i + 1) % NARR_RATES.length]); };
+      $$('.nci-rate').forEach((b) => b.addEventListener('click', nextRate));
     }
+    this.setNarrRate(this.settings.narrRate || 1);
+    this.narrator.setVolume(this.settings.narrVol ?? 1);
+    this.initVolPop();
+    $$('.nci-vol-in').forEach((r) => r.addEventListener('input', () => this.setNarrVol(+r.value / 100)));
+    this.syncNarrVol();
     const S = this.settings, save = () => store.set('settings', S);
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
+    // vitesse maximale du rapport 2 (le rapport 1 reste à 7 km/h ; niveau Initiation : 6 km/h)
+    $('#opt-maxkmh').value = String(S.maxKmh || 13);
+    $('#opt-maxkmh').onchange = (e) => { S.maxKmh = +e.target.value; if (this.drive) this.drive.sim.maxKmh = S.maxKmh; save(); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
-    $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => { S.narrSlides = e.target.checked; this.syncVoiceBtn(); save(); };
+    $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => this.setNarrSlides(e.target.checked);
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
     this.syncMode();
@@ -626,17 +819,52 @@ class App {
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
   }
   syncMode() {
-    const b = $('#mode-badge');
-    if (b) b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>${this.settings.student ? '' : '<circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>'}</svg><span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
+    const m = $('#mode-badge'), st = !!this.settings.student;
+    if (m) {
+      // En classe (le formateur présente) · Individuel (l'élève seul, section par section)
+      const ico = st
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
+      m.innerHTML = `${ico}<span>${st ? 'Individuel' : 'En classe'}</span>`;
+      m.title = st ? "Mode individuel : l'élève ouvre les sections dans l'ordre. Cliquez pour passer en mode en classe." : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      m.classList.toggle('student', st);
+    }
     this.syncSteps();
   }
+  // pendant la lecture et, dans les pages, tant que la narration est activée (lecture de la page affichée)
   syncNarrCtl() {
-    const n = this.narrator, on = n.speaking;
-    const inMenu = this.mode === 'menu';
-    $('#narr-ctl').classList.toggle('hidden', !on || inMenu);
-    $('#narr-ctl').classList.toggle('paused', !!n.paused);
+    const n = this.narrator, playing = !!n.current && !n.paused;
+    const on = !!n.current || n.paused || ((this.mode === 'menu' || this.mode === 'explore') && !!this.settings.narrSlides);
+    $('#narr-ctl').classList.add('hidden');
     const inl = $('#nc-inline');
-    if (inl) { inl.classList.toggle('hidden', !on); inl.classList.toggle('paused', !!n.paused); }
+    if (inl) { inl.classList.toggle('hidden', !on); inl.classList.toggle('paused', !playing); }
+    $$('.voice-btn, .ab-voice').forEach((b) => b.classList.toggle('speaking', playing));
+    const tip = n.paused ? 'Reprendre la voix' : n.current ? 'Mettre la voix en pause' : 'Lire la page';
+    $$('.nci-toggle, #nc-toggle').forEach((t) => { t.title = tip; t.setAttribute('aria-label', n.paused ? 'Reprendre' : n.current ? 'Pause' : 'Lire'); });
+    $$('.nci-prev').forEach((x) => { x.disabled = !n.hasPrev; });
+    const k = this.currentTab, more = n.hasNext || (this.mode === 'menu' && DECKS[k] && this.deckIdx[k] < DECKS[k].slides.length - 1);
+    $$('.nci-next').forEach((x) => { x.disabled = !more; });
+  }
+  // Fiches : l'alinéa lu par le narrateur est mis en évidence et amené au centre du cadre (le texte monte)
+  syncReading() {
+    const k = this.currentTab, D = DECKS[k], box = D && $(`#${k} .sec-text`), N = this.narrator;
+    let el = null;
+    if (box && this.settings.narrSlides && N.current && !N.paused && this.mode === 'menu') {
+      const parts = slideVoiceParts(D.slides[this.deckIdx[k]]).map((x) => this.narrator.clean(x));
+      const i = parts.indexOf(N.list[N.idx]);
+      if (i > 0) el = box.querySelectorAll('ul > li')[i - 1] || null;
+    }
+    $$('.sec-text .reading').forEach((e) => { if (e !== el) e.classList.remove('reading'); });
+    if (el && !el.classList.contains('reading')) {
+      el.classList.add('reading');
+      requestAnimationFrame(() => {
+        const bb = box.getBoundingClientRect(), eb = el.getBoundingClientRect();
+        const z = bb.height / (box.clientHeight || 1) || 1;
+        const mid = (eb.top + eb.height / 2 - bb.top) / z;
+        const top = clamp(box.scrollTop + mid - box.clientHeight / 2, 0, box.scrollHeight - box.clientHeight);
+        if (Math.abs(top - box.scrollTop) > 2) box.scrollTo({ top, behavior: 'smooth' });
+      });
+    }
   }
   syncFullscreenBtn() {
     const on = !!document.fullscreenElement;
@@ -646,23 +874,112 @@ class App {
       b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
     });
   }
+  // Taille du texte (comme le chariot) : 150 % sur les écrans de 1800 px et plus, 85 % sous 1300 px ou sur écran
+  // tactile, sinon 90 %. big-ui (> 100 %), ui-xl (≥ 130 %), ui-xxl (≥ 150 % : menu plus large), compact.
   applyLook() {
     document.body.classList.add('theme-cahier', 'theme-sae');
     let k = parseFloat(this.settings.scale);
+    if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
     if (!(k > 0) && document.body.classList.contains('phone-ui')) k = 1;
-    if (!(k > 0)) k = innerWidth >= 2400 ? 1.3 : innerWidth >= 1800 ? 1 : (innerWidth < 1300 || coarse) ? 0.85 : 0.9;
+    if (!(k > 0)) k = innerWidth >= 1800 ? 1.5 : (innerWidth < 1300 || coarse) ? 0.85 : 0.9;
     document.body.classList.toggle('compact', innerWidth < 1300 || coarse);
-    document.documentElement.style.setProperty('--ui-scale', k);
+    const R = document.documentElement.style;
+    R.setProperty('--ui-scale', k);
+    R.setProperty('--hud-scale', Math.min(k, 1.15));   // conduite : tableau de bord plafonné à 115 %
+    R.setProperty('--page-scale', k);                  // menu de gauche : taille de la page, même en conduite
     document.body.classList.toggle('big-ui', k > 1.01);
+    document.body.classList.toggle('ui-xl', k >= 1.29);
+    document.body.classList.toggle('ui-xxl', k >= 1.45);
     this.uiScale = k;
-    const pct = $('#menu .tt-pct');
+    requestAnimationFrame(() => this.fitNav && this.fitNav());
+    const pct = $('#nav-tools .tt-pct');
     if (pct) {
       pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
       pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
-      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
-      $('#menu .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
+      $('#nav-tools .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#nav-tools .tt-a-up').disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001;
     }
+  }
+
+  // Pages sans ascenseur sur ordinateur (ajustements propres à chaque page)
+  // Une page = un écran, sans ascenseur (grand écran ; la Révision peut défiler). Pages à vignettes (sections 4
+  // et 5) : la page choisie se réduit juste assez pour tenir dans son cadre. Autres pages (Vérification,
+  // Conduite, Outils) : toute la page se réduit, au plus jusqu'à 60 %.
+  fitPage() {
+    if (!this.foldBound) { this.foldBound = true; document.addEventListener('toggle', (e) => { if (e.target.closest && e.target.closest('.menu-main')) requestAnimationFrame(() => this.fitPage()); }, true); }
+    $$('.pg-in').forEach((x) => { x.style.zoom = ''; });
+    $$('.menu-main > .tab').forEach((x) => { if (x.id !== 'tab-home') x.style.zoom = ''; });
+    $$('#drive-body, #ex-body').forEach((x) => { x.style.zoom = ''; });
+    const main = $('.menu-main'), tab = $('.menu-main > .tab.active');
+    if (!tab || !main || main.offsetParent === null) return;
+    const B = document.body.classList;
+    if (innerWidth <= 1000 || innerHeight <= 500 || B.contains('mobile') || B.contains('phone-ui') || B.contains('sec-stack')) return;
+    if (['tab-home', 'tab-synth', 'tab-theory', 'tab-tech', 'tab-discover'].includes(tab.id)) return;
+    if (tab.querySelector('details[open]')) return;   // volet ouvert : la page défile normalement
+    const shrink = (set, fits, min) => {
+      set(1);
+      if (fits()) return;
+      let lo = min, hi = 1;
+      for (let n = 0; n < 8; n++) { const z = (lo + hi) / 2; set(z); if (fits()) lo = z; else hi = z; }
+      set(lo);
+    };
+    const pg = tab.querySelector('.pg-slide');
+    if (pg) {
+      // --pg-h : hauteur du cadre (en unités de la page réduite) ; les schémas ne la dépassent pas
+      const inn = pg.querySelector('.pg-in'), cs = getComputedStyle(pg);
+      const room = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      shrink((z) => { inn.style.zoom = String(z); inn.style.setProperty('--pg-h', `${Math.floor(room / z) - 4}px`); },
+        () => pg.scrollHeight <= pg.clientHeight + 1 && main.scrollHeight <= main.clientHeight + 1, 0.5);
+      return;
+    }
+    // le titre de la section garde sa taille : seul le contenu se réduit
+    const body = tab.querySelector(':scope > #drive-body, :scope > #ex-body') || tab;
+    shrink((z) => { body.style.zoom = z === 1 ? '' : String(z); }, () => main.scrollHeight <= main.clientHeight + 1, 0.6);
+  }
+
+  // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
+  fitNav() {
+    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3', 'nav-tight4'];
+    tiers.forEach((c) => B.toggle(c, false));
+    if (!nav || nav.offsetParent === null) return;
+    B.toggle('nav-tags', false);
+    for (const c of tiers) { if (nav.scrollHeight <= nav.clientHeight + 1) break; B.toggle(c, true); }
+    // « Formation offerte par » et « En collaboration avec » : remis s'il reste de la place
+    if (B.contains('nav-tight3')) { B.toggle('nav-tags', true); if (nav.scrollHeight > nav.clientHeight + 1) B.toggle('nav-tags', false); }
+    this.fitNavLabels();
+  }
+
+  // Menu de gauche : les noms des sections tiennent tous à gauche de la colonne des crochets (même taille
+  // pour tous, réduite seulement si le plus long ne tient pas)
+  fitNavLabels() {
+    const L = $$('#side-nav .tabs button[data-tab]').filter((b) => b.offsetParent !== null);
+    L.forEach((b) => { b.style.fontSize = ''; });
+    if (!L.length || document.body.classList.contains('phone-ui')) return;
+    let fs = parseFloat(getComputedStyle(L[0]).fontSize);
+    const over = () => L.some((b) => {
+      const t = [...b.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!t) return false;
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
+      return rg.getBoundingClientRect().right > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
+    });
+    for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
+  }
+
+  // Accueil : tient dans la fenêtre sans ascenseur ; s'il dépasse, tout l'accueil se réduit (zoom) juste assez
+  fitHome() {
+    this.fitNav();
+    const main = $('.menu-main'), home = $('#tab-home.active');
+    const t = $('#tab-home'); if (t && t !== home) t.style.zoom = '';
+    if (!home || !main || main.offsetParent === null) return;
+    home.style.zoom = '';
+    if (innerWidth <= 800 || innerHeight <= 500 || document.body.classList.contains('mobile')) return;
+    const fits = () => main.scrollHeight <= main.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.6, hi = 1;
+    for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; home.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    home.style.zoom = String(lo);
   }
 
   // Boutons A− / A+ : taille du texte de toute l'interface, par paliers ; dir = 0 : taille automatique
@@ -679,7 +996,9 @@ class App {
       sel.value = v;
     }
     this.applyLook();
-    this.fitSlideText();
+    this.fitHome();
+    this.fitNav();
+    requestAnimationFrame(() => { this.fitSlideText(); this.fitPage(); });
   }
 
   // ------------------------------------------------------------- niveaux d'expérience (accueil)
@@ -698,7 +1017,7 @@ class App {
     const lv = this.settings.level, l = levelOf(lv);
     document.querySelectorAll('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     $('#level-path').textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste complet pour tous.";
-    $('#level-go').textContent = l ? l.start : "Commencer l'étape 1";
+    $('#level-go').textContent = l ? l.start : 'Débuter la section 1';
   }
   levelGo() {
     if (!this.settings.level) this.setLevel('decouvre');
@@ -755,9 +1074,24 @@ class App {
       case 'font-reset': this.stepScale(0); break;
       case 'narr-text': this.openNarrSheet(); break;
       case 'narr-text-close': this.closeNarrSheet(); break;
-      case 'voice': this.settings.narrSlides = !this.settings.narrSlides; store.set('settings', this.settings); $('#opt-narr-slides').checked = this.settings.narrSlides; this.syncVoiceBtn(); if (!this.settings.narrSlides) this.narrator.stop(); else this.speakPage(pageVoice(this.currentTab || 'home')); break;
+      case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'mode-toggle': this.settings.student = !this.settings.student; store.set('settings', this.settings); $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; }); this.syncMode(); break;
+      case 'help-back': {
+        const f = this.helpFrom || { tab: 'home' };
+        this.selectTab(f.tab === 'help' ? 'home' : f.tab);
+        if (f.tab === 'discover' && f.xpIdx >= 0 && this.explorer && this.explorer.select) this.explorer.select(f.xpIdx);
+        break;
+      }
+      case 'reset-all':
+        // bouton ↺ à côté d'Accueil : nouveau groupe, ou l'élève recommence la formation au début
+        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+          this.uiAct('reset-progress', el);
+          store.set('ready', {});
+          $$('#ready-list .ready').forEach((c) => { c.classList.remove('yes'); c.setAttribute('aria-pressed', 'false'); });
+          this.setNavOpen(false); this.selectTab('home');
+        }
+        break;
       case 'reset-progress': this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); for (const k of Object.keys(DECKS)) this.resetDeck(k); store.set('partsSeen', []); if (this.explorer) this.explorer.seen = new Set(); this.syncSteps(); this.flash('Progression effacée.'); break;
       default: break;
     }
@@ -775,7 +1109,12 @@ class App {
     if (kind === 'dash') return [...of('dash'), ...shuffle(symQ()).slice(0, 5)];
     return [...shuffle(of('theory')).slice(0, 3), ...shuffle(of('discover')).slice(0, 2), ...shuffle(of('tech')).slice(0, 2), ...shuffle(of('stab')).slice(0, 2), ...shuffle(of('dash')).slice(0, 1), ...shuffle(symQ()).slice(0, 1), ...shuffle(sigQ()).slice(0, 1)];
   }
+  nextSection(tab) {
+    const i = STEPS.findIndex((s) => s.tab === tab);
+    return i >= 0 && STEPS[i + 1] ? STEPS[i + 1] : null;
+  }
   startQuiz(kind, from) {
+    this.narrator.stop();   // un quiz commence : la narration de la page se tait
     this.closeQuizInvite();
     this.quizFrom = from || this.currentTab; this.quizKind = kind;
     const qs = shuffle(this.quizBase(kind)).slice(0, 12).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
@@ -789,13 +1128,15 @@ class App {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
+      const from = this.quizFrom || 'synth', nextSt = from === 'synth' ? null : this.nextSection(from);
       if (ok) this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', signals: 'signalsQuiz' }[this.quizKind]);
-      body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+      body.innerHTML = `<h2>Résultat</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? "Objectif atteint. Passez à l'étape suivante dans le menu de gauche." : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
-        <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Terminer</button></div>`;
+        <p>${ok ? 'Objectif atteint.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
+      if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => this.backToMenu(nextSt.tab);
       return;
     }
     const q = Q.qs[Q.i];

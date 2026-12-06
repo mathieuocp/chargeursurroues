@@ -196,7 +196,7 @@ const HELPERS = () => {
       const a = { g: __p('godet'), j: __p('articulation'), cw: __p('contrepoids') };
       __run(1.5, { steer: 1 });
       const gamma = S.gamma;
-      const b = { g: __p('godet') };
+      const b = { g: __p('godet'), j: __p('articulation'), cw: __p('contrepoids') };
       __run(3, { steer: -1 }); __run(1.5, { steer: 1 });
       return { a, b, gamma, gammaBack: S.gamma };
     }, i);
@@ -205,7 +205,11 @@ const HELPERS = () => {
   }
   for (const [n, C] of Object.entries(cams)) {
     check(Math.abs(C.a.g.x) < 0.3 && Math.abs(C.a.g.y) < 1 && (n !== 'dessus' || C.a.g.y > C.a.cw.y), `conduite, vue ${n} : godet devant, au centre${n === 'dessus' ? ', avant vers le haut de l\'écran' : ''}`, C.a);
-    check(C.gamma > 0.3 && C.b.g.x < C.a.g.x - 0.05, `conduite, vue ${n} : articuler à gauche déplace le godet vers la gauche de l'écran`, C);
+    // vue de dessus : la caméra suit l'axe moyen des deux châssis. À l'arrêt, l'avant pivote à gauche et
+    // l'arrière à droite (chacun environ la moitié de l'angle) : le godet et le contrepoids vont vers
+    // l'intérieur du virage (à gauche) ; la caméra reste centrée sur l'articulation
+    if (n === 'dessus') check(C.gamma > 0.3 && C.b.g.x < C.a.g.x - 0.03 && C.b.cw.x < C.a.cw.x - 0.01, `conduite, vue ${n} : articuler à gauche : le godet et le contrepoids vont vers la gauche (intérieur du virage)`, C);
+    else check(C.gamma > 0.3 && C.b.g.x < C.a.g.x - 0.05, `conduite, vue ${n} : articuler à gauche déplace le godet vers la gauche de l'écran`, C);
   }
   // tableau de bord : articulation à gauche = texte « à gauche », avant du pictogramme penché vers la gauche
   const dash = await p.evaluate(() => {
@@ -231,8 +235,12 @@ const HELPERS = () => {
       const x0 = S.jx, z0 = S.jz, psi0 = S.psi, start = __p('godet');
       __run(2.5, { throttle: 0.7, steer });
       const f = fwd(psi0), along = (S.jx - x0) * f[0] + (S.jz - z0) * f[1];
-      return { along, dpsi: S.psi - psi0, v: S.v, aLat: S.aLat, startY: start.y };
+      return { along, dpsi: S.psi - psi0, dhead: S.psi + S.gamma / 2 - psi0, v: S.v, aLat: S.aLat, startY: start.y };
     };
+    // braquage à l'arrêt : les deux châssis pivotent autour de l'articulation, en sens inverse (moitié chacun)
+    D.restart(); S.belt = true; S.park = true; __run(0.3, {});
+    const ps0 = S.psi, rx0 = S.x, rz0 = S.z; __run(1.5, { steer: 1 });
+    const still = { rear: S.psi - ps0, front: S.psi + S.gamma - ps0, gamma: S.gamma, moved: Math.hypot(S.x - rx0, S.z - rz0) };
     const av = go('gear-AV', 0), ar = go('gear-AR', 0), avL = go('gear-AV', 1), arL = go('gear-AR', 1);
     // vue de dessus : la marche avant monte à l'écran
     D.restart(); S.belt = true; S.park = false; D.action('gear-AV'); D.cam = 2; D.camState = null; __run(0.3, {});
@@ -249,11 +257,12 @@ const HELPERS = () => {
     D.restart(); S.tip = { kind: 'side', t: 1.4, dir: Math.sign(avL.aLat) }; D.pose(0); app.machine.root.updateMatrixWorld(true);
     const upZ = new V3(0, 1, 0).applyQuaternion(app.machine.root.quaternion).z;
     S.tip = null; D.restart();
-    return { av, ar, avL, arL, topMove: { before: s0.y, after: p0.y, now: s1.y }, lift: [l0, l1, l2, y1 - y0, sy1 - sy0], curl: [c0, c1, c2, e1 - e0], upZ };
+    return { still, av, ar, avL, arL, topMove: { before: s0.y, after: p0.y, now: s1.y }, lift: [l0, l1, l2, y1 - y0, sy1 - sy0], curl: [c0, c1, c2, e1 - e0], upZ };
   });
   check(drv.av.along > 1 && drv.av.v > 0, 'conduite : marche avant + accélérateur = le chargeur avance', drv.av);
   check(drv.ar.along < -1 && drv.ar.v < 0, 'conduite : marche arrière + accélérateur = le chargeur recule', drv.ar);
-  check(drv.avL.dpsi > 0.1, 'conduite : en marche avant, articuler à gauche = virage à gauche', drv.avL);
+  check(drv.avL.dhead > 0.1, 'conduite : en marche avant, articuler à gauche = virage à gauche', drv.avL);
+  check(drv.still.gamma > 0.3 && drv.still.front > 0.12 && drv.still.rear < -0.12 && Math.abs(drv.still.front + drv.still.rear) < 0.15 && drv.still.moved < 0.01, 'conduite : braquage à l\'arrêt, l\'avant pivote à gauche et l\'arrière à droite (environ la moitié chacun)', drv.still);
   check(drv.topMove.after < drv.topMove.now, 'conduite, vue de dessus : en marche avant, le chargeur monte à l\'écran', drv.topMove);
   check(drv.lift[1] > drv.lift[0] && drv.lift[3] > 0.3 && drv.lift[4] > 0 && drv.lift[2] < drv.lift[1], 'conduite : lever monte le godet (vue cabine : il monte à l\'écran), abaisser le descend', drv.lift);
   check(drv.curl[1] > drv.curl[0] && drv.curl[3] > 0 && drv.curl[2] < drv.curl[1], 'conduite : caver relève la lame, déverser la baisse', drv.curl);

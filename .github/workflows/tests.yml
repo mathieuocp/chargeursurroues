@@ -45,7 +45,7 @@ jobs:
         run: |
           v=$(node -p "require('./package.json').version")
           grep -q "VERSION = '$v'" src/version.js || { echo "::error file=src/version.js::src/version.js ne contient pas la version $v"; exit 1; }
-          [ "$(grep -c "?v=$v\"" index.html)" = 3 ] || { echo "::error file=index.html::index.html doit charger style-chariot.css, style.css et chargeur.js avec ?v=$v"; exit 1; }
+          [ "$(grep -c "?v=$v\"" index.html)" = 4 ] || { echo "::error file=index.html::index.html doit charger style-chariot.css, style-tech.css, style.css et chargeur.js avec ?v=$v"; exit 1; }
           echo "Version $v"
 
       - name: Test de l'interface

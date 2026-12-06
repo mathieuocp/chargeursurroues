@@ -137,9 +137,10 @@ async function wide(p) {
       D.action('belt'); D.action('park'); D.action('gear-AV');
       run(2, { lift: -1, curl: -1 }, () => S.curl < 0.03);
       run(1.5, { throttle: 0.8 });
-      const psi0 = S.psi;
+      // cap de la machine = axe moyen des deux châssis (l'arrière suit la trace de l'avant)
+      const head0 = S.psi + S.gamma / 2;
       run(1, { throttle: 0.5, steer: 1 });
-      const left = S.psi > psi0 + 0.05 && S.jz < 0;
+      const left = S.psi + S.gamma / 2 > head0 + 0.05 && S.frontPt(1.65, 0)[1] < 0;   // essieu avant à gauche
       run(1, { throttle: 0.5, steer: -1 });
       run(30, toPile, () => S.inPile && S.v < 0.05);
       const load = S.load;

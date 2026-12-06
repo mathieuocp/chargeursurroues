@@ -417,3 +417,22 @@ export function stabRear({ height, slope }) {
   return { margin, tips, svg: `<svg class="th-svg stab-svg" viewBox="0 0 240 178" fill="none" stroke-linejoin="round" stroke-linecap="round">${g}
     ${txt(8, 14, 'Vue arrière · schéma de principe', { size: 6, fill: GRY })}${txt(8, 22, 'Tirets rouges : ligne de basculement (roue avant à axe de l\'essieu arrière)', { size: 5, fill: RED, upper: false })}${tips ? txt(120, 30, 'La machine bascule sur le côté', { size: 7, fill: RED, anchor: 'middle', weight: 800 }) : ''}</svg>` };
 }
+
+// ------------------------------------------------------------------ catégories des pièces (vignettes de l'étape 2)
+const csvg = (body, label) => `<svg class="th-svg" viewBox="0 0 240 120" role="img" aria-label="${label}" fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const lead = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width="0.7"/><circle cx="${x2}" cy="${y2}" r="1.4" fill="${INK}" stroke="none"/>`;
+const lab = (x, y, t, anchor = 'start') => txt(x, y, t, { size: 8.5, anchor });
+export const CAT_ILLUS = [
+  // Vue d'ensemble : le chargeur de profil et ses grandes parties
+  csvg(`${ground(8, 232, 110)}${loaderSide({ x: 104, y: 110, s: 18, lift: 0.1 })}
+    ${lab(8, 12, 'Cabine')}${lead(38, 14, 86, 30)}${lab(232, 62, 'Godet', 'end')}${lead(214, 65, 200, 94)}${lab(8, 46, 'Contrepoids')}${lead(30, 49, 42, 86)}`, "Vue d'ensemble"),
+  // Châssis et roues : vue de dessus, chargeur plié à l'articulation
+  csvg(`${loaderTop({ x: 112, y: 62, s: 11, art: 28 })}<circle cx="112" cy="62" r="10" stroke="${RED}" stroke-width="1.6"/>
+    ${lab(8, 12, 'Articulation')}${lead(52, 14, 104, 54)}${lab(8, 112, 'Châssis arrière')}${lab(232, 112, 'Châssis avant', 'end')}`, 'Châssis et roues'),
+  // Équipement de travail : bras levé, flèches de levage et de cavage
+  csvg(`${ground(8, 232, 110)}${loaderSide({ x: 84, y: 110, s: 15, lift: 0.75, curl: 24 })}${arrow(214, 96, 214, 34, { c: BLU, w: 1.6 })}
+    ${lab(162, 30, 'Godet')}${lead(166, 33, 154, 50)}${lab(8, 12, 'Bras de levage')}${lead(62, 15, 118, 52)}${lab(232, 108, 'Levage', 'end')}`, 'Équipement de travail'),
+  // Cabine et sécurité : la cabine de près, avec la ceinture et le gyrophare
+  csvg(`${ground(8, 232, 110)}${loaderSide({ x: 166, y: 110, s: 26, lift: 0.05 })}
+    ${lab(8, 12, 'Gyrophare')}${lead(52, 14, 141, 13)}${lab(8, 50, 'Cabine')}${lead(38, 52, 128, 62)}${lab(8, 92, 'Marches')}${lead(40, 94, 133, 89)}`, 'Cabine et sécurité'),
+];

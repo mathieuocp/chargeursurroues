@@ -14,6 +14,12 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `app/style-chariot.css` : **copie exacte** du style du chariot. Ne jamais la modifier à la main :
   `npm run style:sync` l'écrase. Les ajouts propres au chargeur et les couleurs SAE vont dans `app/style.css`
   (chargé après ; variables `--sae-marine`, `--sae-bleu`, `--sae-bleu-clair`, etc. ; classe `theme-sae`).
+- `app/style-tech.css` : **généré** par `tools/style-tech.mjs` (lancé par `npm run build` et `npm run style:sync`) :
+  les règles de la section Sécurité du chariot (`#tab-theory`, `#theory`, `#sec-slide`) recopiées pour les
+  sections à vignettes du chargeur (Techniques `#tab-tech`, Stabilité `#tab-stab`, Le poste `#tab-dash`).
+  Ne pas le modifier à la main.
+- Pages à vignettes (sections 4 et 5) : `buildPages(k, pages, quiz)` dans `src/main.js` (rangée de vignettes,
+  vignette Quiz, page choisie réduite par `fitPage` pour tenir sans ascenseur).
 - `app/chargeur.js` : paquet **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier à
   la main, mais le valider).
 - `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,

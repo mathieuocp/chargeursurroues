@@ -16,22 +16,22 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 45,
     lead: 'Objectif : reconnaître les risques liés au chargeur sur roues et appliquer les règles de prévention.',
-    voice: "Étape 1 : la sécurité. Objectif : reconnaître les risques liés au chargeur sur roues, et appliquer les règles de prévention. Chaque vignette présente un risque, puis les règles. Regardez l'image : elle montre la situation." },
+    voice: "Section 1 : la sécurité. Objectif : reconnaître les risques liés au chargeur sur roues, et appliquer les règles de prévention. Chaque vignette présente un risque, puis les règles. Regardez l'image : elle montre la situation." },
   { tab: 'discover', n: 2, title: 'Le chargeur', icon: 'chargeur', goal: 'Connaître ses pièces', min: 30,
     lead: 'Objectif : nommer les pièces essentielles du chargeur sur roues et savoir à quoi elles servent.',
-    voice: "Étape 2 : le chargeur. Objectif : nommer les pièces du chargeur sur roues, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
+    voice: "Section 2 : le chargeur. Objectif : nommer les pièces du chargeur sur roues, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
   { tab: 'tech', n: 3, title: 'Techniques de travail', icon: 'godet', goal: 'Travailler avec méthode', min: 45,
-    lead: 'Objectif : appliquer les méthodes de travail sécuritaires avec le godet, les fourches et le bras de manutention.',
-    voice: "Étape 3 : les techniques de travail. Objectif : appliquer les méthodes de travail sécuritaires avec le godet, les fourches et le bras de manutention. Chaque vignette présente une tâche courante et la bonne méthode." },
+    lead: 'Objectif : travailler de façon sécuritaire avec le godet, les fourches et le bras de manutention.',
+    voice: "Section 3 : les techniques de travail. Objectif : appliquer les méthodes de travail sécuritaires avec le godet, les fourches et le bras de manutention. Chaque vignette présente une tâche courante et la bonne méthode." },
   { tab: 'stab', n: 4, title: 'Stabilité et charge', icon: 'balance', goal: 'Respecter la charge nominale', min: 30,
     lead: 'Objectif : expliquer la charge de basculement et la charge nominale, et reconnaître ce qui réduit la stabilité.',
-    voice: "Étape 4 : la stabilité et la charge nominale. Objectif : expliquer la charge de basculement et la charge nominale, et reconnaître ce qui réduit la stabilité. Changez les réglages des schémas et observez le résultat." },
+    voice: "Section 4 : la stabilité et la charge nominale. Objectif : expliquer la charge de basculement et la charge nominale, et reconnaître ce qui réduit la stabilité. Changez les réglages des schémas et observez le résultat." },
   { tab: 'dash', n: 5, title: 'Poste de conduite', icon: 'tableau', goal: 'Lire les voyants et les commandes', min: 30,
-    lead: "Objectif : reconnaître les voyants, les interrupteurs et les commandes du poste de conduite, et savoir quoi faire quand un voyant s'allume.",
-    voice: "Étape 5 : le poste de conduite. Objectif : reconnaître les voyants, les interrupteurs et les commandes, et savoir quoi faire quand un voyant s'allume. Touchez un symbole pour lire sa fonction." },
+    lead: "Objectif : reconnaître les voyants et les commandes du poste de conduite, et savoir quoi faire quand un voyant s'allume.",
+    voice: "Section 5 : le poste de conduite. Objectif : reconnaître les voyants, les interrupteurs et les commandes, et savoir quoi faire quand un voyant s'allume. Touchez un symbole pour lire sa fonction." },
   { tab: 'synth', n: 6, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 25,
     lead: "Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Seuil de réussite : 80 %.",
-    voice: "Étape 6 : la révision. Faites le quiz de révision. Ensuite, relisez les dix règles d'or. Vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai chargeur, avec votre formateur." },
+    voice: "Section 6 : la révision. Faites le quiz de révision. Ensuite, relisez les dix règles d'or. Vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai chargeur, avec votre formateur." },
   { tab: 'ex', n: 7, title: 'Vérification journalière', icon: 'inspection', practice: true, goal: 'Inspecter avant le quart', min: 15,
     lead: 'Objectif : faire le tour du chargeur avant le quart de travail et reconnaître une défectuosité.',
     voice: "La vérification journalière. Avant chaque quart de travail, faites le tour du chargeur. Pour chaque point, lisez le constat et décidez s'il est conforme ou défectueux. Un chargeur défectueux ne doit pas être utilisé." },
@@ -44,20 +44,22 @@ export const STEPS = [
 // l'ordre changent.
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: "Je n'ai jamais conduit de chargeur sur roues.", student: true,
-    path: "Faites les étapes dans l'ordre. Chaque étape s'ouvre quand la précédente est terminée.",
-    start: "Commencer l'étape 1" },
+    path: "Faites les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
+    start: "Débuter la section 1" },
   { id: 'connais', t: 'Je connais déjà', d: "J'ai déjà conduit un chargeur ou une autre machine lourde.", student: false,
-    path: "Toutes les étapes sont ouvertes. Commencez par le quiz de l'étape 1. Si vous manquez des questions, consultez les vignettes de l'étape, puis refaites le quiz. Faites ensuite le quiz des étapes suivantes.",
-    start: "Faire le quiz de l'étape 1" },
+    path: "Toutes les sections sont ouvertes. Commencez par le quiz de la section 1. Si vous manquez des questions, consultez les vignettes de la section, puis refaites le quiz. Faites ensuite le quiz des sections suivantes.",
+    start: "Débuter le quiz Sécurité" },
   { id: 'experimente', t: 'Je suis expérimenté', d: 'Je conduis un chargeur depuis plusieurs années.', student: false,
-    path: "Faites d'abord le quiz de révision sur toute la matière. Ensuite, revoyez les étapes où vous avez fait des erreurs.",
-    start: 'Faire le quiz de révision' },
+    path: "Faites d'abord le quiz de révision sur toute la matière. Ensuite, revoyez les sections où vous avez fait des erreurs.",
+    start: 'Débuter le quiz de révision' },
   { id: 'enseignant', t: 'Je suis formateur', d: "J'anime la formation en classe.", student: false,
-    path: "Toutes les étapes sont ouvertes. Les outils de l'animateur sont dans le menu ⚙.",
-    start: "Ouvrir l'étape 1" },
+    path: "Toutes les sections sont ouvertes. Les outils de l'animateur sont dans le menu ⚙.",
+    start: "Débuter la section 1" },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const THEORY_STEPS = 6;
+// narration d'une fiche : titre et danger, puis chaque alinéa (l'alinéa lu est mis en évidence)
+export const slideVoiceParts = (s) => [`${s.t}. ${s.d}`, ...s.p];
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
 export const WELCOME_VOICE = "Bienvenue dans la formation sur la conduite sécuritaire du chargeur sur roues. Le chargeur est lourd, articulé, et son godet peut lever plusieurs tonnes. La formation présente les règles de sécurité, les pièces du chargeur, les techniques de travail, la stabilité, le poste de conduite et la vérification journalière. Elle vous prépare à la pratique sur un vrai chargeur, avec votre formateur.";
@@ -412,6 +414,11 @@ export const symVoice = (s) => `${s.n}. ${s.d} ${s.act}`;
 // Exemple : chargeur d'environ 18,7 t, godet de 3,1 m³ (valeurs d'une fiche technique type de
 // fabricant). Les valeurs réelles sont sur la fiche technique et dans le manuel de votre machine.
 export const STAB_EXAMPLE = { masse: 18724, baseLigne: 13586, baseBraq: 11682, godet: 3.1 };
+// Section 4, vignettes « Vue de côté » et « Vue arrière » : consigne affichée et lue par la narration
+export const STAB_NOTES = {
+  side: `Exemple : chargeur de ${Math.round(STAB_EXAMPLE.masse).toLocaleString('fr-CA')} kg avec un godet de ${String(STAB_EXAMPLE.godet).replace('.', ',')} m³ (fiche technique type). Choisissez l'outil et l'articulation, puis augmentez la charge.`,
+  rear: "Schéma de principe. L'essieu arrière oscille : la machine bascule sur une ligne entre la roue avant du côté bas et l'axe de l'essieu arrière. Levez le godet et augmentez la pente transversale.",
+};
 export const TOOL_RATIO = [
   { id: 'godet', n: 'Godet', pct: 50, d: "50 % de la charge de basculement, articulation complète (ISO 14397-1)." },
   { id: 'fourche', n: 'Fourches, sol ferme et plat', pct: 80, d: "80 % de la charge de basculement, articulation complète (ISO 14397-1 et EN 474-3, selon la fiche technique)." },
@@ -496,7 +503,7 @@ export const QUIZ = [
   { s: 'discover', q: "Pendant le gonflage d'un pneu, où devez-vous vous tenir ?", a: ['À côté de la bande de roulement', 'Devant la jante, près du manomètre', 'Accroupi près de la valve', 'Devant le flanc du pneu, à 1 m'], c: 0, e: "Si la jante ou le pneu cède, les pièces partent vers l'extérieur, devant le flanc. Faites le gonflage dans une cage. Restez à côté de la bande de roulement." },
 ];
 
-export const QUIZ_INVITE = "Toutes les vignettes de l'étape sont vues. Faites le quiz de l'étape pour vérifier ce que vous avez retenu.";
+export const QUIZ_INVITE = "Toutes les vignettes de la section sont vues. Faites le quiz de la section pour vérifier ce que vous avez retenu.";
 
 // ------------------------------------------------------------------ Étape 6 : règles d'or
 // art : illustration déjà vue (illustrations.js)
