@@ -46,7 +46,7 @@ export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: "Je n'ai jamais conduit de chargeur sur roues.", student: true,
     path: "Faites les sections dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
     start: "Débuter la section 1" },
-  { id: 'connais', t: 'Je connais déjà', d: "J'ai déjà conduit un chargeur ou une autre machine lourde.", student: false,
+  { id: 'connais', t: 'Je connais déjà', d: "J'ai déjà conduit une machine lourde.", student: false,
     path: "Toutes les sections sont ouvertes. Commencez par le quiz de la section 1. Si vous manquez des questions, consultez les vignettes de la section, puis refaites le quiz. Faites ensuite le quiz des sections suivantes.",
     start: "Débuter le quiz Sécurité" },
   { id: 'experimente', t: 'Je suis expérimenté', d: 'Je conduis un chargeur depuis plusieurs années.', student: false,

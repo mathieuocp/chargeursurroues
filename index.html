@@ -6,9 +6,9 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues : règles de sécurité, pièces du chargeur en 3D, techniques de travail, stabilité et charge nominale, poste de conduite, quiz et vérification journalière. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.6.0">
-<link rel="stylesheet" href="app/style-tech.css?v=0.6.0">
-<link rel="stylesheet" href="app/style.css?v=0.6.0">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.6.1">
+<link rel="stylesheet" href="app/style-tech.css?v=0.6.1">
+<link rel="stylesheet" href="app/style.css?v=0.6.1">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -121,7 +121,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Conduite sécuritaire du chargeur sur roues</h2>
-          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève plusieurs tonnes, et la machine cache de grandes zones à l'opérateur. Cette formation présente les <b>règles de sécurité</b>, les <b>pièces du chargeur</b>, les <b>techniques de travail</b>, la <b>stabilité</b> et la <b>charge nominale</b>, le <b>poste de conduite</b> et la <b>vérification journalière</b>. Le <b>simulateur</b> vous permet de conduire le chargeur dans une cour : remplir le godet et charger un camion. Elle prépare à la pratique sur un vrai chargeur, avec votre formateur.</p>
+          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève plusieurs tonnes. Cette formation présente les <b>règles de sécurité</b>, les <b>pièces du chargeur</b>, les <b>techniques de travail</b> et la <b>stabilité</b>. Au <b>simulateur</b>, vous remplissez le godet et chargez un camion. La formation vous prépare à conduire un vrai chargeur, avec votre formateur.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -137,7 +137,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <span class="hf-wait" aria-hidden="true"></span>
         </figure>
       </div>
-      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation et la supervision que l'employeur doit donner (LSST, art. 51), ni le manuel de l'opérateur de la machine. Le contenu s'appuie sur la LSST, le RSST, le Code de sécurité pour les travaux de construction et les normes ISO citées. Les valeurs numériques des exemples viennent de fiches techniques types : utilisez celles de votre machine. Validez ce contenu avec la politique de l'établissement et les textes officiels. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
+      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation et la supervision que l'employeur doit donner (LSST, art. 51), ni le manuel de l'opérateur. Le contenu s'appuie sur la LSST, le RSST, le Code de sécurité pour les travaux de construction et les normes ISO citées. Les valeurs des exemples viennent de fiches techniques types : utilisez celles de votre machine. Validez ce contenu avec la politique de l'établissement. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
     </section>
     <section id="tab-theory" class="tab">
       <header class="sec-head"></header>
@@ -382,6 +382,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.6.0"></script>
+<script src="app/chargeur.js?v=0.6.1"></script>
 </body>
 </html>
