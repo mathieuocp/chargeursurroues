@@ -236,15 +236,22 @@ export class Loader {
     this.box(0.1, 0.18, 0.3, C.seat, 'cabine', cab, -1.36, 2.86, 0);                  // appui-tête
     for (const s of [-1, 1]) this.box(0.34, 0.06, 0.08, C.seat, 'cabine', cab, -0.98, 2.22, s * 0.3);   // accoudoirs
     // tableau de bord devant le volant, écran incliné, colonne et volant
-    this.box(0.3, 0.5, 1.1, C.dark, 'cabine', cab, -0.3, 1.78, 0);
+    // console du tableau de bord en haut, plancher libre dessous pour les pieds et les pédales ; tablier vertical à l'avant
+    this.box(0.22, 0.26, 1.1, C.dark, 'cabine', cab, -0.26, 1.9, 0);
+    this.box(0.04, 0.3, 1.1, C.dark, 'cabine', cab, -0.17, 1.65, 0);
     const scr = this.box(0.04, 0.2, 0.32, C.black, 'cabine', cab, -0.4, 2.12, 0); scr.rotation.z = 0.5;
     this.box(0.01, 0.15, 0.26, 0x3d6f8f, 'cabine', cab, -0.42, 2.12, 0, { emissive: 0x1b3a4f }).rotation.z = 0.5;
     const col = this.cyl(0.045, 0.62, C.black, 'cabine', cab, -0.46, 2.12, 0); col.rotation.z = 0.55;
-    const sw = this.add(new THREE.TorusGeometry(0.19, 0.028, 8, 24), C.black, 'cabine', cab, -0.6, 2.42, 0);
-    sw.rotation.set(0, Math.PI / 2, 0); sw.rotateX(-0.55);
-    this.cyl(0.035, 0.06, C.black, 'cabine', cab, -0.6, 2.42, 0, 'x');               // moyeu du volant
-    // pédales : frein (gauche) et accélérateur (droite), plaques inclinées
-    for (const [z, w] of [[-0.13, 0.14], [0.14, 0.12]]) { const p = this.box(0.04, 0.24, w, C.black, 'cabine', cab, -0.4, 1.66, z); p.rotation.z = 0.7; }
+    // volant perpendiculaire à la colonne : la colonne monte vers le conducteur, le volant est presque à plat,
+    // son bord avant plus haut que son bord arrière (face tournée vers le conducteur et vers le haut)
+    const colDir = new THREE.Vector3(-Math.sin(0.55), Math.cos(0.55), 0);
+    const sw = this.add(new THREE.TorusGeometry(0.19, 0.028, 8, 24), C.black, 'cabine', cab, -0.63, 2.4, 0);
+    sw.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), colDir);
+    const hub = this.cyl(0.035, 0.06, C.black, 'cabine', cab, -0.63, 2.4, 0);       // moyeu du volant, dans l'axe de la colonne
+    hub.rotation.z = 0.55;
+    // pédales : frein (gauche) et accélérateur (droite), plaques inclinées comme sur un vrai engin : le haut
+    // penche vers l'avant (loin du conducteur), la face regarde le conducteur et le haut ; la semelle s'y appuie
+    for (const [z, w] of [[-0.135, 0.14], [0.135, 0.12]]) { const p = this.box(0.04, 0.24, w, C.black, 'cabine', cab, -0.355, 1.638, z); p.rotation.z = -0.7; }
     // console de droite : manette du bras et du godet, levier de direction et commandes
     this.box(0.55, 0.5, 0.2, C.dark, 'cabine', cab, -0.95, 1.75, 0.5);
     this.box(0.4, 0.05, 0.22, C.grey, 'cabine', cab, -0.9, 2.02, 0.5);
