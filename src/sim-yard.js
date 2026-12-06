@@ -4,6 +4,7 @@
 // Contenu : sol de gravier, tas de gravier (grille de hauteurs qui se creuse et s'éboule), aire de dépôt
 // (grille de hauteurs qui reçoit le matériau), camion à benne, cônes.
 import * as THREE from 'three';
+import { buildSite, rampHeight } from './sim-site.js';
 
 export const DENSITY = 1.7;          // t/m³ (gravier)
 const REPOSE = Math.tan(36 * Math.PI / 180);   // pente maximale du matériau (angle de talus naturel)
@@ -141,22 +142,38 @@ export class Yard {
     line(8, -12.6, 9.6, 0.15);
     this.zoneBox = new Box2(8, -17.3, 4.4, 4.4, 0, 0);
     this.blocks = [new Box2(8, -21.9, 4.6, 0.4, 0, 0.75), new Box2(3.1, -19, 0.4, 2.3, 0, 0.75), new Box2(12.9, -19, 0.4, 2.3, 0, 0.75)];
+    this.blocks.forEach((b) => { b.kind = 'block'; });
+    this.piles = [this.pile];
     // camion à benne : à droite du départ (côté +z), de côté, cabine vers +x
     this.truck = this.buildTruck(M, box);
-    // cônes : sortie de la case de départ et coins de la cour (hors du trajet tas – camion – aire de dépôt)
+    // cônes : sortie de la case de départ
     this.cones = [];
-    const coneMat = M(0xff6a13, { r: 0.6 }), white = M(0xffffff, { r: 0.6 });
-    for (const [x, z] of [[0.5, -3.6], [3, -3.6], [0.5, 3.6], [3, 3.6], [-6, 9], [-6, -9]]) {
-      const c = new THREE.Group(); c.position.set(x, 0, z); g.add(c);
-      const body = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.7, 16), coneMat); body.position.y = 0.35; body.castShadow = true; c.add(body);
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.1, 16), white); band.position.y = 0.42; c.add(band);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.42), coneMat); foot.position.y = 0.02; c.add(foot);
-      this.cones.push({ g: c, x, z, down: false, x0: x, z0: z });
-    }
+    this.coneMat = M(0xff6a13, { r: 0.6 }); this.coneWhite = M(0xffffff, { r: 0.6 });
+    for (const [x, z] of [[0.5, -3.6], [3, -3.6], [0.5, 3.6], [3, 3.6]]) this.addCone(x, z);
     // panneaux d'aire (poteaux) pour se repérer
     const post = M(0x2b7399, { r: 0.6 });
     box(0.12, 2.2, 0.12, post, 2.6, 1.1, -12.8); box(1.4, 0.6, 0.06, M(0x1e516d), 2.6, 2.3, -12.8);
+    { const b = new Box2(2.6, -12.8, 0.2, 0.2, 0, 2.6); b.kind = 'sign'; this.blocks.push(b); }
+    // chantier : autres tas, trémie, rampe, roulotte, zone piétonne, clôture, panneaux, piéton, cibles
+    buildSite(this, { Heightfield, Box2 });
   }
+
+  addCone(x, z) {
+    const c = new THREE.Group(); c.position.set(x, 0, z); this.g.add(c);
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.7, 16), this.coneMat); body.position.y = 0.35; body.castShadow = true; c.add(body);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.1, 16), this.coneWhite); band.position.y = 0.42; c.add(band);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.42), this.coneMat); foot.position.y = 0.02; c.add(foot);
+    this.cones.push({ g: c, x, z, down: false, x0: x, z0: z });
+  }
+  // hauteur du sol (rampe) ; tas : voir pileAt
+  ground(x, z) { return rampHeight(x, z); }
+  // tas sous le point (x, z) : celui qui est le plus haut à cet endroit
+  pileAt(x, z) {
+    let best = null, h = -1;
+    for (const p of this.piles) if (p.inside(x, z)) { const v = p.height(x, z); if (v > h) { h = v; best = p; } }
+    return best;
+  }
+  pileHeight(x, z) { let h = 0; for (const p of this.piles) h = Math.max(h, p.height(x, z)); return h; }
 
   buildTruck(M, box) {
     const t = new THREE.Group(); this.g.add(t);
@@ -205,8 +222,9 @@ export class Yard {
   }
 
   // matériau versé dans la benne
-  setTruckLoad(vol) {
+  setTruckLoad(vol, color) {
     const T = this.truck;
+    if (color !== undefined && vol > T.vol) T.load.material.color.setHex(color);
     T.vol = vol;
     const h = Math.min(1.25, vol / (5.3 * 2.3));
     T.load.visible = vol > 0.02;
@@ -215,7 +233,8 @@ export class Yard {
   }
 
   reset() {
-    this.pile.reset(); this.zone.reset(); this.setTruckLoad(0); this.truck.away = null; this.setTruckOffset(0);
+    for (const p of this.piles) p.reset();
+    this.zone.reset(); this.setTruckLoad(0); this.hopper.vol = 0; this.walker.reset(); this.targets.set([]); this.truck.away = null; this.setTruckOffset(0);
     for (const c of this.cones) { c.down = false; c.x = c.x0; c.z = c.z0; c.g.position.set(c.x0, 0, c.z0); c.g.rotation.set(0, 0, 0); }
   }
 
@@ -230,6 +249,6 @@ export class Yard {
         const k = (A.t - 5) / 6; this.setTruckOffset(D * (1 - k) ** 2);           // camion vide : recule et ralentit
       } else { this.setTruckOffset(0); T.away = null; A.done = true; this.truckBack = true; }
     }
-    for (const hf of [this.pile, this.zone]) { hf.relax(); hf.sync(); }
+    for (const hf of [...this.piles, this.zone]) { hf.relax(); hf.sync(); }
   }
 }

@@ -21,6 +21,7 @@
 import { Loader, ARM, WHEEL_R } from './loader.js';
 import { DENSITY } from './sim-yard.js';
 import { STAB_EXAMPLE } from './data.js';
+import { SITE } from './sim-site.js';
 
 const L = 1.65;                       // articulation – essieu (m)
 const G = 9.81;
@@ -38,6 +39,21 @@ const B_SIDE = 0.55;                  // demi-base utile sur le côté (essieu a
 const LIFT_REF = -ARM.a0 / (ARM.a1 - ARM.a0);
 const REF_ARM = Loader.bucketPoint(LIFT_REF, 0, ...LOAD_CG).x - L;
 
+// messages de contact, selon l'obstacle
+const HIT_MSG = {
+  truck: 'Contact avec le camion. Reculez, puis approchez lentement, en ligne droite.',
+  block: 'Contact avec les blocs de béton. Reculez et reprenez l\'approche.',
+  pile: 'Les roues avant montent sur le tas. Ne montez pas sur le tas : reculez.',
+  hopper: 'Contact avec la trémie. Reculez. Arrêtez les roues avant à la ligne jaune.',
+  trailer: 'Contact avec la roulotte. Reculez. Gardez une distance avec les bâtiments.',
+  barrier: 'Contact avec la glissière de la zone piétonne. Reculez et reprenez l\'approche.',
+  booth: 'Contact avec l\'abri du signaleur. Reculez.',
+  sign: 'Contact avec un panneau. Reculez. Regardez dans la direction de la marche.',
+  ramp: 'Contact avec le muret de la rampe. Entrez dans la rampe en ligne droite, par le bout.',
+  berm: 'Contact avec le merlon au fond de la cour. Reculez.',
+  fence: 'Contact avec la clôture du chantier. Reculez.',
+  'ramp-bucket': 'Le godet touche la rampe. Levez un peu le godet {R}.',
+};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const approach = (v, t, d) => (v < t ? Math.min(t, v + d) : Math.max(t, v - d));
 
@@ -60,7 +76,7 @@ export class LoaderSim {
     this.park = true; this.belt = false;
     this.lift = 0.06; this.curl = 0.2;  // bras et godet (pose de transport)
     this.load = 0;                      // matériau dans le godet (m³)
-    this.delivered = { truck: 0, zone: 0, spilt: 0 };
+    this.delivered = { truck: 0, zone: 0, hopper: 0, spilt: 0 };
     this.stab = { front: 0, side: 0 };
     this.tip = null;                    // renversement en cours : { kind, t, dir }
     this.events = [];                   // messages pour l'interface
@@ -71,6 +87,8 @@ export class LoaderSim {
     this.pouring = 0; this.pourInto = null; this.inPile = false;
     this.flatPush = 0;                  // temps passé à pousser dans le tas sans caver (s)
     this.overBed = false;               // godet au-dessus de la benne (aide visuelle)
+    this.y = 0; this.pitch = 0;         // hauteur de l'articulation et tangage (rampe)
+    this.mat = null;                    // tas d'où vient le matériau du godet
     this.joint();
   }
 
@@ -113,7 +131,7 @@ export class LoaderSim {
     const bx = Math.max(...xs), bb = Math.min(...xs);
     const pts = [[bx, -1.5], [bx, 0], [bx, 1.5], [bb, -1.5], [bb, 1.5], [(bx + bb) / 2, -1.5], [(bx + bb) / 2, 1.5]].map(([u, w]) => this.frontPt(u, w));
     for (const o of Y.truck.obstacles) if (low < o.top && pts.some(([x, z]) => o.contains(x, z))) return 'truck';
-    for (const o of Y.blocks) if (low < o.top && pts.some(([x, z]) => o.contains(x, z))) return 'block';
+    for (const o of Y.blocks) if (low < o.top && pts.some(([x, z]) => o.contains(x, z))) return o.kind || 'block';
     return null;
   }
 
@@ -162,6 +180,9 @@ export class LoaderSim {
         a = Math.sign(dv) * Math.min(Math.abs(dv) * 1.6, dv * dir > 0 ? 1.4 * (0.35 + 0.65 * thr) : 0.8);
       }
     }
+    // pente : la gravité tire vers le bas ; en prise, la transmission (convertisseur) garde la vitesse visée
+    // (montée : plus de couple ; descente : frein moteur). Au point mort, le chargeur roule.
+    if (!(dir && !this.park)) a -= G * Math.sin(this.pitch);
     const resist = dir ? 0.1 : 0.25;                                        // roulement
     const brake = inp.brake * 3.8 + (this.park ? 5 : 0);
     // résistance du tas sur le godet (le godet pousse dans le matériau)
@@ -187,16 +208,17 @@ export class LoaderSim {
     this.psi += psiRate * dt;
     this.gamma = ng;
     this.joint();
+    this.groundPose();
     // ---- obstacles : camion, blocs, tas (roues avant), cônes
     // si la machine touchait déjà un obstacle avant ce pas (camion revenu, par exemple), elle peut s'en dégager
     let hit = this.collide();
     if (hit) {
       const now = [this.x, this.z, this.psi, this.gamma];
-      [this.x, this.z, this.psi, this.gamma] = save; this.joint();
+      [this.x, this.z, this.psi, this.gamma] = save; this.joint(); this.groundPose();
       const before = this.collide(true);
-      if (before && before === hit && hit !== 'pile' && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); hit = null; }
+      if (before && before === hit && hit !== 'pile' && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); this.groundPose(); hit = null; }
       else {
-        if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, { truck: 'Contact avec le camion. Reculez, puis approchez lentement, en ligne droite.', block: 'Contact avec les blocs de béton. Reculez et reprenez l\'approche.', pile: 'Les roues avant montent sur le tas. Ne montez pas sur le tas : reculez.' }[hit], 'bad');
+        if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, HIT_MSG[hit] || 'Contact avec un obstacle. Reculez et reprenez l\'approche.', 'bad');
         else if (hit === 'truck' && this.bucketHit() === 'truck') this.say('bucket-truck', 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
         this.v = 0;
       }
@@ -225,10 +247,21 @@ export class LoaderSim {
     const Y = this.yard, T = Y.truck;
     const body = this.bodyPts();
     for (const o of T.obstacles) if (body.some(([x, z]) => o.contains(x, z))) return 'truck';
-    for (const o of Y.blocks) if (body.some(([x, z]) => o.contains(x, z))) return 'block';
+    for (const o of Y.blocks) if (body.some(([x, z]) => o.contains(x, z))) return o.kind || 'block';
+    const F = SITE.fence;
+    if (body.some(([x, z]) => x < F.x0 + 0.3 || x > F.x1 - 0.3 || z < F.z0 + 0.3 || z > F.z1 - 0.3)) return 'fence';
     const bh = this.bucketHit(); if (bh) return bh;
     // roues avant dans le tas
-    for (const w of [-1.12, 1.12]) { const [x, z] = this.frontPt(1.65 + 0.6 * Math.sign(this.v || 1), w); if (Y.pile.height(x, z) > 0.75 && this.v > 0) return 'pile'; }
+    for (const w of [-1.12, 1.12]) { const [x, z] = this.frontPt(1.65 + 0.6 * Math.sign(this.v || 1), w); if (Y.pileHeight(x, z) > 0.75 && this.v > 0) return 'pile'; }
+    // godet dans la surface de la rampe (passage du sol plat à la pente)
+    // (lame et talon du godet, dans le repère incliné de la machine)
+    if (this.v > 0) {
+      const sp = Math.sin(this.pitch), cp = Math.cos(this.pitch);
+      for (const pt of [EDGE, HEEL]) {
+        const e = this.bucket(...pt), [x, z] = this.frontPt(e.x * cp - e.y * sp, 0), gh = Y.ground(x, z);
+        if (gh > 0.05 && gh > this.y + e.x * sp + e.y * cp + 0.05) return 'ramp-bucket';
+      }
+    }
     return null;
   }
   // cônes : renversés au contact
@@ -259,8 +292,8 @@ export class LoaderSim {
   // Remplissage : la quantité dépend de la technique (le godet pousse dans le tas avec la force de
   // traction, et il cave), pas de la vitesse d'entrée. Sans cavage, le godet se remplit à moitié au plus.
   scoop(dt, curlRate, liftRate, inp, dir) {
-    const P = this.yard.pile;
     const e = this.bucket(...EDGE), ey = e.y;
+    const P = this.yard.pileAt(...this.frontPt(e.x + 0.15, 0)) || this.yard.pile;
     let depth = 0;
     const room = this.heldMax() - this.load;
     for (let k = -3; k <= 3; k++) {
@@ -291,7 +324,8 @@ export class LoaderSim {
     const a = this.psi + this.gamma, c = Math.cos(a), s = Math.sin(a);
     // bande de matériau juste devant la lame, sur la largeur du godet
     const test = (x, z) => { const dx = x - this.jx, dz = z - this.jz, u = dx * c - dz * s, w = dx * s + dz * c; return u > e.x - 0.9 && u < e.x + 0.7 && Math.abs(w) < 1.5; };
-    this.load += P.take(test, ey + 0.02, want);
+    const got = P.take(test, ey + 0.02, want);
+    if (got > 0) { if (this.load < 0.05) this.mat = P; this.load += got; }
   }
 
   // position d'un point dans le repère du camion : u le long du camion, w en travers (+ = côté opposé au chargeur)
@@ -321,7 +355,7 @@ export class LoaderSim {
     const nearTruck = !T.away && Math.abs(tu) < T.bed.hx + 1.5 && Math.abs(tw) < T.bed.hz + 2.5;
     if (!T.away && T.bed.contains(x, z, margin) && lip.y > minH) {
       const room = Math.max(0, T.cap * 1.15 - T.vol), put = Math.min(q, room);
-      Y.setTruckLoad(T.vol + put);
+      Y.setTruckLoad(T.vol + put, this.mat && this.mat.color);
       this.delivered.truck += put * DENSITY;
       if (put < q) this.delivered.spilt += (q - put) * DENSITY;
       if (T.vol >= T.cap && !T.away) { Y.truckLeave(); this.say('truck-full', 'La benne est pleine. Le camion part, puis un camion vide recule à sa place.', 'good'); }
@@ -332,10 +366,15 @@ export class LoaderSim {
       else if (Math.abs(tu) > T.bed.hx + margin) this.say('spill-end', 'Le matériau tombe au bout de la benne. Placez le godet au-dessus du centre de la benne.', 'bad');
       else if (tw > 0) this.say('spill-over', 'Le matériau passe par-dessus la benne. Reculez un peu, puis déversez.', 'bad');
       else this.say('spill-short', 'Le matériau tombe avant la benne. Avancez encore un peu, godet levé.', 'bad');
+    } else if (Y.hopper.bed.contains(x, z, margin * 0.5) && lip.y > Y.hopper.top + 0.15) {
+      Y.hopper.vol += q; this.delivered.hopper = (this.delivered.hopper || 0) + q * DENSITY; this.pourInto = 'hopper';
+    } else if (Y.hopper.bed.contains(x, z, 1.2)) {
+      this.delivered.spilt += q * DENSITY; this.pourInto = 'spill';
+      this.say(lip.y <= Y.hopper.top + 0.15 ? 'hopper-low' : 'hopper-off', lip.y <= Y.hopper.top + 0.15 ? 'Le godet est trop bas. Levez le godet plus haut que le bord de la trémie.' : 'Le matériau tombe à côté de la trémie. Placez le godet au-dessus du centre de la trémie.', 'bad');
     } else if (Y.zone.inside(x, z, 0.8)) {
       Y.zone.add(x, z, q); this.delivered.zone += q * DENSITY; this.pourInto = 'zone';
-    } else if (Y.pile.inside(x, z, 0.8)) {
-      Y.pile.add(x, z, q); this.pourInto = 'pile';
+    } else if (Y.pileAt(x, z) && Y.pileAt(x, z).inside(x, z, 0.8)) {
+      Y.pileAt(x, z).add(x, z, q); this.pourInto = 'pile';
       if (!this.inPile) this.say('spill-pile', 'Le matériau retombe sur le tas.', 'info');
     } else {
       this.delivered.spilt += q * DENSITY; this.pourInto = 'spill';
@@ -360,6 +399,15 @@ export class LoaderSim {
     this.cgH = h;
     if (this.stab.side >= 1) this.tip = { kind: 'side', t: 0, dir: Math.sign(this.aLat) };
     else if (this.stab.front >= 1) this.tip = { kind: 'front', t: 0, dir: 1 };
+  }
+
+  // hauteur et tangage sur la rampe : hauteur du sol sous l'essieu arrière et sous l'essieu avant
+  groundPose() {
+    const Y = this.yard, [xr, zr] = this.rearPt(-L, 0), [xf, zf] = this.frontPt(L, 0);
+    const hr = Y.ground(xr, zr), hf = Y.ground(xf, zf);
+    this.pitch = Math.atan2(hf - hr, 2 * L);
+    this.y = (hr + hf) / 2;
+    this.onSlope = Math.abs(this.pitch) > 0.03;
   }
 
   // vitesse en km/h

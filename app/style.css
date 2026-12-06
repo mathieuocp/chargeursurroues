@@ -288,6 +288,33 @@ body.touch #dr-pad .dp-ready { min-height: 56px; }
 .dr-over-box, .dr-pause-box { width: min(34em, 92vw); max-height: calc(100% - 16px); overflow: auto; background: #fff; color: var(--text, #1b2733); border-radius: 12px; padding: 1.2em 1.4em; border-top: 8px solid #c4313a; box-sizing: border-box; }
 .dr-over-box h2 { margin: 0 0 .5em; color: #c4313a; }
 .dr-over-box p { line-height: 1.5; }
+#dr-over.win .dr-over-box { border-top-color: #1E516D; }
+#dr-over.win .dr-over-box h2 { color: #1E516D; }
+.dr-over-b:empty { display: none; }
+.dr-over-b { border-top: 1px solid #d9dee3; margin-top: .6em; padding-top: .4em; }
+.dr-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1em .45em; margin: .2em 0 .4em; }
+.dr-score b { font-size: 2.6em; line-height: 1; color: #1E516D; }
+.dr-score .dr-score-t { flex-basis: 100%; font-weight: 700; color: #2B7399; }
+/* plan du chantier (minicarte) : à droite, sous les boutons */
+#dr-map { right: 12px; top: calc(12px + 3.6em); width: 10.5em; padding: .45em .5em .5em; }
+#dr-map .ptitle { margin-bottom: .35em; }
+#dr-map canvas { display: block; width: 100%; aspect-ratio: 68 / 96; border-radius: 4px; }
+@media (max-width: 800px), (max-height: 560px) {
+  #dr-map { width: 6.6em; top: calc(6px + 52px); right: calc(6px + env(safe-area-inset-right, 0px)); padding: .25em; }
+  #dr-map .ptitle { display: none; }
+}
+/* cartes des exercices du simulateur : 4 par rangée (comme les défis du chariot) */
+#drive-body .dr-ex-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
+#drive-body .dr-ex-cards .vcard { text-align: left; }
+#drive-body .dr-ex-cards .vcard-pic { aspect-ratio: 16 / 11; background: #e9e6df; }
+#drive-body .dr-ex-cards .vcard-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+#drive-body .dr-ex-cards .ex-plan { position: absolute; right: 6px; bottom: 6px; height: 88%; width: auto; border: 2px solid #fff; border-radius: 3px; box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
+#drive-body .dr-ex-cards h3 { font-size: 1.05em; margin: .45em .7em .2em; }
+#drive-body .dr-ex-cards .ex-d { display: block; margin: 0 .7em .4em; font-size: .9em; line-height: 1.4; color: var(--text-2); }
+#drive-body .dr-ex-cards .meta { margin: 0 .7em .7em; display: flex; gap: 6px; flex-wrap: wrap; }
+#drive-body .dr-ex-cards .tag.best { background: #1E516D; color: #fff; }
+@media (max-width: 1100px) { #drive-body .dr-ex-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { #drive-body .dr-ex-cards { grid-template-columns: 1fr; } }
 .dr-pause-box { width: min(40em, 94vw); border-top-color: var(--sae-marine, #1e516d); }
 .dr-pause-box h2 { margin: 0 0 .3em; color: var(--sae-marine, #1e516d); }
 .dr-pause-box h3 { margin: .7em 0 .2em; font-size: .95em; }

@@ -31,7 +31,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 (tout est ouvert). La barre du haut règle la **taille du texte** (A− / A+) et affiche le **texte de la
 narration** de la page.
 
-### Conduite libre : commandes
+### Conduite au simulateur : commandes
 
 | Clavier | Manette (disposition Xbox standard) | Action |
 |---|---|---|
@@ -42,14 +42,17 @@ narration** de la page.
 | 1 · 2 | Pavé directionnel ↓ · ↑ | Rapport 1 (7 km/h) · rapport 2 (13 km/h, niveau Normal) |
 | R · F | Manche droit : tirer · pousser | Lever · abaisser le bras |
 | T · G | Manche droit : à gauche · à droite | Caver · déverser le godet |
-| P · B · H · C | Bouton gauche (X) · bouton droit (B) · bouton du bas (A) · bouton du haut (Y) | Frein de stationnement · ceinture · klaxon · vue (arrière, cabine, dessus) |
+| P · B · H · C | Bouton gauche (X) · bouton droit (B) · bouton du bas (A) · bouton du haut (Y) | Frein de stationnement · ceinture · klaxon · vue (Caméraman, arrière, cabine, godet, dessus) |
+| J · L, glisser la souris, molette | Pavé directionnel ← → | Tourner la caméra autour du chargeur · zoom (retour doux après 4 s sans geste) |
+| I | Clic du manche gauche (L3) | Inspection avant usage (chargeur arrêté) : la caméra fait le tour du chargeur |
 | Tabulation | Bouton Affichage ⧉ | Aide-mémoire (la conduite attend) |
 | Échap | Bouton Menu ☰ | Pause : bilan, niveau, reprendre, recommencer, quitter (pavé ↑ ↓ et bouton du bas (A) dans le menu) |
 | M | — | Couper ou remettre le son |
 
 À l'écran (souris) : mêmes commandes en boutons. Écran tactile : pouce gauche = direction (◀ ▶), sélecteur
 AR · N · AV et P ; pouce droit = Frein, Accélérateur et **manche du godet** (tirer = lever, pousser = abaisser,
-gauche = caver, droite = déverser). Cibles d'au moins 48 px. Sur téléphone, la conduite se fait à l'horizontale
+gauche = caver, droite = déverser). Glisser un doigt sur la vue : tourner la caméra ; pincer : zoom. Bouton
+Inspection dans la barre du haut. Cibles d'au moins 48 px. Sur téléphone, la conduite se fait à l'horizontale
 (en portrait : pause et bouton Retour au menu). Manette connectée ou débranchée : message ; au débranchement, pause.
 
 Niveaux : **Initiation** (par défaut : 6 km/h au plus, rapport 1, bouton « Prêt à rouler », indicateur « Au-dessus de
@@ -105,9 +108,12 @@ npm run version:bump         # numéro de version (?v= dans index.html et src/ve
 | `src/explore.js` | Catalogue 3D des pièces, boutons de mouvement, quiz des pièces. |
 | `src/home3d.js` | Accueil : le chargeur seul en 3D, caméra en orbite, mouvements occasionnels. |
 | `src/main.js` | Application : menus, étapes, vignettes, stabilité, poste de conduite, quiz, vérification, niveaux d'expérience, taille du texte, texte de la narration. |
-| `src/sim.js` | Conduite libre : boucle à pas fixe, caméras (arrière, cabine, dessus), tableau de bord, Équilibre, messages. |
+| `src/sim.js` | Conduite : boucle à pas fixe, tableau de bord, Équilibre, missions, étapes des exercices, règles notées, bilan, messages. |
+| `src/sim-camera.js` | Caméras de conduite (reprises du chariot) : Caméraman automatique, arrière, cabine, godet, dessus ; fondus, gestes. |
+| `src/sim-exercises.js` | Six exercices notés (étapes, cibles au sol), plan du chantier (minicarte), plan des cartes. |
+| `src/sim-site.js` | Le chantier : tas de sable et de pierre, trémie, rampe, roulotte, zone piétonne, piéton, clôture, panneaux, cibles. |
 | `src/sim-physics.js` | Physique du chargeur : direction articulée, traction, hydraulique, remplissage, déversement, stabilité. |
-| `src/sim-yard.js` | La cour : tas et aire de dépôt (grilles de hauteurs), camion à benne, cônes. |
+| `src/sim-yard.js` | La cour : tas et aire de dépôt (grilles de hauteurs), camion à benne, cônes ; appelle `sim-site.js`. |
 | `src/sim-input.js`, `src/gamepad.js` | Clavier, manette (Gamepad API, repris du chariot), commandes à l'écran. |
 | `src/narrator.js`, `src/voice-text.js` | Narration (enregistrements fr-CA ou voix de l'ordinateur). |
 
@@ -137,6 +143,31 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.8.0
+
+- **Caméras de conduite comme le chariot** : **Caméraman** (par défaut : la caméra choisit son plan, derrière en
+  roulant, de trois quarts avant en marche arrière, de côté au travail près du tas, du camion ou de la trémie, de côté
+  dans la rampe ; elle montre aussi un piéton proche), Arrière, **Cabine** (poste de conduite, volant et mains de
+  l'opérateur), **Godet** et Dessus. Fondu de 0,9 s d'une vue à l'autre. Souris, doigt, pavé directionnel ou J · L :
+  tourner autour du chargeur ; molette ou pincer : zoom ; retour doux après 4 s.
+- **Chantier plus riche** : tas de sable et de pierre concassée (couleurs et formes différentes), trémie avec
+  convoyeur, rampe d'essai (17 %, palier, murets), roulotte de chantier, zone piétonne avec glissières de béton,
+  passage pour piétons, abri du signaleur, **piéton** qui va et vient, clôture, merlon, panneaux (10 km/h, zone
+  piétonne, angle mort, ÉPI, rampe, trémie, stationnement et inspection). Collisions avec chaque objet.
+- **Six exercices notés** (cartes, 4 par rangée) : Inspection et départ, Parcours de cônes, Charger le camion,
+  Alimenter la trémie, Rampe avec le godet chargé, Piéton et marche arrière. Consignes une étape à la fois, cibles
+  au sol (seulement les deux prochaines), plan du chantier avec le chemin, note sur 100 et bilan.
+- **Règles notées** : vitesse (10 km/h), piéton proche, passage pour piétons, angle mort en marche arrière,
+  klaxon avant de reculer, inspection avant usage, godet chargé du côté haut de la pente, pas de virage dans la
+  pente, en plus des règles existantes (ceinture, godet levé, virage, basculement, contacts).
+- **Inspection avant usage** (I, L3 ou bouton) : la caméra fait le tour du chargeur et nomme les points à vérifier.
+- **Rampe** : le chargeur monte et descend (tangage), roule au point mort dans la pente, tient au frein de
+  stationnement ; le godet trop bas touche la rampe.
+- **Modèle** : godet fermé (coque continue, se lit comme une pelle sous tous les angles), poste de conduite complet
+  (siège à suspension, volant sur colonne, tableau de bord, pédales, console et manette), opérateur assis
+  (style « bonhomme jouet » du chariot), ceinture bouclée.
+- **Dessins 2D** : le godet vu de côté est redessiné (flasque pleine, dent) : il ne ressemble plus à une fourche.
 
 ### 0.7.0
 

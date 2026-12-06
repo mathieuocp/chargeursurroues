@@ -10,6 +10,7 @@ import { VERSION } from './version.js';
 import { Loader } from './loader.js';
 import { Explorer } from './explore.js';
 import { Drive, driveKeysHTML, driveTouchHTML } from './sim.js';
+import { EXERCISES, exercisePlanSVG } from './sim-exercises.js';
 import { HomeTurntable } from './home3d.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
@@ -738,12 +739,21 @@ class App {
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
         <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur dans la cour : le tas de gravier devant, le camion à droite, l'aire de dépôt à gauche" loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
-        <span class="free-d">Dans la cour : un tas de gravier, un camion à benne, une aire de dépôt et des cônes. Remplissez le godet au tas. Videz-le dans la benne ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
+        <span class="free-d">Dans la cour du chantier : trois tas (gravier, sable, pierre), un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas. Videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button></div>
       <div class="ex-welcome"><h3>Avant de prendre les commandes</h3>
         <ul class="rules-list drive-rules">${DRIVE_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
         <p class="note">Le simulateur montre les principes. Il ne remplace pas la pratique sur un vrai chargeur, avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
     </div>
+    <h3 class="sec-title">Exercices notés</h3>
+    <p class="note dr-ex-note">Chaque exercice donne des consignes, une étape à la fois. Les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piéton, angle mort, charge, inspection. Chaque faute retire des points : 70 points ou plus, l'exercice est réussi.</p>
+    <div class="dr-ex-cards">${EXERCISES.map((ex, i) => {
+      const best = (store.get('driveEx', {}) || {})[ex.id];
+      return `<button class="card vcard" data-act="drive-ex" data-ex="${i}">
+        <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.id}.jpg?v=${VERSION}" alt="" loading="lazy">${exercisePlanSVG(ex)}</span>
+        <h3>${i + 1}. ${esc(ex.t)}</h3><span class="ex-d">${esc(ex.d)}</span>
+        <span class="meta"><span class="tag">${esc(ex.dur)}</span><span class="tag">${esc(ex.level)}</span>${best !== undefined ? `<span class="tag best">Meilleure note : ${best}</span>` : ''}</span></button>`;
+    }).join('')}</div>
     <details class="fold drive-fold"><summary>Commandes : clavier, manette et écran tactile</summary>
     <div class="drive-keys-wrap"><table class="keys drive-keys">${driveKeysHTML()}</table>
     <p class="note">Manette : disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
@@ -1049,6 +1059,7 @@ class App {
         this.startQuiz(act.slice(5), from); break;
       case 'inspection': this.startInspection(); break;
       case 'drive-start': this.ensure3D(); this.drive.start(); break;
+      case 'drive-ex': this.ensure3D(); this.drive.start(EXERCISES[+el.dataset.ex]); break;
       case 'level-go': this.levelGo(); break;
       case 'font-up': this.stepScale(1); break;
       case 'font-down': this.stepScale(-1); break;
@@ -1149,6 +1160,7 @@ class App {
 addEventListener('DOMContentLoaded', () => {
   try {
     window.app = new App();
+    window.app.EXERCISES = EXERCISES;   // tests automatiques
     startTypo();
   } catch (e) {
     console.error(e);

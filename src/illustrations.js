@@ -105,8 +105,12 @@ export function loaderSide(o = {}) {
   g += line(P([dn, K]), INK, W(1.8));
   if (tool === 'godet') {
     if (load) g += poly(P([Lb(0.05, 0.62), Lb(0.45, 0.95), Lb(0.9, 0.7), Lb(1.3, 0.2), Lb(1.2, -0.3)]), SOIL, W(0.7));
-    g += poly(P([Lb(0.05, 0.8), Lb(0.32, 0.88), Lb(0.3, 0.74), Lb(-0.12, 0.35), Lb(-0.16, -0.1), Lb(0.02, -0.38), Lb(1.3, -0.44), Lb(1.38, -0.36), Lb(1.18, -0.33), Lb(0.12, -0.26), Lb(0.0, -0.05), Lb(0.02, 0.35), Lb(0.2, 0.62)]), body, W(1));
-    g += line(P([Lb(1.22, -0.43), Lb(1.42, -0.42)]), INK, W(1.4));                                                                // lame d'usure
+    // godet fermé, vu de côté : flasque pleine (dos arrondi, fond plat, lame), bord supérieur droit vers la lame ;
+    // et dent : le godet se lit comme une pelle, pas comme une fourche
+    g += poly(P([Lb(0.05, 0.84), Lb(0.34, 0.9), Lb(1.44, -0.4), Lb(1.3, -0.46), Lb(0.02, -0.4), Lb(-0.16, -0.1), Lb(-0.12, 0.38)]), body, W(1));
+    g += line(P([Lb(0.1, 0.62), Lb(0.02, 0.3), Lb(0.06, -0.16), Lb(0.2, -0.3)]), INK, W(0.5), ' opacity=".45"');   // pli du dos (renfort)
+    g += line(P([Lb(0.34, 0.9), Lb(1.44, -0.4)]), INK, W(1.4));                                                                   // bord de la flasque
+    g += poly(P([Lb(1.3, -0.4), Lb(1.6, -0.45), Lb(1.3, -0.48)]), GRY, W(0.6));   // dent
   } else if (tool === 'fourches') {
     g += poly(P([Lb(-0.05, 1.0), Lb(0.12, 1.0), Lb(0.12, -0.35), Lb(-0.05, -0.35)]), GRY, W(0.8));
     g += poly(P([Lb(0.05, -0.35), Lb(1.4, -0.35), Lb(1.4, -0.26), Lb(0.12, -0.26), Lb(0.12, 0.6), Lb(0.05, 0.6)]), INK, W(0.6));
