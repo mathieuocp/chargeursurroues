@@ -33,6 +33,9 @@ export class Narrator {
     this.queue = [];      // suite du texte de la page, lue phrase après phrase
     this.rate = 1;        // vitesse choisie par l'utilisateur
     this.paused = false;
+    this.list = [];       // textes de la page (pour ⏮ ⏭)
+    this.idx = -1;
+    this.volume = 1;
     this.onchange = null; // appelé quand la voix commence, s'arrête, est mise en pause ou reprend
     this.audio = typeof Audio !== 'undefined' ? new Audio() : null;
     if (this.audio) this.audio.preload = 'auto';
@@ -80,8 +83,28 @@ export class Narrator {
     const list = texts.map((x) => clean(x)).filter(Boolean);
     if (!list.length) return;
     this.stop();
+    this.list = list; this.idx = 0;
     this.queue = list.slice(1);
     this.start(list[0]);
+  }
+
+  // partie précédente (−1) ou suivante (+1) du texte de la page (commandes ⏮ ⏭ du menu)
+  get hasPrev() { return this.idx > 0; }
+  get hasNext() { return this.idx >= 0 && this.idx < this.list.length - 1; }
+  go(d) {
+    const i = this.idx + d;
+    if (i < 0 || i >= this.list.length) return;
+    const list = this.list;
+    this.stop();
+    this.list = list; this.idx = i;
+    this.queue = list.slice(i + 1);
+    this.start(list[i]);
+  }
+
+  // volume de la narration (0 à 1) : enregistrements et voix de l'ordinateur
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
+    if (this.audio) this.audio.volume = this.volume;
   }
 
   // Vitesse de lecture (enregistrements et voix de l'ordinateur), appliquée aussi à la phrase en cours
@@ -100,7 +123,7 @@ export class Narrator {
     const done = () => {
       if (this.current !== token) return;
       this.current = null;
-      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else if (this.queue.length) this.start(this.queue.shift()); else this.changed();
+      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else if (this.queue.length) { this.idx++; this.start(this.queue.shift()); } else this.changed();
     };
     const k = voiceKey(t);
     if (this.audio && this.recordings[k]) {
@@ -110,6 +133,7 @@ export class Narrator {
       this.audio.src = DIR + k + '.mp3';
       this.audio.playbackRate = this.rate;
       this.audio.defaultPlaybackRate = this.rate;
+      this.audio.volume = this.volume;
       this.audio.play().catch(fallback);
       return;
     }
@@ -130,6 +154,7 @@ export class Narrator {
       u.lang = this.voice ? this.voice.lang : 'fr-CA';
       if (this.voice) u.voice = this.voice;
       u.rate = VOICE_RATE * this.rate;
+      u.volume = this.volume;
       u.onend = () => (parts.length ? next() : done());
       u.onerror = done;
       this.synth.speak(u);

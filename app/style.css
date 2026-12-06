@@ -39,30 +39,9 @@ body.theme-cahier.theme-sae {
    Rien ici ne remet d'aplat marine : seuls les numéros (bleu SAE au lieu du rouge) et les dangers diffèrent. */
 body.theme-cahier.theme-sae .th-danger { border-left-color: var(--sae-rouge); background: #fbecec; }
 body.theme-cahier.theme-sae .th-warn { color: var(--sae-rouge); }
-body.theme-cahier.theme-sae #menu .top-tools .mode-badge::before { background: var(--sae-bleu-clair); }
-body.theme-sae #narr-ctl #nc-toggle, body.theme-sae #menu .top-tools .nc-inline .nci-toggle { background: var(--sae-bleu-clair); color: #0f2a3a; }
+body.theme-sae #narr-ctl #nc-toggle { background: var(--sae-bleu-clair); color: #0f2a3a; }
 
-/* ---------------- logos : Pavillon de l'Avenir et Service aux entreprises ---------------- */
-.nav-foot { gap: 8px; }
-.nav-foot .logo-sae-wrap, .nav-foot .logo-css-wrap { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; display: block; width: 100%; max-width: 190px; box-sizing: border-box; }
-.nav-foot .logo-sae, .nav-foot .logo-css { width: 100%; max-width: 170px; height: auto; display: block; margin: 0 auto; }
-@media (max-height: 860px) { .nav-foot .logo-css-wrap { display: none; } }
-.home-sae { display: flex; align-items: center; gap: 18px; margin: 26px 0 8px; padding: 14px 18px; background: #fff; border-left: 6px solid var(--sae-bleu-clair); }
-.home-sae img { width: 220px; max-width: 40%; height: auto; flex: none; }
-.home-sae p { margin: 0; font-size: 1.05em; color: var(--text-2); }
-
-/* accueil : image du chargeur */
-.home-fig { margin: 0; }
-.home-fig img { width: 100%; height: auto; display: block; background: #e8eef2; border: 1px solid var(--line); }
-.home-fig figcaption { font-size: .85em; color: var(--muted); margin-top: 6px; }
-.home-dur { color: var(--muted); font-weight: 600; margin-left: 14px; }
-
-/* ---------------- vignettes : boutons précédente / suivante ---------------- */
-.deck-nav { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 10px; }
-.deck-nav .deck-count { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 56px; text-align: center; }
-.sec-deck .sec-slide { position: relative; }
-
-/* ---------------- signaux à bras (vignette « Signaux ») ---------------- */
+ (vignette « Signaux ») ---------------- */
 .sec-slide.sig-slide { grid-template-columns: minmax(0, 58%) minmax(0, 1fr); }
 .sec-slide .sig-fig { padding: 10px; overflow: auto; }
 .sig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -182,30 +161,10 @@ body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; m
 #insp-result { margin-top: 10px; }
 @media (max-width: 800px) { .ex-intro { grid-template-columns: 1fr; } .insp-points { columns: 1; } }
 
-/* libellés du menu plus longs que ceux du chariot : retour à la ligne permis */
-body.theme-cahier #side-nav .tabs button, #side-nav .tabs button { white-space: normal; line-height: 1.05; }
-/* 9 entrées (le chariot en a 7) : libellés massifs du chariot, mais plus serrés pour que tout le menu et le logo
-   tiennent sans défilement sur un écran de portable */
-@media (min-width: 801px) and (max-height: 1100px) {
-  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { padding: 11px 12px; }
-}
-@media (min-width: 801px) and (max-height: 1000px) {
-  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { padding: 8px 10px; font-size: 1.36em; gap: 10px; }
-  body:not(.mobile) #side-nav .tabs .ico, body:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 30px; height: 30px; }
-}
-@media (min-width: 801px) and (max-height: 720px) {
-  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { padding: 5px 10px; font-size: 1.2em; }
-}
 
-/* téléphone */
 @media (max-width: 800px) {
-  .home-sae { flex-direction: column; align-items: flex-start; }
-  .home-sae img { max-width: 70%; }
-  .home-dur { display: block; margin: 8px 0 0; }
-  .deck-nav { justify-content: space-between; }
   .stab-ctl { grid-template-columns: 1fr; }
 }
-@media (max-width: 1000px) { .home-intro { grid-template-columns: 1fr; } .home-fig { max-width: 420px; justify-self: center; } }
 /* téléphone à l'horizontale : commandes de mouvement en bas à gauche, à côté du panneau des pièces */
 @media (orientation: landscape) and (max-height: 500px) {
   body:not(.xp-catalog) #xp-moves { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); left: calc(8px + env(safe-area-inset-left)); max-width: calc(50vw - 24px); gap: 4px; padding: 4px 5px; }
@@ -417,13 +376,7 @@ body.touch #dr-help .help-keys { display: none; }
 #rotate-hint .rh-quit { min-height: 48px; padding: 0 1.4em; margin-top: 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .5); background: var(--sae-bleu, #2b7399); color: #fff; font: 700 16px/1 'Barlow', sans-serif; cursor: pointer; }
 body.driving #side-nav, body.driving #nav-toggle { display: none !important; }
 
-/* ---------------- accueil : chargeur en 3D qui tourne (l'image fixe reste en dessous) ---------------- */
-.home-stage { position: relative; }
-#home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; border: 1px solid var(--line); box-sizing: border-box; }
-.home-fig.live #home-3d { display: block; }
-.home-fig.live img { visibility: hidden; }
-
-/* ===== Téléphone (v1.86 du chariot) : rien ne dépasse à droite ; menu de gauche : libellés sur deux lignes ===== */
+ du chariot) : rien ne dépasse à droite ; menu de gauche : libellés sur deux lignes ===== */
 body.phone-ui .path { grid-template-columns: 1fr; }
 body.phone-ui .path button, body.phone-ui .path button > * { min-width: 0; overflow-wrap: anywhere; }
 body.phone-ui .help-grid { grid-template-columns: minmax(0, 1fr) !important; }
@@ -431,9 +384,44 @@ body.phone-ui .help-grid > * { min-width: 0; }
 body.phone-ui .menu-main select, body.phone-ui .menu-main input { max-width: 100%; min-width: 0; }
 body.phone-ui .menu-main table { width: 100%; max-width: 100%; table-layout: fixed; }
 body.phone-ui .menu-main th, body.phone-ui .menu-main td { overflow-wrap: anywhere; }
-body:not(.mobile) #side-nav .tabs button { white-space: normal; }
 
 /* Catalogue : barre des vues compacte (le cadre 3D garde la plus grande zone visible) */
 body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; }
 body.xp-catalog #xp-view .xv-views button { padding: 5px 7px; font-size: 12px; }
 @media (min-width: 1700px) { body.xp-catalog #xp-view .xv-views button { padding: 6px 12px; font-size: 13px; } }
+
+/* ===== Menu de gauche (comme le chariot 1.96.30) : 9 entrées au lieu de 7 ; quatrième palier de resserrement
+   (fitNav) : icônes et séparateur plus petits, pour que tout tienne sans ascenseur, logos partenaires compris ===== */
+body.nav-tight4:not(.mobile) #side-nav .tabs .ico, body.nav-tight4:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 30px; height: 30px; }
+body.nav-tight4:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tight4:not(.mobile) #side-nav .tabs button { padding-top: 0; padding-bottom: 0; min-height: 0; }
+body.nav-tight4 #side-nav .tabs .nav-sep { margin-top: 2px; padding-top: 2px; }
+body.nav-tight4 .nav-foot .nf-logos img { max-height: 28px; }
+
+/* Étape 2 (catalogue) : 4 catégories + Quiz (le chariot en a 5 + Quiz) */
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* menu resserré : les mentions « Formation offerte par » et « En collaboration avec » restent s'il y a la place */
+body.nav-tags .nav-foot > small, body.nav-tags #side-nav .brand-sae small { display: block; }
+
+/* Sections 4 et 5 : rangée de vignettes (comme Sécurité), puis la page choisie dans un cadre qui remplit
+   l'écran (main.js : buildPages, fitPage) */
+#tab-stab .sec-slide.pg-slide, #tab-dash .sec-slide.pg-slide { display: block; padding: 18px 22px; overflow: hidden; }
+.pg-in > .pg-page[hidden] { display: none; }
+.pg-in .stab-text { margin-bottom: 12px; }
+.pg-in .stab-panel { border: 0; padding: 0; background: transparent; box-shadow: none; margin: 0; }
+.pg-in .pg-lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: start; }
+.pg-in .pg-lab h3, .pg-in .stab-weight h3 { margin-top: 0; }
+.pg-in .pg-lab .stab-fig { margin: 0; }
+.pg-in .pg-lab .stab-fig .th-svg { width: 100%; height: auto; max-height: var(--pg-h, 62vh); }
+.pg-note { margin: 10px 0 0; }
+.dash-art { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4%; align-items: center; height: 100%; padding: 0 6%; background: #1d2328; }
+.dash-art .sym-svg { width: 100%; height: auto; display: block; }
+.pg-in .dash-detail { position: static; }
+@media (max-width: 1000px) { .pg-in .pg-lab { grid-template-columns: 1fr; } }
+/* peu de vignettes (4 ou 5) : vignettes moins hautes, la page garde la place */
+#tab-stab .sec-strip .th-mini, #tab-dash .sec-strip .th-mini { aspect-ratio: 3 / 1; }
+/* Conduite : règles plus serrées (la page tient dans l'écran) */
+#drive-body .drive-rules li { padding-top: 5px; padding-bottom: 5px; margin: 4px 0; line-height: 1.4; }
+#drive-body .free-card .vcard-pic { aspect-ratio: 16 / 6.5; }
+#drive-body .free-card .vcard-img { width: 100%; height: 100%; object-fit: cover; }
+#drive-body .ex-top { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); }
+#drive-body .free-card .vcard-pic { aspect-ratio: 16 / 7; }

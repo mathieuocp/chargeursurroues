@@ -1,5 +1,5 @@
 // Interface du téléphone, copiée du simulateur de chariot élévateur (v1.86) : même allure, mêmes gestes.
-// - barre d'application en haut : « Étape n sur N », section affichée, fine barre de progression,
+// - barre d'application en haut : « Section n sur N », section affichée, fine barre de progression,
 //   bouton du narrateur (un toucher), commande de la narration, bouton ⋯ (feuille d'options) ;
 // - grand titre de la page d'abord, puis titre compact dans la barre au défilement ; toucher le titre = haut de page ;
 // - barre d'onglets en bas : Accueil, Cours (feuille « Parcours de formation »), la machine, Pratique, Plus ;
@@ -43,7 +43,7 @@ const SPRITE = {
   group: '<circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/>',
   size: '<path d="M3 19 8 5l5 14M4.8 14.5h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/>',
 };
-const VOICE = '<svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path class="talk-w1" d="M16.5 6.5a3.5 3.5 0 0 1 0 4"/><path class="talk-w2" d="M19 4.5a7 7 0 0 1 0 8"/></svg>';
+const VOICE = '<svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg>';   // porte-voix (même dessin que le bouton du menu)
 
 function injectSprite() {
   if ($('#i-play')) return;
@@ -146,7 +146,6 @@ export function installPhoneUI(app, o) {
   <button type="button" data-tb="help">${tbIco('grid')}<span>Plus</span></button>
 </nav>`);
   const sheet = $('#m-sheet'), more = $('#ab-more'), dock = $('#narr-dock'), inl = $('#nc-inline');
-  const home = inl ? { parent: inl.parentNode, next: inl.nextSibling } : null;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const toTop = () => { const m = $('.menu-main'); if (m && app.mode === 'menu') m.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); };
 
@@ -175,7 +174,7 @@ export function installPhoneUI(app, o) {
       const name = [...act.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim();
       const total = $$('.tabs button[data-tab] .step-n').filter((x) => /\d/.test(x.textContent)).length;
       if (sec.textContent !== name) sec.textContent = name;
-      const k = n ? `Étape ${n} sur ${total}` : o.kicker;
+      const k = n ? `Section ${n} sur ${total}` : o.kicker;
       if (kick.textContent !== k) kick.textContent = k;
     } else if (app.currentTab === 'help' && sec.textContent !== 'Outils et réglages') { sec.textContent = 'Outils et réglages'; kick.textContent = o.kicker; }
     const all = $$('.tabs button[data-tab]').filter((b) => b.dataset.tab !== 'home');
@@ -190,12 +189,12 @@ export function installPhoneUI(app, o) {
     $$('.ab-voice').forEach((b) => { if (b.classList.contains('off') === von) { b.classList.toggle('off', !von); b.setAttribute('aria-pressed', String(von)); } });
     $$('.ms-voice').forEach((b) => { if (b.getAttribute('aria-checked') !== String(von)) b.setAttribute('aria-checked', String(von)); });
     const mb = $('#mode-badge'), student = mb ? /Individuel/.test(mb.textContent) : false;
-    const mv = student ? 'Individuel' : 'En classe', ms = student ? 'L\'élève ouvre les étapes dans l\'ordre.' : 'Toutes les étapes sont ouvertes.';
+    const mv = student ? 'Individuel' : 'En classe', ms = student ? 'L\'élève ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.';
     $$('.ms-mode .ms-val').forEach((e) => { if (e.textContent !== mv) e.textContent = mv; });
     $$('.ms-mode .ms-mode-sub').forEach((e) => { if (e.textContent !== ms) e.textContent = ms; });
-    const tp = $('#menu .tt-pct');
+    const tp = $('#nav-tools .tt-pct');
     if (tp) $$('.ms-pct').forEach((e) => { if (e.innerHTML !== tp.innerHTML) e.innerHTML = tp.innerHTML; });
-    const dn = $('#menu .tt-a-down'), up = $('#menu .tt-a-up');
+    const dn = $('#nav-tools .tt-a-down'), up = $('#nav-tools .tt-a-up');
     $$('.ms-a-down').forEach((e) => { if (dn && e.disabled !== dn.disabled) e.disabled = dn.disabled; });
     $$('.ms-a-up').forEach((e) => { if (up && e.disabled !== up.disabled) e.disabled = up.disabled; });
     // grand titre : visible = barre du haut transparente
@@ -210,11 +209,13 @@ export function installPhoneUI(app, o) {
   }
   function placeNarr(phone) {
     if (!inl) return;
-    const menuOn = app.mode === 'menu' && !$('#menu').classList.contains('hidden');
-    const host = phone ? $('.ab-actions', nav) : menuOn ? home.parent : dock;
+    // téléphone : barre d'application ; menu de gauche affiché : bloc d'outils en bas du menu ; sinon (conduite) :
+    // coin supérieur droit (#narr-dock)
+    const nt = $('#nav-tools .nt-narr');
+    const host = phone ? $('.ab-actions', nav) : body.classList.contains('with-nav') && nt ? nt : dock;
     const on = !inl.classList.contains('hidden');
     if (dock.classList.contains('on') !== (host === dock && on)) dock.classList.toggle('on', host === dock && on);
-    if (inl.parentNode !== host) { if (host === home.parent) host.insertBefore(inl, home.next); else host.insertBefore(inl, host.firstChild); }
+    if (inl.parentNode !== host) host.insertBefore(inl, host.firstChild);
     const pl = inl.classList.contains('paused');
     $$('.voice-btn, .ab-voice').forEach((b) => { const sp = on && !pl; if (b.classList.contains('speaking') !== sp) b.classList.toggle('speaking', sp); });
     if (host === dock && on) {
@@ -231,7 +232,7 @@ export function installPhoneUI(app, o) {
   const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(); }); };
   const mo = new MutationObserver(later);
   mo.observe(body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled'] });
-  const tt = $('#menu .top-tools');
+  const tt = $('#nav-tools');
   if (tt) mo.observe(tt, { subtree: true, childList: true, characterData: true });
   addEventListener('resize', later);
   const mm = $('.menu-main');

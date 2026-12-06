@@ -49,6 +49,7 @@ export class Drive {
     this.app = app;
     this.yard = new Yard(app.scene);
     this.sim = new LoaderSim(this.yard);
+    this.sim.maxKmh = +(app.settings && app.settings.maxKmh) || 13;   // vitesse maximale du rapport 2 (Outils)
     this.input = new SimInput();
     this.cam = 0;
     this.msgT = {};
@@ -169,7 +170,7 @@ export class Drive {
       case 'gear-down': this.setGear(S.gear === 'AV' ? 'N' : 'AR'); break;
       case 'range-1': case 'range-2':
         if (this.level === 'initiation' && a === 'range-2') { this.say('range-ini', 'Niveau Initiation : rapport 1 seulement. Le niveau Normal se choisit dans la pause.', 'info', 4); break; }
-        S.range = +a.slice(6); this.say('range', `Rapport ${S.range} : ${S.range === 1 ? 7 : 13} km/h au plus.`, 'info', 1); break;
+        S.range = +a.slice(6); this.say('range', `Rapport ${S.range} : ${S.range === 1 ? 7 : (S.maxKmh || 13)} km/h au plus.`, 'info', 1); break;
       case 'park': S.park = !S.park; if (S.park && Math.abs(S.v) > 1) this.say('park-moving', 'Le frein de stationnement ne sert pas à freiner en marche. Utilisez le frein de service.', 'bad'); break;
       case 'belt': S.belt = !S.belt; break;
       case 'ready': S.belt = true; S.park = false; this.setGear('AV'); break;
@@ -217,6 +218,8 @@ export class Drive {
   setPause(on) {
     if (on && this.sim.tip) return;
     this.paused = on;
+    // pause : aucun son (le klaxon ou l'alarme de recul en cours se tait)
+    if (this.ac) { try { if (on) this.ac.suspend(); else this.ac.resume(); } catch (e) { /* son indisponible */ } }
     $('#dr-pause').classList.toggle('hidden', !on);
     this.input.reset();
     if (on) {
@@ -484,18 +487,26 @@ export class Drive {
       cam.up.set(0, 1, 0); cam.fov = 70; cam.near = 0.05;
       cam.position.copy(eye); cam.lookAt(look);
     } else if (mode === 'chase') {
-      // derrière le chargeur, dans l'axe du châssis arrière (lissé)
-      const c = this.camState || (this.camState = { psi: S.psi });
-      let d = S.psi - c.psi; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      // derrière le chargeur, dans l'axe moyen des deux châssis (lissé) : en braquant à l'arrêt, la vue reste
+      // fixe et l'on voit l'avant et l'arrière pivoter en sens inverse autour de l'articulation
+      const H = S.psi + S.gamma / 2;
+      const c = this.camState || (this.camState = { psi: H });
+      let d = H - c.psi; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
       c.psi += d * Math.min(1, dt * 2.5);
-      const f = fwd(c.psi), tgt = new THREE.Vector3(S.jx, 1.6, S.jz).addScaledVector(f, 2.5);
+      // cadrage de l'action : plus de recul à vitesse élevée ; le regard monte avec le godet levé (benne visible)
+      const k = Math.min(1, dt * 1.5);
+      const back = 12.5 + 3 * Math.min(1, Math.abs(S.v) / (13 / 3.6)), up = Math.max(0, S.carryHeight() - 1.5) * 0.45;
+      c.back = c.back === undefined ? back : c.back + (back - c.back) * k;
+      c.up = c.up === undefined ? up : c.up + (up - c.up) * k;
+      const f = fwd(c.psi), tgt = new THREE.Vector3(S.jx, 1.6 + c.up, S.jz).addScaledVector(f, 2.5);
       cam.up.set(0, 1, 0); cam.fov = 55; cam.near = 0.1;
-      cam.position.set(S.jx, 6.2, S.jz).addScaledVector(f, -12.5);
+      cam.position.set(S.jx, 6.2 + c.up * 0.5, S.jz).addScaledVector(f, -c.back);
       cam.lookAt(tgt);
     } else {
       // vue de dessus : l'avant du chargeur vers le haut de l'écran (la gauche reste à gauche)
-      const c = this.camState || (this.camState = { psi: S.psi });
-      let d = S.psi - c.psi; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      const H = S.psi + S.gamma / 2;   // axe moyen des deux châssis
+      const c = this.camState || (this.camState = { psi: H });
+      let d = H - c.psi; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
       c.psi += d * Math.min(1, dt * 2);
       const f = fwd(c.psi);
       cam.fov = 50; cam.near = 0.5;

@@ -79,7 +79,9 @@ d'accent. `app/style.css` n'ajoute que les numéros d'étape en bleu SAE et les 
 ## Le style vient du simulateur de chariot
 
 La feuille de style du chariot est copiée **telle quelle** dans `app/style-chariot.css`. Les ajouts propres au
-chargeur sont dans `app/style.css`, chargé après. **Ne modifiez pas `app/style-chariot.css`** : chaque
+chargeur sont dans `app/style.css`, chargé après. `app/style-tech.css` est généré (`tools/style-tech.mjs`) : il
+reprend les règles de la section Sécurité du chariot pour les sections Techniques, Stabilité et Le poste.
+**Ne modifiez pas `app/style-chariot.css`** : chaque
 synchronisation l'écrase. Le flux `.github/workflows/style-chariot.yml` vérifie chaque jour si le style du
 chariot a changé (`npm run style:check`, `npm run style:sync`, rapport `docs/synchro-style.md`).
 
@@ -135,6 +137,35 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.6.0
+
+- **Direction articulée corrigée** : à l'arrêt, tourner le volant fait pivoter le châssis avant et le châssis
+  arrière en sens inverse l'un de l'autre (chacun environ la moitié de l'angle) ; en roulant, l'essieu arrière
+  suit la trace de l'essieu avant. Les vues Arrière et Dessus suivent l'axe moyen des deux châssis : on voit
+  les deux moitiés pivoter. Tests d'orientation adaptés.
+- **Menu de gauche comme le chariot** : « Formation offerte par » et logo SAE en haut, sections numérotées
+  avec la colonne des crochets, bouton ↺ à côté de l'Accueil, outils en deux rangées en bas (En classe,
+  narration, plein écran ; A− taille A+, texte de la narration, réglages), logos « En collaboration avec ».
+  Le menu se resserre par paliers et ne défile jamais.
+- **Taille du texte** : 150 % sur les écrans de 1800 px et plus, 85 % sous 1300 px ou sur écran tactile,
+  90 % sinon ; en conduite, le tableau de bord est plafonné à 115 %.
+- **Mêmes marges et en-tête compact sur toutes les pages** (grand numéro, titre, objectif) ; « section » au
+  lieu de « étape » dans l'interface et la narration.
+- **Le chargeur** : vignettes des catégories en haut (dessin et titre, catégorie choisie soulignée, vignette
+  Quiz à la fin) ; la fiche et la vue 3D occupent le reste de l'écran ; la voix lit la pièce choisie quand la
+  narration est active. Quiz des pièces réussi : bouton **Section suivante**.
+- **Stabilité et Le poste** : rangée de vignettes comme la section Sécurité (Basculement, Vue de côté, Vue
+  arrière, Poids du godet ; un groupe de symboles par vignette), vignette Quiz à la fin. Une page tient dans
+  l'écran, sans ascenseur.
+- **Vérification et Conduite** : la liste des points et les tableaux des commandes sont dans un volet à
+  ouvrir ; la page tient dans l'écran. **Révision** : règles d'or en premier, puis « Suis-je prêt ? » avec le
+  quiz de révision, et « Et après ? ».
+- **Quiz** : la narration se tait quand un quiz commence ; quiz réussi (80 % et plus) : bouton
+  **Section suivante**. **Outils** : bouton ✕ Retour.
+- **Conduite** : le godet ne traverse jamais le sol (un message dit quoi faire) ; vitesse maximale du
+  rapport 2 réglable dans les Outils (10, 13, 16 ou 20 km/h) ; aucun son pendant la pause ; la caméra
+  arrière recule à vitesse élevée et monte avec le godet levé (la benne reste visible).
 
 ### 0.5.0
 

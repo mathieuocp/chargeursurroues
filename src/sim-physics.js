@@ -3,9 +3,11 @@
 // Direction articulée : le châssis avant et le châssis arrière tournent autour de l'articulation centrale.
 // Modèle cinématique (roues sans glissement) : l'essieu arrière roule dans l'axe du châssis arrière,
 // l'essieu avant dans l'axe du châssis avant. Avec Lf = Lr = L (distance articulation – essieu) :
-//   vitesse de lacet du châssis arrière  ψ' = (v · sin γ + L · γ') / (L · cos γ + L)
+//   vitesse de lacet du châssis arrière  ψ' = (v · sin γ − L · γ') / (L · cos γ + L)
 // où v est la vitesse de l'essieu arrière, γ l'angle d'articulation (+ = avant tourné vers la gauche).
-// À l'arrêt, tourner le volant fait pivoter les deux châssis (chacun environ la moitié de l'angle).
+// À l'arrêt, tourner le volant fait pivoter les deux châssis autour de l'articulation, en sens inverse l'un de
+// l'autre (chacun environ la moitié de l'angle) : le vérin pousse un châssis et tire l'autre. En roulant, l'essieu
+// arrière suit la trace de l'essieu avant.
 // En virage, l'arrière balaie vers l'extérieur.
 //
 // Repère du monde : y vers le haut ; cap ψ = rotation du châssis arrière autour de y ; direction de
@@ -24,7 +26,8 @@ const L = 1.65;                       // articulation – essieu (m)
 const G = 9.81;
 const DEG = Math.PI / 180;
 export const GAMMA_MAX = 40 * DEG;    // articulation maximale
-export const SPEEDS = [0, 7, 13];     // vitesse maximale par rapport (km/h)
+export const SPEEDS = [0, 7, 13];     // vitesse maximale par rapport (km/h) ; rapport 2 : réglable (Outils)
+export const MAX_KMH = [10, 13, 16, 20];   // choix de la vitesse maximale du rapport 2 (km/h)
 const BUCKET_CAP = STAB_EXAMPLE.godet;  // m³ à ras (3,1 m³)
 const EDGE = [1.75, -0.52];           // lame (repère du godet)
 const HEEL = [0.32, -0.45], BACK = [0.14, -0.15];
@@ -97,6 +100,11 @@ export class LoaderSim {
   loadMass() { return this.load * DENSITY * 1000; }
 
   say(id, text, level = 'warn') { this.events.push({ id, text, level }); }
+  // le godet appuie sur le sol (il ne passe jamais au travers) : après un court moment, un message dit quoi faire
+  groundMsg(dt) {
+    this.groundT = (this.groundT || 0) + dt;
+    if (this.groundT > 0.6) { this.groundT = 0; this.say('bucket-ground', 'Le godet touche le sol. Il ne peut pas descendre plus bas. Pour déverser au sol, levez un peu le bras {R}. Pour transporter, cavez le godet {T}.', 'info'); }
+  }
 
   // godet (contour à sa hauteur) dans un obstacle : benne, cabine du camion, blocs de béton
   bucketHit(lift = this.lift, curl = this.curl) {
@@ -129,9 +137,11 @@ export class LoaderSim {
     if (nl !== this.lift) {
       if ((this.bucketLow(nl, this.curl) > -0.03 || nl > this.lift) && !blocked(nl, this.curl)) this.lift = nl;
       else if (nl < this.lift && this.bucketHit(nl, this.curl)) this.say('bucket-' + this.bucketHit(nl, this.curl), 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
+      else if (nl < this.lift && this.lift > 0.02) this.groundMsg(dt);
     }
     if (nc !== this.curl) {
       if ((this.bucketLow(this.lift, nc) > -0.03 || this.bucketLow(this.lift, nc) > this.bucketLow(this.lift, this.curl)) && !blocked(this.lift, nc)) this.curl = nc;
+      else if (nc < this.curl && !blocked(this.lift, nc)) this.groundMsg(dt);
     }
     const curlRate = (this.curl - curl0) / dt, liftRate = (this.lift - lift0) / dt;
     // ---- direction articulée
@@ -140,7 +150,7 @@ export class LoaderSim {
     const dGamma = (ng - this.gamma) / dt;
     // ---- traction et freins
     const dir = this.gear === 'AV' ? 1 : this.gear === 'AR' ? -1 : 0;
-    const vmax = (this.initiation() ? 6 : SPEEDS[this.range]) / 3.6;
+    const vmax = (this.initiation() ? 6 : this.range === 2 ? (this.maxKmh || SPEEDS[2]) : SPEEDS[this.range]) / 3.6;
     // convertisseur de couple : en prise, le chargeur avance doucement même sans accélérateur (environ 1,5 km/h) ;
     // l'accélérateur règle la vitesse visée jusqu'à la vitesse maximale du rapport
     let a = 0;
@@ -170,7 +180,7 @@ export class LoaderSim {
     this.vPrev = this.v;
     // ---- cinématique articulée
     const c0 = Math.cos(ng);
-    const psiRate = (this.v * Math.sin(ng) + L * dGamma) / (L * c0 + L);
+    const psiRate = (this.v * Math.sin(ng) - L * dGamma) / (L * c0 + L);
     const save = [this.x, this.z, this.psi, this.gamma];
     this.x += this.v * Math.cos(this.psi) * dt;
     this.z -= this.v * Math.sin(this.psi) * dt;
