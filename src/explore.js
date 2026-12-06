@@ -22,6 +22,7 @@ const rectOf = (el) => {
 const PREF_YAW = { chassisAv: 1.0, chassisAr: -2.0, essieuAr: 0.35, barreArt: 3.4, marchepied: 3.4, articulation: 2.6, verinsDir: 2.6, alarmeRecul: -1.9, contrepoids: -1.9, echappement: -1.9 };
 // vues fixes du catalogue : [yaw, pitch]
 // grands ensembles couverts par leurs propres pièces : angle prévu seulement, les pièces devant deviennent transparentes
+const XP_BG = 0xf6f5f1;   // papier : le chargeur est présenté comme sur une page de manuel (comme le chariot)
 const FIXE = new Set(['chassisAv', 'chassisAr']);
 const VIEWS = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face: [Math.PI / 2, 0.1], arriere: [-Math.PI / 2, 0.15], dessus: [0.0001, 1.3] };
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
@@ -187,6 +188,7 @@ export class Explorer {
     app.mode = 'explore';
     app.showScreen(null);
     $('#explore').classList.remove('hidden');
+    this.plainStage(true);
     this.snap = true;
     this.layoutKey = null;
     if (partId === null) { this.overview(); return; }
@@ -202,10 +204,39 @@ export class Explorer {
     this.idx = -1;
     this.tw = null;
     this.unghost();
+    this.plainStage(false);
     app.camera.clearViewOffset();
     app.mode = 'menu';
     app.showScreen('#menu');
     if (tab) app.selectTab(tab);
+  }
+  // Pièces du chargeur : machine seule sur un fond uni, comme une illustration de manuel (ni ciel, ni cour,
+  // ni tas, ni camion) ; seulement une ombre légère au sol. La cour revient à la sortie (conduite, accueil).
+  plainStage(on) {
+    const app = this.app, sc = app.scene;
+    if (on) {
+      if (!this.savedBg) this.savedBg = { bg: sc.background, fog: sc.fog };
+      sc.background = new THREE.Color(XP_BG);
+      sc.fog = null;
+      if (!this.hiddenWorld) this.hiddenWorld = [app.site, app.drive && app.drive.yard && app.drive.yard.g].filter((g) => g && g.visible);
+      for (const g of this.hiddenWorld) g.visible = false;
+      if (!this.stage) {
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.14 }));
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.receiveShadow = true;
+        this.stage = new THREE.Group();
+        this.stage.add(shadow);
+        sc.add(this.stage);
+      }
+      const p = app.machine.root.position;
+      this.stage.position.set(p.x, 0.001, p.z);
+      this.stage.visible = true;
+      return;
+    }
+    if (this.savedBg) { sc.background = this.savedBg.bg; sc.fog = this.savedBg.fog; this.savedBg = null; }
+    for (const g of this.hiddenWorld || []) g.visible = true;
+    this.hiddenWorld = null;
+    if (this.stage) this.stage.visible = false;
   }
   catalog() { return !document.body.classList.contains('xp-quiz') && !document.body.classList.contains('mobile') && window.innerWidth > 1000; }
 

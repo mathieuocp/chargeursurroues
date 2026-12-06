@@ -138,6 +138,17 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.6.1
+
+- **Texte à la taille de lecture partout** : les pages Conduite, Vérification, Stabilité et Le poste ne sont plus
+  réduites par un zoom. Elles gardent la taille du texte des autres pages et défilent au besoin. La page Conduite
+  prend la pleine largeur, en deux colonnes égales, comme celle du chariot.
+- **Stabilité** : les laboratoires Vue de côté et Vue arrière placent le schéma et le résultat à droite des
+  commandes ; le schéma se limite à la hauteur de la fenêtre.
+- **Accueil** : les 4 niveaux en 2 × 2, comme le chariot ; introduction et avertissement raccourcis.
+- **Le chargeur (pièces)** : fond uni, sans ciel ni cour, comme une illustration de manuel ; la cour revient
+  pour la conduite. Le cadrage exclut le bandeau des boutons de mouvement (vérifié sur les 25 pièces).
+
 ### 0.6.0
 
 - **Direction articulée corrigée** : à l'arrêt, tourner le volant fait pivoter le châssis avant et le châssis

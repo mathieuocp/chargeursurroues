@@ -404,7 +404,7 @@ body.nav-tags .nav-foot > small, body.nav-tags #side-nav .brand-sae small { disp
 
 /* Sections 4 et 5 : rangée de vignettes (comme Sécurité), puis la page choisie dans un cadre qui remplit
    l'écran (main.js : buildPages, fitPage) */
-#tab-stab .sec-slide.pg-slide, #tab-dash .sec-slide.pg-slide { display: block; padding: 18px 22px; overflow: hidden; }
+#tab-stab .sec-slide.pg-slide, #tab-dash .sec-slide.pg-slide { display: block; padding: 18px 22px; overflow: visible; flex: none; }
 .pg-in > .pg-page[hidden] { display: none; }
 .pg-in .stab-text { margin-bottom: 12px; }
 .pg-in .stab-panel { border: 0; padding: 0; background: transparent; box-shadow: none; margin: 0; }
@@ -421,7 +421,16 @@ body.nav-tags .nav-foot > small, body.nav-tags #side-nav .brand-sae small { disp
 #tab-stab .sec-strip .th-mini, #tab-dash .sec-strip .th-mini { aspect-ratio: 3 / 1; }
 /* Conduite : règles plus serrées (la page tient dans l'écran) */
 #drive-body .drive-rules li { padding-top: 5px; padding-bottom: 5px; margin: 4px 0; line-height: 1.4; }
-#drive-body .free-card .vcard-pic { aspect-ratio: 16 / 6.5; }
 #drive-body .free-card .vcard-img { width: 100%; height: 100%; object-fit: cover; }
-#drive-body .ex-top { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); }
-#drive-body .free-card .vcard-pic { aspect-ratio: 16 / 7; }
+#drive-body .ex-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+/* Stabilité et Le poste : texte toujours à la taille de lecture ; la page défile si elle dépasse */
+body:not(.phone-ui) #tab-stab.active, body:not(.phone-ui) #tab-dash.active { height: auto; }
+body:not(.phone-ui) #tab-stab > #stab, body:not(.phone-ui) #tab-dash > #dash, #tab-stab .pg-deck, #tab-dash .pg-deck { flex: none; }
+.pg-in .pg-lab-r { display: grid; gap: 10px; align-content: start; }
+.pg-in .pg-lab .stab-fig .th-svg { max-height: min(var(--pg-h, 62vh), 46vh); }
+#tab-stab .sec-strip .th-mini, #tab-dash .sec-strip .th-mini { aspect-ratio: 4 / 1; }
+.pg-in .pg-lab .stab-fig .th-svg { width: auto; max-width: 100%; height: min(var(--pg-h, 62vh), 34vh); max-height: none; margin: 0 auto; }
+
+/* Accueil : les 4 niveaux en 2 × 2, comme le chariot */
+body:not(.phone-ui) #tab-home .level-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }

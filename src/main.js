@@ -172,7 +172,7 @@ class App {
       const el = $('#xp-view').getBoundingClientRect();
       const H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
-      r.setClearColor(0xdfe6ec, 1); r.clear();
+      r.setClearColor(0xf6f5f1, 1); r.clear();   // marges du catalogue : papier, comme les autres pages
       this.camera.aspect = el.width / el.height; this.camera.updateProjectionMatrix();
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
@@ -605,8 +605,8 @@ class App {
             <label>Articulation <select id="st-art"><option value="ligne">Machine droite</option><option value="braq" selected>Complète (40°)</option></select></label>
             <label class="st-range">Charge dans l'outil <span><input type="range" id="st-load" min="0" max="${Math.round(E.baseLigne * 1.15 / 100) * 100}" step="100" value="4000"><b id="st-load-t"></b></span></label>
           </div>
-          <div class="stab-out" id="st-side-out"></div></div>
-          <div class="stab-fig" id="st-side"></div>
+          </div>
+          <div class="pg-lab-r"><div class="stab-fig" id="st-side"></div><div class="stab-out" id="st-side-out"></div></div>
         </div>` },
       { w: 'Vue arrière', t: 'Stabilité sur le côté : vue arrière', art: stabRear({ height: 0.6, slope: 12 }).svg, voice: REAR_NOTE,
         html: `<div class="stab-panel pg-lab">
@@ -616,8 +616,8 @@ class App {
             <label class="st-range">Hauteur du godet <span><input type="range" id="st-h" min="0" max="1" step="0.05" value="0.1"><b id="st-h-t"></b></span></label>
             <label class="st-range">Pente transversale <span><input type="range" id="st-sl" min="0" max="35" step="1" value="5"><b id="st-sl-t"></b></span></label>
           </div>
-          <div class="stab-out" id="st-rear-out"></div></div>
-          <div class="stab-fig" id="st-rear"></div>
+          </div>
+          <div class="pg-lab-r"><div class="stab-fig" id="st-rear"></div><div class="stab-out" id="st-rear-out"></div></div>
         </div>` },
       { w: 'Poids du godet', t: 'Poids du godet plein', art: pic(`${ground(8, 232, 140)}${loaderSide({ x: 104, y: 140, s: 16, lift: 0.15, curl: 20, load: true })}`), html: this.weightHTML(), voice: WEIGHT_TEXT },
     ];
@@ -902,40 +902,21 @@ class App {
     }
   }
 
-  // Pages sans ascenseur sur ordinateur (ajustements propres à chaque page)
-  // Une page = un écran, sans ascenseur (grand écran ; la Révision peut défiler). Pages à vignettes (sections 4
-  // et 5) : la page choisie se réduit juste assez pour tenir dans son cadre. Autres pages (Vérification,
-  // Conduite, Outils) : toute la page se réduit, au plus jusqu'à 60 %.
+  // Pages à vignettes (sections 4 et 5) : le texte garde toujours sa taille de lecture (aucune réduction) ;
+  // seuls les schémas se limitent à la hauteur du cadre (--pg-h). Si une page dépasse quand même, son cadre
+  // défile. Les autres pages (Vérification, Conduite, Outils) gardent leur taille et défilent au besoin.
   fitPage() {
-    if (!this.foldBound) { this.foldBound = true; document.addEventListener('toggle', (e) => { if (e.target.closest && e.target.closest('.menu-main')) requestAnimationFrame(() => this.fitPage()); }, true); }
-    $$('.pg-in').forEach((x) => { x.style.zoom = ''; });
-    $$('.menu-main > .tab').forEach((x) => { if (x.id !== 'tab-home') x.style.zoom = ''; });
-    $$('#drive-body, #ex-body').forEach((x) => { x.style.zoom = ''; });
-    const main = $('.menu-main'), tab = $('.menu-main > .tab.active');
-    if (!tab || !main || main.offsetParent === null) return;
+    $$('.pg-in').forEach((x) => { x.style.zoom = ''; x.style.removeProperty('--pg-h'); });
+    const tab = $('.menu-main > .tab.active');
+    if (!tab) return;
     const B = document.body.classList;
     if (innerWidth <= 1000 || innerHeight <= 500 || B.contains('mobile') || B.contains('phone-ui') || B.contains('sec-stack')) return;
-    if (['tab-home', 'tab-synth', 'tab-theory', 'tab-tech', 'tab-discover'].includes(tab.id)) return;
-    if (tab.querySelector('details[open]')) return;   // volet ouvert : la page défile normalement
-    const shrink = (set, fits, min) => {
-      set(1);
-      if (fits()) return;
-      let lo = min, hi = 1;
-      for (let n = 0; n < 8; n++) { const z = (lo + hi) / 2; set(z); if (fits()) lo = z; else hi = z; }
-      set(lo);
-    };
     const pg = tab.querySelector('.pg-slide');
-    if (pg) {
-      // --pg-h : hauteur du cadre (en unités de la page réduite) ; les schémas ne la dépassent pas
-      const inn = pg.querySelector('.pg-in'), cs = getComputedStyle(pg);
-      const room = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      shrink((z) => { inn.style.zoom = String(z); inn.style.setProperty('--pg-h', `${Math.floor(room / z) - 4}px`); },
-        () => pg.scrollHeight <= pg.clientHeight + 1 && main.scrollHeight <= main.clientHeight + 1, 0.5);
-      return;
-    }
-    // le titre de la section garde sa taille : seul le contenu se réduit
-    const body = tab.querySelector(':scope > #drive-body, :scope > #ex-body') || tab;
-    shrink((z) => { body.style.zoom = z === 1 ? '' : String(z); }, () => main.scrollHeight <= main.clientHeight + 1, 0.6);
+    if (!pg || pg.offsetParent === null) return;
+    // place qui reste sous les vignettes, dans la fenêtre (unités de la page agrandie)
+    const inn = pg.querySelector('.pg-in'), main = $('.menu-main'), z = this.uiScale || 1;
+    const room = (main.getBoundingClientRect().bottom - pg.getBoundingClientRect().top) / z - 60;
+    inn.style.setProperty('--pg-h', `${Math.max(180, Math.floor(room))}px`);
   }
 
   // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
@@ -1016,7 +997,7 @@ class App {
   syncLevel() {
     const lv = this.settings.level, l = levelOf(lv);
     document.querySelectorAll('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-    $('#level-path').textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste complet pour tous.";
+    $('#level-path').textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste le même pour tous.";
     $('#level-go').textContent = l ? l.start : 'Débuter la section 1';
   }
   levelGo() {
