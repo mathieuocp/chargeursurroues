@@ -426,24 +426,69 @@ export class Loader {
     this.heap.castShadow = true; this.heap.visible = false; b.add(this.heap);
   }
 
-  // remplissage du godet : 0 = vide, 1 = plein à ras, jusqu'à 1,25 = comble (dôme au-dessus du ras)
+  // remplissage du godet : 0 = vide, 1 = plein à ras (plan de raclage : de la lame au bord du dos),
+  // jusqu'à 1,1 = comble. Comme dans un vrai godet, le matériau en plus forme un dôme arrondi
+  // au-dessus du bord (pente naturelle d'environ 2 pour 1, norme ISO 7546 / SAE J742).
+  // Géométries calculées une fois par palier de 5 % (au plus 23), puis réutilisées : rien de lourd par image.
   setFill(f) {
     const h = this.heap;
     h.visible = f > 0.01;
     if (!h.visible) return;
-    const i = Math.max(1, Math.min(25, Math.round(f * 20)));
-    if (!this.heapGeo[i]) {
-      const k = Math.min(1, i / 20), dome = Math.max(0, i / 20 - 0.8) * 1.6;
-      const yt = -0.47 + 1.15 * k;                                  // niveau du matériau
-      const xm = (y) => 1.62 - 0.92 * (y + 0.5) / 1.55;             // ouverture du godet (lame → haut du dos)
-      const back = (y) => (y < -0.15 ? 0.32 - (y + 0.45) * 0.6 : 0.2);
-      const pts = [[back(-0.44), -0.44], [1.55, -0.5], [xm(yt), yt], [(xm(yt) + back(yt)) / 2, yt + dome], [back(yt), yt]];
-      const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-      const g = new THREE.ExtrudeGeometry(sh, { depth: 2.84, bevelEnabled: false });
-      g.translate(0, 0, -1.42);
-      this.heapGeo[i] = g;
-    }
+    const i = Math.max(1, Math.min(22, Math.round(f * 20)));
+    if (!this.heapGeo[i]) this.heapGeo[i] = Loader.heapGeometry(i / 20);
     h.geometry = this.heapGeo[i];
+  }
+
+  static heapGeometry(f) {
+    const W = 2.84, BLADE = [1.58, -0.49], LIP = [0.74, 1.0];
+    const back = (y) => (y < -0.15 ? 0.32 - (y + 0.45) * 0.6 : 0.2);
+    // coupe du godet plein à ras : dos (de haut en bas), fond, lame, plan de raclage jusqu'au bord
+    const sec = [];
+    for (let k = 0; k <= 8; k++) { const y = LIP[1] - k * (LIP[1] + 0.44) / 8; sec.push([back(y) + 0.02, y]); }
+    sec.push([1.55, -0.5], BLADE, LIP);
+    // remplissage partiel : matériau à niveau (coupe limitée à y ≤ yt)
+    const fl = Math.min(1, f / 0.8);
+    const yt = -0.47 + (LIP[1] + 0.47) * Math.pow(fl, 0.85);
+    const clip = (poly, lim) => {
+      const out = [];
+      for (let k = 0; k < poly.length; k++) {
+        const a = poly[k], b = poly[(k + 1) % poly.length], ina = a[1] <= lim, inb = b[1] <= lim;
+        if (ina) out.push(a);
+        if (ina !== inb) { const t = (lim - a[1]) / (b[1] - a[1]); out.push([a[0] + t * (b[0] - a[0]), lim]); }
+      }
+      return out;
+    };
+    const poly = fl < 1 ? clip(sec, yt) : sec;
+    const shape = new THREE.Shape(poly.slice().reverse().map(([x, y]) => new THREE.Vector2(x, y)));
+    const body = new THREE.ExtrudeGeometry(shape, { depth: W, bevelEnabled: false });
+    body.translate(0, 0, -W / 2);
+    const H = f > 0.8 ? Math.min(1, (f - 0.8) / 0.3) * 0.5 : 0;
+    if (H <= 0.01) return body;
+    // dôme : surface au-dessus du plan de raclage, nulle sur les bords, arrondie, avec de petites bosses
+    const ux = LIP[0] - BLADE[0], uy = LIP[1] - BLADE[1], L = Math.hypot(ux, uy);
+    const nx = uy / L, ny = -ux / L;                       // normale au plan, vers le haut et l'avant
+    const NS = 14, NW = 22, pos = [], idx = [];
+    for (let a = 0; a <= NS; a++) {
+      const sa = a / NS;
+      for (let b = 0; b <= NW; b++) {
+        const w = b / NW * 2 - 1;
+        const bump = 1 + 0.06 * Math.sin(sa * 9.1 + w * 5.3) * Math.sin(w * 7.7 + 1.3);
+        const hh = H * Math.pow(Math.sin(Math.PI * sa), 0.75) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(w), 3)), 0.7) * bump;
+        pos.push(BLADE[0] + ux * sa + nx * hh, BLADE[1] + uy * sa + ny * hh, w * W / 2 * 0.99);
+      }
+    }
+    for (let a = 0; a < NS; a++) for (let b = 0; b < NW; b++) {
+      const p0 = a * (NW + 1) + b, p1 = p0 + 1, p2 = p0 + NW + 1, p3 = p2 + 1;
+      idx.push(p0, p2, p1, p1, p2, p3);
+    }
+    const dome = new THREE.BufferGeometry();
+    dome.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    dome.setIndex(idx);
+    dome.computeVertexNormals();
+    body.deleteAttribute('uv');
+    const merged = mergeGeometries([body.toNonIndexed(), dome.toNonIndexed()]);
+    merged.computeVertexNormals();
+    return merged;
   }
 
   // point du godet (repère du godet : bx, by) dans le repère du châssis avant, pour une pose donnée
