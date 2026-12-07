@@ -136,7 +136,7 @@ async function wide(p) {
     if (!res.t || res.n !== 16 || res.bad) fail(`${tag} : résultat de l'inspection : ${JSON.stringify(res)}`);
     await p.waitForTimeout(200);
     await shot(4);
-    const go = await p.evaluate(() => { document.querySelector('#insp-submit').click(); const r = { mode: app.mode, insp: app.drive.inspected }; app.drive.exit(); return r; });
+    const go = await p.evaluate(() => { document.querySelector('#insp-submit').click(); const r = { mode: app.mode, insp: !!(app.drive.preInsp && app.drive.preInsp.done) }; app.drive.exit(); return r; });
     if (go.mode !== 'drive' || !go.insp) fail(`${tag} : après l'inspection, la conduite ne commence pas : ${JSON.stringify(go)}`);
     // réglage : sans inspection, la conduite commence tout de suite
     const skip = await p.evaluate(() => { app.settings.inspection = false; app.openDrive(null); const m = app.mode; app.drive.exit(); app.settings.inspection = true; return m; });

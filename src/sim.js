@@ -40,8 +40,6 @@ const DANGER = /^(turn-fast|front|wheel-lift|rear-lift|hit-|bucket-|park-moving|
 const GRAVE = /^(hit-|bucket-|cone|pedestrian|ped-cross|blind)/;
 // points retirés par faute (au plus 3 fois par sujet) : faute grave, conseil
 const COST = { grave: 12, tip: 4 };
-// inspection avant usage : ce que la caméra montre pendant le tour du chargeur
-const INSPECT_SAY = ['Pneus : usure, coupures, pression.', 'Godet, dents et lame : fissures, usure.', 'Bras et vérins : fuites d\'huile, flexibles.', 'Articulation : barre de verrouillage rangée.', 'Cabine : vitres, rétroviseurs, ceinture, marches.'];
 const PRIO = { bad: 3, warn: 2, good: 2, info: 1 };
 // balance du godet : charge nominale (godet, braquage maximal) et nom affiché de chaque matériau
 const RATED = STAB_EXAMPLE.baseBraq * TOOL_RATIO[0].pct / 100;
@@ -185,12 +183,10 @@ export class Drive {
     // exercice : position de départ, préparation, première étape
     const st = this.ex && this.ex.start;
     if (st) { this.sim.x = st.x; this.sim.z = st.z; this.sim.psi = st.psi; this.sim.joint(); this.sim.groundPose(); }
-    this.inspected = false; this.hornT = -99; this.revStart = false; this.lastV = 0;
-    // inspection en pages déjà faite : la conduite libre et les exercices sans étape d'inspection ne la redemandent pas ;
-    // défectuosité manquée ou point signalé à tort : noté au bilan
+    this.hornT = -99; this.revStart = false; this.lastV = 0;
+    // inspection avant usage (cartes, avant la conduite) : défectuosité manquée ou point signalé à tort, notés au bilan
     const pi = this.preInsp;
     if (pi && pi.done) {
-      if (!this.ex || !this.ex.inspect) this.inspected = true;
       if (pi.missed) this.faults['insp-missed'] = { n: 1, text: `Inspection avant usage : défectuosité non détectée (${pi.missed}).`, grave: true };
       if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé à tort.', grave: false };
     }
@@ -326,7 +322,6 @@ export class Drive {
       case 'ready': S.belt = true; S.park = false; this.setGear('AV'); break;
       case 'camera': this.cams.next(); break;
       case 'horn': this.beep(330, 0.35, 0.18); this.hornT = this.time; break;
-      case 'inspect': this.inspect(); break;
       case 'map-heading': case 'map-north': this.setMapMode(a === 'map-north' ? 'north' : 'heading'); break;
       case 'blind': this.setBlind(!(this.blind && this.blind.on)); break;
       case 'help': $('#dr-help').classList.toggle('hidden'); break;
@@ -601,7 +596,7 @@ export class Drive {
     this.siteRules(dt);
   }
 
-  // règles du chantier : vitesse, piéton, passage pour piétons, angle mort, klaxon, inspection, pente
+  // règles du chantier : vitesse, piéton, passage pour piétons, angle mort, klaxon, pente
   siteRules(dt) {
     const S = this.sim, W = this.yard.walker, kmh = Math.abs(S.kmh()), moving = Math.abs(S.v) > 0.3;
     if (kmh > 10.5) this.say('speed', 'Vitesse trop élevée : 10 km/h au plus sur le chantier. Ralentissez {S}.', 'bad');
@@ -621,25 +616,12 @@ export class Drive {
     const startMove = Math.abs(this.lastV) < 0.05 && Math.abs(S.v) >= 0.05;
     if (startMove && this.ex && S.v < 0 && this.time - this.hornT > 8) this.say('reverse-horn', 'Avant de reculer, regardez derrière vous et klaxonnez {H}.', 'warn');
     this.lastV = S.v;
-    // inspection avant usage : conduite libre et exercice « Inspection et départ »
-    if ((!this.ex || this.ex.inspect) && !this.inspected && Math.abs(S.dist) > 2) this.say('no-inspect', 'Faites l\'inspection avant usage au stationnement {I} : pneus, godet, vérins, fuites.', 'warn');
     // pente : godet chargé du côté haut de la pente ; pas de virage dans la pente
     if (S.onSlope && moving) {
       const downhill = S.pitch * Math.sign(S.v) < 0;   // l'avant descend
       if (S.load > 0.5 && downhill && S.v > 0) this.say('slope-load', 'Godet chargé : descendez la pente en marche arrière {Q}. Le godet reste du côté haut de la pente.', 'warn');
       if (Math.abs(S.gamma) > 0.14) this.say('slope-turn', 'Ne tournez pas dans la pente : montez et descendez en ligne droite.', 'warn');
     }
-  }
-
-  // inspection avant usage : le chargeur arrêté, la caméra fait le tour et nomme les points à vérifier
-  inspect() {
-    const S = this.sim;
-    if (Math.abs(S.v) > 0.1) { this.say('inspect-move', 'Arrêtez le chargeur {S} pour faire l\'inspection.', 'info', 2); return; }
-    if (this.cams.tour) return;
-    this.cams.startTour(INSPECT_SAY.length * 1.9, (k) => this.say('inspect-' + k, INSPECT_SAY[k], 'info', 0, true), () => {
-      this.inspected = true;
-      this.say('inspect-ok', 'Inspection terminée : aucun défaut. Le chargeur peut être utilisé.', 'good', 0, true);
-    }, INSPECT_SAY.length);
   }
 
   // ------------------------------------------------------------- affichage : machine et tableau de bord
@@ -758,9 +740,12 @@ export class Drive {
       const k = Math.min(6, Math.ceil(S.pouring * 3));
       for (let i = 0; i < k && this.grains.length < 160; i++) {
         const g = new THREE.Mesh(this.grainGeo, this.grainMat);
-        const [x, y, z] = S.pourAt, a = S.psi + S.gamma, w = (Math.random() - 0.5) * 2.6;
-        g.position.set(x + Math.sin(a) * w + (Math.random() - 0.5) * 0.3, y, z + Math.cos(a) * w + (Math.random() - 0.5) * 0.3);
-        g.userData.v = -Math.random() * 0.5;
+        // départ : bord avant de la lame, entre les dents ; vitesse dans le sens du fond du godet (le matériau glisse)
+        const [x, y, z] = S.pourAt, a = S.psi + S.gamma, w = (Math.random() - 0.5) * 2.5, [du, dy] = S.pourDir || [0, -1];
+        const sp = 0.5 + Math.random() * 0.6, f = (Math.random() - 0.2) * 0.12;
+        g.position.set(x + Math.cos(a) * f + Math.sin(a) * w, y, z - Math.sin(a) * f + Math.cos(a) * w);
+        g.userData.v = Math.min(0, dy * sp) - Math.random() * 0.3;
+        g.userData.vx = Math.cos(a) * Math.max(0, du) * sp; g.userData.vz = -Math.sin(a) * Math.max(0, du) * sp;
         g.scale.setScalar(0.6 + Math.random() * 0.9);
         scene.add(g); this.grains.push(g);
       }
@@ -770,6 +755,7 @@ export class Drive {
       const g = this.grains[i];
       g.userData.v -= 9.81 * dt;
       g.position.y += g.userData.v * dt;
+      g.position.x += (g.userData.vx || 0) * dt; g.position.z += (g.userData.vz || 0) * dt;
       const Hb = this.yard.hopper.bed;
       const floor = T.bed.contains(g.position.x, g.position.z) ? 1.4 + T.load.scale.y : Hb.contains(g.position.x, g.position.z) ? 2.1 : Math.max(this.yard.pileHeight(g.position.x, g.position.z), this.yard.zone.height(g.position.x, g.position.z), this.yard.ground(g.position.x, g.position.z));
       if (g.position.y < floor) { scene.remove(g); this.grains.splice(i, 1); }

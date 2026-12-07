@@ -454,7 +454,7 @@ export class Loader {
     this.K = new THREE.Vector2(0.14, 0.8);   // axe de la biellette sur le godet
     // matériau dans le godet (simulateur) : profil extrudé, recalculé par paliers de remplissage
     this.heapMat = this.mat(0x8a7d68, { roughness: 1 });
-    this.heapGeo = [];
+    this.heapGeo = new Map();
     this.heap = new THREE.Mesh(new THREE.BufferGeometry(), this.heapMat);
     this.heap.castShadow = true; this.heap.visible = false; b.add(this.heap);
   }
@@ -462,17 +462,31 @@ export class Loader {
   // remplissage du godet : 0 = vide, 1 = plein à ras (plan de raclage : de la lame au bord du dos),
   // jusqu'à 1,1 = comble. Comme dans un vrai godet, le matériau en plus forme un dôme arrondi
   // au-dessus du bord (pente naturelle d'environ 2 pour 1, norme ISO 7546 / SAE J742).
-  // Géométries calculées une fois par palier de 5 % (au plus 23), puis réutilisées : rien de lourd par image.
+  // La surface du matériau reste horizontale (gravité) : quand le godet bascule pour déverser, le matériau
+  // glisse vers la lame et sort entre les dents ; il ne reste pas collé au plan d'ouverture du godet.
+  // Géométries calculées une fois par palier (5 % de remplissage, 2° d'angle), puis réutilisées.
   setFill(f) {
     const h = this.heap;
     h.visible = f > 0.01;
     if (!h.visible) return;
     const i = Math.max(1, Math.min(22, Math.round(f * 20)));
-    if (!this.heapGeo[i]) this.heapGeo[i] = Loader.heapGeometry(i / 20);
-    h.geometry = this.heapGeo[i];
+    // verticale du monde dans le repère du godet : angle du godet par rapport à l'horizontale
+    this.bucketG.updateWorldMatrix(true, false);
+    const q = this.bucketG.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+    const ai = Math.round(Math.atan2(up.x, up.y) / (2 * Math.PI / 180));
+    const key = i * 1000 + ai;
+    let g = this.heapGeo.get(key);
+    if (!g) {
+      if (this.heapGeo.size > 600) { for (const [k, v] of this.heapGeo) if (v !== h.geometry) v.dispose(); this.heapGeo.clear(); }
+      g = Loader.heapGeometry(i / 20, ai * 2 * Math.PI / 180);
+      this.heapGeo.set(key, g);
+    }
+    h.geometry = g;
   }
 
-  static heapGeometry(f) {
+  // f : remplissage ; a : angle de la verticale dans le repère du godet (0 = godet à plat ; < 0 = déversé)
+  static heapGeometry(f, a = 0) {
     const W = 2.84, BLADE = [1.58, -0.49], LIP = [0.74, 1.0];
     // dos du godet : suit le profil intérieur de la coque (buildBucket, P0), qui se recourbe vers l'avant en
     // haut ; marge de 4 cm : le matériau ne traverse pas la tôle
@@ -485,27 +499,42 @@ export class Loader {
     const sec = [];
     for (let k = 0; k <= 8; k++) { const y = LIP[1] - k * (LIP[1] + 0.44) / 8; sec.push([back(y) + 0.02, y]); }
     sec.push([1.55, -0.5], BLADE, LIP);
-    // remplissage partiel : matériau à niveau (coupe limitée à y ≤ yt)
-    const fl = Math.min(1, f / 0.8);
-    const yt = -0.47 + (LIP[1] + 0.47) * Math.pow(fl, 0.85);
+    // surface du matériau horizontale : coupe limitée au demi-plan n·p ≤ niveau (n = verticale du monde)
+    const n = [Math.sin(a), Math.cos(a)], dn = (p) => p[0] * n[0] + p[1] * n[1];
     const clip = (poly, lim) => {
       const out = [];
       for (let k = 0; k < poly.length; k++) {
-        const a = poly[k], b = poly[(k + 1) % poly.length], ina = a[1] <= lim, inb = b[1] <= lim;
-        if (ina) out.push(a);
-        if (ina !== inb) { const t = (lim - a[1]) / (b[1] - a[1]); out.push([a[0] + t * (b[0] - a[0]), lim]); }
+        const p = poly[k], q = poly[(k + 1) % poly.length], ina = dn(p) <= lim, inb = dn(q) <= lim;
+        if (ina) out.push(p);
+        if (ina !== inb) { const t = (lim - dn(p)) / (dn(q) - dn(p)); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
       }
       return out;
     };
-    const poly = fl < 1 ? clip(sec, yt) : sec;
+    const area = (P) => { let A = 0; for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; } return Math.abs(A) / 2; };
+    const ds = sec.map(dn), hMin = Math.min(...ds), hMax = Math.max(...ds);
+    // le matériau déborde par-dessus la lame, entre les dents (bord avant de la lame) : niveau au plus haut
+    const hCap = Math.min(hMax, dn([1.8, -0.47]));
+    const fl = Math.min(1, f / 0.8), A0 = area(sec);
+    // godet cavé (transport) : le matériau comble tient en dôme (pente naturelle) ; godet à plat ou déversé :
+    // le dôme s'aplatit et le niveau ne dépasse pas la lame
+    const ux = LIP[0] - BLADE[0], uy = LIP[1] - BLADE[1], L = Math.hypot(ux, uy);
+    const nx = uy / L, ny = -ux / L;                       // normale au plan de raclage, vers le haut et l'avant
+    const tilt = Math.max(0, Math.min(1, (nx * n[0] + ny * n[1] - 0.1) / 0.4));
+    let poly = sec;
+    if (fl < 1 || (tilt < 1 && hCap < hMax - 1e-4)) {
+      const target = Math.min(A0 * fl, area(clip(sec, hCap)));
+      let lo = hMin, hi = hCap;
+      for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (area(clip(sec, m)) < target) lo = m; else hi = m; }
+      poly = clip(sec, hi);
+      if (poly.length < 3) return new THREE.BufferGeometry();
+    }
     const shape = new THREE.Shape(poly.slice().reverse().map(([x, y]) => new THREE.Vector2(x, y)));
     const body = new THREE.ExtrudeGeometry(shape, { depth: W, bevelEnabled: false });
     body.translate(0, 0, -W / 2);
-    const H = f > 0.8 ? Math.min(1, (f - 0.8) / 0.3) * 0.5 : 0;
+    // dôme : surface au-dessus du plan de raclage, nulle sur les bords, arrondie, avec de petites bosses ;
+    // il s'aplatit quand le godet bascule vers l'avant (le matériau en trop glisse vers la lame)
+    const H = poly === sec && f > 0.8 ? Math.min(1, (f - 0.8) / 0.3) * 0.5 * tilt : 0;
     if (H <= 0.01) return body;
-    // dôme : surface au-dessus du plan de raclage, nulle sur les bords, arrondie, avec de petites bosses
-    const ux = LIP[0] - BLADE[0], uy = LIP[1] - BLADE[1], L = Math.hypot(ux, uy);
-    const nx = uy / L, ny = -ux / L;                       // normale au plan, vers le haut et l'avant
     const NS = 14, NW = 22, pos = [], idx = [];
     for (let a = 0; a <= NS; a++) {
       const sa = a / NS;

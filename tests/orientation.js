@@ -268,9 +268,9 @@ const HELPERS = () => {
       const c = document.querySelector('#dr-map-c'), px = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3];
       out.ex.push({ id: ex.id, title: document.querySelector('#dr-mis-t').textContent, step: document.querySelector('#dr-mis-d').textContent, tg, map: px, contact: D.sim.contact });
     }
-    // exercice 1 : inspection (tour de la caméra), puis prêt à rouler : on passe à l'étape 3
-    D.start(app.EXERCISES[0]); D.action('inspect'); __run(11, {});
-    const insp = D.inspected; D.action('belt'); D.action('park'); D.action('gear-AV'); __run(0.2, {});
+    // exercice 1 : prêt à rouler : on passe à l'étape 2 (l'inspection avant usage se fait avant, avec les cartes)
+    D.start(app.EXERCISES[0]); __run(0.2, {});
+    const insp = !document.querySelector('#dr-top [data-dact="inspect"]'); D.action('belt'); D.action('park'); D.action('gear-AV'); __run(0.2, {});
     out.flow = { insp, step: D.step, score: D.score() };
     // faute : piéton heurté arrête l'exercice
     D.restart(); const W = D.yard.walker, S = D.sim; S.belt = true; S.park = false; D.action('gear-AV');
@@ -282,7 +282,7 @@ const HELPERS = () => {
   });
   check(exr.n >= 4 && exr.n <= 8, 'exercices : entre 4 et 8 exercices notés', exr.n);
   for (const e of exr.ex) check(e.title.length > 3 && e.step.length > 10 && e.tg <= 2 && e.map > 0 && !e.contact, `exercice « ${e.id} » : consigne, au plus deux cibles, plan dessiné, départ sans contact`, e);
-  check(exr.flow.insp && exr.flow.step === 2 && exr.flow.score === 100, 'exercice 1 : inspection puis prêt à rouler : étape 3, note 100', exr.flow);
+  check(exr.flow.insp && exr.flow.step === 1 && exr.flow.score === 100, 'exercice 1 : prêt à rouler : étape 2, note 100 ; pas d\'inspection en 3D au simulateur', exr.flow);
   check(exr.ped, 'conduite : heurter le piéton arrête la conduite (bilan)', exr);
 
   // tableau de bord : articulation à gauche = avant du chargeur penché vers la gauche dans le schéma Équilibre
