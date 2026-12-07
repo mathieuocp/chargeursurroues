@@ -256,16 +256,27 @@ export class Yard {
     for (const c of this.cones) { c.down = false; c.x = c.x0; c.z = c.z0; c.g.position.set(c.x0, 0, c.z0); c.g.rotation.set(0, 0, 0); }
   }
 
-  update(dt = 0) {
+  // occupied(pts) : points du chargeur (x, z) ; le camion vide ne recule pas sur le chargeur : il attend
+  update(dt = 0, machinePts = null) {
     const T = this.truck;
     if (T.away) {
       const A = T.away, D = 45;
+      const hits = (off) => {
+        if (!machinePts) return false;
+        const old = T.off; this.setTruckOffset(off);
+        const pts = machinePts(), h = T.obstacles.some((o) => pts.some(([x, z]) => o.contains(x, z, 0.6)));
+        this.setTruckOffset(old); return h;
+      };
+      const t0 = A.t;
       A.t += dt;
       if (A.t < 5) this.setTruckOffset(D * (A.t / 5) ** 2);                         // départ : accélère
       else if (A.t < 11) {
         if (!A.back) { A.back = true; this.setTruckLoad(0); }
-        const k = (A.t - 5) / 6; this.setTruckOffset(D * (1 - k) ** 2);           // camion vide : recule et ralentit
-      } else { this.setTruckOffset(0); T.away = null; A.done = true; this.truckBack = true; }
+        const k = (A.t - 5) / 6, off = D * (1 - k) ** 2;                          // camion vide : recule et ralentit
+        if (hits(off)) { A.t = Math.max(5, t0); A.waiting = true; }              // chargeur dans sa place : il attend
+        else { A.waiting = false; this.setTruckOffset(off); }
+      } else if (hits(0)) { A.t = 11 - 1e-3; A.waiting = true; }
+      else { this.setTruckOffset(0); T.away = null; A.done = true; this.truckBack = true; }
     }
     for (const hf of [...this.piles, this.zone]) { hf.relax(); hf.sync(); }
   }
