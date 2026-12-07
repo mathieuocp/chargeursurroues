@@ -14,7 +14,8 @@
 import * as THREE from 'three';
 import { Yard } from './sim-yard.js';
 import { BalanceView } from './sim-balance-view.js';
-import { LoaderSim } from './sim-physics.js';
+import { DataPanel, wheelLoads } from './sim-donnees.js';
+import { LoaderSim, BALANCE } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
 import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS, STAB_EXAMPLE, TOOL_RATIO } from './data.js';
 import { SimCamera } from './sim-camera.js';
@@ -530,6 +531,19 @@ export class Drive {
       $('#eq-mat').textContent = S.load < 0.05 ? 'godet vide' : `${MAT_NAME[S.mat && S.mat.name] || 'matériau'} · ${nf(S.density())} t/m³`;
     }
     (this.balView || (this.balView = new BalanceView($('#eq-view')))).draw(S);
+    if (!this.dataPanel) {
+      // références des couleurs de pneu : roue avant à la charge nominale, godet en transport ; roue arrière à vide
+      const full = wheelLoads(BALANCE.compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: RATED }));
+      const empty = wheelLoads(BALANCE.compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: 0 }));
+      this.dataPanel = new DataPanel($('#dr-data'), { front: full.w.avG, rear: empty.w.arG });
+      const btn = $('#eq-data-btn'), box = $('#dr-data');
+      const show = (on) => { box.classList.toggle('hidden', !on); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Données ◂' : 'Données ▸'; try { localStorage.setItem('chargeur-donnees', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ } };
+      btn.addEventListener('click', () => show(box.classList.contains('hidden')));
+      box.querySelector('[data-act="eq-data-close"]').addEventListener('click', () => show(false));
+      let saved = null; try { saved = localStorage.getItem('chargeur-donnees'); } catch (e) { /* stockage indisponible */ }
+      show(saved !== '0');   // ouvert par défaut sur grand écran
+    }
+    this.dataPanel.draw(S);
     const D = S.delivered;
     $('#dr-truck').textContent = `${nf(D.truck)} t`; $('#dr-truck-c').textContent = `${nf(D.truck)} t`;
     $('#dr-zone').textContent = `${nf(D.zone)} t`; $('#dr-spilt').textContent = `${nf(D.spilt)} t`;

@@ -6,9 +6,9 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues : règles de sécurité, pièces du chargeur en 3D, techniques de travail, stabilité et charge nominale, poste de conduite, quiz et vérification journalière. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.10">
-<link rel="stylesheet" href="app/style-tech.css?v=0.8.10">
-<link rel="stylesheet" href="app/style.css?v=0.8.10">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.11">
+<link rel="stylesheet" href="app/style-tech.css?v=0.8.11">
+<link rel="stylesheet" href="app/style.css?v=0.8.11">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -320,12 +320,30 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="dr-compact" aria-live="off"><span>Godet <b id="dr-load-c">vide</b></span><span>Camion <b id="dr-truck-c">0,0 t</b></span></div>
   </div>
   <div id="dr-eq" class="panel dr-panel">
-    <div class="ptitle"><span>Équilibre</span><span class="eq-sub" title="Charge : 100 % = charge nominale du godet. Avant et Côté : 100 % = basculement.">100 % = limite</span></div>
+    <div class="ptitle"><span>Équilibre</span><span class="eq-sub" title="Charge : 100 % = charge nominale du godet. Avant et Côté : 100 % = basculement.">100 % = limite</span><button type="button" id="eq-data-btn" class="eq-data-btn" aria-pressed="false" aria-controls="dr-data" title="Afficher ou masquer les données : charge sur chaque roue, centre de gravité, réserve avant le basculement">Données ▸</button></div>
     <div class="eq-row eq-row-load" title="Balance du godet : beaucoup de chargeurs pèsent la charge par la pression des vérins de levage. Poids = volume dans le godet × densité du matériau. Charge nominale du godet : 5 841 kg (50 % de la charge de basculement, braquage maximal). Vert : charge permise ; jaune : plus de 90 % ; rouge : plus de 100 %, le godet est trop lourd."><span>Charge</span><div class="eq-bar eq-bar-load"><i id="eq-load"></i></div><b id="eq-load-t">0 %</b></div>
     <p class="eq-weigh"><b id="eq-kg">0,0 t</b> <span id="eq-mat">godet vide</span></p>
     <div class="eq-row" title="Basculement vers l'avant, sur l'essieu avant. Une charge lourde, le godet loin devant, un freinage brusque ou une descente font augmenter ce nombre."><span>Avant</span><div class="eq-bar"><i id="eq-front"></i></div><b id="eq-front-t">0 %</b></div>
     <div class="eq-row" title="Renversement sur le côté : le centre de gravité s'approche d'un côté de la zone de stabilité. L'articulation, un virage rapide et un godet haut font augmenter ce nombre."><span>Côté</span><div class="eq-bar"><i id="eq-side"></i></div><b id="eq-side-t">0 %</b></div>
     <canvas id="eq-view" width="480" height="200" title="Équilibre. À gauche, vue de côté (avant à droite) : le point de couleur est le centre de gravité combiné du chargeur et de la charge. Il avance quand la charge augmente, quand le bras porte le godet loin devant, quand vous freinez ou descendez une pente. S'il passe la ligne rouge de l'essieu avant, les roues arrière quittent le sol. À droite, la zone de stabilité vue de dessus (avant en haut). L'essieu arrière oscille sur un pivot central : comme au chariot élévateur, le chargeur repose sur un triangle, entre les deux roues avant et le pivot de l'essieu arrière. L'articulation tourne le châssis avant et le godet : le point se déplace vers le côté. Une pente et un virage le déplacent aussi ; en virage, la force centrifuge pousse le point vers l'extérieur, plus loin si le godet est haut. Si le point sort du triangle, le chargeur se renverse. Cercle pointillé : chargeur vide, en ligne droite. Vert : marge suffisante ; jaune : attention ; rouge : près du basculement."></canvas>
+  </div>
+  <div id="dr-data" class="panel dr-panel hidden" aria-label="Données d'équilibre">
+    <div class="ptitle"><span>Équilibre · transfert de masse</span><button type="button" data-act="eq-data-close" title="Fermer">✕</button></div>
+    <canvas width="480" height="390" title="Vue de dessus, avant en haut. Le chargeur repose sur un triangle : les deux roues avant et le pivot de l'essieu arrière oscillant. Le point montre le centre de gravité du chargeur et de sa charge, déplacé par l'inertie (freinage, pente, virage). Cercle pointillé : centre de gravité au repos. Chaque pneu montre la part du poids total et sa charge en tonnes. L'essieu arrière oscille : ses deux roues portent toujours la même charge. Sur le côté, ce sont les roues avant qui se chargent ou se déchargent. Si le point sort du triangle, le chargeur se renverse."></canvas>
+    <p class="gm-legend"><span class="gl-dot g"></span><span class="gl-dot y"></span><span class="gl-dot r"></span> Couleur du pneu : charge sur la roue (rouge : plus que la charge nominale). <span class="gl-dot off"></span> Pneu gris : la roue est presque soulevée.</p>
+    <table class="dd-tab">
+      <tr><th>Poids total</th><td data-v="mt"></td></tr>
+      <tr><th>Essieu avant</th><td data-v="av"></td></tr>
+      <tr><th>Essieu arrière</th><td data-v="ar"></td></tr>
+      <tr><th>Avant gauche / droite</th><td data-v="gd"></td></tr>
+      <tr><th>Centre de gravité</th><td data-v="cgx"></td></tr>
+      <tr><th>Hauteur du centre de gravité</th><td data-v="cgh"></td></tr>
+      <tr title="Poids de matériau que vous pouvez encore ajouter dans le godet, à cette position, avant que les roues arrière quittent le sol."><th>Réserve avant le basculement</th><td data-v="res"></td></tr>
+      <tr title="Distance entre le centre de gravité et le côté le plus proche du triangle de stabilité."><th>Marge sur le côté</th><td data-v="side"></td></tr>
+      <tr title="Décélération (freinage) et accélération dans le virage, en g (1 g = 9,81 m/s²)."><th>Freinage · virage</th><td data-v="acc"></td></tr>
+      <tr><th>Pente</th><td data-v="pente"></td></tr>
+      <tr><th>Articulation</th><td data-v="art"></td></tr>
+    </table>
   </div>
   <div id="dr-goal" class="panel dr-panel">
     <div class="ptitle"><span><span id="dr-goal-k">Mission</span> <b id="dr-mis-n">1</b> sur <b id="dr-mis-of">5</b> · <span id="dr-level-chip" class="dr-level-chip">Initiation</span></span><span id="dr-time">0:00</span></div>
@@ -351,6 +369,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <li><b>Charge</b> : la balance pèse le godet (volume × densité du matériau). Restez sous 100 % de la charge nominale (5 841 kg, braquage maximal).</li>
       <li><b>Avant</b> et vue de côté : le centre de gravité avance avec la charge, le bras loin devant et le freinage. À l'essieu avant (ligne rouge), le chargeur bascule vers l'avant.</li>
       <li><b>Côté</b> et zone de stabilité : l'essieu arrière oscillant forme un triangle. L'articulation, la pente et le virage déplacent le centre de gravité vers un côté du triangle.</li>
+      <li><b>Données</b> : la charge sur chaque roue, en tonnes et en pourcentage. Les deux roues arrière portent toujours la même charge (essieu oscillant). En virage ou en articulant avec le godet plein, regardez la roue avant à l'extérieur : elle porte presque tout.</li>
     </ul>
   </div>
   <div id="dr-pad" aria-label="Commandes à l'écran (maintenir le bouton)">
@@ -395,6 +414,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.8.10"></script>
+<script src="app/chargeur.js?v=0.8.11"></script>
 </body>
 </html>
