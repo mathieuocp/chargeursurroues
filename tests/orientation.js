@@ -285,14 +285,12 @@ const HELPERS = () => {
   check(exr.flow.insp && exr.flow.step === 2 && exr.flow.score === 100, 'exercice 1 : inspection puis prêt à rouler : étape 3, note 100', exr.flow);
   check(exr.ped, 'conduite : heurter le piéton arrête la conduite (bilan)', exr);
 
-  // tableau de bord : articulation à gauche = texte « à gauche », avant du pictogramme penché vers la gauche
+  // tableau de bord : articulation à gauche = avant du chargeur penché vers la gauche dans le schéma Équilibre
   const dash = await p.evaluate(() => {
     const D = app.drive; D.restart(); D.sim.park = true; __run(1, { steer: 1 });
-    const t = document.querySelector('#dr-art').textContent, rot = parseFloat((document.querySelector('#dr-art-front').getAttribute('transform') || '').replace(/[^-\d.]/g, ''));
-    const tip = document.querySelector('#dr-art-front rect').getBoundingClientRect(), mid = document.querySelector('.dr-art svg circle').getBoundingClientRect();
-    return { t, rot, tipX: tip.left + tip.width / 2, midX: mid.left + mid.width / 2 };
+    return D.dataPanel && D.dataPanel.art;
   });
-  check(/gauche/.test(dash.t) && dash.tipX < dash.midX - 1, 'tableau de bord : articulation à gauche affichée à gauche (texte et pictogramme)', dash);
+  check(dash && dash.tipX < dash.midX - 1, 'tableau de bord : articulation à gauche affichée à gauche (schéma Équilibre)', dash);
   // une capture de la vue cabine, articulée à gauche
   await p.evaluate(() => { const D = app.drive; D.restart(); D.cams.set(2); D.cams.blend = null; D.cams.snap = true; D.sim.park = true; __run(1.5, { steer: 1 }); });
   await p.waitForTimeout(500);

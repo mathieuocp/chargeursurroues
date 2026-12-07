@@ -112,6 +112,7 @@ npm run version:bump         # numéro de version (?v= dans index.html et src/ve
 | `src/sim-camera.js` | Caméras de conduite (reprises du chariot) : Caméraman automatique, arrière, cabine, godet, dessus ; fondus, gestes. |
 | `src/sim-exercises.js` | Six exercices notés (étapes, cibles au sol), plan du chantier (minicarte), plan des cartes. |
 | `src/sim-site.js` | Le chantier : tas de sable et de pierre, trémie, rampe, roulotte, zone piétonne, piéton, clôture, panneaux, cibles. |
+| `src/sim-godet-view.js` | Tableau de bord : godet vu de côté (hauteur, angle, matériau, repères). |
 | `src/sim-physics.js` | Physique du chargeur : direction articulée, traction, hydraulique, remplissage, déversement, stabilité. |
 | `src/sim-yard.js` | La cour : tas et aire de dépôt (grilles de hauteurs), camion à benne, cônes ; appelle `sim-site.js`. |
 | `src/sim-input.js`, `src/gamepad.js` | Clavier, manette (Gamepad API, repris du chariot), commandes à l'écran. |
@@ -143,6 +144,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.8.21
+
+- Simulateur, panneau de gauche réorganisé pour être plus visuel :
+  - **Conduite** : vitesse, marche (AR, N, AV), rapport, frein de stationnement et ceinture. L'angle d'articulation en degrés est retiré (le schéma Équilibre le montre).
+  - **Godet** : dessin du godet vu de côté, à sa vraie position : hauteur au-dessus du sol (cote en mètres), angle du fond par rapport au sol (cavé, à plat, lame vers le bas, déversé), matériau dans le godet, repères 40 cm et rebord de la benne. Jauge de charge verticale à côté, qui monte quand le godet se remplit (trait 100 % et trait « Comble »).
+  - **Équilibre** : le schéma des 4 roues et du centre de gravité est agrandi et devient l'élément central ; poids total, essieux avant et arrière, marge sur le côté et réserve avant le basculement sont à côté. Les barres « Avant » et « Côté » sont retirées. La légende ne chevauche plus le titre.
+  - Données moins utilisées (centre de gravité, hauteur, freinage, pente) en dessous.
 
 ### 0.8.20
 
@@ -332,7 +341,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - **Conduite libre** : le godet ne traverse plus la benne ni les blocs (bras et godet arrêtés au contact, message
   « Levez le bras, puis reculez » ; marche arrière possible pour se dégager). Pneus : contact au bord de la bande de
   roulement. Après un renversement, plus de matériau qui coule. Benne : fenêtre de déversement réaliste (le matériau
-  tombe sous la lame), ligne jaune au sol, repère du rebord (2,45 m) sur la barre de hauteur, message selon l'erreur
+  tombe sous la lame), ligne jaune au sol, repère du rebord (2,45 m) sur la vue de côté du godet, message selon l'erreur
   (godet trop bas, matériau qui passe par-dessus, qui tombe avant ou au bout). Le camion plein part vraiment, puis un
   camion vide recule à sa place ; pas de déversement pendant ce temps. Remplissage selon la technique (poussée,
   cavage, levage) et non selon la vitesse ; conseil si l'entrée dans le tas est trop rapide ou si le godet n'est

@@ -187,26 +187,46 @@ body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; m
 #drive .ptitle button { background: none; border: 0; color: inherit; font-size: 1.2em; padding: 0 4px; cursor: pointer; }
 /* colonne de gauche : une seule fenêtre en sections ; le schéma d'équilibre prend la hauteur qui reste
    (jamais d'ascenseur) ; elle s'arrête au-dessus des boutons de marche */
-#dr-col { left: calc(12px + env(safe-area-inset-left, 0px)); top: 12px; bottom: calc(30px + 6.8em + env(safe-area-inset-bottom, 0px)); width: 18.5em; display: flex; flex-direction: column; overflow: hidden; padding: .5em .8em .6em; }
+#dr-col { left: calc(12px + env(safe-area-inset-left, 0px)); top: 12px; bottom: calc(30px + 6.8em + env(safe-area-inset-bottom, 0px)); width: 22em; display: flex; flex-direction: column; overflow: hidden; padding: .5em .8em .6em; }
 .dc-sec { flex: none; }
 .dc-sec + .dc-sec { margin-top: .55em; }
 #dr-col .ptitle { margin-bottom: .35em; }
-.dc-drive { display: flex; justify-content: space-between; align-items: center; gap: .5em; }
-.dc-drive > div:first-child { flex: 1 1 auto; min-width: 0; }
-.dc-drive .dr-inds { margin: .35em 0 0; }
-.dc-drive .dr-art { flex: none; flex-direction: column; gap: .1em; text-align: center; }
-.dc-drive .dr-art svg { width: 2em; height: 2.6em; }
-.dc-drive .dr-art small { display: block; font-size: .68em; color: #a9b8c4; text-transform: uppercase; letter-spacing: .05em; }
-.dc-drive .dr-art b { font-size: .9em; white-space: nowrap; }
-.dc-bk-row .dr-arm small { display: block; font-size: .72em; color: #a9b8c4; text-transform: uppercase; letter-spacing: .05em; }
-.dc-bk-row .dr-arm b { display: block; font-size: 1.05em; }
-.dc-bk-row { display: flex; justify-content: space-between; align-items: center; gap: .6em; margin-bottom: .2em; }
-.dc-load { text-align: right; line-height: 1.2; }
-.dc-load b { display: block; font-size: 1.05em; }
-.dc-load small { display: block; font-size: .78em; color: #c9d6e0; }
+.dc-drive { display: flex; flex-direction: column; gap: .35em; }
+.dc-drive .dr-inds { margin: 0; }
+/* godet : vue de côté (canvas) et jauge de charge verticale */
+.bk-row { display: flex; gap: .5em; align-items: stretch; }
+.bk-view { position: relative; flex: 1 1 auto; min-width: 0; border-radius: 6px; overflow: hidden; background: rgba(0, 0, 0, .18); }
+.bk-view canvas { display: block; width: 100%; height: auto; }
+.bk-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bk-state { font-size: 1.15em; letter-spacing: .04em; padding: 0 .45em; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff; }
+.bk-state.k-curl { background: rgba(52, 208, 122, .25); color: #bff0d3; }
+.bk-state.k-dump { background: rgba(245, 184, 0, .25); color: #ffe7a3; }
+.bk-state.k-pile { background: rgba(120, 185, 217, .3); color: #dff1fb; }
+.bk-gauge { flex: none; width: 5em; display: flex; flex-direction: column; align-items: center; gap: .25em; }
+.bk-gauge > b { font: 700 1.15em/1 'Barlow Condensed', 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+.bk-gauge > small { font-size: .68em; color: #a9b8c4; text-transform: uppercase; letter-spacing: .05em; }
+/* 0 à 120 % : vert jusqu'à 90 %, jaune jusqu'à 100 %, rouge au-delà */
+.bk-tube { position: relative; flex: 1 1 auto; width: 1.2em; border-radius: 6px; background: linear-gradient(0deg, rgba(52, 208, 122, .16) 0 75%, rgba(245, 184, 0, .22) 75% 83.3%, rgba(218, 58, 66, .25) 83.3%); }
+.bk-tube i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px; transition: height .1s linear; }
+.bk-tube i.good { background: #34d07a; } .bk-tube i.warn { background: #f5b800; } .bk-tube i.bad { background: #ff5a4e; }
+.bk-tube em, .bk-tube s { position: absolute; left: -.25em; right: -.25em; height: 0; text-decoration: none; }
+.bk-tube em { bottom: 83.33%; border-top: 2px solid #fff; }
+.bk-tube s { border-top: 2px dashed #cfe8f5; }
+.bk-tube span { position: absolute; right: 100%; transform: translateY(-50%); padding-right: .2em; font: 700 .62em/1 'Barlow', sans-serif; font-style: normal; color: #dfe7ee; white-space: nowrap; }
+.bk-tube s span { right: auto; left: 100%; padding: 0 0 0 .2em; color: #cfe8f5; }
+.dc-load { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; margin-top: .3em; line-height: 1.2; }
+.dc-load b { font-size: 1.05em; }
+.dc-load small { font-size: .78em; color: #c9d6e0; text-align: right; }
+/* équilibre : le schéma au centre, les poids à côté */
 #dr-eq { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-.dd-view { position: relative; flex: 1 1 0; min-height: 7em; margin-top: .2em; }
+.eq-main { display: flex; gap: .5em; flex: 1 1 auto; min-height: 0; }
+.dd-view { position: relative; flex: 1 1 0; min-height: 9em; }
 .dd-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.eq-num { flex: none; width: 6.6em; margin: 0; display: flex; flex-direction: column; justify-content: center; gap: .45em; font-variant-numeric: tabular-nums; }
+.eq-num dt { font-size: .68em; color: #a9b8c4; text-transform: uppercase; letter-spacing: .04em; line-height: 1.15; }
+.eq-num dd { margin: 0; font-weight: 700; font-size: .92em; white-space: nowrap; }
+.eq-ax { display: block; height: .3em; margin-top: .15em; border-radius: 3px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.eq-ax i { display: block; height: 100%; background: #78b9d9; }
 #dr-goal { left: 50%; transform: translateX(-50%); top: 12px; width: min(30em, 40vw); }
 #dr-top { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 40vw; }
 #dr-top button { font-size: .9em; padding: .45em .8em; background: rgba(16, 24, 32, .84); color: #fff; border: 1px solid rgba(255, 255, 255, .2); border-radius: 8px; cursor: pointer; }
@@ -226,15 +246,6 @@ body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; m
 .dr-vals { display: grid; grid-template-columns: 1fr 1fr; gap: .5em .6em; align-items: center; }
 .dr-vals small { display: block; font-size: .72em; color: #a9b8c4; text-transform: uppercase; letter-spacing: .05em; }
 .dr-vals b { font-size: 1.05em; }
-.dr-art { display: flex; align-items: center; gap: .4em; }
-.dr-art svg { width: 2.6em; height: 3.4em; flex: none; }
-.dr-art svg rect, .dr-art svg circle { fill: #78b9d9; stroke: #0f1a22; stroke-width: 1; }
-.dr-art svg #dr-art-front rect { fill: #e0a80d; }
-.dr-arm { display: flex; align-items: center; gap: .5em; }
-.dr-hbar { position: relative; width: .7em; height: 3.2em; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; flex: none; }
-.dr-hbar i { position: absolute; left: 0; right: 0; bottom: 0; background: #34d07a; }
-.dr-hbar i.warn { background: #f5b800; }
-.dr-hbar em { position: absolute; left: 0; right: 0; bottom: 23%; border-top: 2px dashed rgba(255, 255, 255, .6); }
 .dr-load { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: .4em; }
 .eq-row { display: grid; grid-template-columns: 3.4em 1fr 3.2em; align-items: center; gap: .5em; margin: .35em 0; font-weight: 700; }
 .eq-row b { text-align: right; font-variant-numeric: tabular-nums; }
@@ -363,7 +374,6 @@ body.touch #dr-pad .dp-ready { min-height: 56px; }
 .dr-level-chip { padding: 0 .45em; border-radius: 999px; background: rgba(120, 185, 217, .25); color: #cfe8f5; letter-spacing: .04em; }
 .dr-goal-t b { color: #fff; }
 /* aides : repère du rebord de la benne sur la barre de hauteur, godet au-dessus de la benne */
-.dr-hbar s { position: absolute; left: 0; right: 0; bottom: 57%; border-top: 2px solid #ff5a4e; }
 .dr-bed { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(24px + 5em + env(safe-area-inset-bottom, 0px)); padding: .35em .8em; display: inline-flex; align-items: center; gap: .3em; pointer-events: none; background: rgba(20, 90, 52, .9) !important; box-shadow: 0 3px 10px rgba(0,0,0,.3); border-radius: 999px; background: rgba(52, 208, 122, .28); border: 1px solid rgba(52, 208, 122, .6); color: #d9ffe8; font-weight: 700; font-size: .85em; text-align: center; }
 .dr-bed.hidden { display: none; }
 .dr-compact { display: none; gap: .8em; font-size: .9em; color: #c9d6e0; }
@@ -387,8 +397,10 @@ body.touch #dr-help .help-keys { display: none; }
 @media (max-height: 560px) {
   #drive { font-size: 11px; }
   #dr-col { width: 14em; left: calc(6px + env(safe-area-inset-left, 0px)); top: 6px; bottom: auto; padding: .4em .6em; }
-  #dr-col .ptitle, .dr-inds, .dc-load, .dd-view, #dr-eq .gm-legend, #dr-data { display: none; }
+  #dr-col .ptitle, .dr-inds, .dc-bk, .eq-num, #dr-eq .gm-legend, #dr-data { display: none; }
   #dr-eq { flex: none; }
+  .eq-main { flex: none; }
+  .dd-view { flex: 1 1 auto; height: 8em; min-height: 0; }
   #dr-state .dr-compact { display: flex; margin-top: .3em; }
   #dr-goal { width: min(26em, 40vw); top: 6px; padding: .35em .6em; }
   #dr-goal .ptitle { margin-bottom: .2em; padding-bottom: .2em; }
@@ -498,7 +510,8 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 .dr-help-eq li { margin-bottom: .25em; }
 
 /* section « Équilibre » : légende des pneus et tableau des données */
-#dr-eq .gm-legend { margin: .2em 0 0; font-size: .72em; line-height: 1.3; color: #b9c6d1; }
+#dr-eq .gm-legend { margin: .3em 0 0; font-size: .72em; line-height: 1.3; color: #b9c6d1; }
+#dr-eq .gl-sep { display: inline-block; width: .8em; }
 #dr-eq .gl-dot { display: inline-block; width: .8em; height: .8em; border-radius: 3px; vertical-align: -.1em; margin-right: 2px; }
 #dr-eq .gl-dot.g { background: #34d07a; } #dr-eq .gl-dot.y { background: #f5b800; } #dr-eq .gl-dot.r { background: #ff5a4e; }
 #dr-eq .gl-dot.off { background: #6b7480; outline: 1px dashed #fff; }
@@ -538,3 +551,11 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
   .stab-out .note { font-size: .88em; }
 }
 @media (max-height: 650px) { .pg-in .pg-lab .stab-fig .th-svg { height: 22vh; } .stab-out .note { display: none; } }
+/* tableau de bord des écrans peu hauts (1366 × 768) : godet moins haut, colonne des poids resserrée */
+@media (max-height: 820px) {
+  .bk-view canvas { height: 8.2em; object-fit: contain; }
+  .eq-num { gap: .25em; }
+  .eq-num dt { font-size: .62em; }
+  .eq-num dd { font-size: .85em; }
+  #dr-eq .gm-legend { display: none; }
+}
