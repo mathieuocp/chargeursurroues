@@ -1288,11 +1288,12 @@ body.theme-cahier .flip-hint .flip-ico { color: #1e516d; }
 .ic-turn .flip-ico { width: 15px; height: 15px; }
 .ic-back .ic-turn { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--info); }
 .ic-flip:hover .ic-front .ic-turn { filter: brightness(1.08); transform: scale(1.05); }
-/* tant qu'aucune carte n'a été retournée : seule la pastille tourne (les cartes restent immobiles) */
+/* tant qu'aucune carte n'a été retournée : seule la pastille tourne (les cartes restent immobiles :
+   un balancement de toutes les cartes donnait l'impression qu'elles bougeaient en bloc) */
 .ic-grid.hint .ic-front .ic-turn .flip-ico { animation: flip-spin 2.4s ease-in-out infinite; }
 @keyframes flip-spin { 0%, 55% { transform: rotate(0); } 75%, 100% { transform: rotate(360deg); } }
 .ic.flipped .ic-in { animation: none !important; }
-body.still-illus .ic-grid.hint .ic-in, body.still-illus .ic-grid.hint .ic-turn .flip-ico { animation: none; }
+body.still-illus .ic-grid.hint .ic-turn .flip-ico { animation: none; }
 
 /* ---------------- HUD : panneaux repliables, même bouton au même endroit partout ---------------- */
 #hud .panel { border-radius: 18px; }
@@ -1918,6 +1919,8 @@ body #hud .panel.collapsed .ptitle::after { display: none; }
 #hud-dash .dv { display: grid; justify-items: center; gap: 2px; color: rgba(220, 226, 232, .35); min-width: 56px; }
 #hud-dash .dv svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #hud-dash .dv span { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+#hud-dash .dv-btn { cursor: pointer; pointer-events: auto; border-radius: 8px; padding: 2px 4px; transition: background .15s; }
+#hud-dash .dv-btn:hover, #hud-dash .dv-btn:focus-visible { background: rgba(120, 185, 217, .18); outline: none; }
 #hud-dash .dv.ok { color: #34d07a; filter: drop-shadow(0 0 6px rgba(52, 208, 122, .7)); }
 #hud-dash .dv.bad { color: #ff5a4e; filter: drop-shadow(0 0 6px rgba(255, 90, 78, .8)); }
 #hud-dash .dv.amber { color: #ffb300; filter: drop-shadow(0 0 6px rgba(255, 179, 0, .8)); }
