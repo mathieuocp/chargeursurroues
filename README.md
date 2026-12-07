@@ -145,6 +145,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.24
+
+- Signaux : la carte « Quiz des signaux » a la même hauteur que les autres cartes et le style des vignettes Quiz (fond bleu pâle, bordure pointillée).
+- Camion (cycle en V, vue de dessus) : proportions réelles, camion long et étroit, benne plus longue que la cabine, roues visibles.
+
 ### 0.8.23
 
 - Angles morts : nouveau dessin en triangles (méthode des ombres). Chaque pièce qui cache la vue (montants de la cabine, capot, contrepoids, bras, godet, roues) projette depuis l'œil de l'opérateur une ombre au sol qui s'élargit vers l'extérieur. Rouge foncé : une personne debout est cachée ; rouge pâle : une personne accroupie. Calcul de moins d'une milliseconde, refait seulement quand la pose change : plus de baisse d'images par seconde.
