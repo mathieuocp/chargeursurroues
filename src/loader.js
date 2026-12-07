@@ -316,10 +316,24 @@ export class Loader {
     this.driverHead = head;
     // jambes pliées, pieds sur les pédales
     for (const s of [-1, 1]) {
-      const hip = [-0.95, 2.1, s * 0.11], knee = [-0.6, 2.2, s * 0.13], ankle = [-0.44, 1.7, s * 0.135];
-      seg(hip, knee, 0.135, pants); seg(knee, ankle, 0.115, pants);
+      // proportions du cariste du chariot : cuisse 0,42 m, tibia 0,40 m ; genou calculé (plié vers le haut)
+      const hip = [-0.95, 2.1, s * 0.11], ankle = [-0.44, 1.7, s * 0.14];
+      const H = new THREE.Vector3(...hip), A = new THREE.Vector3(...ankle), v = A.clone().sub(H);
+      const d = Math.min(v.length(), 0.81), ka = (0.42 * 0.42 - 0.4 * 0.4 + d * d) / (2 * d), kh = Math.sqrt(Math.max(0, 0.42 * 0.42 - ka * ka));
+      const dir = v.normalize(), up = new THREE.Vector3(-dir.y, dir.x, 0);
+      if (up.y < 0) up.negate();
+      const knee = H.clone().addScaledVector(dir, ka).addScaledVector(up, kh).toArray();
+      knee[2] = s * 0.14;
+      // cuisse d'une seule pièce, plus large à la hanche (cylindre effilé, bouts arrondis)
+      const K = new THREE.Vector3(...knee), dk = K.clone().sub(new THREE.Vector3(...hip));
+      const th = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.08, dk.length(), 16), pants);
+      th.position.copy(K).add(new THREE.Vector3(...hip)).multiplyScalar(0.5);
+      th.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dk.normalize());
+      th.castShadow = true; g.add(th);
+      ball(hip, 0.08, pants);
+      seg(knee, ankle, 0.115, pants);
       ball(knee, 0.068, pants);
-      const b = rbx(0.18, 0.07, 0.11, 0.025, boot); b.position.set(-0.39, 1.68, s * 0.135); b.rotation.z = 0.7;
+      const b = rbx(0.18, 0.07, 0.11, 0.025, boot); b.position.set(-0.39, 1.68, s * 0.14); b.rotation.z = 0.7;
     }
     // bras : épaule → coude → main
     const arm = (sh, el, hand) => { seg(sh, el, 0.085, shirt); seg(el, hand, 0.075, shirt); ball(el, 0.045, shirt); ball(hand, 0.045, skin).scale.set(1, 1.2, 1); };

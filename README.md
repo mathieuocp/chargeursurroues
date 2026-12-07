@@ -144,6 +144,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.2
+
+- **Éclairage du chariot** dans la conduite : exposition 1,1, reflets, ciel et sol de l'hémisphère, brouillard plus loin ;
+  le soleil et ses ombres suivent le chargeur partout dans la cour (avant : ombres seulement près du centre).
+- **Contraste** : sol de gravier à grain, tas de gravier, de sable et de pierre plus foncés et plus distincts.
+- **Prochaine cible** : flèche jaune au-dessus de la cible et flèche au sol devant le chargeur quand la cible est loin.
+- Conducteur : jambes à la bonne longueur. Cartes de vérification : seule la pastille tourne (les cartes ne bougent plus).
+
 ### 0.8.1
 
 - **Poste de conduite** : volant perpendiculaire à sa colonne, qui monte vers le conducteur (presque à plat, face tournée vers lui) ; pédales visibles au plancher, le haut penché vers l'avant ; la console du tableau de bord ne descend plus jusqu'au plancher.
