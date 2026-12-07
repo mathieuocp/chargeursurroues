@@ -468,3 +468,13 @@ body:not(.phone-ui) #tab-home .level-row { grid-template-columns: repeat(2, minm
 /* Accueil, texte agrandi : colonne du chargeur 3D un peu plus large que celle du chariot (machine longue ;
    la visite guidée le montre plus gros) */
 body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+/* Équilibre : schéma vue de côté et vue de dessus (comme le chariot) */
+#eq-view { display: block; width: 100%; aspect-ratio: 480 / 200; margin-top: .35em; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: .3em; }
+@media (max-height: 560px) { #eq-view { display: none; } }
+.eq-bar-load { background: linear-gradient(90deg, rgba(52, 208, 122, .18) 0 90%, rgba(245, 184, 0, .25) 90%); }
+.eq-weigh { margin: -.15em 0 .3em 3.9em; font-size: .82em; color: #c9d6e0; line-height: 1.2; }
+.eq-weigh b { color: #fff; margin-right: .25em; }
+.dr-help-h { margin: .8em 0 .3em; font-size: .95em; color: #9fc9e0; }
+.dr-help-eq { margin: 0; padding-left: 1.2em; font-size: .88em; line-height: 1.4; }
+.dr-help-eq li { margin-bottom: .25em; }
+@media (max-height: 560px) { .eq-weigh { display: none; } }

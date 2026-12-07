@@ -434,6 +434,7 @@ export const STAB_TEXT = [
 export const DENSITY = [
   { n: 'Neige mouillée', v: 0.6 },
   { n: 'Terre', v: 1.6 },
+  { n: 'Sable sec', v: 1.6 },
   { n: 'Pierre concassée', v: 1.7 },
   { n: 'Gravier', v: 1.8 },
   { n: 'Sable mouillé', v: 2.1 },
