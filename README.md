@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.4
+
+- Godet : le matériau remplit le godet jusqu’au bord, puis forme un dôme arrondi par-dessus (godet comble), comme dans un vrai chargeur. Menu : logos sans déformation ; numéro de version toujours visible sous les logos.
+
 ### 0.8.3
 
 - **Stabilité, vue de côté** : le chargeur pose ses roues sur le sol (il flottait au-dessus de la ligne) ; en basculement, il pivote sur la roue avant ; la flèche de la charge descend sur le godet.

@@ -423,6 +423,9 @@ body.nav-tight4:not(.mobile) #side-nav .tabs .ico, body.nav-tight4:not(.mobile) 
 body.nav-tight4:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tight4:not(.mobile) #side-nav .tabs button { padding-top: 0; padding-bottom: 0; min-height: 0; }
 body.nav-tight4 #side-nav .tabs .nav-sep { margin-top: 2px; padding-top: 2px; }
 body.nav-tight4 .nav-foot .nf-logos img { max-height: 28px; }
+/* numéro de version, toujours visible au bas du menu (le titre du haut se cache quand le menu est serré) */
+#side-nav .nav-foot .nf-ver { display: block; margin-top: 4px; text-align: center; font-size: 11px; letter-spacing: .04em; text-transform: none; opacity: .75; }
+body.phone-ui #side-nav .nav-foot .nf-ver { display: none; }
 
 /* Étape 2 (catalogue) : 4 catégories + Quiz (le chariot en a 5 + Quiz) */
 body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
