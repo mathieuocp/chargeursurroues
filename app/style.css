@@ -149,24 +149,19 @@ body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; m
 .dd-act { background: var(--surface); padding: 8px 10px; }
 @media (max-width: 1000px) { .dash-wrap { grid-template-columns: 1fr; } .dash-detail { position: static; order: -1; } }
 
-/* ---------------- pratique : vérification journalière ---------------- */
-.ex-intro { display: grid; grid-template-columns: minmax(200px, 32%) minmax(0, 1fr); gap: 18px; align-items: start; background: #fff; border: 1px solid var(--line); padding: 14px; }
+/* ---------------- pratique : inspection avant usage (pages, avant la conduite ; comme le chariot) ---------------- */
+.ex-intro { display: grid; grid-template-columns: minmax(200px, 30%) minmax(0, 1fr); gap: 18px; align-items: start; }
 .ex-intro .ex-fig { margin: 0; }
-.ex-intro h3 { margin-top: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; text-transform: uppercase; font-size: 1.4em; }
-.insp-points { columns: 2; column-gap: 28px; padding-left: 22px; }
-.insp-points li { break-inside: avoid; margin-bottom: 8px; line-height: 1.35; }
-.insp-points li span { color: var(--muted); }
-.insp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.insp-card { border: 1px solid var(--line); border-radius: 2px; padding: 10px; background: var(--surface); }
-.insp-card p { margin: 6px 0 8px; font-size: 14px; color: var(--muted); }
-.insp-btns { display: flex; gap: 6px; }
-.insp-btns button { flex: 1; font-size: 13px; padding: 6px 4px; }
-.insp-btns button.on[data-v="ok"] { background: var(--btn-good); color: #fff; }
-.insp-btns button.on[data-v="bad"] { background: var(--btn-bad); color: #fff; }
-.insp-card.truth-bad { outline: 3px solid var(--bad); }
-.insp-card.truth-ok.marked-bad { outline: 2px dashed var(--sae-bleu); }
-#insp-result { margin-top: 10px; }
-@media (max-width: 800px) { .ex-intro { grid-template-columns: 1fr; } .insp-points { columns: 1; } }
+.insp-why .insp-how { margin-bottom: 10px; }
+/* cartes de texte : le constat à lire (le chargeur n'a pas de dessin par point) */
+.insp-txt .ic-face { gap: 4px; min-height: 100%; }
+.insp-txt .ic-face p { margin: 0; font-size: 15px; line-height: 1.4; }
+body:not(.compact):not(.mobile) .insp-txt .ic-face p { font-size: 18px; }
+body:not(.compact):not(.mobile) .ic-grid.insp-txt { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.insp-recap-cols { columns: 2; column-gap: 20px; }
+.insp-recap-cols .insp-cat { break-after: avoid; }
+.insp-recap-cols .insp-recap li { break-inside: avoid; }
+@media (max-width: 800px) { .ex-intro { grid-template-columns: 1fr; } .ex-intro .ex-fig { max-width: 320px; } .insp-recap-cols { columns: 1; } }
 
 
 @media (max-width: 800px) {

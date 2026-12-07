@@ -1,5 +1,5 @@
 // Test de l'interface (Playwright) : la formation démarre sans erreur, chaque section s'affiche, chaque quiz
-// démarre, la vérification journalière se valide, et les panneaux de la vue 3D ne se chevauchent pas.
+// démarre, l'inspection avant usage (pages avant la conduite) se fait, et les panneaux de la vue 3D ne se chevauchent pas.
 // Écrans : bureau (1920×1080, 1366×768), téléviseur (2560×1440 et 3840×2160) et iPad (1024×768, 768×1024).
 // Usage : npm test   (Playwright requis : npm i --no-save playwright)
 // Les captures d'écran vont dans tests/captures/ (ignoré par git).
@@ -63,7 +63,7 @@ async function wide(p) {
     await p.evaluate(() => { app.renderer.shadowMap.enabled = false; const r = app.render.bind(app); app.render = () => { if (app.mode === 'explore' || app.mode === 'drive') r(); }; app.renderer.setPixelRatio(1); });
     p.setDefaultTimeout(120000);
     const tag = `${W}×${H}`;
-    for (const t of ['home', 'theory', 'tech', 'stab', 'dash', 'synth', 'ex', 'drive', 'help']) {
+    for (const t of ['home', 'theory', 'tech', 'stab', 'dash', 'synth', 'drive', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(250);
       await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
@@ -113,16 +113,35 @@ async function wide(p) {
     }
     await p.evaluate(() => { app.startQuiz('dash', 'dash'); });
     await p.screenshot({ path: path.join(OUT, `${tag}-quiz.png`) });
-    // vérification journalière : répondre à tout, valider
-    const insp = await p.evaluate(() => {
-      app.selectTab('ex'); app.startInspection();
-      document.querySelectorAll('#insp-list .insp-card').forEach((c) => c.querySelector('[data-v="ok"]').click());
-      document.querySelector('#insp-submit').click();
-      return document.querySelector('#insp-result').textContent;
-    });
-    if (!insp) fail(`${tag} : la vérification ne donne pas de résultat`);
-    await p.screenshot({ path: path.join(OUT, `${tag}-verification.png`) });
-    ok(`${tag} : vue 3D, quiz et vérification`);
+    // inspection avant usage, dans le simulateur (comme le chariot) : Pourquoi inspecter ? → Tour visuel →
+    // Essais au poste → Résultat, puis la conduite commence (inspection faite)
+    const shot = (n) => p.screenshot({ path: path.join(OUT, `${tag}-inspection-${n}.png`) });
+    await p.evaluate(() => { app.selectTab('drive'); document.querySelector('#drive-body [data-act="drive-start"]').click(); });
+    await p.waitForTimeout(300);
+    const i0 = await p.evaluate(() => ({ mode: app.mode, steps: document.querySelectorAll('#insp-steps li').length, page: app.insp && app.insp.page }));
+    if (i0.mode !== 'inspection' || i0.steps !== 4 || i0.page !== 0) fail(`${tag} : l'inspection ne s'ouvre pas avant la conduite : ${JSON.stringify(i0)}`);
+    await shot(1);
+    for (const n of [2, 3]) {
+      const k = await p.evaluate(() => {
+        document.querySelector('#insp-submit').click();
+        const cards = [...document.querySelectorAll('#insp-list .ic')];
+        cards.forEach((c) => c.querySelector(c.dataset.k === app.insp.defect ? '[data-v="bad"]' : '[data-v="ok"]').click());
+        return cards.length;
+      });
+      if (!k) fail(`${tag} : page ${n} de l'inspection sans carte`);
+      await p.waitForTimeout(200);
+      await shot(n);
+    }
+    const res = await p.evaluate(() => { document.querySelector('#insp-submit').click(); return { t: document.querySelector('#insp-list .insp-verdict')?.textContent || '', n: document.querySelectorAll('#insp-list .insp-recap li').length, bad: document.querySelectorAll('#insp-list .insp-recap li.ko').length }; });
+    if (!res.t || res.n !== 16 || res.bad) fail(`${tag} : résultat de l'inspection : ${JSON.stringify(res)}`);
+    await p.waitForTimeout(200);
+    await shot(4);
+    const go = await p.evaluate(() => { document.querySelector('#insp-submit').click(); const r = { mode: app.mode, insp: app.drive.inspected }; app.drive.exit(); return r; });
+    if (go.mode !== 'drive' || !go.insp) fail(`${tag} : après l'inspection, la conduite ne commence pas : ${JSON.stringify(go)}`);
+    // réglage : sans inspection, la conduite commence tout de suite
+    const skip = await p.evaluate(() => { app.settings.inspection = false; app.openDrive(null); const m = app.mode; app.drive.exit(); app.settings.inspection = true; return m; });
+    if (skip !== 'drive') fail(`${tag} : réglage « sans inspection » : mode ${skip}`);
+    ok(`${tag} : vue 3D, quiz et inspection avant usage`);
     // conduite libre : le simulateur démarre, le chargeur roule et tourne à gauche, le godet se remplit au tas
     // et se vide dans la benne ; les panneaux du tableau de bord ne se chevauchent pas
     const drv = await p.evaluate(() => {
