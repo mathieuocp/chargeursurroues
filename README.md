@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.7
+
+- Simulateur : son du moteur diesel (grave), qui monte avec l'accélérateur, quand le godet pousse dans le tas et quand la pompe hydraulique lève le bras ou cave le godet ; sifflement léger de l'hydraulique ; le moteur se tait en pause. Le bip de recul et le klaxon restent.
+
 ### 0.8.6
 
 - Modèle 3D : les vérins de levage s'appuient sur le châssis avant, derrière l'essieu, et poussent le bras plus loin de son axe ; leur longueur reste plausible du bras baissé au bras levé (avant, l'axe inférieur était devant l'essieu). Timonerie en Z : longueur de la biellette fixée à la pose de référence.

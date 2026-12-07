@@ -17,6 +17,7 @@ import { LoaderSim } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
 import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS } from './data.js';
 import { SimCamera } from './sim-camera.js';
+import { EngineSound } from './sim-son.js';
 import { EXERCISES, Minimap } from './sim-exercises.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -59,6 +60,7 @@ export class Drive {
     this.sim = new LoaderSim(this.yard);
     this.sim.maxKmh = +(app.settings && app.settings.maxKmh) || 13;   // vitesse maximale du rapport 2 (Outils)
     this.input = new SimInput();
+    this.engine = new EngineSound();   // son du moteur et de la pompe hydraulique
     this.cams = new SimCamera(this);
     this.ex = null;
     this.msgT = {};
@@ -105,6 +107,7 @@ export class Drive {
   }
   exit() {
     const app = this.app, m = app.machine;
+    this.engine.stop();
     this.input.active = false;
     this.paused = false;
     $('#drive').classList.add('hidden');
@@ -384,7 +387,7 @@ export class Drive {
     // aide-mémoire ouvert : la conduite attend aussi
     const help = !$('#dr-help').classList.contains('hidden');
     const over = !$('#dr-over').classList.contains('hidden');
-    if (this.paused || help || over || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(0); return; }
+    if (this.paused || help || over || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(0); this.engine.stop(); return; }
     this.acc += dt;
     let n = 0;
     const inp = this.input.get();
@@ -589,14 +592,18 @@ export class Drive {
   beep(f, d, vol = 0.12) {
     if (this.muted) return;
     try {
-      this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)();
+      this.ac = this.ac || this.engine.ctx || new (window.AudioContext || window.webkitAudioContext)();
       const o = this.ac.createOscillator(), g = this.ac.createGain(), t = this.ac.currentTime;
       o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
       o.connect(g).connect(this.ac.destination); o.start(t); o.stop(t + d + 0.02);
     } catch (e) { /* son indisponible */ }
   }
   sound(dt) {
-    const S = this.sim;
+    const S = this.sim, inp = this.lastInp || {};
+    this.engine.init(this.ac);
+    this.ac = this.ac || this.engine.ctx;
+    const hyd = Math.min(1, Math.abs(inp.lift || 0) + 0.6 * Math.abs(inp.curl || 0));
+    this.engine.update({ on: !S.tip, muted: this.muted, throttle: S.park ? 0.15 * (inp.throttle || 0) : inp.throttle || 0, v: S.v, hyd, load: S.inPile ? Math.min(1, S.pileDepth * 2) : 0 }, dt);
     if (S.gear === 'AR' && !S.park && !S.tip) {
       this.bk = (this.bk || 0) + dt;
       if (this.bk > 0.9) { this.bk = 0; this.beep(1250, 0.45, 0.05); }
