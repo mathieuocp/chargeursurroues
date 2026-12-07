@@ -13,13 +13,14 @@
 // Repère du monde : y vers le haut ; cap ψ = rotation du châssis arrière autour de y ; direction de
 // marche (cos ψ, 0, −sin ψ). ψ augmente quand le chargeur tourne à gauche (vu de la cabine).
 //
-// Stabilité (schéma de principe, valeurs de la fiche type STAB_EXAMPLE) :
-//  - avant : moment de la charge (et du freinage) par rapport à l'essieu avant, divisé par le moment
-//    de basculement (charge de basculement × bras de référence, articulation comprise) ;
-//  - côté : accélération latérale × hauteur du centre de gravité / (g × demi-base utile). L'essieu
-//    arrière oscillant réduit la base utile : la machine se renverse plus tôt qu'une machine rigide.
+// Stabilité (schéma de principe, valeurs de la fiche type STAB_EXAMPLE) : voir src/sim-balance.js (masses,
+// centres de gravité, triangle de stabilité ; l'articulation tourne le châssis avant, le godet et la charge).
+//  - avant : moment de la charge, du freinage et de la pente par rapport à l'essieu avant, divisé par le
+//    moment de la machine qui la retient (plus petit au braquage maximal) ;
+//  - côté : marge entre le centre de gravité (déplacé par la force centrifuge) et les côtés du triangle.
 import { Loader, ARM, WHEEL_R } from './loader.js';
 import { DENSITY } from './sim-yard.js';
+import { makeBalance } from './sim-balance.js';
 import { STAB_EXAMPLE } from './data.js';
 import { SITE } from './sim-site.js';
 
@@ -33,11 +34,9 @@ const BUCKET_CAP = STAB_EXAMPLE.godet;  // m³ à ras (3,1 m³)
 const EDGE = [1.75, -0.52];           // lame (repère du godet)
 const HEEL = [0.32, -0.45], BACK = [0.14, -0.15];
 const LOAD_CG = [0.85, 0.05];         // centre de gravité du matériau (repère du godet)
-const H_MACHINE = 1.25;               // hauteur du centre de gravité de la machine vide (m)
-const B_SIDE = 0.55;                  // demi-base utile sur le côté (essieu arrière oscillant)
 // bras de levier de référence de la charge de basculement : bras horizontal, godet à plat
 const LIFT_REF = -ARM.a0 / (ARM.a1 - ARM.a0);
-const REF_ARM = Loader.bucketPoint(LIFT_REF, 0, ...LOAD_CG).x - L;
+export const BALANCE = makeBalance(Loader.bucketPoint, [ARM.px, ARM.py], LOAD_CG, LIFT_REF, STAB_EXAMPLE.baseLigne);
 
 // messages de contact, selon l'obstacle
 const HIT_MSG = {
@@ -115,7 +114,9 @@ export class LoaderSim {
   // contenance retenue selon l'angle du godet : à plat, le matériau déborde ; cavé, le godet est comble
   // comble : 3,1 m³ × 1,1 = 3,4 m³ de gravier = 5,8 t, sous la charge nominale (50 % de 11 682 kg)
   heldMax(curl = this.curl) { return BUCKET_CAP * 1.1 * clamp((curl + 0.45) / 0.7, 0, 1); }
-  loadMass() { return this.load * DENSITY * 1000; }
+  // densité du matériau dans le godet (t/m³) : celle du tas d'où il vient
+  density() { return (this.mat && this.mat.density) || DENSITY; }
+  loadMass() { return this.load * this.density() * 1000; }
 
   say(id, text, level = 'warn') { this.events.push({ id, text, level }); }
   // le godet appuie sur le sol (il ne passe jamais au travers) : après un court moment, un message dit quoi faire
@@ -219,6 +220,8 @@ export class LoaderSim {
       if (before && before === hit && hit !== 'pile' && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); this.groundPose(); hit = null; }
       else {
         if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, HIT_MSG[hit] || 'Contact avec un obstacle. Reculez et reprenez l\'approche.', 'bad');
+        // roues avant au pied du tas, à basse vitesse : le chargeur s'arrête, le message dit pourquoi
+        else if (hit === 'pile') this.say('pile-wheels', 'Les roues avant touchent le tas : le chargeur s\'arrête. Ne montez pas sur le tas : cavez et levez le godet, puis reculez.', 'info');
         else if (hit === 'truck' && this.bucketHit() === 'truck') this.say('bucket-truck', 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
         this.v = 0;
       }
@@ -230,6 +233,7 @@ export class LoaderSim {
     this.aLong = hit ? 0 : clamp(decel, 0, 6); this.aLat = this.v * psiRate;
     // ---- godet dans le tas : remplissage
     this.scoop(dt, curlRate, liftRate, inp, dir);
+    this.stuck(dt, inp, dir, hit);
     // ---- déversement : le matériau qui dépasse la contenance retenue s'écoule par la lame
     this.spill(dt);
     // ---- stabilité
@@ -328,6 +332,20 @@ export class LoaderSim {
     if (got > 0) { if (this.load < 0.05) this.mat = P; this.load += got; }
   }
 
+  // godet enfoncé dans le tas : la résistance du matériau arrête le chargeur (pas plein, pas de contact des
+  // roues). Un message par arrêt.
+  stuck(dt, inp, dir, hit) {
+    const pushing = dir > 0 && !this.park && inp.brake < 0.3 && this.inPile && !hit;
+    if (!pushing || this.v > 0.3) { this.stuckT = 0; if (!this.inPile || this.v > 0.3) this.stuckSaid = false; return; }
+    const filling = (this.load - (this.stuckLoad ?? this.load)) / dt > 0.08; this.stuckLoad = this.load;
+    if (Math.abs(this.v) > 0.05 || filling || this.load >= this.heldMax() - 0.02) { this.stuckT = 0; return; }
+    this.stuckT = (this.stuckT || 0) + dt;
+    if (this.stuckT > 1 && !this.stuckSaid) {
+      this.stuckSaid = true;
+      this.say('pile-stuck', 'Le tas résiste : le godet est enfoncé. Cavez et levez un peu le godet en poussant, ou appuyez plus sur l\'accélérateur.', 'info');
+    }
+  }
+
   // position d'un point dans le repère du camion : u le long du camion, w en travers (+ = côté opposé au chargeur)
   truckLocal(x, z) {
     const T = this.yard.truck, [u, w] = T.bed.local(x, z), [, wj] = T.bed.local(this.jx, this.jz);
@@ -356,48 +374,43 @@ export class LoaderSim {
     if (!T.away && T.bed.contains(x, z, margin) && lip.y > minH) {
       const room = Math.max(0, T.cap * 1.15 - T.vol), put = Math.min(q, room);
       Y.setTruckLoad(T.vol + put, this.mat && this.mat.color);
-      this.delivered.truck += put * DENSITY;
-      if (put < q) this.delivered.spilt += (q - put) * DENSITY;
+      this.delivered.truck += put * this.density();
+      if (put < q) this.delivered.spilt += (q - put) * this.density();
       if (T.vol >= T.cap && !T.away) { Y.truckLeave(); this.say('truck-full', 'La benne est pleine. Le camion part, puis un camion vide recule à sa place.', 'good'); }
       this.pourInto = 'truck';
     } else if (nearTruck) {
-      this.delivered.spilt += q * DENSITY; this.pourInto = 'spill';
+      this.delivered.spilt += q * this.density(); this.pourInto = 'spill';
       if (T.bed.contains(x, z, margin + 0.4) && lip.y <= minH) this.say('spill-low', 'Le godet est trop bas. Levez le godet plus haut que les rebords de la benne.', 'bad');
       else if (Math.abs(tu) > T.bed.hx + margin) this.say('spill-end', 'Le matériau tombe au bout de la benne. Placez le godet au-dessus du centre de la benne.', 'bad');
       else if (tw > 0) this.say('spill-over', 'Le matériau passe par-dessus la benne. Reculez un peu, puis déversez.', 'bad');
       else this.say('spill-short', 'Le matériau tombe avant la benne. Avancez encore un peu, godet levé.', 'bad');
     } else if (Y.hopper.bed.contains(x, z, margin * 0.5) && lip.y > Y.hopper.top + 0.15) {
-      Y.hopper.vol += q; this.delivered.hopper = (this.delivered.hopper || 0) + q * DENSITY; this.pourInto = 'hopper';
+      Y.hopper.vol += q; this.delivered.hopper = (this.delivered.hopper || 0) + q * this.density(); this.pourInto = 'hopper';
     } else if (Y.hopper.bed.contains(x, z, 1.2)) {
-      this.delivered.spilt += q * DENSITY; this.pourInto = 'spill';
+      this.delivered.spilt += q * this.density(); this.pourInto = 'spill';
       this.say(lip.y <= Y.hopper.top + 0.15 ? 'hopper-low' : 'hopper-off', lip.y <= Y.hopper.top + 0.15 ? 'Le godet est trop bas. Levez le godet plus haut que le bord de la trémie.' : 'Le matériau tombe à côté de la trémie. Placez le godet au-dessus du centre de la trémie.', 'bad');
     } else if (Y.zone.inside(x, z, 0.8)) {
-      Y.zone.add(x, z, q); this.delivered.zone += q * DENSITY; this.pourInto = 'zone';
+      Y.zone.add(x, z, q); this.delivered.zone += q * this.density(); this.pourInto = 'zone';
     } else if (Y.pileAt(x, z) && Y.pileAt(x, z).inside(x, z, 0.8)) {
       Y.pileAt(x, z).add(x, z, q); this.pourInto = 'pile';
       if (!this.inPile) this.say('spill-pile', 'Le matériau retombe sur le tas.', 'info');
     } else {
-      this.delivered.spilt += q * DENSITY; this.pourInto = 'spill';
+      this.delivered.spilt += q * this.density(); this.pourInto = 'spill';
       if (Math.abs(this.v) > 0.3) this.say('spill', 'Du matériau tombe du godet pendant le déplacement. Gardez le godet cavé pendant le transport.', 'bad');
       else if (this.load > 0.3) this.say('spill-ground', 'Déversez seulement dans la benne du camion ou dans l\'aire de dépôt.', 'bad');
     }
   }
 
   stability() {
-    const m = this.loadMass(), M = STAB_EXAMPLE.masse;
-    const cg = this.bucket(...LOAD_CG);
-    const tipLoad = STAB_EXAMPLE.baseLigne + (STAB_EXAMPLE.baseBraq - STAB_EXAMPLE.baseLigne) * Math.abs(this.gamma) / GAMMA_MAX;
-    const lever = cg.x - L;
-    const h = (M * H_MACHINE + m * Math.max(0.5, cg.y)) / (M + m);
-    const brakeMoment = this.v > 0.1 ? Math.max(0, this.aLong) * (M + m) * h : 0;
-    const front = (m * G * lever + brakeMoment) / (tipLoad * G * REF_ARM);
-    const side = Math.abs(this.aLat) * h / (G * B_SIDE);
+    const b = BALANCE.compute({ lift: this.lift, curl: this.curl, gamma: this.gamma, loadKg: this.loadMass(),
+      aLong: this.aLong, aLat: this.aLat, pitch: this.pitch, forward: this.v > 0.1 });
+    this.bal = b;
     // filtre (la machine réagit avec un peu de retard)
     const k = 0.12;
-    this.stab.front += (front - this.stab.front) * k;
-    this.stab.side += (side - this.stab.side) * k;
-    this.cgH = h;
-    if (this.stab.side >= 1) this.tip = { kind: 'side', t: 0, dir: Math.sign(this.aLat) };
+    this.stab.front += (b.front - this.stab.front) * k;
+    this.stab.side += (b.side - this.stab.side) * k;
+    this.cgH = b.cg.h;
+    if (this.stab.side >= 1) this.tip = { kind: 'side', t: 0, dir: b.sideDir };
     else if (this.stab.front >= 1) this.tip = { kind: 'front', t: 0, dir: 1 };
   }
 

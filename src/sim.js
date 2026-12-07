@@ -12,10 +12,11 @@
 // par parcours ; ensuite il est compté en silence (« ×n » dans le bilan de la pause). Les dangers du moment
 // (virage trop rapide, basculement, contact) s'affichent chaque fois. Sur écran tactile, pas de nom de touche.
 import * as THREE from 'three';
-import { Yard, DENSITY } from './sim-yard.js';
+import { Yard } from './sim-yard.js';
+import { BalanceView } from './sim-balance-view.js';
 import { LoaderSim } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
-import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS } from './data.js';
+import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS, STAB_EXAMPLE, TOOL_RATIO } from './data.js';
 import { SimCamera } from './sim-camera.js';
 import { EngineSound } from './sim-son.js';
 import { EXERCISES, Minimap } from './sim-exercises.js';
@@ -43,6 +44,9 @@ const COST = { grave: 12, tip: 4 };
 // inspection avant usage : ce que la caméra montre pendant le tour du chargeur
 const INSPECT_SAY = ['Pneus : usure, coupures, pression.', 'Godet, dents et lame : fissures, usure.', 'Bras et vérins : fuites d\'huile, flexibles.', 'Articulation : barre de verrouillage rangée.', 'Cabine : vitres, rétroviseurs, ceinture, marches.'];
 const PRIO = { bad: 3, warn: 2, good: 2, info: 1 };
+// balance du godet : charge nominale (godet, braquage maximal) et nom affiché de chaque matériau
+const RATED = STAB_EXAMPLE.baseBraq * TOOL_RATIO[0].pct / 100;
+const MAT_NAME = { gravier: 'gravier', sable: 'sable sec', pierre: 'pierre concassée' };
 
 // tableau des commandes (clavier et manette) : aide-mémoire de la conduite et page Pratique
 export function driveKeysHTML() {
@@ -435,7 +439,7 @@ export class Drive {
     const nearDump = this.dumpDist !== undefined && Math.abs(S.dist - this.dumpDist) < 4;
     this.raisedT = kmh > 3.5 && S.carryHeight() > 1.0 && !nearDump ? (this.raisedT || 0) + dt : 0;
     if (this.raisedT > 1.2) this.say('raised', 'Godet levé pendant le déplacement. Abaissez le godet à environ 40 cm du sol.', 'warn');
-    if (S.stab.side > (ini ? 0.5 : 0.6)) this.say('turn-fast', 'Virage trop rapide : ralentissez avant de tourner.', 'bad');
+    if (S.stab.side > (ini ? 0.5 : 0.6) && Math.abs(S.aLat) > 0.6) this.say('turn-fast', 'Virage trop rapide : ralentissez avant de tourner.', 'bad');
     if (S.stab.front > (ini ? 0.7 : 0.75)) this.say('front', 'Le chargeur est près de basculer vers l\'avant. Abaissez le godet et freinez doucement.', 'bad');
     this.siteRules(dt);
   }
@@ -500,7 +504,7 @@ export class Drive {
     $('#dr-h').textContent = `${nf(h)} m`;
     const hb = $('#dr-hbar'); hb.style.height = `${Math.min(100, h / 4.3 * 100)}%`; hb.classList.toggle('warn', h > 1.0);
     $('#dr-curl').textContent = S.curl > 0.35 ? 'cavé' : S.curl > -0.15 ? 'à plat' : 'déversé';
-    const t = S.load * DENSITY;
+    const t = S.loadMass() / 1000;
     $('#dr-load').textContent = S.load < 0.05 ? 'vide' : `${nf(S.load)} m³ · ${nf(t)} t`;
     $('#dr-load-c').textContent = S.load < 0.05 ? 'vide' : `${nf(t)} t`;
     // aide (niveau Initiation) : le godet est au-dessus de la benne
@@ -513,6 +517,16 @@ export class Drive {
       $(`#${id}-t`).textContent = `${Math.round(p * 100)} %`;
     };
     bar('eq-front', S.stab.front); bar('eq-side', S.stab.side);
+    // balance : poids dans le godet, en % de la charge nominale (vert ; jaune > 90 % ; rouge > 100 %)
+    {
+      const kg = S.loadMass(), pc = kg / RATED, el = $('#eq-load');
+      el.style.width = `${Math.min(100, pc * 100)}%`;
+      el.className = pc > 1 ? 'bad' : pc > 0.9 ? 'warn' : 'good';
+      $('#eq-load-t').textContent = `${Math.round(pc * 100)} %`;
+      $('#eq-kg').textContent = `${nf(kg / 1000)} t`;
+      $('#eq-mat').textContent = S.load < 0.05 ? 'godet vide' : `${MAT_NAME[S.mat && S.mat.name] || 'matériau'} · ${nf(S.density())} t/m³`;
+    }
+    (this.balView || (this.balView = new BalanceView($('#eq-view')))).draw(S);
     const D = S.delivered;
     $('#dr-truck').textContent = `${nf(D.truck)} t`; $('#dr-truck-c').textContent = `${nf(D.truck)} t`;
     $('#dr-zone').textContent = `${nf(D.zone)} t`; $('#dr-spilt').textContent = `${nf(D.spilt)} t`;

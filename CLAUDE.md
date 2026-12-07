@@ -25,14 +25,14 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,
   vérification), `src/illustrations.js` (SVG des vignettes, des signaux, des symboles et des schémas de
   stabilité), `src/loader.js` (modèle 3D, pièces nommées ; arêtes arrondies par `box()` et `plate()`, pneus arrondis partagés par
-  `tireGeos()`, logos `decal()` : images `src/decal-*.webp` intégrées au paquet en data URL), `src/explore.js` (catalogue 3D, boutons de
+  `tireGeos()`, logos `decal()` : images `src/decal-*.webp` intégrées au paquet en data URL), `src/explore.js` (catalogue 3D, vue choisie de chaque pièce dans `SHOW` vérifiée par `npm run test:cadrage`, boutons de
   mouvement, quiz des pièces, vue « à hauteur des yeux » de chaque pièce), `src/cadrage.js` (fonction commune aux
   4 formations : zone 3D visible sous les panneaux, `setViewOffset` pour centrer la pièce dans cette zone, distance
   d'après la boîte, lancer de rayons contre le masquage ; la cible d'orbite = centre de la pièce), `src/home3d.js` (accueil : visite guidée lente
   sur le calque 7, copiée dans `#home-3d` : orbite de 50 s, plans rapprochés `CLOSE`, caméra suivie par ressort amorti,
   10°/s au plus ; l'image `assets/chargeur.webp`, refaite par `tools/capture-chargeur.js`, reste dessous en secours), `src/main.js` (application), `src/narrator.js`, `src/voice-text.js`, `src/typo.js`.
 - Conduite libre (simulateur) : `src/sim.js` (boucle à pas fixe 1/120 s, caméras, tableau de bord, Équilibre,
-  messages), `src/sim-physics.js` (direction articulée, traction, hydraulique, remplissage, stabilité),
+  messages), `src/sim-physics.js` (direction articulée, traction, hydraulique, remplissage, stabilité), `src/sim-balance.js` (masses, centres de gravité, triangle de stabilité ; schéma `src/sim-balance-view.js`),
   `src/sim-yard.js` (cour, tas et aire de dépôt en grilles de hauteurs, camion), `src/sim-input.js` (clavier,
   manette, commandes à l'écran, manche tactile du godet), `src/gamepad.js` (repris du chariot). Messages : un seul
   emplacement (`Drive.say`) ; textes avec jetons `{B}`, `{P}`, `{E}`, `{R}`… remplacés selon l'appareil (aucun nom de

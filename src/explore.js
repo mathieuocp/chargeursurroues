@@ -25,6 +25,39 @@ const PREF_YAW = { chassisAv: 1.0, chassisAr: -2.0, essieuAr: 0.35, barreArt: 3.
 const XP_BG = 0xf6f5f1;   // papier : le chargeur est présenté comme sur une page de manuel (comme le chariot)
 const FIXE = new Set(['chassisAv', 'chassisAr']);
 const VIEWS = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face: [Math.PI / 2, 0.1], arriere: [-Math.PI / 2, 0.15], dessus: [0.0001, 1.3] };
+// Vue de chaque pièce (le « caméraman » fait le tour du chargeur) : pose de la machine qui dégage la pièce
+// (lift 0 à 1, curl en radians, steer en radians, + = à gauche), angle horizontal yaw (0 = côté droit, π/2 = avant,
+// π = côté gauche, −π/2 = arrière), angle au-dessus de l'horizon pitch, part de la zone visible occupée (fill).
+// La pièce est au centre ; un peu de la machine autour donne le contexte. Vérifié par tests/cadrage-pieces.js.
+const TRANSPORT = { lift: 0.08, curl: 0.25, steer: 0 };
+const SHOW = {
+  chassisAv: { pose: { lift: 0.3, curl: 0.25, steer: 0.3 }, yaw: 2.15, pitch: 0.32, fill: 0.62 },
+  chassisAr: { pose: TRANSPORT, yaw: -2.25, pitch: 0.3, fill: 0.5 },
+  articulation: { pose: { lift: 0.55, curl: 0.25, steer: -0.45 }, yaw: 2.75, pitch: 0.42, fill: 0.4, min: 3.0 },
+  verinsDir: { pose: { lift: 0.55, curl: 0.25, steer: -0.45 }, yaw: 2.85, pitch: 0.3, fill: 0.42, min: 3.0 },
+  barreArt: { pose: { lift: 0.55, curl: 0.25, steer: 0 }, yaw: 3.0, pitch: 0.3, fill: 0.42, min: 1.3 },
+  essieuAr: { pose: TRANSPORT, yaw: -2.0, pitch: 0.06, fill: 0.42 },
+  roues: { pose: TRANSPORT, yaw: 2.45, pitch: 0.12, fill: 0.62 },
+  contrepoids: { pose: TRANSPORT, yaw: -2.15, pitch: 0.25, fill: 0.48 },
+  capot: { pose: TRANSPORT, yaw: -2.3, pitch: 0.5, fill: 0.55 },
+  bras: { pose: { lift: 0.7, curl: 0.35, steer: 0 }, yaw: 2.6, pitch: 0.18, fill: 0.6 },
+  verinLevage: { pose: { lift: 0.75, curl: 0.4, steer: 0 }, yaw: 2.55, pitch: 0.2, fill: 0.55 },
+  verinCavage: { pose: { lift: 0.5, curl: 0.3, steer: 0 }, yaw: 2.2, pitch: 0.45, fill: 0.5 },
+  timonerie: { pose: { lift: 0.5, curl: 0.3, steer: 0 }, yaw: 2.25, pitch: 0.4, fill: 0.5 },
+  attache: { pose: { lift: 0.4, curl: -0.2, steer: 0 }, yaw: 2.6, pitch: 0.3, fill: 0.45 },
+  godet: { pose: { lift: 0.22, curl: 0.15, steer: 0 }, yaw: 1.95, pitch: 0.35, fill: 0.58 },
+  lame: { pose: { lift: 0.4, curl: -0.65, steer: 0 }, yaw: 1.85, pitch: 0.12, fill: 0.5 },
+  dents: { pose: { lift: 0.4, curl: -0.65, steer: 0 }, yaw: 1.85, pitch: 0.12, fill: 0.5 },
+  cabine: { pose: TRANSPORT, yaw: 2.45, pitch: 0.22, fill: 0.55 },
+  marchepied: { pose: TRANSPORT, yaw: 2.85, pitch: 0.15, fill: 0.5 },
+  retros: { pose: TRANSPORT, yaw: 2.1, pitch: 0.35, fill: 0.5, min: 2.0 },
+  phares: { pose: TRANSPORT, yaw: 2.0, pitch: 0.3, fill: 0.6, min: 2.0 },
+  gyrophare: { pose: TRANSPORT, yaw: 2.4, pitch: 0.5, fill: 0.4, min: 1.4 },
+  alarmeRecul: { pose: TRANSPORT, yaw: -1.85, pitch: 0.2, fill: 0.4, min: 1.1 },
+  echappement: { pose: TRANSPORT, yaw: -2.3, pitch: 0.45, fill: 0.5, min: 1.6 },
+};
+// mouvement montré à la sélection : seulement l'articulation (la pièce reste en place pendant le mouvement)
+const ANIM_KEEP = new Set(['articulation', 'verinsDir']);
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const INTRO = [
   "Le chargeur sur roues creuse, ramasse, transporte et charge des matériaux : gravier, sable, terre, neige, pierre concassée.",
@@ -33,6 +66,18 @@ const INTRO = [
   "Les boutons sous la vue font bouger le bras, le godet et l'articulation. Observez les vérins pendant le mouvement.",
 ];
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
+
+export { SHOW };
+// sommets de la pièce (repère du monde), au plus environ 60 par maillage : contour réel de la silhouette
+function silPts(objs) {
+  const out = [];
+  objs.forEach((o) => o.traverse((x) => {
+    if (!x.isMesh || !x.visible || !x.geometry || !x.geometry.attributes.position) return;
+    const pos = x.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 60));
+    for (let i = 0; i < pos.count; i += step) out.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(x.matrixWorld));
+  }));
+  return out;
+}
 
 export class Explorer {
   constructor(app) {
@@ -67,7 +112,7 @@ export class Explorer {
     });
     $$('[data-act="xp-all"]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.overview(); }));
     const rs = $('#xp-moves [data-act="xp-pose"]');
-    if (rs) rs.addEventListener('click', (e) => { e.stopPropagation(); this.anim = null; this.pose = { lift: 0.08, curl: 0.25, steer: 0 }; });
+    if (rs) rs.addEventListener('click', (e) => { e.stopPropagation(); this.anim = this.animNext = null; this.poseFrom = { ...this.pose }; this.poseGoal = { ...TRANSPORT }; this.poseT = 0; });
   }
 
   // numéro de référence et ordre de la liste (par partie)
@@ -260,14 +305,20 @@ export class Explorer {
     const n = PARTS.length;
     this.idx = (i + n) % n;
     const p = PARTS[this.idx], crane = this.app.machine;
-    this.anim = p.anim ? { kind: p.anim, t: 0 } : null;
-    this.pose = p.anim === 'curl' ? { lift: 0.45, curl: 0.55, steer: 0 } : { lift: 0.08, curl: 0.25, steer: 0 };   // début du mouvement montré
-    crane.update(this.pose, 0);
+    // pose qui dégage la pièce : le cadrage est calculé sur cette pose, puis la machine y va en douceur
+    const goal = { ...((SHOW[p.id] && SHOW[p.id].pose) || TRANSPORT) };
+    this.anim = null;
+    this.poseFrom = { ...this.pose }; this.poseGoal = goal; this.poseT = 0;
+    crane.update(goal, 0);
     crane.highlight(p.id);
     // vue « à hauteur de personne » sur la pièce (vue d'ensemble pour le chargeur entier)
     this.viewMode = p.id === 'chargeur' ? 'iso' : 'proche';
     this.layoutCatalog();
     this.refit(true);
+    crane.update(this.pose, 0);
+    if (this.snap || !this.tw) { this.pose = { ...goal }; this.poseGoal = null; crane.update(this.pose, 0); }
+    // l'articulation bouge lentement après l'arrivée de la caméra
+    this.animNext = p.anim && ANIM_KEEP.has(p.id) ? { kind: p.anim, t: 0, base: goal.steer } : null;
     $('#xp-label').textContent = p.n;
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
@@ -331,11 +382,12 @@ export class Explorer {
   partBox(id) {
     const m = this.app.machine, p = PARTS[this.idx];
     if (id === 'chargeur') { const b = m.bounds('chargeur'); b.min.y = Math.max(0, b.min.y); return b; }
-    const poses = { lift: [{ lift: 0.08, curl: 0.25, steer: 0 }, { lift: 0.93, curl: 0.45, steer: 0 }], curl: [{ lift: 0.45, curl: 0.55, steer: 0 }, { lift: 0.45, curl: -0.75, steer: 0 }], steer: [{ lift: 0.08, curl: 0.25, steer: 0.68 }, { lift: 0.08, curl: 0.25, steer: -0.68 }] }[p && p.anim] || [];
+    const g = (p && SHOW[p.id] && SHOW[p.id].pose) || TRANSPORT;
+    const poses = p && ANIM_KEEP.has(p.id) && p.anim === 'steer' ? [{ ...g, steer: g.steer - 0.2 }, { ...g, steer: g.steer + 0.2 }] : [];
     const box = poses.length ? new THREE.Box3() : m.bounds(id).clone();
     if (poses.length) {
       for (const q of poses) { m.update(q, 0); m.root.updateMatrixWorld(true); box.union(m.bounds(id)); }
-      m.update(this.pose, 0); m.root.updateMatrixWorld(true);
+      m.update(g, 0); m.root.updateMatrixWorld(true);
     }
     return box;
   }
@@ -367,46 +419,63 @@ export class Explorer {
   }
 
   refit(smooth) {
-    const app = this.app, m = app.machine, cam = app.camera;
+    const m = this.app.machine;
     if (!m) return;
     this.unghost();
-    m.root.updateMatrixWorld(true);
     const id = this.idx < 0 ? 'chargeur' : PARTS[this.idx].id;
+    // cadrage calculé sur la pose de la pièce (la machine peut être encore en mouvement vers cette pose)
+    const goal = id === 'chargeur' ? this.pose : (SHOW[id] && SHOW[id].pose) || TRANSPORT;
+    // la racine tourne de −steer/2 quand le chargeur s'articule sur place (articulateInPlace)
+    const turn = (q) => { if (m.articulateInPlace) m.root.rotation.y = -(q.steer || 0) / 2; };
+    m.update(goal, 0); turn(goal);
+    m.root.updateMatrixWorld(true);
+    try { this.fitTo(id, smooth); } finally { m.update(this.pose, 0); turn(this.pose); m.root.updateMatrixWorld(true); }
+  }
+
+  fitTo(id, smooth) {
+    const app = this.app, m = app.machine, cam = app.camera;
     const Z = this.zone(), box = this.partBox(id), c = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
     const whole = id === 'chargeur';
-    const fill = whole ? 0.78 : clamp(0.36 + 0.05 * size, 0.38, 0.6);
-    const minD = whole ? 4 : 1.8;   // 1,8 m au moins : la pièce garde son contexte
+    const sp = whole ? null : SHOW[id];
+    const fill = whole ? 0.78 : sp ? sp.fill : clamp(0.36 + 0.05 * size, 0.38, 0.6);
+    const minD = whole ? 4 : (sp && sp.min) || 1.8;   // distance minimale : la pièce garde son contexte
     const o = this.orbit;
     let yaw, pitch, d;
     if (this.viewMode !== 'proche' || whole) {
       [yaw, pitch] = VIEWS[this.viewMode] || VIEWS.iso;
       d = Math.max(minD, distanceCadre(cam, box, c, direction(yaw, pitch), Z, fill));
+      // silhouette réelle (la boîte est plus grande que la machine ou la pièce vue de biais)
+      d = Math.max(minD, this.fitSilhouette(c, direction(yaw, pitch), d, Z, whole ? 0.86 : fill, silPts(whole ? [m.root] : m.parts[id] || [])));
     } else {
       const meshes = [], own = new Set();
       m.root.traverse((x) => { if (x.isMesh && x.visible) meshes.push(x); });
       (m.parts[id] || []).forEach((x) => x.traverse((y) => own.add(y)));
       const pts = pointsDe(m.parts[id] || []);
-      const base = PREF_YAW[id] ?? (c.x > 1 ? 1.1 : c.x < -2 ? -1.9 : c.z < -0.4 ? 2.5 : 0.7);
+      const base = sp ? sp.yaw : PREF_YAW[id] ?? (c.x > 1 ? 1.1 : c.x < -2 ? -1.9 : c.z < -0.4 ? 2.5 : 0.7);
       let best = null;
-      // hauteur des yeux debout, puis accroupi (pièce basse cachée sous la machine), puis plus haut (pièce cachée par le dessus)
-      search: for (const pf of FIXE.has(id) ? [null] : [null, 0.03, 0.6, 0.95]) {
-        for (const off of FIXE.has(id) ? [0] : [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.1, -2.1, Math.PI]) {
+      // angle choisi (SHOW) ; si la pièce y est cachée : angles voisins, puis plus bas ou plus haut
+      const sil = sp ? silPts(m.parts[id] || []) : null;
+      const pitches = sp ? [sp.pitch, sp.pitch + 0.3, Math.max(0.03, sp.pitch - 0.2)] : FIXE.has(id) ? [null] : [null, 0.03, 0.6, 0.95];
+      search: for (const pf of pitches) {
+        for (const off of FIXE.has(id) && !sp ? [0] : sp ? [0, 0.25, -0.25, 0.5, -0.5, 0.9, -0.9] : [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.1, -2.1, Math.PI]) {
           const y = base + off;
           let p = pf === null ? 0.25 : pf, dd = minD;
           for (let it = 0; it < 3; it++) {
             dd = Math.max(minD, distanceCadre(cam, box, c, direction(y, p), Z, fill));
+            if (sp) dd = Math.max(minD, this.fitSilhouette(c, direction(y, p), dd, Z, fill, sil));
             if (pf === null) p = clamp(Math.asin(clamp((Math.max(1.6, c.y + 0.25 * dd) - c.y) / dd, -1, 1)), -0.15, 0.9);
           }
           const pos = c.clone().addScaledVector(direction(y, p), dd);
           if (pos.y < 0.3) continue;
           const vis = masquage(pos, pts, meshes, own);
-          const score = vis - (pf === null ? 0 : 0.12) - 0.04 * Math.abs(off);   // préférées : hauteur des yeux, angle prévu
+          const score = vis - (pf === null || (sp && pf === sp.pitch) ? 0 : 0.12) - 0.04 * Math.abs(off);   // préférés : angle prévu
           if (!best || score > best.score + 1e-6) best = { y, p, dd, vis, score };
-          if (vis >= 0.75) break search;
+          if (vis >= (sp ? 0.6 : 0.75)) break search;
         }
       }
       ({ y: yaw, p: pitch, dd: d } = best);
+      // vue choisie : distance ajustée sur la silhouette réelle de la pièce (la boîte est plus grande que la pièce)
       this.visible = best.vis;
       // pièce cachée sous d'autres pièces (essieu entre les roues, vérin de l'autre côté) : les pièces devant deviennent transparentes
       if (best.vis < 0.6 && !FIXE.has(id)) this.ghost(c.clone().addScaledVector(direction(yaw, pitch), d), pts, meshes, own);
@@ -419,6 +488,27 @@ export class Explorer {
       const C = this.cam;
       this.tw = { t: 0, dur: 0.8, from: { yaw: C.yaw, pitch: C.pitch, dist: C.dist, target: C.target.clone() } };
     } else this.tw = null;
+  }
+
+  // distance pour que la silhouette (points de la pièce) occupe la part fill de la zone visible
+  fitSilhouette(c, dir, d, Z, fill, pts) {
+    const cam = this.app.camera.clone();
+    cam.aspect = Z.W / Z.H;
+    for (let it = 0; it < 3; it++) {
+      decaler(cam, Z);
+      cam.position.copy(c).addScaledVector(dir, d); cam.lookAt(c); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+      const q = new THREE.Vector3();
+      for (const p of pts) {
+        q.copy(p).project(cam); if (q.z > 1) continue;
+        const x = (q.x * 0.5 + 0.5) * Z.W, y = (-q.y * 0.5 + 0.5) * Z.H;
+        l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
+      }
+      const f = Math.max((r - l) / Z.w, (b - t) / Z.h);
+      if (!(f > 0.01)) break;
+      d *= clamp(f / fill, 0.5, 2);
+    }
+    return d;
   }
 
   // Catalogue (comme le chariot) : barre des catégories en haut ; fiche | chargeur encadré ; sécurité en bas,
@@ -613,7 +703,14 @@ export class Explorer {
   // mouvements du chargeur : animation de la pièce choisie, ou boutons maintenus
   animate(dt) {
     const P = this.pose, R = { lift: [0, 1], curl: [-0.85, 0.7], steer: [-0.7, 0.7] };
-    if (this.hold) {
+    if (this.hold) this.poseGoal = this.animNext = null;
+    if (this.poseGoal) {
+      // vers la pose de la pièce, en même temps que la caméra (environ 0,8 s)
+      this.poseT = Math.min(1, this.poseT + dt / 0.8);
+      const e = ease(this.poseT);
+      for (const k of ['lift', 'curl', 'steer']) P[k] = this.poseFrom[k] + (this.poseGoal[k] - this.poseFrom[k]) * e;
+      if (this.poseT >= 1) { this.poseGoal = null; if (this.animNext) { this.anim = this.animNext; this.animNext = null; } }
+    } else if (this.hold) {
       const [k, sg] = { up: ['lift', 1], down: ['lift', -1], curlIn: ['curl', 1], curlOut: ['curl', -1], left: ['steer', 1], right: ['steer', -1] }[this.hold];
       const v = { lift: 0.28, curl: 0.7, steer: 0.45 }[k];
       P[k] = clamp(P[k] + sg * v * dt, R[k][0], R[k][1]);
@@ -622,7 +719,7 @@ export class Explorer {
       const w = (Math.sin(A.t * 0.9 - Math.PI / 2) + 1) / 2;   // 0, puis 1, puis 0 : lentement
       if (A.kind === 'lift') { P.lift = 0.08 + 0.85 * w; P.curl = 0.25 + 0.2 * w; }
       if (A.kind === 'curl') { P.lift = 0.45; P.curl = 0.55 - 1.3 * w; }
-      if (A.kind === 'steer') P.steer = Math.sin(A.t * 0.7) * 0.68;
+      if (A.kind === 'steer') P.steer = A.base !== undefined ? A.base + Math.sin(A.t * 0.7) * 0.2 : Math.sin(A.t * 0.7) * 0.68;
     }
     this.app.machine.update(P, this.app.clock.elapsedTime);
     if (this.app.machine.articulateInPlace) this.app.machine.articulateInPlace(P.steer);
@@ -631,6 +728,8 @@ export class Explorer {
   }
 
   update(dt) {
+    // saut immédiat (tests, captures) : la machine prend aussi la pose de la pièce
+    if (this.snap && this.poseGoal) { this.pose = { ...this.poseGoal }; this.poseGoal = null; if (this.animNext) { this.anim = this.animNext; this.animNext = null; } }
     this.animate(dt);
     const c = this.cam, o = this.orbit, cam = this.app.camera;
     this.layoutCatalog();

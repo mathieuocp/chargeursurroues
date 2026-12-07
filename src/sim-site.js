@@ -73,13 +73,16 @@ export function buildSite(Y, { Heightfield, Box2 }) {
   const conc = M(0xc9c6bd, { r: 0.95 }), yel = M(0xf2c200, { r: 0.8 }), white = M(0xf2f2ee, { r: 0.8 }), steel = M(0x8c939a, { r: 0.5, m: 0.4 });
   const blue = M(0x2b7399, { r: 0.6 }), marine = M(0x1e516d, { r: 0.6 }), dark = M(0x2e3237, { r: 0.7 });
 
-  // ---- tas de sable (fin, lisse, clair) et de pierre concassée (gris, bosselé)
-  Y.piles[0].name = 'gravier';
-  Y.piles.push(Object.assign(new Heightfield(g, { cx: 32, cz: -17, size: 16, n: 64, color: 0xc49a5a, floor: 0x978d7b,
-    init: (dx, dz) => { const r = Math.hypot(dx * 0.95, dz * 1.1); const t = Math.max(0, 1 - r / 5.6); return Math.min(2.5, 3.2 * t); } }), { name: 'sable', color: 0xc49a5a }));
-  Y.piles.push(Object.assign(new Heightfield(g, { cx: 33, cz: 17, size: 16, n: 64, color: 0x5d6269, floor: 0x978d7b,
-    init: (dx, dz) => { const r = Math.hypot(dx * 1.05, dz); const t = Math.max(0, 1 - r / 5.6); return t > 0 ? Math.min(2.8, 3.4 * t) + 0.16 * Math.sin(dx * 5.3 + dz * 1.7) * Math.sin(dz * 4.1 - dx) * Math.min(1, t * 3) : 0; } }), { name: 'pierre', color: 0x5d6269 }));
-  Y.piles[0].color = 0x7a6f5f;
+  // ---- trois matériaux : densité (t/m³) et angle de talus naturel propres à chaque tas
+  // gravier : 1,8 t/m³, 37° ; sable sec (fin, lisse, clair) : 1,6 t/m³, 33°, tas plus étalé ;
+  // pierre concassée (anguleuse, grise, bosselée) : 1,7 t/m³, 40°, tas plus raide
+  Y.piles[0].material({ name: 'gravier', density: 1.8, repose: 37, color: 0x7a6f5f });
+  Y.piles.push(new Heightfield(g, { cx: 32, cz: -17, size: 16, n: 64, color: 0xc49a5a, floor: 0x978d7b,
+    init: (dx, dz) => { const r = Math.hypot(dx * 0.95, dz * 1.1); const t = Math.max(0, 1 - r / 6.0); return Math.min(2.2, 3.1 * t); } })
+    .material({ name: 'sable', density: 1.6, repose: 33, color: 0xc49a5a }));
+  Y.piles.push(new Heightfield(g, { cx: 33, cz: 17, size: 16, n: 64, color: 0x5d6269, floor: 0x978d7b,
+    init: (dx, dz) => { const r = Math.hypot(dx * 1.05, dz); const t = Math.max(0, 1 - r / 5.0); return t > 0 ? Math.min(3.0, 3.9 * t) + 0.16 * Math.sin(dx * 5.3 + dz * 1.7) * Math.sin(dz * 4.1 - dx) * Math.min(1, t * 3) : 0; } })
+    .material({ name: 'pierre', density: 1.7, repose: 40, color: 0x5d6269 }));
 
   // ---- clôture du chantier : poteaux, lisse du haut, grillage (texture de mailles)
   const F = SITE.fence;

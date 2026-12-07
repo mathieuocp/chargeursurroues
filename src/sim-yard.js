@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { buildSite, rampHeight } from './sim-site.js';
 import { buildCamion } from './camion-modele.js';
 
-export const DENSITY = 1.7;          // t/m³ (gravier)
-const REPOSE = Math.tan(36 * Math.PI / 180);   // pente maximale du matériau (angle de talus naturel)
+export const DENSITY = 1.8;          // t/m³ (gravier) ; chaque tas a sa densité (Heightfield.material)
+const REPOSE = Math.tan(36 * Math.PI / 180);   // pente maximale par défaut (angle de talus naturel)
 
 // grain du gravier compacté (bruit doux, 4 m par motif) : le sol et les tas ne sont plus d'une seule teinte
 let grainCanvas = null;
@@ -33,6 +33,7 @@ export class Heightfield {
     this.h = new Float32Array((n + 1) * (n + 1));
     if (init) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) this.h[j * (n + 1) + i] = init(this.x(i) - cx, this.z(j) - cz);
     this.initial = this.h.slice();
+    this.repose = REPOSE; this.density = DENSITY;
     const g = new THREE.PlaneGeometry(size, size, n, n);
     g.rotateX(-Math.PI / 2);
     this.geo = g;
@@ -50,6 +51,15 @@ export class Heightfield {
   x(i) { return this.cx - this.size / 2 + i * this.cell; }
   z(j) { return this.cz - this.size / 2 + j * this.cell; }
   reset() { this.h.set(this.initial); this.dirty = true; this.sync(); }
+  // matériau du tas : densité (t/m³) et angle de talus naturel (degrés). La forme de départ est éboulée
+  // jusqu'à cet angle (aucun éboulement au début de la conduite).
+  material({ name, density, repose, color }) {
+    Object.assign(this, { name, density, color });
+    this.repose = Math.tan(repose * Math.PI / 180);
+    for (let i = 0; i < 600; i++) { this.active = 1; if (this.relax() < 1e-4) break; }
+    this.active = 0; this.initial = this.h.slice(); this.dirty = true; this.sync();
+    return this;
+  }
   inside(x, z, m = 0) { const hs = this.size / 2 - m; return Math.abs(x - this.cx) < hs && Math.abs(z - this.cz) < hs; }
   // hauteur interpolée au point (x, z) du monde
   height(x, z) {
@@ -95,7 +105,7 @@ export class Heightfield {
   relax() {
     if (this.active <= 0) return;
     this.active--;
-    const n = this.n, w = n + 1, H = this.h, lim = REPOSE * this.cell;
+    const n = this.n, w = n + 1, H = this.h, lim = this.repose * this.cell;
     let moved = 0;
     for (let pass = 0; pass < 2; pass++) {
       for (let j = 1; j < n; j++) for (let i = 1; i < n; i++) {
@@ -108,6 +118,7 @@ export class Heightfield {
     }
     // bords : le matériau qui atteint le bord reste à plat (pas de mur)
     if (moved > 1e-4) this.dirty = true; else this.active = 0;
+    return moved;
   }
   sync() {
     if (!this.dirty) return;
