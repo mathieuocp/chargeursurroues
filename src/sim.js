@@ -583,8 +583,10 @@ export class Drive {
       if (S.tip.t > 1.6 && $('#dr-over').classList.contains('hidden')) this.over(S.tip.kind);
     }
     const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), S.psi);
-    root.rotation.set(roll, S.psi, pitch + S.pitch);
-    root.position.set(S.jx, S.y, S.jz);
+    // pneus : la machine s'écrase, tangue et roule un peu sur ses pneus (sim-pneus.js)
+    const T = S.tires;
+    root.rotation.set(roll + T.r, S.psi, pitch + T.p);
+    root.position.set(S.jx, T.y, S.jz);
     if (piv) {
       // garder le point d'appui (roues du côté bas ou essieu avant) immobile
       const q = new THREE.Quaternion().setFromEuler(root.rotation);

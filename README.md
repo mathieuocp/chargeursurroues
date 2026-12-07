@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.18
+
+- Simulateur : la machine repose sur ses pneus (ressort raide, peu amorti) : elle s'écrase sous la charge, tangue au freinage et après un choc, et roule un peu en virage.
+
 ### 0.8.17
 
 - Stabilité : plus de barre de défilement à 150 % ; section 2 : boutons Précédente / Suivante, 18 tonnes, l'avant et l'arrière pivotent.

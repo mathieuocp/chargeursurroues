@@ -89,3 +89,20 @@ export function makeBalance(bp, armPivot, loadCg, liftRef, tipLine) {
     tipLoad: (gamma) => { const r = compute({ lift: liftRef, curl: 0, gamma, loadKg: 0 }); return r.hold / refArm; },
   };
 }
+
+// coordonnées barycentriques de q dans le triangle (a, b, c)
+function bary(q, a, b, c) {
+  const det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+  const la = ((b[1] - c[1]) * (q[0] - c[0]) + (c[0] - b[0]) * (q[1] - c[1])) / det;
+  const lb = ((c[1] - a[1]) * (q[0] - c[0]) + (a[0] - c[0]) * (q[1] - c[1])) / det;
+  return [la, lb, 1 - la - lb];
+}
+
+// charges (kg) : roues avant gauche et droite, roues arrière gauche et droite ; lift : roue qui décolle
+export function wheelLoads(b) {
+  const T = b.tri, [fl, fr, p] = bary(b.eff, T.fl, T.fr, T.p);
+  const m = b.Mt;
+  // z positif = droite de l'opérateur : T.fl est en z négatif (gauche)
+  const w = { avG: fl * m, avD: fr * m, arG: p * m / 2, arD: p * m / 2 };
+  return { w, lift: { avG: fl < 0, avD: fr < 0, ar: p < 0 } };
+}
