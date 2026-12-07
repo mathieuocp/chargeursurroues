@@ -143,6 +143,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.31
+
+- Style synchronisé avec le simulateur de chariot élévateur (version 1.97.15) : feuille `app/style-chariot.css` copiée de nouveau (3 sélecteurs ajoutés, 1 retiré). La vérification lit maintenant la copie locale du chariot (`--from ../simulateur-chariot-elevateur`) quand GitHub refuse la lecture.
+
 ### 0.8.30
 
 - **Cartes de l'inspection avant usage**, comme au chariot élévateur : au recto, un dessin du point vérifié
