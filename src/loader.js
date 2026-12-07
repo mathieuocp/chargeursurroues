@@ -505,6 +505,19 @@ export class Loader {
   // rotation des roues : d = distance parcourue (m)
   roll(d) { for (const w of this.wheels) w.rotation.z -= d / RW; }
 
+  // Articulation, machine arrêtée (vue des pièces) : les deux châssis pivotent autour des axes de
+  // l'articulation, chacun de la moitié de l'angle, en sens contraires. Les roues roulent : sur un essieu,
+  // la roue à l'extérieur du virage avance et l'autre recule ; à l'arrière, c'est l'inverse de l'avant.
+  articulateInPlace(steer) {
+    const d = steer - (this.inPlace || 0);
+    this.inPlace = steer;
+    this.root.rotation.y = -steer / 2;
+    for (const w of this.wheels) {
+      const dth = w.parent === this.front ? d / 2 : -d / 2;    // rotation du châssis de la roue
+      w.rotation.z -= w.position.z * dth / RW;                 // déplacement du contact au sol ÷ rayon
+    }
+  }
+
   // ---------------------------------------------------------- timonerie en Z et vérins
   buildLinkage() {
     const F = this.front;
