@@ -531,7 +531,8 @@ export class Drive {
     const cu = $('#dr-curl'); cu.textContent = bs.txt; cu.className = 'bk-state k-' + bs.kind;
     const full = STAB_EXAMPLE.godet * 1.1;   // godet comble (m³)
     if (!this.bucketView) this.bucketView = new BucketView($('#bk-view'));
-    this.bucketView.draw(S, full);
+    const mn = MAT_NAME[S.mat && S.mat.name] || '';
+    this.bucketView.draw(S, full, mn ? mn[0].toUpperCase() + mn.slice(1) : '');
     const t = S.loadMass() / 1000;
     $('#dr-load').textContent = S.load < 0.05 ? 'vide' : `${nf(S.load)} m³ · ${nf(t)} t`;
     $('#dr-load-c').textContent = S.load < 0.05 ? 'vide' : `${nf(t)} t`;
@@ -550,7 +551,7 @@ export class Drive {
       // références des couleurs de pneu : roue avant à la charge nominale, godet en transport ; roue arrière à vide
       const full = wheelLoads(BALANCE.compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: RATED }));
       const empty = wheelLoads(BALANCE.compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: 0 }));
-      this.dataPanel = new DataPanel($('#dr-col'), { front: full.w.avG, rear: empty.w.arG });
+      this.dataPanel = new DataPanel($('#dr-col'), { front: full.w.avG, rear: empty.w.arG, rated: RATED });
     }
     this.dataPanel.draw(S);
     const D = S.delivered;

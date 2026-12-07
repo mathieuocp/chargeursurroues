@@ -60,7 +60,21 @@ export class DataPanel {
     path([[-3.4, -1.0], [0, -0.9], [0, 0.9], [-3.4, 1.0]], null, 'rgba(255,255,255,.14)', 1.2);
     path([[0, -0.75], [2.4, -1.0], [2.4, 1.0], [0, 0.75]].map(([u, v]) => rot(u, v, gam)), null, 'rgba(255,255,255,.14)', 1.2);
     const edge = S.bucket(1.75, -0.52).x;
-    path([[edge - 1.2, -1.5], [edge, -1.5], [edge, 1.5], [edge - 1.2, 1.5]].map(([u, v]) => rot(u, v, gam)), 'rgba(255,255,255,.08)', 'rgba(255,255,255,.18)', 1);
+    // godet : il se remplit de l'arrière vers la lame selon la charge (100 % = charge nominale)
+    {
+      const pc = S.loadMass() / (this.ref.rated || 1), f = Math.min(1, pc), bk = edge - 1.2;
+      const lc = pc > 1 ? '#ff5a4e' : pc > 0.9 ? '#f5b800' : '#34d07a';
+      const box = (u0, u1) => [[u0, -1.5], [u1, -1.5], [u1, 1.5], [u0, 1.5]].map(([u, v]) => rot(u, v, gam));
+      path(box(bk, edge), 'rgba(255,255,255,.06)');
+      if (f > 0.005) { g.globalAlpha = 0.75; path(box(bk, bk + 1.2 * f), lc); g.globalAlpha = 1; }
+      path(box(bk, edge), null, pc > 1 ? (blink ? '#ff5a4e' : 'rgba(255,90,78,.35)') : 'rgba(255,255,255,.35)', pc > 1 ? 1.8 : 1);
+      const [lx, ly] = P(...rot(edge - 0.6, 0, gam));
+      font(10.5, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      const lab = pc < 0.005 ? 'Godet vide' : `Godet ${Math.round(pc * 100)} %`;
+      g.strokeStyle = 'rgba(10,14,18,.85)'; g.lineWidth = 3 * k; g.strokeText(lab, lx, ly);
+      g.fillStyle = '#fff'; g.fillText(lab, lx, ly);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    }
     // essieu arrière oscillant : poutre et pivot central
     g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2 * k;
     g.beginPath(); g.moveTo(...P(-L, -1.12)); g.lineTo(...P(-L, 1.12)); g.stroke();
@@ -114,7 +128,6 @@ export class DataPanel {
     g.fillStyle = col; g.strokeStyle = '#111'; g.lineWidth = 1.2 * k;
     g.beginPath(); g.arc(ex, ez, 4 * k, 0, Math.PI * 2); g.fill(); g.stroke();
     font(8, 600); g.fillStyle = '#9fb0bd'; g.textAlign = 'center';
-    g.fillText('AVANT', ox, 9 * k);
     g.fillText('Pivot de l\'essieu arrière oscillant', ox, H - 3 * k);
     g.textAlign = 'left';
   }

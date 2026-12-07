@@ -202,7 +202,7 @@ body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; m
 .bk-state.k-curl { background: rgba(52, 208, 122, .25); color: #bff0d3; }
 .bk-state.k-dump { background: rgba(245, 184, 0, .25); color: #ffe7a3; }
 .bk-state.k-pile { background: rgba(120, 185, 217, .3); color: #dff1fb; }
-.bk-gauge { flex: none; width: 5em; display: flex; flex-direction: column; align-items: center; gap: .25em; }
+.bk-gauge { flex: none; width: 5.6em; display: flex; flex-direction: column; align-items: center; gap: .25em; }
 .bk-gauge > b { font: 700 1.15em/1 'Barlow Condensed', 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
 .bk-gauge > small { font-size: .68em; color: #a9b8c4; text-transform: uppercase; letter-spacing: .05em; }
 /* 0 à 120 % : vert jusqu'à 90 %, jaune jusqu'à 100 %, rouge au-delà */

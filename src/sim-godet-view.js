@@ -41,7 +41,8 @@ export class BucketView {
   constructor(canvas) { this.c = canvas; }
 
   // full : volume du godet comble (m³)
-  draw(S, full) {
+  // name : nom du matériau dans le godet
+  draw(S, full, name = '') {
     const c = this.c;
     if (!c || c.offsetParent === null) return;
     const g = c.getContext('2d'), W = c.width, H = c.height, k = W / 200;
@@ -80,9 +81,11 @@ export class BucketView {
     const pin = S.bucket(0, 0);
     g.strokeStyle = '#e0a80d'; g.lineWidth = 6 * k; g.lineCap = 'round';
     g.beginPath(); g.moveTo(X(ARM.px), Y(ARM.py)); g.lineTo(X(pin.x), Y(pin.y)); g.stroke(); g.lineCap = 'butt';
-    // godet : matériau, puis coque
+    // godet vu à travers sa paroi latérale : fond sombre de la paroi, matériau, paroi teintée par-dessus,
+    // puis le dos et le fond du godet en trait épais
     const P = (p) => { const q = S.bucket(...p); return [q.x, q.y]; };
-    const inside = INSIDE.map(P);
+    const inside = INSIDE.map(P), plate = SHELL.map(P);
+    poly(plate, 'rgba(10,14,18,.55)');
     if (S.load > 0.02) {
       const col = S.mat && S.mat.color !== undefined ? '#' + S.mat.color.toString(16).padStart(6, '0') : '#9a8a70';
       const frac = Math.min(1.1, S.load / Math.max(0.1, full));
@@ -99,7 +102,10 @@ export class BucketView {
         if (pts.length > 2) poly(pts, col);
       }
     }
-    poly(SHELL.map(P), null, '#f5c400', 3.2, true);
+    let matPt = null;
+    if (S.load > 0.02) { const lv = Math.min(...inside.map((p) => p[1])); matPt = [inside.reduce((a, p) => a + p[0], 0) / 4, lv + 0.12]; }
+    poly(plate, 'rgba(245,196,0,.16)', 'rgba(245,196,0,.85)', 1.4);
+    poly(plate, null, '#f5c400', 3.6, true);
     // fond du godet prolongé : comparer son angle avec le sol
     const heel = S.bucket(0.32, -0.45), edge = S.bucket(1.75, -0.52);
     const fx = edge.x - heel.x, fy = edge.y - heel.y, fn = Math.hypot(fx, fy) || 1;
@@ -115,6 +121,18 @@ export class BucketView {
         g.beginPath(); g.moveTo(X(cx), Y(y)); g.lineTo(X(cx) - 3.5 * k, Y(y) + d * 6 * k); g.lineTo(X(cx) + 3.5 * k, Y(y) + d * 6 * k); g.closePath(); g.fill();
       }
       font(13, 700); g.textAlign = 'left'; g.fillText(`${nf(h)} m`, X(cx) + 4 * k, Y(low / 2));
+    }
+    // nom du matériau, avec une flèche vers le contenu du godet
+    if (matPt && name) {
+      font(12, 800); g.textAlign = 'right'; g.textBaseline = 'top';
+      const tx = W - 4 * k, ty = 4 * k, tw = g.measureText(name).width;
+      g.strokeStyle = 'rgba(16,24,32,.9)'; g.lineWidth = 3 * k; g.lineJoin = 'round'; g.strokeText(name, tx, ty);
+      g.fillStyle = '#fff'; g.fillText(name, tx, ty);
+      const ax = tx - tw / 2, ay = ty + 15 * k, bx = X(matPt[0]), by = Y(matPt[1]);
+      const n = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / n, uy = (by - ay) / n;
+      g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 1.6 * k;
+      g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx - ux * 6 * k, by - uy * 6 * k); g.stroke();
+      g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - ux * 7 * k - uy * 3.5 * k, by - uy * 7 * k + ux * 3.5 * k); g.lineTo(bx - ux * 7 * k + uy * 3.5 * k, by - uy * 7 * k - ux * 3.5 * k); g.closePath(); g.fill();
     }
     font(9, 700); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
     for (const [y, col, label] of [[CARRY, '#dfe7ee', '40 cm'], [BED, '#ff9a92', 'Benne 2,45 m']]) {

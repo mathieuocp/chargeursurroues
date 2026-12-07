@@ -152,6 +152,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
   - **Godet** : dessin du godet vu de côté, à sa vraie position : hauteur au-dessus du sol (cote en mètres), angle du fond par rapport au sol (cavé, à plat, lame vers le bas, déversé), matériau dans le godet, repères 40 cm et rebord de la benne. Jauge de charge verticale à côté, qui monte quand le godet se remplit (trait 100 % et trait « Comble »).
   - **Équilibre** : le schéma des 4 roues et du centre de gravité est agrandi et devient l'élément central ; poids total, essieux avant et arrière, marge sur le côté et réserve avant le basculement sont à côté. Les barres « Avant » et « Côté » sont retirées. La légende ne chevauche plus le titre.
   - Données moins utilisées (centre de gravité, hauteur, freinage, pente) en dessous.
+  - Le godet vu de côté se voit à travers sa paroi : on voit le matériau à l'intérieur, et son nom (gravier, sable sec, pierre concassée) avec une flèche.
+  - Dans le schéma Équilibre, le godet se remplit de l'arrière vers la lame selon la charge (« Godet 62 % » ; rouge et clignotant au-delà de 100 %).
+- Cour : un panneau devant chaque tas (gravier, sable, pierre concassée), avec la densité, la couleur du matériau et une flèche vers le tas.
+- Caméraman : à l'approche d'un tas, du camion ou de la trémie, la caméra se place de côté et vers l'avant avant le contact : on voit l'espace entre le godet et l'obstacle se fermer.
+- Accueil : la caméra ne peut plus partir loin du chargeur (distance plafonnée, valeur invalide corrigée à l'image suivante). Si la 3D échoue ou si le contexte graphique est perdu, l'image fixe la remplace (jamais un cadre vide), puis la 3D revient.
 
 ### 0.8.20
 
