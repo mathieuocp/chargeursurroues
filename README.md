@@ -144,6 +144,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.6
+
+- Modèle 3D : les vérins de levage s'appuient sur le châssis avant, derrière l'essieu, et poussent le bras plus loin de son axe ; leur longueur reste plausible du bras baissé au bras levé (avant, l'axe inférieur était devant l'essieu). Timonerie en Z : longueur de la biellette fixée à la pose de référence.
+
+### 0.8.5
+
+- Camion à benne : cabine, châssis et roues du camion-grue (modèle commun src/camion-modele.js) ; benne, capacité et hauteur de chargement inchangées.
+
 ### 0.8.4
 
 - Godet : le matériau remplit le godet jusqu’au bord, puis forme un dôme arrondi par-dessus (godet comble), comme dans un vrai chargeur. Menu : logos sans déformation ; numéro de version toujours visible sous les logos.

@@ -5,6 +5,7 @@
 // (grille de hauteurs qui reçoit le matériau), camion à benne, cônes.
 import * as THREE from 'three';
 import { buildSite, rampHeight } from './sim-site.js';
+import { buildCamion } from './camion-modele.js';
 
 export const DENSITY = 1.8;          // t/m³ (gravier) ; chaque tas a sa densité (Heightfield.material)
 const REPOSE = Math.tan(36 * Math.PI / 180);   // pente maximale par défaut (angle de talus naturel)
@@ -205,33 +206,26 @@ export class Yard {
     const t = new THREE.Group(); this.g.add(t);
     const X = 10, Z = 15;          // centre de la benne
     t.position.set(X, 0, Z);
-    const yel = M(0xd8d4ca, { r: 0.7 }), dark = M(0x2e3237, { r: 0.7 }), red = M(0xb5322c, { r: 0.6 }), glass = M(0x8fb3c4, { r: 0.2 });
-    // châssis et roues
-    box(9.2, 0.35, 1.0, dark, 0.9, 0.95, 0, t);
-    const tire = M(0x1c1e21, { r: 0.95 });
-    for (const x of [-2.0, -0.6, 4.6]) for (const s of [-1, 1]) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 20), tire); w.rotation.x = Math.PI / 2; w.position.set(x, 0.55, s * 1.05); w.castShadow = true; t.add(w);
-    }
+    const red = M(0xb5322c, { r: 0.6 });
+    // porteur : cabine, châssis et roues du modèle commun (src/camion-modele.js), cabine 0,65 m plus en avant
+    const porteur = buildCamion({ cab: 0xd8d4ca, tandem: [-2.05, -3.4], rear: -4.6, tank: -0.95 });
+    porteur.position.x = 0.65; t.add(porteur);
     // benne (intérieur : 5,4 m × 2,3 m, fond à 1,35 m, rebords à 2,45 m)
     box(5.6, 0.12, 2.5, red, -0.9, 1.29, 0, t);
     box(5.6, 1.15, 0.1, red, -0.9, 1.9, -1.25, t); box(5.6, 1.15, 0.1, red, -0.9, 1.9, 1.25, t);
-    box(0.1, 1.15, 2.5, red, -3.7, 1.9, 0, t); box(0.12, 1.5, 2.5, red, 1.9, 2.05, 0, t);
-    box(0.9, 0.12, 2.5, red, 2.35, 2.75, 0, t);   // pare-cabine
+    box(0.1, 1.15, 2.5, red, -3.7, 1.9, 0, t); box(0.12, 1.9, 2.5, red, 1.9, 2.25, 0, t);
+    box(0.6, 0.12, 2.5, red, 2.2, 3.1, 0, t);   // pare-cabine (au-dessus de l'arrière du toit)
     // repère au sol, du côté du chargeur : arrêtez les roues avant sur cette ligne pour déverser
     const stop = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.3), M(0xf2c200, { r: 0.8 }));
     stop.rotation.x = -Math.PI / 2; stop.position.set(X - 0.9, 0.012, Z - 1.3 - 0.9); this.g.add(stop);
-    // cabine
-    box(1.9, 1.9, 2.4, yel, 3.6, 2.05, 0, t);
-    box(0.05, 0.8, 2.0, glass, 4.56, 2.45, 0, t);
-    box(1.2, 0.7, 0.05, glass, 3.6, 2.45, 1.21, t); box(1.2, 0.7, 0.05, glass, 3.6, 2.45, -1.21, t);
     // matériau dans la benne
     const load = new THREE.Mesh(new THREE.BoxGeometry(5.3, 1, 2.3), M(0x7a6f5f, { r: 1 }));
     load.position.set(-0.9, 1.35, 0); load.visible = false; load.castShadow = true; t.add(load);
     const T = {
       g: t, load, X, Z, vol: 0, cap: 9,          // 9 m³ ≈ 15 t
       bed: new Box2(X - 0.9, Z, 2.7, 1.15, 0, 1.35),
-      // obstacles : benne (dessus à 2,45 m), cabine (3,0 m), roues et châssis
-      obstacles: [new Box2(X - 0.9, Z, 2.85, 1.3, 0, 2.5), new Box2(X + 3.6, Z, 1.05, 1.3, 0, 3.0), new Box2(X + 2.35, Z, 0.5, 1.3, 0, 2.85)],
+      // obstacles : benne (dessus à 2,45 m), cabine et capot (3,1 m), pare-cabine (3,16 m)
+      obstacles: [new Box2(X - 0.9, Z, 2.85, 1.3, 0, 2.5), new Box2(X + 3.79, Z, 1.6, 1.3, 0, 3.1), new Box2(X + 2.2, Z, 0.35, 1.3, 0, 3.16)],
       away: null, off: 0,
     };
     T.base = [T.bed, ...T.obstacles].map((b) => b.cx);
