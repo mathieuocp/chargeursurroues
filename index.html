@@ -6,9 +6,9 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues : règles de sécurité, pièces du chargeur en 3D, techniques de travail, stabilité et charge nominale, poste de conduite, quiz et vérification journalière. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.14">
-<link rel="stylesheet" href="app/style-tech.css?v=0.8.14">
-<link rel="stylesheet" href="app/style.css?v=0.8.14">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.15">
+<link rel="stylesheet" href="app/style-tech.css?v=0.8.15">
+<link rel="stylesheet" href="app/style.css?v=0.8.15">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -358,6 +358,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="dr-tally"><span>Camion <b id="dr-truck">0,0 t</b></span><span>Aire <b id="dr-zone">0,0 t</b></span><span>Échappé <b id="dr-spilt">0,0 t</b></span></div>
   </div>
   <div id="dr-map" class="panel dr-panel"><div class="ptitle"><span>Plan du chantier</span></div><canvas id="dr-map-c" aria-label="Plan du chantier : le chargeur, le piéton et les deux prochaines cibles"></canvas><p id="dr-bs-leg" class="dr-bs-leg hidden"><b>Angles morts</b> (vue directe) <span><i class="bs2"></i>personne debout cachée</span> <span><i class="bs1"></i>personne accroupie cachée</span></p></div>
+  <div id="dr-retro-g" class="dr-retro hidden" aria-hidden="true"><span>Rétroviseur gauche</span></div>
+  <div id="dr-retro-d" class="dr-retro hidden" aria-hidden="true"><span>Rétroviseur droit</span></div>
   <div id="dr-top" role="toolbar" aria-label="Commandes du simulateur">
     <button type="button" data-dact="camera" class="dt-cam" title="Changer de vue"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span id="dr-cam">Arrière</span></button>
     <button type="button" data-dact="blind" class="dt-blind" aria-pressed="false" title="Afficher ou masquer les angles morts au sol (vue directe de l'opérateur, sans rétroviseurs ni caméra). Rouge foncé : une personne debout est cachée. Rouge pâle : une personne accroupie est cachée." aria-label="Angles morts"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/></svg><span class="dt-lab">Angles morts</span></button>
@@ -422,6 +424,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.8.14"></script>
+<script src="app/chargeur.js?v=0.8.15"></script>
 </body>
 </html>

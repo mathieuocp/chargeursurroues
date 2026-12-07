@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.15
+
+- Rétroviseurs : plus grands, glace tournée vers l'opérateur ; en vue Cabine, deux images montrent ce qu'on voit dans chaque rétroviseur. Vérins de direction à l'extérieur des flasques, avec leurs chapes.
+
 ### 0.8.14
 
 - Simulateur : le camion vide attend que sa place soit libre avant de reculer (il ne recule plus sur le chargeur) ; message pour dégager la place.

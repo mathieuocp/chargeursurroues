@@ -521,3 +521,11 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 
 /* écran moyen : boutons du haut en icônes (sauf la vue et la pause), pour laisser la place à la mission */
 @media (max-width: 1500px) and (min-height: 561px) { #dr-top .dt-insp .dt-lab, #dr-top .dt-help .dt-lab, #dr-top .dt-blind .dt-lab { display: none; } }
+
+/* rétroviseurs en vue Cabine : cadre noir arrondi ; l'image est dessinée dessous par le moteur 3D */
+.dr-retro { position: absolute; top: 34%; width: min(15em, 17vw); aspect-ratio: 3 / 2; border: 6px solid #15181b; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); pointer-events: none !important; }
+.dr-retro.hidden { display: none; }
+.dr-retro span { position: absolute; left: 50%; bottom: -1.6em; transform: translateX(-50%); white-space: nowrap; font-size: .7em; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; }
+#dr-retro-g { left: calc(30px + 18.5em); }
+#dr-retro-d { right: calc(24px + 10.5em); }
+@media (max-height: 560px) { #dr-retro-g { left: calc(12px + 14em); } #dr-retro-d { right: 12px; top: 30%; } .dr-retro { width: 20vw; } }
