@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { Yard } from './sim-yard.js';
 import { DataPanel, wheelLoads } from './sim-donnees.js';
-import { BucketView, bucketState } from './sim-godet-view.js';
+import { BucketView, bucketState, loadColor } from './sim-godet-view.js';
 import { BlindSpots } from './sim-angles-morts.js';
 import { Mirrors } from './sim-retro.js';
 import { LoaderSim, BALANCE } from './sim-physics.js';
@@ -464,6 +464,19 @@ export class Drive {
     if (S.pouring > 0.05) this.dumpDist = S.dist;
     const nearDump = this.dumpDist !== undefined && Math.abs(S.dist - this.dumpDist) < 4;
     this.raisedT = kmh > 3.5 && S.carryHeight() > 1.0 && !nearDump ? (this.raisedT || 0) + dt : 0;
+    // surcharge : plus que la charge nominale dans le godet (godet comble de gravier : environ 105 %).
+    // Le chargeur fonctionne encore, mais la marge de stabilité prévue par le fabricant n'y est plus.
+    const pcL = S.loadMass() / RATED;
+    if (pcL > 1.005 && !S.inPile && !S.tip) {
+      const pct = Math.round(pcL * 100);
+      if (kmh > 1) {
+        this.overT = (this.overT || 0) + dt;
+        if (this.overT > 1) this.say('overload', `Godet surchargé (${pct} % de la charge nominale) pendant le déplacement. Arrêtez-vous et déversez un peu de matériau.`, 'bad');
+      } else {
+        this.overT = 0;
+        this.say('overload-info', `Godet surchargé : ${pct} % de la charge nominale. Déversez un peu de matériau avant de rouler {G}.`, 'info', 10);
+      }
+    } else this.overT = 0;
     if (this.raisedT > 1.2) this.say('raised', 'Godet levé pendant le déplacement. Abaissez le godet à environ 40 cm du sol.', 'warn');
     if (S.stab.side > (ini ? 0.5 : 0.6) && Math.abs(S.aLat) > 0.6) this.say('turn-fast', 'Virage trop rapide : ralentissez avant de tourner.', 'bad');
     if (S.stab.front > (ini ? 0.7 : 0.75)) this.say('front', 'Le chargeur est près de basculer vers l\'avant. Abaissez le godet et freinez doucement.', 'bad');
@@ -538,12 +551,15 @@ export class Drive {
     $('#dr-load-c').textContent = S.load < 0.05 ? 'vide' : `${nf(t)} t`;
     // aide (niveau Initiation) : le godet est au-dessus de la benne
     $('#dr-bed').classList.toggle('hidden', !(this.level === 'initiation' && S.overBed && S.load > 0.05));
-    // balance : poids dans le godet, en % de la charge nominale (vert ; jaune > 90 % ; rouge > 100 %)
+    // balance : poids dans le godet, en % de la charge nominale (vert vide, jaune, rouge plein ; au-delà : surcharge)
     {
       const kg = S.loadMass(), pc = kg / RATED, el = $('#eq-load');
       el.style.height = `${Math.min(100, pc / GAUGE_MAX * 100)}%`;
       $('#bk-full').style.bottom = `${Math.min(100, full * S.density() * 1000 / RATED / GAUGE_MAX * 100)}%`;
-      el.className = pc > 1 ? 'bad' : pc > 0.9 ? 'warn' : 'good';
+      const over = pc > 1.005;
+      el.style.background = loadColor(pc); el.className = over ? 'over' : '';
+      $('#bk-gauge-l').textContent = over ? 'Surcharge' : pc > 0.97 ? 'Plein' : 'Charge';
+      $('#bk-gauge').classList.toggle('over', over);
       $('#eq-load-t').textContent = `${Math.round(pc * 100)} %`;
       $('#eq-mat').textContent = S.load < 0.05 ? 'godet vide' : `${MAT_NAME[S.mat && S.mat.name] || 'matériau'} · ${nf(S.density())} t/m³`;
     }

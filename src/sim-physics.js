@@ -115,7 +115,8 @@ export class LoaderSim {
   // hauteur du godet (point le plus bas), pour l'affichage
   carryHeight() { return Math.max(0, this.bucketLow(this.lift, this.curl)); }
   // contenance retenue selon l'angle du godet : à plat, le matériau déborde ; cavé, le godet est comble
-  // comble : 3,1 m³ × 1,1 = 3,4 m³ de gravier = 5,8 t, sous la charge nominale (50 % de 11 682 kg)
+  // comble : 3,1 m³ × 1,1 = 3,4 m³ ; de gravier (1,8 t/m³) : 6,1 t, soit 105 % de la charge nominale (5 841 kg).
+  // À ras (3,1 m³ : 5,6 t, 96 %), le godet est permis : la balance et un message signalent la surcharge.
   heldMax(curl = this.curl) { return BUCKET_CAP * 1.1 * clamp((curl + 0.45) / 0.7, 0, 1); }
   // densité du matériau dans le godet (t/m³) : celle du tas d'où il vient
   density() { return (this.mat && this.mat.density) || DENSITY; }

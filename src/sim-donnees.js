@@ -10,6 +10,7 @@
 import { L, rot, wheelLoads } from './sim-balance.js';
 export { wheelLoads };
 import { riskColor } from './sim-balance-view.js';
+import { loadColor } from './sim-godet-view.js';
 
 const nf = (n, d = 1) => n.toLocaleString('fr-CA', { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -63,14 +64,14 @@ export class DataPanel {
     // godet : il se remplit de l'arrière vers la lame selon la charge (100 % = charge nominale)
     {
       const pc = S.loadMass() / (this.ref.rated || 1), f = Math.min(1, pc), bk = edge - 1.2;
-      const lc = pc > 1 ? '#ff5a4e' : pc > 0.9 ? '#f5b800' : '#34d07a';
+      const lc = loadColor(pc);
       const box = (u0, u1) => [[u0, -1.5], [u1, -1.5], [u1, 1.5], [u0, 1.5]].map(([u, v]) => rot(u, v, gam));
       path(box(bk, edge), 'rgba(255,255,255,.06)');
       if (f > 0.005) { g.globalAlpha = 0.75; path(box(bk, bk + 1.2 * f), lc); g.globalAlpha = 1; }
-      path(box(bk, edge), null, pc > 1 ? (blink ? '#ff5a4e' : 'rgba(255,90,78,.35)') : 'rgba(255,255,255,.35)', pc > 1 ? 1.8 : 1);
+      path(box(bk, edge), null, pc > 1.005 ? (blink ? '#ff5a4e' : 'rgba(255,90,78,.35)') : 'rgba(255,255,255,.35)', pc > 1.005 ? 1.8 : 1);
       const [lx, ly] = P(...rot(edge - 0.6, 0, gam));
       font(10.5, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      const lab = pc < 0.005 ? 'Godet vide' : `Godet ${Math.round(pc * 100)} %`;
+      const lab = pc < 0.005 ? 'Godet vide' : pc > 1.005 ? `Surcharge ${Math.round(pc * 100)} %` : `Godet ${Math.round(pc * 100)} %`;
       g.strokeStyle = 'rgba(10,14,18,.85)'; g.lineWidth = 3 * k; g.strokeText(lab, lx, ly);
       g.fillStyle = '#fff'; g.fillText(lab, lx, ly);
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
