@@ -59,8 +59,10 @@ export class DataPanel {
   canvas(S, b, w, lift) {
     const c = this.c, g = c.getContext('2d'), W = c.width, H = c.height, k = W / 240;
     g.clearRect(0, 0, W, H);
-    const gam = S.gamma, s = 19 * k, ox = W / 2, oy = 14 * k + 4.9 * s;
-    const P = (x, z) => [ox + z * s, oy - x * s];
+    const gam = S.gamma, s = 22 * k, ox = W / 2, oy = 12 * k + 4.6 * s;
+    // comme le vrai chargeur : chaque châssis pivote de la moitié de l'articulation, en sens contraires
+    // (l'avant reste en haut du schéma) ; les roues arrière tournent donc aussi
+    const P = (x, z) => { const [a, bb] = rot(x, z, -gam / 2); return [ox + bb * s, oy - a * s]; };
     const path = (pts, fill, stroke, lw = 1) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...P(...p)) : g.moveTo(...P(...p)))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw * k; g.stroke(); } };
     const font = (sz, wt = 700) => { g.font = `${wt} ${sz * k}px Barlow, system-ui, sans-serif`; };
     const now = performance.now(), blink = Math.floor(now / 250) % 2 === 0;

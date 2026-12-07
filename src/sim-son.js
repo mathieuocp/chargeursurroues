@@ -56,6 +56,34 @@ export class EngineSound {
     this.hydG.gain.setTargetAtTime(on ? 0.018 * (s.hyd || 0) : 0, now, 0.08);
   }
 
+  // Choc : coup sourd (masse de la machine), plus un son selon l'obstacle : métal (camion, trémie, glissière,
+  // panneau), béton ou bois (blocs, roulotte, abri), plastique (cône). La force suit la vitesse au moment du choc.
+  impact(kind, v, muted) {
+    const c = this.ctx;
+    if (!c || muted) return;
+    const t = c.currentTime, f = Math.min(1, 0.25 + v / 2.5);
+    const env = (node, peak, dur) => { const gn = c.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(peak, t + 0.008); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur); node.connect(gn); gn.connect(c.destination); return gn; };
+    const noise = (dur) => { const n = Math.ceil(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
+    const cone = kind === 'cone';
+    // coup sourd
+    if (!cone) {
+      const o = c.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.25);
+      env(o, 0.5 * f, 0.35); o.start(t); o.stop(t + 0.4);
+    }
+    // bruit de l'impact, filtré selon la matière
+    const n = noise(cone ? 0.12 : 0.3), bp = c.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = cone ? 1400 : 380; bp.Q.value = cone ? 2.5 : 0.9;
+    n.connect(bp); env(bp, (cone ? 0.25 : 0.4) * f, cone ? 0.12 : 0.28); n.start(t);
+    // métal : quelques partiels inharmoniques qui résonnent
+    if (/truck|hopper|barrier|sign/.test(kind)) {
+      for (const [fr, a] of [[310, 0.09], [523, 0.07], [847, 0.05], [1290, 0.03]]) {
+        const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = fr * (0.97 + Math.random() * 0.06);
+        env(o, a * f, 0.9); o.start(t); o.stop(t + 1);
+      }
+    }
+  }
+
   stop() {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;

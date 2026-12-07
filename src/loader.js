@@ -453,7 +453,13 @@ export class Loader {
 
   static heapGeometry(f) {
     const W = 2.84, BLADE = [1.58, -0.49], LIP = [0.74, 1.0];
-    const back = (y) => (y < -0.15 ? 0.32 - (y + 0.45) * 0.6 : 0.2);
+    // dos du godet : suit le profil intérieur de la coque (buildBucket, P0), qui se recourbe vers l'avant en
+    // haut ; marge de 4 cm : le matériau ne traverse pas la tôle
+    const BACK = [[-0.45, 0.32], [-0.15, 0.14], [0.2, 0.12], [0.62, 0.18], [0.95, 0.36], [1.05, 0.7]];
+    const back = (y) => {
+      for (let k = 1; k < BACK.length; k++) if (y <= BACK[k][0]) { const [y0, x0] = BACK[k - 1], [y1, x1] = BACK[k]; return x0 + (x1 - x0) * (y - y0) / (y1 - y0) + 0.02; }
+      return BACK[BACK.length - 1][1];
+    };
     // coupe du godet plein à ras : dos (de haut en bas), fond, lame, plan de raclage jusqu'au bord
     const sec = [];
     for (let k = 0; k <= 8; k++) { const y = LIP[1] - k * (LIP[1] + 0.44) / 8; sec.push([back(y) + 0.02, y]); }
