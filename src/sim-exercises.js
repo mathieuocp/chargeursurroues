@@ -9,11 +9,16 @@ const near = (D, x, z, r = 2.4) => Math.hypot(D.sim.jx - x, D.sim.jz - z) < r;
 const stopped = (D) => Math.abs(D.sim.v) < 0.15;
 const at = (x, z, label, r) => () => ({ x, z, label, r });
 
+// Consignes : chaque commande à utiliser est nommée par un jeton ({B}, {P}, {E}…), remplacé dans le panneau
+// Communication par la touche ou le bouton de l'appareil utilisé (src/sim-guide.js).
+// ready : préparation du départ (la consigne montre seulement ce qui reste à faire) ; park : arrêt en fin
+// d'exercice ; wait : rester arrêté ; gear : sélecteur de marche demandé ('AV' ou 'AR'), rappelé s'il n'y est pas.
 // étapes communes
-const READY = { text: 'Bouclez la ceinture {B}. Desserrez le frein de stationnement {P}. Choisissez la marche avant {E}.', check: (D) => D.sim.belt && !D.sim.park && D.sim.gear !== 'N' };
+const READY = { ready: true, text: 'Bouclez la ceinture {B}. Desserrez le frein de stationnement {P}. Choisissez la marche avant {E}.', check: (D) => D.sim.belt && !D.sim.park && D.sim.gear !== 'N' };
 const PARK = [
-  { text: 'Abaissez le godet à plat au sol {F}.', check: (D) => D.sim.carryHeight() < 0.08 && stopped(D) },
-  { text: 'Serrez le frein de stationnement {P}. Mettez le sélecteur au point mort {X}.', check: (D) => D.sim.park && D.sim.gear === 'N' },
+  { park: true, text: 'Arrêtez le chargeur {S}. Abaissez le godet à plat au sol {F}.', check: (D) => D.sim.carryHeight() < 0.08 && stopped(D) },
+  { park: true, text: 'Serrez le frein de stationnement {P}. Mettez le sélecteur au point mort {X}.',
+    todo: (D) => [!D.sim.park && 'Serrez le frein de stationnement {P}.', D.sim.gear !== 'N' && 'Mettez le sélecteur au point mort {X}.'].filter(Boolean).join(' '), check: (D) => D.sim.park && D.sim.gear === 'N' },
 ];
 const PARK_BOX = { x: -2.85, z: 0 };   // articulation du chargeur bien placé dans la case « P »
 
@@ -26,10 +31,11 @@ export const EXERCISES = [
     d: 'Faites le tour du chargeur avant de l\'utiliser. Préparez le départ, roulez jusqu\'au point 1, puis reculez dans la case « P ».',
     inspect: true,
     steps: [
-      { text: 'Faites l\'inspection avant usage : touchez Inspection {I}. La caméra fait le tour du chargeur.', check: (D) => D.inspected },
+      { text: 'Faites l\'inspection avant usage {I}. La caméra fait le tour du chargeur.',
+        todo: (D) => (D.dev() === 'touch' ? 'Touchez Inspection (la loupe, en haut à droite). La caméra fait le tour du chargeur.' : ''), check: (D) => D.inspected },
       READY,
-      { text: 'Klaxonnez {H}, puis roulez jusqu\'au point 1, godet à environ 40 cm du sol.', dest: at(12, 0, 1), check: (D) => near(D, 12, 0) && stopped(D) },
-      { text: 'Reculez en ligne droite jusqu\'à la case « P ». Regardez derrière vous.', dest: at(PARK_BOX.x, PARK_BOX.z, 'P', 1.8), check: (D) => near(D, PARK_BOX.x, PARK_BOX.z, 1.8) && stopped(D) },
+      { gear: 'AV', text: 'Klaxonnez {H}, puis roulez jusqu\'au point 1 {W}, godet à environ 40 cm du sol {R}. Arrêtez-vous au point 1 {S}.', dest: at(12, 0, 1), check: (D) => near(D, 12, 0) && stopped(D) },
+      { gear: 'AR', text: 'Regardez derrière vous. Reculez en ligne droite jusqu\'à la case « P » {W}. Arrêtez-vous dans la case {S}.', dest: at(PARK_BOX.x, PARK_BOX.z, 'P', 1.8), check: (D) => near(D, PARK_BOX.x, PARK_BOX.z, 1.8) && stopped(D) },
       ...PARK,
     ],
   },
@@ -39,12 +45,12 @@ export const EXERCISES = [
     start: { x: -8.6, z: 0, psi: Math.PI },
     steps: [
       READY,
-      { text: 'Passez la porte 1, entre les deux cônes.', dest: at(-18, -3, 1), check: (D) => near(D, -18, -3, 2.3) },
+      { gear: 'AV', text: 'Avancez {W}. Passez la porte 1, entre les deux cônes.', dest: at(-18, -3, 1), check: (D) => near(D, -18, -3, 2.3) },
       { text: 'Passez la porte 2.', dest: at(-25, 3, 2), check: (D) => near(D, -25, 3, 2.3) },
       { text: 'Passez la porte 3.', dest: at(-32, -3, 3), check: (D) => near(D, -32, -3, 2.3) },
-      { text: 'Faites demi-tour par le point 4. Ralentissez avant de tourner.', dest: at(-39, 5, 4, 2.8), check: (D) => near(D, -39, 5, 2.8) },
+      { text: 'Faites demi-tour par le point 4. Ralentissez avant de tourner {S}.', dest: at(-39, 5, 4, 2.8), check: (D) => near(D, -39, 5, 2.8) },
       { text: 'Revenez par la porte 5.', dest: at(-27, 9, 5), check: (D) => near(D, -27, 9, 2.3) },
-      { text: 'Arrêtez-vous au point 6.', dest: at(-16, 9, 6), check: (D) => near(D, -16, 9) && stopped(D) },
+      { text: 'Arrêtez-vous au point 6 {S}.', dest: at(-16, 9, 6), check: (D) => near(D, -16, 9) && stopped(D) },
       ...PARK,
     ],
   },
@@ -53,11 +59,11 @@ export const EXERCISES = [
     d: 'Remplissez le godet au tas de gravier. Videz-le dans la benne du camion, deux fois. Godet bas pendant le transport.',
     steps: [
       READY,
-      { text: 'Remplissez le godet au tas de gravier : entrez en ligne droite, godet à plat au sol, puis cavez {T}.', dest: at(15, 0, 1), check: filled('gravier') },
-      { text: 'Reculez, godet bas. Approchez le camion de côté. Levez le godet plus haut que la benne {R}, puis videz-le {G}.', dest: at(9.6, 9.8, 2), check: delivered('truck', 2.5) },
-      { text: 'Remplissez encore le godet au tas de gravier.', dest: at(15, 0, 3), check: filled('gravier') },
-      { text: 'Videz le godet dans la benne.', dest: at(9.6, 9.8, 4), check: delivered('truck', 5) },
-      { text: 'Retournez au stationnement : reculez dans la case « P ».', dest: at(PARK_BOX.x, PARK_BOX.z, 'P', 1.8), check: (D) => near(D, PARK_BOX.x, PARK_BOX.z, 1.8) && stopped(D) },
+      { gear: 'AV', text: 'Remplissez le godet au tas de gravier : entrez en ligne droite, godet à plat au sol {F}, puis cavez {T}.', dest: at(15, 0, 1), check: filled('gravier') },
+      { text: 'Reculez {Q}, godet bas. Approchez le camion de côté {E}. Levez le godet plus haut que la benne {R}, puis videz-le {G}.', dest: at(9.6, 9.8, 2), check: delivered('truck', 2.5) },
+      { gear: 'AV', text: 'Remplissez encore le godet au tas de gravier {T}.', dest: at(15, 0, 3), check: filled('gravier') },
+      { text: 'Videz le godet dans la benne : levez-le {R}, puis déversez {G}.', dest: at(9.6, 9.8, 4), check: delivered('truck', 5) },
+      { gear: 'AR', text: 'Retournez au stationnement : reculez dans la case « P » {W}. Arrêtez-vous dans la case {S}.', dest: at(PARK_BOX.x, PARK_BOX.z, 'P', 1.8), check: (D) => near(D, PARK_BOX.x, PARK_BOX.z, 1.8) && stopped(D) },
       ...PARK,
     ],
   },
@@ -67,10 +73,10 @@ export const EXERCISES = [
     start: { x: 12, z: -5, psi: 0 },
     steps: [
       READY,
-      { text: 'Remplissez le godet au tas de sable.', dest: at(24.5, -17, 1), check: filled('sable') },
-      { text: 'Roulez vers la trémie par le point 2, godet bas. Au passage pour piétons, arrêtez-vous si une personne traverse.', dest: at(4.2 + 9, -4, 2), check: (D) => near(D, 13.2, -4, 3) },
+      { gear: 'AV', text: 'Remplissez le godet au tas de sable : godet à plat au sol {F}, puis cavez {T}.', dest: at(24.5, -17, 1), check: filled('sable') },
+      { text: 'Roulez vers la trémie par le point 2, godet bas. Au passage pour piétons, arrêtez-vous {S} si une personne traverse.', dest: at(4.2 + 9, -4, 2), check: (D) => near(D, 13.2, -4, 3) },
       { text: 'Arrêtez les roues avant à la ligne jaune de la trémie. Levez le godet plus haut que le bord {R}, puis videz-le {G}.', dest: at(SITE.hopper.x, SITE.hopper.z + 5.2, 3), check: delivered('hopper', 2.5) },
-      { text: 'Reculez, abaissez le godet, puis arrêtez-vous au point 4.', dest: at(-24, -2, 4), check: (D) => near(D, -24, -2) && stopped(D) && D.sim.carryHeight() < 0.8 },
+      { text: 'Reculez {Q}, abaissez le godet {F}, puis arrêtez-vous au point 4 {S}.', dest: at(-24, -2, 4), check: (D) => near(D, -24, -2) && stopped(D) && D.sim.carryHeight() < 0.8 },
       ...PARK,
     ],
   },
@@ -80,11 +86,11 @@ export const EXERCISES = [
     start: { x: 20.5, z: 17, psi: 0 },
     steps: [
       READY,
-      { text: 'Remplissez le godet au tas de pierre concassée.', dest: at(26.2, 17, 1), check: filled('pierre', 1.5) },
+      { gear: 'AV', text: 'Remplissez le godet au tas de pierre concassée : godet à plat au sol {F}, puis cavez {T}.', dest: at(26.2, 17, 1), check: filled('pierre', 1.5) },
       { text: 'Allez au bas de la rampe, godet bas. Entrez en ligne droite.', dest: at(-8.5, 20, 2), check: (D) => near(D, -8.5, 20, 2.6) },
-      { text: 'Montez la rampe en marche avant, lentement, godet bas. Arrêtez-vous sur le palier.', dest: () => ({ x: -25, z: 20, y: SITE.ramp.H, label: 3 }), check: (D) => near(D, -25, 20, 2.4) && stopped(D) },
-      { text: 'Descendez en marche arrière {Q}, lentement. Le godet chargé reste du côté haut de la pente.', dest: at(-8, 20, 4), check: (D) => near(D, -8, 20, 2.6) && D.yard.ground(D.sim.jx, D.sim.jz) < 0.05 },
-      { text: 'Videz le godet dans l\'aire de dépôt, entre les blocs de béton.', dest: at(8, -11, 5), check: delivered('zone', 1.5) },
+      { gear: 'AV', text: 'Montez la rampe en marche avant, lentement, godet bas. Arrêtez-vous sur le palier {S}.', dest: () => ({ x: -25, z: 20, y: SITE.ramp.H, label: 3 }), check: (D) => near(D, -25, 20, 2.4) && stopped(D) },
+      { gear: 'AR', text: 'Descendez en marche arrière {Q}, lentement. Le godet chargé reste du côté haut de la pente.', dest: at(-8, 20, 4), check: (D) => near(D, -8, 20, 2.6) && D.yard.ground(D.sim.jx, D.sim.jz) < 0.05 },
+      { gear: 'AV', text: 'Videz le godet dans l\'aire de dépôt, entre les blocs de béton : levez-le {R}, puis déversez {G}.', dest: at(8, -11, 5), check: delivered('zone', 1.5) },
       ...PARK,
     ],
   },
@@ -95,10 +101,10 @@ export const EXERCISES = [
     setup: (D) => { const W = D.yard.walker; W.i = 1; W.dir = 1; W.x = W.path[1][0]; W.z = W.path[1][1]; W.wait = 0; },
     steps: [
       READY,
-      { text: 'Roulez vers le passage pour piétons. Arrêtez-vous au point 1, avant les bandes blanches.', dest: at(10.4, -1.5, 1), check: (D) => near(D, 10.4, -1.5, 2.4) && stopped(D) },
-      { text: 'Le piéton traverse. Restez arrêté jusqu\'à ce qu\'il soit de l\'autre côté.', check: (D) => D.yard.walker.i >= 3 && !D.yard.walker.crossing() },
-      { text: 'Traversez lentement, puis arrêtez-vous au point 2.', dest: at(-19, 0, 2), check: (D) => near(D, -19, 0) && stopped(D) },
-      { text: 'Regardez derrière vous et klaxonnez {H}. Reculez en ligne droite dans la case « P ».', dest: at(-5.6, 0, 'P', 1.8), check: (D) => near(D, -5.6, 0, 1.8) && stopped(D) },
+      { text: 'Roulez vers le passage pour piétons. Arrêtez-vous au point 1 {S}, avant les bandes blanches.', dest: at(10.4, -1.5, 1), check: (D) => near(D, 10.4, -1.5, 2.4) && stopped(D) },
+      { wait: true, text: 'Le piéton traverse. Restez arrêté {S} jusqu\'à ce qu\'il soit de l\'autre côté.', check: (D) => D.yard.walker.i >= 3 && !D.yard.walker.crossing() },
+      { gear: 'AV', text: 'Traversez lentement {W}, puis arrêtez-vous au point 2 {S}.', dest: at(-19, 0, 2), check: (D) => near(D, -19, 0) && stopped(D) },
+      { gear: 'AR', text: 'Regardez derrière vous et klaxonnez {H}. Reculez en ligne droite dans la case « P » {W}.', dest: at(-5.6, 0, 'P', 1.8), check: (D) => near(D, -5.6, 0, 1.8) && stopped(D) },
       ...PARK,
     ],
   },

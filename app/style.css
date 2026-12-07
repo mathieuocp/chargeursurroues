@@ -583,3 +583,48 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 #dr-apr .ap-chip.ok { border-left-color: #34d07a; } #dr-apr .ap-chip.ok b { color: #8df0b5; }
 #dr-apr .ap-chip.warn { border-left-color: #f5b400; } #dr-apr .ap-chip.warn b { color: #ffd36b; }
 #dr-apr .ap-chip.bad { border-left-color: #ff5a4e; } #dr-apr .ap-chip.bad b { color: #ff8a80; }
+
+/* ===== Conduite : Communication (à faire maintenant) et panneau Commandes toujours affiché =====
+   Comme le simulateur de chariot élévateur : la consigne nomme la commande de l'appareil utilisé (touche du
+   clavier, ou pastille du bouton de la manette et son nom français) ; la même commande clignote dans le
+   panneau Commandes. */
+#dr-goal.comm { border-top: 3px solid #78b9d9; }
+#dr-goal .ptitle > span:last-child { white-space: nowrap; }
+#dr-goal small { font: 700 .72em/1.2 'Barlow', sans-serif; letter-spacing: .07em; text-transform: uppercase; color: #9fb3c3; }
+#dr-goal .dr-goal-t small { margin-right: .3em; }
+.dr-now { margin: 0 0 .5em; padding: .35em .7em .5em; background: rgba(30, 81, 109, .55); border-left: 4px solid var(--sae-bleu-clair, #78b9d9); border-radius: 0 6px 6px 0; }
+.dr-now small { display: block; color: #a9d6ee !important; }
+#dr-now-t { font-size: 1.12em; font-weight: 600; line-height: 1.4; color: #fff; }
+#drive .step-key { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 4px; font: 800 .9em 'Barlow', sans-serif; text-align: center; background: var(--sae-bleu-clair, #78b9d9); color: #111; border: 1px solid #2b7399; animation: guide-pulse 1s ease-in-out infinite; }
+#drive .step-chip { display: inline-grid; vertical-align: -0.2em; margin: 0 3px 0 2px; animation: guide-pulse 1s ease-in-out infinite; }
+#drive .step-say { font-weight: 700; color: #a9d6ee; margin-left: .15em; }
+.dr-msg .step-say { color: #cfe8f5; }
+#dr-cmd { right: 12px; width: 16.5em; padding: .45em .6em .5em; overflow: hidden; display: flex; flex-direction: column; }
+#dr-cmd.hidden { display: none; }
+#dr-cmd .ptitle { margin-bottom: .3em; align-items: center; }
+#dr-cmd.collapsed .ptitle { margin-bottom: 0; border-bottom: 0; padding-bottom: 0; }
+#dr-cmd.collapsed #dr-cmd-body { display: none; }
+#dr-cmd-body { font-size: .86em; }
+#dr-cmd .crow { padding: 2px 5px; line-height: 1.35; }
+#dr-cmd .crow:nth-child(odd) { background: rgba(255, 255, 255, .04); }
+#dr-cmd .crow > span:first-child { color: #dce4ea; }
+#dr-cmd .crow kbd { font-size: .95em; padding: 0 .35em; border-radius: 4px; background: #e9eef2; color: #15202a; border: 1px solid #9fb3c3; border-bottom-width: 2px; }
+#dr-cmd .crow kbd.hl, #dr-cmd .crow .pb.hl { animation: guide-pulse 1s ease-in-out infinite; outline: 2px solid #a9d6ee; outline-offset: 1px; }
+#dr-cmd .crow kbd.hl { background: var(--sae-bleu-clair, #78b9d9); color: #111; border-color: #2b7399; }
+#dr-cmd .cr-pad { display: inline-flex; align-items: center; gap: 3px; }
+#dr-cmd .cr-pad .pb { height: 20px; min-width: 22px; font-size: 10.5px; }
+#dr-cmd .cr-pad .pb-face, #dr-cmd .cr-pad .pb-stick, #dr-cmd .cr-pad .pb-misc { width: 21px; min-width: 21px; }
+#dr-cmd .cr-pad small { font-size: .85em; color: #b8c6d2; }
+#dr-cmd-body.tight .crow:not(.hl) { display: none; }
+/* rétroviseur droit (vue cabine) : à gauche de la colonne du plan et des commandes */
+#drive.with-cmd #dr-retro-d { right: calc(24px + 16.5em); }
+@media (max-height: 560px) {
+  #dr-cmd { display: none !important; }
+  #dr-goal .dr-goal-t small { display: none; }
+  .dr-now { margin: .2em 0 0; padding: .2em .5em .3em; }
+  .dr-now small { display: none; }
+  #dr-now-t { font-size: 1.05em; }
+}
+@media (prefers-reduced-motion: reduce) { #drive .step-key, #drive .step-chip, #dr-cmd .hl { animation: none !important; } }
+/* exercice : la liste des missions de la conduite libre n'a pas lieu d'être */
+#drive.dr-ex #dr-mis { display: none; }

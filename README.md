@@ -144,6 +144,21 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.29
+
+- Simulateur : panneau **Communication**, comme au chariot élévateur : étape (ou mission) x / N, objectif, puis
+  « **À faire maintenant** » avec la commande exacte de l'appareil utilisé. Au clavier : la touche (B, P, E…) ;
+  à la manette : la pastille du bouton et son nom français, le marquage entre parenthèses (bouton droit (B),
+  gâchette droite (RT), manche droit tiré vers vous…) ; sur écran tactile : aucun nom de touche. La consigne
+  du départ et de l'arrêt montre seulement ce qui reste à faire ; elle rappelle la ceinture, le frein de
+  stationnement et le sélecteur de marche (avant ou arrière) quand il le faut.
+- Panneau **Commandes** (clavier ou manette) toujours affiché pendant la conduite, sous le plan. La commande
+  demandée clignote ; la touche enfoncée s'allume. Le bouton ▾ du titre replie le panneau (choix mémorisé).
+  S'il reste peu de place (aide à l'approche ouverte), seules les commandes demandées restent affichées.
+  Sur écran tactile, les boutons à l'écran servent de commandes ; téléphone à l'horizontale : pas de panneau.
+- Étapes des exercices et messages : chaque action à faire nomme sa commande (freiner, reculer, lever,
+  caver, déverser…).
+
 ### 0.8.28
 
 - **Inspection avant usage dans le simulateur**, comme au chariot élévateur. Avant chaque activité (conduite libre ou exercice), quatre pages : « Pourquoi inspecter ? », « Tour visuel » (10 points, moteur arrêté), « Essais au poste » (6 points, moteur en marche) et « Résultat » (constat, récapitulatif de chaque point). Le bouton « Prendre les commandes » lance ensuite la conduite.

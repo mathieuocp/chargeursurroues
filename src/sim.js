@@ -24,6 +24,7 @@ import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS, STAB_EXAMPLE, TOOL_RATIO } fro
 import { SimCamera } from './sim-camera.js';
 import { EngineSound } from './sim-son.js';
 import { EXERCISES, Minimap } from './sim-exercises.js';
+import { guideText, guideHTML, plainText, tokensOf, commandsHTML } from './sim-guide.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,13 +33,7 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart
 const STEP = 1 / 120;
 const GEAR_NAME = { AV: 'Marche avant', N: 'Point mort', AR: 'Marche arrière' };
 const LEVEL_NAME = { initiation: 'Initiation', normal: 'Normal' };
-// noms des commandes selon l'appareil : {B} ceinture, {P} frein de stationnement, {E} marche avant,
-// {Q} marche arrière, {R} lever le bras, {T} caver, {Esc} pause. Sur écran tactile : aucun nom de touche.
-const KEYS = {
-  kb: { B: '(B)', P: '(P)', E: '(E)', Q: '(Q)', X: '(X)', R: '(R)', F: '(F)', T: '(T)', G: '(G)', H: '(H)', I: '(I)', Esc: '(Échap)' },
-  pad: { B: '(bouton droit, B)', P: '(bouton gauche, X)', E: '(bouton supérieur droit, RB)', Q: '(bouton supérieur gauche, LB)', X: '(bouton supérieur droit ou gauche, RB ou LB)', R: '(manche droit tiré)', F: '(manche droit poussé)', T: '(manche droit à gauche)', G: '(manche droit à droite)', H: '(bouton du bas, A)', I: '(clic du manche gauche, L3)', Esc: '(bouton Menu ☰)' },
-  touch: {},
-};
+// noms des commandes selon l'appareil : jetons {B}, {P}, {E}… (src/sim-guide.js). Sur écran tactile : aucun nom de touche.
 // dangers du moment : affichés chaque fois (avec un délai), comptés dans le bilan
 const DANGER = /^(turn-fast|front|wheel-lift|rear-lift|hit-|bucket-|park-moving|reverse-moving|pedestrian|ped-cross|blind|speed)/;
 // fautes graves (bilan) : contacts avec le camion ou les blocs, cônes renversés ; le renversement arrête le parcours
@@ -119,7 +114,10 @@ export class Drive {
     this.input.active = true;
     this.input.reset();
     if (document.body.classList.contains('touch')) this.input.lastDevice = 'tactile';
+    this.cmdDev = null; this.nowKey = null;
+    { let f = false; try { f = localStorage.getItem('chargeur-commandes-plie') === '1'; } catch (e) { /* stockage indisponible */ } this.setCmdFold(f); }
     this.restart();
+    this.syncNow();
   }
   // plan : tourne avec le chargeur (GPS) ou fixe ; choix mémorisé
   setMapMode(mode) {
@@ -150,6 +148,7 @@ export class Drive {
     $('#drive').classList.add('hidden');
     $('#dr-pause').classList.add('hidden');
     $('#dr-help').classList.add('hidden');
+    $('#dr-cmd').classList.add('hidden');
     $('#dr-msgs').innerHTML = '';
     this.yard.g.visible = false;
     app.site.visible = true;
@@ -202,14 +201,8 @@ export class Drive {
     this.syncMissions();
     this.syncLevel();
     this.sync(0);
-    this.say('start', this.startText(), 'info', 0);
+    // la consigne de départ est dans le panneau Communication (« À faire maintenant »)
   }
-  startText() {
-    if (this.dev() === 'touch' && this.level === 'initiation') return 'Touchez « Prêt à rouler » : ceinture, frein de stationnement desserré, marche avant.';
-    if (this.dev() === 'touch') return 'Bouclez la ceinture. Desserrez le frein de stationnement (P). Choisissez la marche avant (AV).';
-    return 'Bouclez la ceinture {B}. Desserrez le frein de stationnement {P}. Choisissez la marche avant {E}.';
-  }
-
   // appareil utilisé : clavier, manette ou écran tactile (pour nommer les commandes)
   dev() {
     const d = this.input.lastDevice;
@@ -217,9 +210,97 @@ export class Drive {
     if (d === 'tactile' || (d !== 'clavier' && document.body.classList.contains('touch'))) return 'touch';
     return 'kb';
   }
-  keys(text) {
-    const K = KEYS[this.dev()];
-    return text.replace(/ ?\{(\w+)\}/g, (m, k) => (K[k] ? ' ' + K[k] : ''));
+  keys(text) { return guideText(text, this.dev()); }
+
+  // ------------------------------------------------------------- Communication : à faire maintenant
+  // Consigne de l'étape (exercice) ou de la mission (conduite libre), avec seulement ce qui reste à faire
+  // pour le départ et l'arrêt, et le rappel du frein, de la ceinture ou du sélecteur de marche s'il le faut.
+  readyTodo(fwd) {
+    const S = this.sim;
+    if (this.dev() === 'touch' && this.level === 'initiation') return 'Touchez « Prêt à rouler » : ceinture, frein de stationnement desserré, marche avant.';
+    return [!S.belt && 'Bouclez la ceinture {B}.', S.park && 'Desserrez le frein de stationnement {P}.', (fwd ? S.gear !== 'AV' : S.gear === 'N') && 'Choisissez la marche avant {E}.'].filter(Boolean).join(' ');
+  }
+  nowText() {
+    const S = this.sim, ex = this.ex;
+    if (!ex) {
+      const m = DRIVE_MISSIONS[this.mission];
+      if (!m) return 'Remplissez le godet au tas {T}, puis videz-le dans la benne du camion {G}. Pour voir le bilan, ouvrez la pause {Esc}.';
+      if (m.id === 'ready') return this.readyTodo(true) || m.d;
+      return this.prereq() + m.d;
+    }
+    if (this.done) return 'Exercice terminé : lisez le bilan.';
+    const st = ex.steps[this.step];
+    if (st.ready) return this.readyTodo(false) || st.text;
+    const t = (st.todo && st.todo(this)) || st.text;
+    const iReady = ex.steps.findIndex((x) => x.ready);
+    if (st.park || st.wait || iReady < 0 || this.step < iReady) return t;
+    let pre = this.prereq();
+    if (!pre && st.gear && S.gear !== st.gear && Math.abs(S.v) < 0.3) pre = st.gear === 'AR' ? 'Choisissez la marche arrière {Q}. ' : 'Choisissez la marche avant {E}. ';
+    return pre + t;
+  }
+  // rappel avant de rouler : ceinture, frein de stationnement, point mort
+  prereq() {
+    const S = this.sim;
+    return [!S.belt && 'Bouclez la ceinture {B}.', S.park && 'Desserrez le frein de stationnement {P}.', S.gear === 'N' && 'Choisissez la marche avant {E} ou arrière {Q}.'].filter(Boolean).map((x) => x + ' ').join('');
+  }
+  syncNow() {
+    const dev = this.dev(), raw = this.nowText(), key = dev + '|' + raw;
+    if (dev !== this.cmdDev) this.buildCmd(dev);
+    if (key === this.nowKey) return;
+    this.nowKey = key;
+    $('#dr-now-t').innerHTML = guideHTML(raw, dev);
+    // panneau Commandes : la ligne et la touche (ou le bouton) demandées sont mises en évidence
+    const toks = tokensOf(raw);
+    $$('#dr-cmd-body .crow').forEach((r) => {
+      const rt = (r.dataset.tok || '').split(' ');
+      r.classList.toggle('hl', toks.some((k) => rt.includes(k)));
+      r.querySelectorAll('[data-tok]').forEach((k) => k.classList.toggle('hl', k.dataset.tok.split(' ').some((x) => toks.includes(x))));
+    });
+    this.cmdFitKey = null;
+  }
+
+  // ------------------------------------------------------------- panneau Commandes (toujours affiché)
+  // Clavier ou manette selon l'appareil utilisé ; caché sur écran tactile (les boutons à l'écran sont les commandes).
+  buildCmd(dev) {
+    this.cmdDev = dev;
+    const box = $('#dr-cmd');
+    box.classList.toggle('hidden', dev === 'touch');
+    $('#drive').classList.toggle('with-cmd', dev !== 'touch');
+    if (dev === 'touch') return;
+    $('#dr-cmd-mode').textContent = dev === 'pad' ? 'Manette' : 'Clavier';
+    $('#dr-cmd-body').innerHTML = commandsHTML(dev);
+    this.cmdRows = $$('#dr-cmd-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
+    this.nowKey = null; this.cmdFitKey = null;
+  }
+  setCmdFold(on) {
+    const box = $('#dr-cmd'), b = box.querySelector('.dr-cmd-fold');
+    box.classList.toggle('collapsed', on);
+    b.textContent = on ? '▸' : '▾'; b.setAttribute('aria-expanded', String(!on));
+    try { localStorage.setItem('chargeur-commandes-plie', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
+    this.cmdFitKey = null;
+  }
+  // place le panneau sous le plan (et sous l'aide à l'approche), au-dessus des boutons de conduite, et réduit son
+  // contenu pour tenir sans ascenseur ; s'il reste trop peu de place, seules les commandes demandées restent
+  fitCmd() {
+    const box = $('#dr-cmd');
+    if (box.classList.contains('hidden') || box.offsetParent === null) return;
+    const mp = $('#dr-map'), apr = $('#dr-apr'), pd = $('#dr-pad .dp-tool');
+    const drv = $('#drive').getBoundingClientRect();
+    let top = mp.getBoundingClientRect().bottom + 8;
+    let lim = pd && pd.offsetParent !== null ? pd.getBoundingClientRect().top - 10 : innerHeight - 12;
+    if (apr && !apr.classList.contains('hidden')) { const a = apr.getBoundingClientRect(); if (a.top - top > 90) lim = Math.min(lim, a.top - 8); else top = a.bottom + 8; }
+    const css = Math.round(top - drv.top) + 'px'; if (box.style.top !== css) box.style.top = css;
+    const room = Math.max(40, lim - top), body = $('#dr-cmd-body'), title = box.querySelector('.ptitle');
+    const key = Math.round(room) + '|' + this.nowKey + '|' + box.classList.contains('collapsed');
+    if (key === this.cmdFitKey) return;
+    this.cmdFitKey = key;
+    box.style.maxHeight = room + 'px';
+    if (box.classList.contains('collapsed')) return;
+    const avail = room - (title ? title.offsetHeight : 24) - 14;
+    body.classList.remove('tight'); body.style.zoom = 1;
+    let nat = body.scrollHeight;
+    if (nat * 0.72 > avail && body.querySelector('.crow.hl')) { body.classList.add('tight'); nat = body.scrollHeight; }
+    body.style.zoom = nat > avail ? Math.max(0.6, avail / nat).toFixed(3) : 1;
   }
 
   action(a) {
@@ -240,7 +321,7 @@ export class Drive {
       case 'range-1': case 'range-2':
         if (this.level === 'initiation' && a === 'range-2') { this.say('range-ini', 'Niveau Initiation : rapport 1 seulement. Le niveau Normal se choisit dans la pause.', 'info', 4); break; }
         S.range = +a.slice(6); this.say('range', `Rapport ${S.range} : ${S.range === 1 ? 7 : (S.maxKmh || 13)} km/h au plus.`, 'info', 1); break;
-      case 'park': S.park = !S.park; if (S.park && Math.abs(S.v) > 1) this.say('park-moving', 'Le frein de stationnement ne sert pas à freiner en marche. Utilisez le frein de service.', 'bad'); break;
+      case 'park': S.park = !S.park; if (S.park && Math.abs(S.v) > 1) this.say('park-moving', 'Le frein de stationnement ne sert pas à freiner en marche. Utilisez le frein de service {S}.', 'bad'); break;
       case 'belt': S.belt = !S.belt; break;
       case 'ready': S.belt = true; S.park = false; this.setGear('AV'); break;
       case 'camera': this.cams.next(); break;
@@ -260,6 +341,7 @@ export class Drive {
       case 'level-initiation': case 'level-normal': this.setLevel(a.slice(6)); break;
       case 'restart': this.restart(); break;
       case 'quit': this.exit(); break;
+      case 'cmd-fold': this.setCmdFold(!$('#dr-cmd').classList.contains('collapsed')); break;
       case 'mute': this.muted = !this.muted; this.say('mute', this.muted ? 'Son coupé.' : 'Son remis.', 'info', 0); break;
       case 'pad-on': this.say('pad', 'Manette connectée.', 'info', 0); break;
       case 'pad-off': this.input.reset(); this.setPause(true); this.say('pad', 'Manette débranchée : la conduite est en pause.', 'warn', 0); break;
@@ -268,7 +350,7 @@ export class Drive {
   }
   setGear(g) {
     const S = this.sim;
-    if (g !== S.gear && g !== 'N' && S.gear !== 'N' && Math.abs(S.v) > 0.3) this.say('reverse-moving', 'Arrêtez le chargeur avant de changer de sens de marche.', 'bad');
+    if (g !== S.gear && g !== 'N' && S.gear !== 'N' && Math.abs(S.v) > 0.3) this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad');
     S.gear = g;
     if (g === 'AR') this.say('reverse', 'Marche arrière : regardez derrière vous et dans les rétroviseurs.', 'info');
   }
@@ -328,8 +410,9 @@ export class Drive {
     $('#dr-goal-k').textContent = 'Étape';
     $('#dr-mis-n').textContent = String(Math.min(this.step + 1, N));
     $('#dr-mis-of').textContent = String(N);
-    $('#dr-mis-t').textContent = this.done ? 'Exercice terminé.' : ex.t + ' :';
-    $('#dr-mis-d').textContent = this.done ? '' : this.keys(st.text);
+    $('#dr-mis-t').textContent = ex.t + '.';
+    $('#dr-mis-d').textContent = this.done ? 'Exercice terminé.' : String(ex.d).split(/(?<=\.)\s/)[0];
+    this.nowKey = null;
     const T = [];
     for (let k = this.step; k < N && T.length < 2 && !this.done; k++) { const d = ex.steps[k].dest && ex.steps[k].dest(this); if (d) T.push(d); }
     this.targetList = T;
@@ -369,7 +452,8 @@ export class Drive {
     const N = DRIVE_MISSIONS.length, end = this.mission >= N, m = DRIVE_MISSIONS[Math.min(this.mission, N - 1)];
     $('#dr-mis-n').textContent = String(Math.min(this.mission + 1, N));
     $('#dr-mis-t').textContent = end ? 'Missions terminées.' : m.t + '.';
-    $('#dr-mis-d').textContent = end ? 'Continuez à charger les camions, ou ouvrez la pause pour voir le bilan.' : m.d;
+    $('#dr-mis-d').textContent = end ? 'Continuez à charger les camions.' : '';
+    this.nowKey = null;
     $$('#dr-mis li').forEach((li) => li.classList.toggle('ok', !!this.missionsDone[li.dataset.m]));
   }
   missions() {
@@ -400,7 +484,8 @@ export class Drive {
   say(id, text, level = 'warn', cd = 5, force = false) {
     const now = this.time;
     const danger = DANGER.test(id), tip = !danger && (level === 'bad' || level === 'warn') && id !== 'pad';
-    text = this.keys(text);
+    const raw = text;
+    text = plainText(text);
     const recent = this.msgT[id] !== undefined && now - this.msgT[id] < cd;
     // bilan : fautes et conseils comptés
     if ((danger || tip) && !recent) {
@@ -418,9 +503,9 @@ export class Drive {
     box.innerHTML = '';
     const el = document.createElement('div');
     el.className = `dr-msg m-${level}`;
-    el.innerHTML = (level === 'good' ? '<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>' : '') + `<span>${esc(text)}</span>`;
+    el.innerHTML = (level === 'good' ? '<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>' : '') + `<span>${guideHTML(raw, this.dev())}</span>`;
     box.appendChild(el);
-    const ms = id === 'start' ? 8000 : level === 'info' || level === 'good' ? 3200 : 4500;
+    const ms = level === 'info' || level === 'good' ? 3200 : 4500;
     this.msg = { id, level, until: performance.now() + Math.min(ms, 2500) };
     clearTimeout(this.msgTimer);
     this.msgTimer = setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 500); this.msg = null; }, ms);
@@ -465,11 +550,18 @@ export class Drive {
         const bot = Math.max(12, Math.round(innerHeight - pd.getBoundingClientRect().top + 10)) + 'px';
         if (col.style.bottom !== bot) col.style.bottom = bot;
       } else if (col && col.style.bottom) col.style.bottom = '';
+      this.fitCmd();
+      // messages : juste sous le panneau Communication (sa hauteur suit la consigne)
+      { const gb = $('#dr-goal').getBoundingClientRect(), dr = $('#drive').getBoundingClientRect(), mb = $('#dr-msgs');
+        const t = Math.round(gb.bottom - dr.top + 8) + 'px'; if (mb.style.top !== t) mb.style.top = t; }
     }
     if (this.yard.truck.away && !this.truckFullT) this.truckFullT = this.time;
     if (this.yard.truckBack) { this.yard.truckBack = false; this.say('truck-back', 'Le camion vide est en place.', 'info', 0); }
     for (const e of S.events.splice(0)) this.say(e.id, e.text, e.level);
     this.missions();
+    this.syncNow();
+    // touches enfoncées : leur ligne s'allume dans le panneau Commandes
+    if (this.cmdDev === 'kb') for (const r of this.cmdRows || []) r.el.classList.toggle('on', r.codes.some((c) => this.input.keys.has(c)));
     this.rules(inp, dt);
     this.sync(dt);
     this.updateGrains(dt);
@@ -497,22 +589,22 @@ export class Drive {
       const pct = Math.round(pcL * 100);
       if (kmh > 1) {
         this.overT = (this.overT || 0) + dt;
-        if (this.overT > 1) this.say('overload', `Godet surchargé (${pct} % de la charge nominale) pendant le déplacement. Arrêtez-vous et déversez un peu de matériau.`, 'bad');
+        if (this.overT > 1) this.say('overload', `Godet surchargé (${pct} % de la charge nominale) pendant le déplacement. Arrêtez-vous {S} et déversez un peu de matériau {G}.`, 'bad');
       } else {
         this.overT = 0;
         this.say('overload-info', `Godet surchargé : ${pct} % de la charge nominale. Déversez un peu de matériau avant de rouler {G}.`, 'info', 10);
       }
     } else this.overT = 0;
-    if (this.raisedT > 1.2) this.say('raised', 'Godet levé pendant le déplacement. Abaissez le godet à environ 40 cm du sol.', 'warn');
-    if (S.stab.side > (ini ? 0.5 : 0.6) && Math.abs(S.aLat) > 0.6) this.say('turn-fast', 'Virage trop rapide : ralentissez avant de tourner.', 'bad');
-    if (S.stab.front > (ini ? 0.7 : 0.75)) this.say('front', 'Le chargeur est près de basculer vers l\'avant. Abaissez le godet et freinez doucement.', 'bad');
+    if (this.raisedT > 1.2) this.say('raised', 'Godet levé pendant le déplacement. Abaissez le godet à environ 40 cm du sol {F}.', 'warn');
+    if (S.stab.side > (ini ? 0.5 : 0.6) && Math.abs(S.aLat) > 0.6) this.say('turn-fast', 'Virage trop rapide : ralentissez avant de tourner {S}.', 'bad');
+    if (S.stab.front > (ini ? 0.7 : 0.75)) this.say('front', 'Le chargeur est près de basculer vers l\'avant. Abaissez le godet {F} et freinez doucement {S}.', 'bad');
     this.siteRules(dt);
   }
 
   // règles du chantier : vitesse, piéton, passage pour piétons, angle mort, klaxon, inspection, pente
   siteRules(dt) {
     const S = this.sim, W = this.yard.walker, kmh = Math.abs(S.kmh()), moving = Math.abs(S.v) > 0.3;
-    if (kmh > 10.5) this.say('speed', 'Vitesse trop élevée : 10 km/h au plus sur le chantier.', 'bad');
+    if (kmh > 10.5) this.say('speed', 'Vitesse trop élevée : 10 km/h au plus sur le chantier. Ralentissez {S}.', 'bad');
     // piéton : distance au contour de la machine
     let dmin = 99;
     for (const [x, z] of S.bodyPts()) dmin = Math.min(dmin, Math.hypot(x - W.x, z - W.z));
@@ -522,9 +614,9 @@ export class Drive {
     // en marche arrière : piéton derrière le chargeur (angle mort)
     const [rx, rz] = S.rearPt(-3.5, 0), c = Math.cos(S.psi), sn = Math.sin(S.psi);
     const du = (W.x - rx) * c - (W.z - rz) * sn, dw = (W.x - rx) * sn + (W.z - rz) * c;
-    if (S.v < -0.2 && du < 0 && du > -10 && Math.abs(dw) < 3) this.say('blind', 'Piéton derrière le chargeur, dans l\'angle mort. Arrêtez. Attendez qu\'il soit loin.', 'bad', 4);
-    else if (W.crossing() && moving && dmin < 6) this.say('ped-cross', 'Un piéton traverse : arrêtez-vous et laissez-le passer.', 'bad', 4);
-    else if (moving && this.pedIn) this.say('pedestrian', 'Piéton dans la zone interdite (3,5 m autour du chargeur) : arrêtez le chargeur. Attendez qu\'il sorte de la zone.', 'bad', 4);
+    if (S.v < -0.2 && du < 0 && du > -10 && Math.abs(dw) < 3) this.say('blind', 'Piéton derrière le chargeur, dans l\'angle mort. Arrêtez {S}. Attendez qu\'il soit loin.', 'bad', 4);
+    else if (W.crossing() && moving && dmin < 6) this.say('ped-cross', 'Un piéton traverse : arrêtez-vous {S} et laissez-le passer.', 'bad', 4);
+    else if (moving && this.pedIn) this.say('pedestrian', 'Piéton dans la zone interdite (3,5 m autour du chargeur) : arrêtez le chargeur {S}. Attendez qu\'il sorte de la zone.', 'bad', 4);
     // départ : klaxonner avant de rouler (exercices) ; marche arrière : regarder derrière et klaxonner
     const startMove = Math.abs(this.lastV) < 0.05 && Math.abs(S.v) >= 0.05;
     if (startMove && this.ex && S.v < 0 && this.time - this.hornT > 8) this.say('reverse-horn', 'Avant de reculer, regardez derrière vous et klaxonnez {H}.', 'warn');
@@ -534,7 +626,7 @@ export class Drive {
     // pente : godet chargé du côté haut de la pente ; pas de virage dans la pente
     if (S.onSlope && moving) {
       const downhill = S.pitch * Math.sign(S.v) < 0;   // l'avant descend
-      if (S.load > 0.5 && downhill && S.v > 0) this.say('slope-load', 'Godet chargé : descendez la pente en marche arrière. Le godet reste du côté haut de la pente.', 'warn');
+      if (S.load > 0.5 && downhill && S.v > 0) this.say('slope-load', 'Godet chargé : descendez la pente en marche arrière {Q}. Le godet reste du côté haut de la pente.', 'warn');
       if (Math.abs(S.gamma) > 0.14) this.say('slope-turn', 'Ne tournez pas dans la pente : montez et descendez en ligne droite.', 'warn');
     }
   }
@@ -542,7 +634,7 @@ export class Drive {
   // inspection avant usage : le chargeur arrêté, la caméra fait le tour et nomme les points à vérifier
   inspect() {
     const S = this.sim;
-    if (Math.abs(S.v) > 0.1) { this.say('inspect-move', 'Arrêtez le chargeur pour faire l\'inspection.', 'info', 2); return; }
+    if (Math.abs(S.v) > 0.1) { this.say('inspect-move', 'Arrêtez le chargeur {S} pour faire l\'inspection.', 'info', 2); return; }
     if (this.cams.tour) return;
     this.cams.startTour(INSPECT_SAY.length * 1.9, (k) => this.say('inspect-' + k, INSPECT_SAY[k], 'info', 0, true), () => {
       this.inspected = true;

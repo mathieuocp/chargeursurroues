@@ -41,14 +41,14 @@ export const BALANCE = makeBalance(Loader.bucketPoint, [ARM.px, ARM.py], LOAD_CG
 
 // messages de contact, selon l'obstacle
 const HIT_MSG = {
-  truck: 'Contact avec le camion. Reculez, puis approchez lentement, en ligne droite.',
-  block: 'Contact avec les blocs de béton. Reculez et reprenez l\'approche.',
-  pile: 'Les roues avant montent sur le tas. Ne montez pas sur le tas : reculez.',
-  hopper: 'Contact avec la trémie. Reculez. Arrêtez les roues avant à la ligne jaune.',
-  trailer: 'Contact avec la roulotte. Reculez. Gardez une distance avec les bâtiments.',
-  barrier: 'Contact avec la glissière de la zone piétonne. Reculez et reprenez l\'approche.',
-  booth: 'Contact avec l\'abri du signaleur. Reculez.',
-  sign: 'Contact avec un panneau. Reculez. Regardez dans la direction de la marche.',
+  truck: 'Contact avec le camion. Reculez {Q}, puis approchez lentement, en ligne droite.',
+  block: 'Contact avec les blocs de béton. Reculez {Q} et reprenez l\'approche.',
+  pile: 'Les roues avant montent sur le tas. Ne montez pas sur le tas : reculez {Q}.',
+  hopper: 'Contact avec la trémie. Reculez {Q}. Arrêtez les roues avant à la ligne jaune.',
+  trailer: 'Contact avec la roulotte. Reculez {Q}. Gardez une distance avec les bâtiments.',
+  barrier: 'Contact avec la glissière de la zone piétonne. Reculez {Q} et reprenez l\'approche.',
+  booth: 'Contact avec l\'abri du signaleur. Reculez {Q}.',
+  sign: 'Contact avec un panneau. Reculez {Q}. Regardez dans la direction de la marche.',
   ramp: 'Contact avec le muret de la rampe. Entrez dans la rampe en ligne droite, par le bout.',
   berm: 'Contact avec le merlon au fond de la cour. Reculez.',
   fence: 'Contact avec la clôture du chantier. Reculez.',
@@ -342,12 +342,12 @@ export class LoaderSim {
     const push = dir > 0 && !this.park && inp.brake < 0.3 ? 0.55 + 0.45 * inp.throttle : 0;
     const curl = Math.max(0, curlRate), up = Math.max(0, liftRate) * 4;   // lever dans le tas remplit aussi
     if (room <= 0.01) {
-      if (push > 0) this.say('full', this.load > BUCKET_CAP * 0.95 ? 'Le godet est plein. Cavez le godet, levez-le un peu, puis reculez.' : 'Le matériau déborde : le godet est trop à plat. Cavez le godet pour le remplir.', 'info');
+      if (push > 0) this.say('full', this.load > BUCKET_CAP * 0.95 ? 'Le godet est plein. Cavez le godet {T}, levez-le un peu {R}, puis reculez {Q}.' : 'Le matériau déborde : le godet est trop à plat. Cavez le godet pour le remplir {T}.', 'info');
       return;
     }
     this.flatPush = push > 0 && curl + up < 0.02 ? this.flatPush + dt : 0;
     const flatMax = BUCKET_CAP * 0.5;
-    if (this.flatPush > 2 && this.load >= flatMax - 0.05) this.say('flat-push', 'Cavez le godet en poussant dans le tas : il se remplit.', 'info');
+    if (this.flatPush > 2 && this.load >= flatMax - 0.05) this.say('flat-push', 'Cavez le godet en poussant dans le tas {T} : il se remplit.', 'info');
     const pushPart = this.load < flatMax ? push * 0.9 : push * 0.3 * Math.min(1, (curl + up) / 0.3);
     const sweep = pushPart + curl * 0.9 + (push > 0 ? up * 0.8 : 0);
     if (sweep <= 0) return;
@@ -369,7 +369,7 @@ export class LoaderSim {
     this.stuckT = (this.stuckT || 0) + dt;
     if (this.stuckT > 1 && !this.stuckSaid) {
       this.stuckSaid = true;
-      this.say('pile-stuck', 'Le tas résiste : le godet est enfoncé. Cavez et levez un peu le godet en poussant, ou appuyez plus sur l\'accélérateur.', 'info');
+      this.say('pile-stuck', 'Le tas résiste : le godet est enfoncé. Cavez {T} et levez un peu le godet {R} en poussant, ou appuyez plus sur l\'accélérateur {W}.', 'info');
     }
   }
 
@@ -407,7 +407,7 @@ export class LoaderSim {
       this.pourInto = 'truck';
     } else if (nearTruck) {
       this.delivered.spilt += q * this.density(); this.pourInto = 'spill';
-      if (T.bed.contains(x, z, margin + 0.4) && lip.y <= minH) this.say('spill-low', 'Le godet est trop bas. Levez le godet plus haut que les rebords de la benne.', 'bad');
+      if (T.bed.contains(x, z, margin + 0.4) && lip.y <= minH) this.say('spill-low', 'Le godet est trop bas. Levez le godet plus haut que les rebords de la benne {R}.', 'bad');
       else if (Math.abs(tu) > T.bed.hx + margin) this.say('spill-end', 'Le matériau tombe au bout de la benne. Placez le godet au-dessus du centre de la benne.', 'bad');
       else if (tw > 0) this.say('spill-over', 'Le matériau passe par-dessus la benne. Reculez un peu, puis déversez.', 'bad');
       else this.say('spill-short', 'Le matériau tombe avant la benne. Avancez encore un peu, godet levé.', 'bad');
@@ -415,7 +415,7 @@ export class LoaderSim {
       Y.hopper.vol += q; this.delivered.hopper = (this.delivered.hopper || 0) + q * this.density(); this.pourInto = 'hopper';
     } else if (Y.hopper.bed.contains(x, z, 1.2)) {
       this.delivered.spilt += q * this.density(); this.pourInto = 'spill';
-      this.say(lip.y <= Y.hopper.top + 0.15 ? 'hopper-low' : 'hopper-off', lip.y <= Y.hopper.top + 0.15 ? 'Le godet est trop bas. Levez le godet plus haut que le bord de la trémie.' : 'Le matériau tombe à côté de la trémie. Placez le godet au-dessus du centre de la trémie.', 'bad');
+      this.say(lip.y <= Y.hopper.top + 0.15 ? 'hopper-low' : 'hopper-off', lip.y <= Y.hopper.top + 0.15 ? 'Le godet est trop bas. Levez le godet plus haut que le bord de la trémie {R}.' : 'Le matériau tombe à côté de la trémie. Placez le godet au-dessus du centre de la trémie.', 'bad');
     } else if (Y.zone.inside(x, z, 0.8)) {
       Y.zone.add(x, z, q); this.delivered.zone += q * this.density(); this.pourInto = 'zone';
     } else if (Y.pileAt(x, z) && Y.pileAt(x, z).inside(x, z, 0.8)) {
@@ -423,7 +423,7 @@ export class LoaderSim {
       if (!this.inPile) this.say('spill-pile', 'Le matériau retombe sur le tas.', 'info');
     } else {
       this.delivered.spilt += q * this.density(); this.pourInto = 'spill';
-      if (Math.abs(this.v) > 0.3) this.say('spill', 'Du matériau tombe du godet pendant le déplacement. Gardez le godet cavé pendant le transport.', 'bad');
+      if (Math.abs(this.v) > 0.3) this.say('spill', 'Du matériau tombe du godet pendant le déplacement. Gardez le godet cavé pendant le transport {T}.', 'bad');
       else if (this.load > 0.3) this.say('spill-ground', 'Déversez seulement dans la benne du camion ou dans l\'aire de dépôt.', 'bad');
     }
   }
@@ -482,7 +482,7 @@ export class LoaderSim {
         }
         if (this.roll > 0.02 && !this.liftWarned) {
           this.liftWarned = true;
-          this.say('wheel-lift', 'Une roue avant quitte le sol : le chargeur commence à se renverser. Ralentissez, redressez l\'articulation et abaissez le godet.', 'bad');
+          this.say('wheel-lift', 'Une roue avant quitte le sol : le chargeur commence à se renverser. Ralentissez {S}, redressez l\'articulation et abaissez le godet {F}.', 'bad');
         }
         const noReturn = st + Math.atan2(Math.max(0, L2.quad[0]), h);
         if (!this.tip && this.roll > noReturn) this.tip = { kind: 'side', t: 0, dir: this.rollDir, h, d: L2.quad[0] };
@@ -508,7 +508,7 @@ export class LoaderSim {
         }
         if (this.pitchTip > 0.02 && !this.rearWarned) {
           this.rearWarned = true;
-          this.say('rear-lift', 'Les roues arrière quittent le sol : le chargeur bascule vers l\'avant. Abaissez le godet au sol.', 'bad');
+          this.say('rear-lift', 'Les roues arrière quittent le sol : le chargeur bascule vers l\'avant. Abaissez le godet au sol {F}.', 'bad');
         }
       }
     }
