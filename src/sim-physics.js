@@ -238,7 +238,9 @@ export class LoaderSim {
     this.contact = hit;
     this.dist += this.v * dt;
     // décélération (pour le basculement vers l'avant) : freinage seulement, pas l'arrêt brusque d'un contact
-    this.aLong = hit ? 0 : clamp(decel, 0, 6); this.aLat = this.v * psiRate;
+    // filtrées (≈ 0,3 s) : le transfert de masse passe par l'écrasement des pneus, il n'est pas instantané
+    const kf = 1 - Math.exp(-dt / 0.3);
+    this.aLong += ((hit ? 0 : clamp(decel, 0, 6)) - this.aLong) * kf; this.aLat += (this.v * psiRate - this.aLat) * kf;
     // ---- godet dans le tas : remplissage
     this.scoop(dt, curlRate, liftRate, inp, dir);
     this.stuck(dt, inp, dir, hit);

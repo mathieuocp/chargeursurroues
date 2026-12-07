@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { Yard } from './sim-yard.js';
 import { DataPanel, wheelLoads } from './sim-donnees.js';
 import { BucketView, bucketState, loadColor } from './sim-godet-view.js';
-import { BlindSpots } from './sim-angles-morts.js';
+import { PedZone, ZONE_R } from './sim-zone.js';
 import { Mirrors } from './sim-retro.js';
 import { LoaderSim, BALANCE } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
@@ -101,7 +101,7 @@ export class Drive {
     // conduite : la simulation déplace la machine elle-même (pas d'articulation « sur place »)
     this.app.machine.showcase = false; this.app.machine.inPlace = 0;
     for (const w of this.app.machine.wheels) w.userData.prev = null;
-    { let on = false; try { on = localStorage.getItem('chargeur-angles-morts') === '1'; } catch (e) { /* stockage indisponible */ } this.setBlind(on); }
+    { let on = true; try { on = localStorage.getItem('chargeur-zone-pietons') !== '0'; } catch (e) { /* stockage indisponible */ } this.setBlind(on); }
     const app = this.app;
     this.ex = ex;
     app.closeQuizInvite && app.closeQuizInvite();
@@ -117,13 +117,13 @@ export class Drive {
     if (document.body.classList.contains('touch')) this.input.lastDevice = 'tactile';
     this.restart();
   }
-  // angles morts au sol : choix mémorisé
+  // zone interdite aux piétons, au sol : choix mémorisé (affichée par défaut)
   setBlind(on) {
-    this.blind = this.blind || new BlindSpots(this.app.machine);
+    this.blind = this.blind || new PedZone(this.app.machine);
     this.blind.setOn(on);
     const b = $('#dr-top [data-dact="blind"]'); if (b) b.setAttribute('aria-pressed', String(on));
     $('#dr-bs-leg').classList.toggle('hidden', !on);
-    try { localStorage.setItem('chargeur-angles-morts', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
+    try { localStorage.setItem('chargeur-zone-pietons', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
   }
 
   exit() {
@@ -491,13 +491,14 @@ export class Drive {
     let dmin = 99;
     for (const [x, z] of S.bodyPts()) dmin = Math.min(dmin, Math.hypot(x - W.x, z - W.z));
     { const b = S.bucket(1.75, -0.52), [bx, bz] = S.frontPt(b.x, 0); dmin = Math.min(dmin, Math.hypot(bx - W.x, bz - W.z) - 1.4); }
+    this.pedIn = dmin < ZONE_R;
     if (dmin < 0.45 && !S.tip && moving) { S.v = 0; this.over('pedestrian'); return; }
     // en marche arrière : piéton derrière le chargeur (angle mort)
     const [rx, rz] = S.rearPt(-3.5, 0), c = Math.cos(S.psi), sn = Math.sin(S.psi);
     const du = (W.x - rx) * c - (W.z - rz) * sn, dw = (W.x - rx) * sn + (W.z - rz) * c;
     if (S.v < -0.2 && du < 0 && du > -10 && Math.abs(dw) < 3) this.say('blind', 'Piéton derrière le chargeur, dans l\'angle mort. Arrêtez. Attendez qu\'il soit loin.', 'bad', 4);
     else if (W.crossing() && moving && dmin < 6) this.say('ped-cross', 'Un piéton traverse : arrêtez-vous et laissez-le passer.', 'bad', 4);
-    else if (moving && dmin < 3.5) this.say('pedestrian', 'Piéton à moins de 3,5 m : arrêtez le chargeur.', 'bad', 4);
+    else if (moving && this.pedIn) this.say('pedestrian', 'Piéton dans la zone interdite (3,5 m autour du chargeur) : arrêtez le chargeur. Attendez qu\'il sorte de la zone.', 'bad', 4);
     // départ : klaxonner avant de rouler (exercices) ; marche arrière : regarder derrière et klaxonner
     const startMove = Math.abs(this.lastV) < 0.05 && Math.abs(S.v) >= 0.05;
     if (startMove && this.ex && S.v < 0 && this.time - this.hornT > 8) this.say('reverse-horn', 'Avant de reculer, regardez derrière vous et klaxonnez {H}.', 'warn');
@@ -527,7 +528,7 @@ export class Drive {
   sync(dt) {
     const S = this.sim, m = this.app.machine;
     m.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, this.app.clock.elapsedTime);
-    if (this.blind) this.blind.update({ lift: S.lift, curl: S.curl, steer: S.gamma });
+    if (this.blind) this.blind.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, !!this.pedIn);
     m.setFill(S.load / 3.1);
     this.pose(dt);
     m.rollFromWorld();

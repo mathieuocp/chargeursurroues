@@ -537,7 +537,7 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 .dr-bs-leg.hidden { display: none; }
 .dr-bs-leg span { display: block; }
 .dr-bs-leg i { display: inline-block; width: .9em; height: .9em; border-radius: 2px; vertical-align: -.12em; margin-right: .35em; }
-.dr-bs-leg i.bs2 { background: rgba(217, 20, 20, .8); } .dr-bs-leg i.bs1 { background: rgba(242, 115, 102, .6); }
+.dr-bs-leg i.bs2 { background: rgba(224, 38, 43, .85); } .dr-bs-leg i.bs1 { background: rgba(245, 196, 0, .85); }
 
 /* écran moyen : boutons du haut en icônes (sauf la vue et la pause), pour laisser la place à la mission */
 @media (max-width: 1500px) and (min-height: 561px) { #dr-top .dt-insp .dt-lab, #dr-top .dt-help .dt-lab, #dr-top .dt-blind .dt-lab { display: none; } }

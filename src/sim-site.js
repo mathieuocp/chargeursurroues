@@ -190,7 +190,8 @@ export function buildSite(Y, { Heightfield, Box2 }) {
     return s;
   };
   const speed = (x, w, h) => { x.fillStyle = '#fff'; x.strokeStyle = '#c4313a'; x.lineWidth = 26; x.beginPath(); x.arc(w / 2, h * 0.28, h * 0.2, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#1d1f22'; x.font = `800 ${h * 0.2}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('10', w / 2, h * 0.29); };
-  sign(9.5, 4.4, Math.PI, ['VITESSE MAXIMALE', '10 km/h'], { icon: speed, h: 400 }, 1.2, 1.0);
+  // à l'entrée de l'aire de travail, à gauche après le passage pour piétons : hors du trajet tas ↔ camion
+  sign(6.5, -7.5, Math.PI, ['VITESSE MAXIMALE', '10 km/h'], { icon: speed, h: 400 }, 1.2, 1.0);
   // repère de chaque tas : nom du matériau, densité, couleur et flèche vers le tas (vu en arrivant du départ)
   const matIcon = (hex, dir) => (x, w, h) => {
     const cy = h * 0.27, sw = h * 0.3, ax = dir > 0 ? w * 0.62 : w * 0.38, sx = dir > 0 ? w * 0.24 : w * 0.76;
