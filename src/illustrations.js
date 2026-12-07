@@ -294,10 +294,13 @@ export const ILLUS = {
     const lt = loaderTop({ x: 120, y: 112, s: 6.5, rot: 90 });
     return svg(`<rect x="2" y="2" width="236" height="156" fill="${CONC}" stroke="none"/>
       <ellipse cx="120" cy="22" rx="46" ry="16" fill="${SOIL}" stroke="${INK}"/>${txt(120, 25, 'Tas', { size: 6.5, anchor: 'middle' })}
-      <rect x="168" y="70" width="58" height="22" fill="#b9c2c9" stroke="${INK}"/><rect x="168" y="94" width="58" height="18" fill="#d9dde0" stroke="${INK}"/>${txt(197, 84, 'Benne', { size: 6, anchor: 'middle' })}${txt(197, 106, 'Cabine du camion', { size: 5.2, anchor: 'middle' })}
+      ${[52, 62, 88, 98, 113].map((y) => `<rect x="157.5" y="${y}" width="27" height="5" rx="1" fill="${INK}"/>`).join('')}
+      <rect x="159" y="44" width="24" height="60" rx="1.5" fill="#b9c2c9" stroke="${INK}"/><rect x="162" y="47" width="18" height="54" fill="none" stroke="${INK}" stroke-width=".6" opacity=".5"/>
+      <rect x="160" y="106" width="22" height="16" rx="3" fill="#d9dde0" stroke="${INK}"/><rect x="162" y="117" width="18" height="3" rx="1" fill="#8fa3b0"/>
+      ${txt(188, 76, 'Benne', { size: 6 })}${txt(188, 112, 'Cabine', { size: 5.6 })}${txt(188, 119, 'du camion', { size: 5.6 })}
       ${lt}
-      ${arrow(120, 78, 120, 44, { c: BLU, w: 1.5, dash: '4 2' })}${arrow(118, 82, 158, 80, { c: BLU, w: 1.5, dash: '4 2' })}${txt(60, 74, 'Cycle en V', { size: 7, fill: BLU, weight: 800 })}
-      ${no(214, 128)}${txt(232, 150, 'Jamais au-dessus de la cabine', { size: 5.8, fill: RED, anchor: 'end' })}`);
+      ${arrow(120, 78, 120, 44, { c: BLU, w: 1.5, dash: '4 2' })}${arrow(118, 82, 154, 76, { c: BLU, w: 1.5, dash: '4 2' })}${txt(60, 74, 'Cycle en V', { size: 7, fill: BLU, weight: 800 })}
+      ${no(214, 136)}${txt(232, 152, 'Jamais au-dessus de la cabine', { size: 5.8, fill: RED, anchor: 'end' })}`);
   },
 
   surplomb: () => svg(`${ground(8, 232, 140)}<path d="M150 140 L140 80 Q150 40 190 38 L232 38 V140 Z" fill="${SOIL}" stroke="${INK}" stroke-width="1.2"/><path d="M150 140 Q176 112 150 82" fill="${CONC}" stroke="${INK}" stroke-dasharray="3 2"/>

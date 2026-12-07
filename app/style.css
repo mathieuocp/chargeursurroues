@@ -50,7 +50,11 @@ body.theme-sae #narr-ctl #nc-toggle { background: var(--sae-bleu-clair); color: 
 .sig-grid .gold-r { font-size: .9em; }
 .sig-svg { max-height: 150px; }
 .sig-grid .gold.on { outline: 3px solid var(--sae-bleu); }
-.sig-quiz .gold-pic { display: grid; place-items: center; min-height: 70px; }
+.sig-grid .gold { grid-template-rows: 1fr auto; }
+.sig-grid .sig-quiz, body.theme-cahier .sig-grid .gold.sig-quiz { border: 2px dashed var(--sae-bleu, #1e6fa0); }
+.sig-grid .sig-quiz .gold-pic, body.theme-cahier .sig-grid .sig-quiz .gold-pic { display: grid; place-items: center; min-height: 70px; background: #e8f3fa; }
+.sig-quiz .gold-pic .sec-ico { width: 46%; height: 60%; color: #1e516d; }
+.sig-quiz .gold-r { font-weight: 700; color: #1e516d; }
 .sig-desc { margin: 10px 4px 0; font-size: .95em; line-height: 1.4; }
 .quiz-sig { max-width: 260px; margin: 6px auto 10px; background: #fff; border-radius: 8px; padding: 6px; }
 .quiz-sig .sym-svg { width: 110px; height: 110px; display: block; margin: 0 auto; background: #1d2328; border-radius: 8px; padding: 10px; box-sizing: content-box; }
