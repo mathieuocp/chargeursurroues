@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.11
+
+- Simulateur : panneau Données (bouton dans Équilibre) : triangle de stabilité vu de dessus comme au chariot, charge sur chaque roue (t et %), essieux, centre de gravité, réserve avant le basculement, marge sur le côté, freinage, virage, pente.
+
 ### 0.8.10
 
 - Simulateur : chaque roue roule selon son déplacement au sol (aussi en articulant sur place) ; volant qui tourne ; accueil : les deux châssis pivotent ; cônes québécois (bout arrondi, bandes réfléchissantes) et balises tubulaires.
