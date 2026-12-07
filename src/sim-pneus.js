@@ -8,7 +8,8 @@
 //
 // Modèle : trois mouvements du châssis, chacun comme une masse, un ressort et un amortisseur :
 //     x'' = ω² (x_cible − x) − 2 ζ ω (x' − x_sol')
-//   ω = √(raideur / inertie) : fréquence propre ; ζ : taux d'amortissement (pneu : environ 0,08 à 0,12).
+//   ω = √(raideur / inertie) : fréquence propre ; ζ : taux d'amortissement (pneu : environ 0,08 à 0,12 ; ici 0,115, un peu plus amorti
+//   pour un affichage plus calme de l'équilibre).
 //  - pompage (hauteur) : 4 pneus ; ω = √(4 K / M) ;
 //  - tangage : 4 pneus à ± L de l'articulation ; ω = √(4 K L² / I), I = M · r² (r ≈ 1,9 m) ;
 //  - roulis : seulement les 2 pneus avant, car l'essieu arrière oscille ; ω = √(2 K e² / (M · 1 m²)),
@@ -20,7 +21,7 @@
 // par pneu ; godet plein à la charge nominale, environ 3 cm de plus à l'avant.
 import { wheelLoads, L } from './sim-balance.js';
 
-const G = 9.81, K = 950e3, ZETA = 0.1, HALF_TRACK = 1.12, R_PITCH = 1.9;
+const G = 9.81, K = 950e3, ZETA = 0.115, HALF_TRACK = 1.12, R_PITCH = 1.9;
 const D0 = 18724 * G / 4 / K;          // écrasement moyen de la machine vide : hauteur de référence
 
 export class Tires {

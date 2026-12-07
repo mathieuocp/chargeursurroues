@@ -6,9 +6,9 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues : règles de sécurité, pièces du chargeur en 3D, techniques de travail, stabilité et charge nominale, poste de conduite, quiz et vérification journalière. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.25">
-<link rel="stylesheet" href="app/style-tech.css?v=0.8.25">
-<link rel="stylesheet" href="app/style.css?v=0.8.25">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.26">
+<link rel="stylesheet" href="app/style-tech.css?v=0.8.26">
+<link rel="stylesheet" href="app/style.css?v=0.8.26">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -359,12 +359,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <ol class="dr-mis" id="dr-mis" aria-label="Missions"></ol>
     <div class="dr-tally"><span>Camion <b id="dr-truck">0,0 t</b></span><span>Aire <b id="dr-zone">0,0 t</b></span><span>Échappé <b id="dr-spilt">0,0 t</b></span></div>
   </div>
-  <div id="dr-map" class="panel dr-panel"><div class="ptitle"><span>Plan du chantier</span></div><canvas id="dr-map-c" aria-label="Plan du chantier : le chargeur, le piéton et les deux prochaines cibles"></canvas><p id="dr-bs-leg" class="dr-bs-leg hidden"><b>Angles morts</b> (vue directe) <span><i class="bs2"></i>personne debout cachée</span> <span><i class="bs1"></i>personne accroupie cachée</span></p></div>
+  <div id="dr-map" class="panel dr-panel"><div class="ptitle"><span>Plan du chantier</span></div><canvas id="dr-map-c" aria-label="Plan du chantier : le chargeur, le piéton et les deux prochaines cibles"></canvas><p id="dr-bs-leg" class="dr-bs-leg hidden"><b>Zone interdite aux piétons</b> (3,5 m) <span><i class="bs1"></i>zone libre</span> <span><i class="bs2"></i>piéton dans la zone : arrêtez</span></p></div>
   <div id="dr-retro-g" class="dr-retro hidden" aria-hidden="true"><span>Rétroviseur gauche</span></div>
   <div id="dr-retro-d" class="dr-retro hidden" aria-hidden="true"><span>Rétroviseur droit</span></div>
   <div id="dr-top" role="toolbar" aria-label="Commandes du simulateur">
     <button type="button" data-dact="camera" class="dt-cam" title="Changer de vue"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span id="dr-cam">Arrière</span></button>
-    <button type="button" data-dact="blind" class="dt-blind" aria-pressed="false" title="Afficher ou masquer les angles morts au sol (vue directe de l'opérateur, sans rétroviseurs ni caméra). Rouge foncé : une personne debout est cachée. Rouge pâle : une personne accroupie est cachée." aria-label="Angles morts"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/></svg><span class="dt-lab">Angles morts</span></button>
+    <button type="button" data-dact="blind" class="dt-blind" aria-pressed="false" title="Afficher ou masquer la zone interdite aux piétons : 3,5 m autour du chargeur. Jaune : zone libre. Rouge : un piéton est dans la zone, arrêtez le travail." aria-label="Zone piétons"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/></svg><span class="dt-lab">Zone piétons</span></button>
     <button type="button" data-dact="inspect" class="dt-insp" title="Inspection avant usage : la caméra fait le tour du chargeur" aria-label="Inspection avant usage"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="dt-lab">Inspection</span></button>
     <button type="button" data-dact="help" class="dt-help" title="Aide-mémoire des commandes" aria-label="Aide-mémoire des commandes"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span class="dt-lab">Commandes</span></button>
     <button type="button" data-dact="pause" class="dt-pause primary" title="Pause : reprendre, recommencer, niveau, quitter" aria-label="Pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><span class="dt-lab">Pause</span></button>
@@ -381,7 +381,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <li><b>Charge</b> : la jauge verticale monte quand le godet se remplit. La balance pèse le godet (volume × densité du matériau). Vert : vide ; jaune : à moitié ; rouge : plein, à 100 % de la charge nominale (5 841 kg, braquage maximal). Ne dépassez pas 100 % : un godet comble de gravier pèse 105 %. La marge prévue par le fabricant pour les bosses, les freinages et les virages diminue. Déversez un peu de matériau avant de rouler.</li>
       <li><b>Équilibre</b> : vue de dessus. L'essieu arrière oscillant forme un triangle avec les deux roues avant. Le point est le centre de gravité. La charge, le bras loin devant, le freinage, l'articulation, la pente et le virage le déplacent. Si le point sort du triangle, le chargeur se renverse.</li>
       <li><b>Pneus</b> : la charge sur chaque roue, en tonnes et en pourcentage. Les deux roues arrière portent toujours la même charge (essieu oscillant). En virage ou en articulant avec le godet plein, regardez la roue avant à l'extérieur : elle porte presque tout.</li>
-      <li><b>Angles morts</b> (bouton en haut) : les zones rouges au sol sont celles que l'opérateur ne voit pas directement, sans rétroviseurs ni caméra. Rouge foncé : une personne debout est cachée. Rouge pâle : une personne accroupie est cachée. Les zones changent quand le bras monte ou que le chargeur s'articule.</li>
+      <li><b>Zone piétons</b> (bouton en haut) : la bande au sol montre la zone interdite aux piétons, 3,5 m autour du chargeur et du godet. Jaune : la zone est libre. Rouge : un piéton est dans la zone. Arrêtez le chargeur et attendez qu'il sorte de la zone. La zone suit l'articulation et le godet.</li>
     </ul>
   </div>
   <div id="dr-pad" aria-label="Commandes à l'écran (maintenir le bouton)">
@@ -426,6 +426,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.8.25"></script>
+<script src="app/chargeur.js?v=0.8.26"></script>
 </body>
 </html>

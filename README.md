@@ -145,6 +145,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.26
+
+- Simulateur : les angles morts au sol sont remplacés par la **zone interdite aux piétons** (bouton « Zone piétons », affichée par défaut) : 3,5 m autour du chargeur et du godet, elle suit l'articulation. Jaune : zone libre ; rouge : un piéton est dans la zone, arrêtez le chargeur.
+- Panneau Godet : pendant le déversement, le dessin montre le matériau qui reste vraiment dans le godet (calcul par surface).
+- Équilibre : pneus un peu plus amortis (+15 %) et transfert de masse filtré (0,3 s) : le centre de gravité bouge moins brusquement au freinage.
+- Cour : le panneau « Vitesse maximale 10 km/h » est déplacé à gauche, après le passage pour piétons, hors du trajet entre le tas et le camion.
+
 ### 0.8.25
 
 - Menu : la section « Conduite » s'appelle maintenant « Simulateur ».

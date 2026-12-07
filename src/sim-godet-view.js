@@ -23,6 +23,9 @@ export function loadColor(pc) {
 }
 
 // partie d'un polygone (x, y) sous le niveau y = lv
+// surface d'un polygone (m²)
+function area(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; }
+
 function below(poly, lv) {
   const out = [];
   for (let i = 0; i < poly.length; i++) {
@@ -108,7 +111,12 @@ export class BucketView {
         const apex = [(a[0] + b[0]) / 2 + nx * h, (a[1] + b[1]) / 2 + ny * h];
         poly([...inside, apex], col);
       } else if (spill > minY) {
-        const pts = below(inside, minY + (spill - minY) * Math.min(1, frac / 0.9));
+        // niveau du matériau : la surface sous le niveau est la part du godet ras (frac / 0,9) ; godet incliné
+        // (déversement), le matériau qui reste se voit encore, contre la lame ou le fond
+        const want = Math.min(1, frac / 0.9) * area(inside), atSpill = area(below(inside, spill));
+        let lv = spill;
+        if (want < atSpill) { let lo = minY, hi = spill; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (area(below(inside, m)) < want) lo = m; else hi = m; } lv = hi; }
+        const pts = below(inside, lv);
         if (pts.length > 2) poly(pts, col);
       }
     }
