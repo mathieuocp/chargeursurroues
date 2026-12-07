@@ -20,6 +20,9 @@ const C = { yel: 0xe0a80d, dark: 0x2e3237, grey: 0x5b6168, steel: 0x9aa0a6, rod:
   red: 0xd0302f, orange: 0xff8a1a, black: 0x141618, seat: 0x33373c, light: 0xf4f1e0 };
 
 export const WHEEL_BASE = 3.3, HALF_TRACK = 1.12, WHEEL_R = 0.8;
+// vérins de levage : axe inférieur sur le châssis avant, tête de tige sous le bras (distance le long du bras, décalage)
+// bras baissé : environ 1,4 m ; bras levé : environ 2,5 m (course plausible pour un corps de 1,3 m)
+const LIFT_BASE = [0.75, 1.3], LIFT_ROD = [1.7, -0.25];
 export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
 const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
 
@@ -363,8 +366,8 @@ export class Loader {
       this.add(new THREE.TorusGeometry(0.99, 0.025, 6, 22, 1.85), C.yel, 'chassisAv', F, WB, RW, s * (TR + 0.37)).rotation.z = 0.35;   // bord roulé, côté extérieur
       this.box(0.4, 0.05, 0.16, C.yel, 'chassisAv', F, WB - 0.3, 1.6, s * 0.6);
     }
-    // supports des vérins de levage
-    for (const s of [-1, 1]) this.box(0.3, 0.3, 0.12, C.yel, 'chassisAv', F, 1.95, 1.0, s * 0.56);
+    // supports des vérins de levage : chapes boulonnées sur les flasques du châssis avant, derrière l'essieu
+    for (const s of [-1, 1]) this.box(0.3, 0.3, 0.12, C.yel, 'chassisAv', F, LIFT_BASE[0], LIFT_BASE[1], s * 0.53);
   }
 
   // ---------------------------------------------------------- bras de levage (2 bras reliés par un tube)
@@ -510,7 +513,7 @@ export class Loader {
     this.box(this.r1 + this.r2 + 0.2, 0.22, 0.14, C.yel, 'timonerie', this.crank, (this.r1 - this.r2) / 2, 0, 0);
     this.cyl(0.08, 0.3, C.steel, 'timonerie', this.crank, 0, 0, 0, 'z', { metalness: 0.6 });
     this.link = this.box(1, 0.13, 0.12, C.yel, 'timonerie', F, 0, 0, 0);
-    this.liftCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.11, 0.06, 1.25, 'verinLevage', F) }));
+    this.liftCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.11, 0.06, 1.3, 'verinLevage', F) }));
     this.tiltCyl = this.cylinder(0.12, 0.065, 1.2, 'verinCavage', F);
     // longueur de la biellette : fixée à la pose de référence (bras bas, godet à plat)
     this.Lk = null;
@@ -525,6 +528,7 @@ export class Loader {
     return new THREE.Vector2(ARM.px + d * Math.cos(a) - off * Math.sin(a), ARM.py + d * Math.sin(a) + off * Math.cos(a));
   }
   update(st, t = 0) {
+    if (this.Lk === null && (st.lift || st.curl)) this.update(Object.assign({}, st, { lift: 0, curl: 0 }), t);
     this.state = st;
     const lift = Math.max(0, Math.min(1, st.lift));
     const a = ARM.a0 + (ARM.a1 - ARM.a0) * lift;
@@ -559,8 +563,8 @@ export class Loader {
     this.link.rotation.z = Math.atan2(K.y - low.y, K.x - low.x);
     this.tiltCyl.set(new THREE.Vector3(0.6, 2.9, 0), upEnd);
     for (const { s, c } of this.liftCyl) {
-      const p = this.armPoint(1.2, -0.28);
-      c.set(new THREE.Vector3(1.95, 1.0, s * 0.62), new THREE.Vector3(p.x, p.y, s * 0.62));
+      const p = this.armPoint(LIFT_ROD[0], LIFT_ROD[1]);
+      c.set(new THREE.Vector3(LIFT_BASE[0], LIFT_BASE[1], s * 0.62), new THREE.Vector3(p.x, p.y, s * 0.62));
     }
     // articulation
     this.front.rotation.y = st.steer;
