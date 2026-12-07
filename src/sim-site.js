@@ -191,6 +191,21 @@ export function buildSite(Y, { Heightfield, Box2 }) {
   };
   const speed = (x, w, h) => { x.fillStyle = '#fff'; x.strokeStyle = '#c4313a'; x.lineWidth = 26; x.beginPath(); x.arc(w / 2, h * 0.28, h * 0.2, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#1d1f22'; x.font = `800 ${h * 0.2}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('10', w / 2, h * 0.29); };
   sign(9.5, 4.4, Math.PI, ['VITESSE MAXIMALE', '10 km/h'], { icon: speed, h: 400 }, 1.2, 1.0);
+  // repère de chaque tas : nom du matériau, densité, couleur et flèche vers le tas (vu en arrivant du départ)
+  const matIcon = (hex, dir) => (x, w, h) => {
+    const cy = h * 0.27, sw = h * 0.3, ax = dir > 0 ? w * 0.62 : w * 0.38, sx = dir > 0 ? w * 0.24 : w * 0.76;
+    x.fillStyle = '#' + hex.toString(16).padStart(6, '0'); x.strokeStyle = '#1d1f22'; x.lineWidth = 6;
+    x.beginPath(); x.moveTo(sx - sw * 0.75, cy + sw * 0.5); x.lineTo(sx, cy - sw * 0.5); x.lineTo(sx + sw * 0.75, cy + sw * 0.5); x.closePath(); x.fill(); x.stroke();
+    // flèche oblique vers le tas (en avant, à droite ou à gauche)
+    x.save(); x.translate(ax, cy); x.rotate(dir > 0 ? -Math.PI / 4 : -3 * Math.PI / 4);
+    x.fillStyle = '#1d1f22'; x.beginPath();
+    x.moveTo(-60, -14); x.lineTo(20, -14); x.lineTo(20, -38); x.lineTo(70, 0); x.lineTo(20, 38); x.lineTo(20, 14); x.lineTo(-60, 14); x.closePath(); x.fill();
+    x.restore();
+  };
+  const pileSign = (px, pz, dir, name, dens, hex) => sign(px, pz, Math.PI, [name, dens], { bg: '#f2f2ee', fg: '#1d1f22', border: '#1d1f22', icon: matIcon(hex, dir), h: 400 }, 1.4, 1.1, 1.6);
+  pileSign(15.2, -6.8, 1, 'GRAVIER', '1,8 t/m³', 0x7a6f5f);
+  pileSign(24.3, -24.4, 1, 'SABLE', '1,6 t/m³', 0xc49a5a);
+  pileSign(25.8, 23.6, -1, 'PIERRE CONCASSÉE', '1,7 t/m³', 0x5d6269);
   sign(2.2, -11.4, Math.PI, ['ZONE PIÉTONNE', 'CÉDEZ LE PASSAGE'], { bg: '#f2c200', fg: '#1d1f22', border: '#1d1f22', icon: walker2D('#1d1f22'), h: 400 }, 1.2, 1.0);
   sign(-2.8, -10.95, -Math.PI / 2, ['ANGLE MORT', 'RESTEZ LOIN DES MACHINES'], { bg: '#c4313a', fg: '#ffffff', border: '#ffffff' }, 1.6, 0.9);
   sign(-12, 3.6, 0, ['STATIONNEMENT', 'INSPECTION AVANT USAGE'], { bg: '#1e516d', fg: '#ffffff', border: '#ffffff' }, 1.8, 0.9);

@@ -96,7 +96,9 @@ export class HomeTurntable {
   active() {
     const a = this.app, c = this.el();
     const tab = document.getElementById('tab-home');
-    return !this.failed && a.mode === 'menu' && tab && tab.classList.contains('active') && c && c.parentElement.offsetParent !== null
+    // après une erreur (contexte graphique perdu, par exemple) : nouvel essai 5 s plus tard
+    if (this.failed && performance.now() > (this.retryAt || 0)) { this.failed = false; this.s = null; this.center = null; this.distKey = null; }
+    return !this.failed && !this.lost && a.mode === 'menu' && tab && tab.classList.contains('active') && c && c.parentElement.offsetParent !== null
       && !document.hidden && !(a.vr && a.vr.active);
   }
 
@@ -161,6 +163,16 @@ export class HomeTurntable {
     this.shadow.rotation.x = -Math.PI / 2;
     this.shadow.layers.set(LAYER);
     a.scene.add(this.shadow);
+    // contexte graphique perdu (pilote, mise en veille, autre onglet) : l'image fixe le remplace ; la 3D revient
+    // quand le navigateur rend le contexte
+    const gl = a.renderer.domElement;
+    gl.addEventListener('webglcontextlost', () => {
+      this.lost = true;
+      const f = this.fig(), im = f.querySelector('img[data-src]');
+      if (im && !im.getAttribute('src')) im.src = im.dataset.src;
+      f.classList.remove('live'); f.classList.add('fallback');
+    });
+    gl.addEventListener('webglcontextrestored', () => { this.lost = false; });
     this.ready = true;
   }
 
@@ -264,12 +276,25 @@ export class HomeTurntable {
     dt = Math.min(dt, 0.1);
     try {
       if (!this.ready) this.setup();
-      if (!this.center) this.measure();
+      if (!this.center || !Number.isFinite(this.center.x + this.center.y + this.center.z)) { this.center = null; this.distKey = null; this.measure(); }
       const cv = this.el(), box = cv.getBoundingClientRect();
       const w = Math.max(40, Math.round(box.width)), h = Math.max(40, Math.round(box.height));
       this.frame(w, h);
       // plan voulu, puis caméra qui le rejoint en douceur
       const goal = this.goal = this.director(dt);
+      // valeur invalide (nombre non fini) : tout est recalculé à l'image suivante, sans dessiner un cadre vide
+      if (![goal.yaw, goal.elev, goal.dist, goal.target.x, goal.target.y, goal.target.z].every(Number.isFinite) || !this.dists.every(Number.isFinite)) {
+        this.center = null; this.distKey = null; this.s = null; this.shot = null; this.userYaw = null;
+        return true;
+      }
+      // garde-fou : la caméra ne part jamais loin du chargeur. Distance bornée (1,6 fois le plan d'ensemble le
+      // plus large) ; état trop loin du plan voulu : la caméra se replace aussitôt.
+      const dMax = Math.max(...this.dists) * 1.6;
+      if (!(goal.dist > 0.5)) goal.dist = this.overDist(goal.yaw);
+      goal.dist = Math.min(goal.dist, dMax * (goal.user ? 1.7 : 1));
+      const s0 = this.s;
+      if (s0 && (![s0.yaw, s0.elev, s0.dist, s0.tx, s0.ty, s0.tz].every((q) => Number.isFinite(q.x) && Number.isFinite(q.v))
+        || s0.dist.x > dMax * 2 || Math.hypot(s0.tx.x - this.center.x, s0.tz.x - this.center.z) > 6)) this.s = null;
       if (!this.s) {
         this.s = { yaw: { x: goal.yaw, v: 0 }, elev: { x: goal.elev, v: 0 }, dist: { x: goal.dist, v: 0 }, tx: { x: goal.target.x, v: 0 }, ty: { x: goal.target.y, v: 0 }, tz: { x: goal.target.z, v: 0 } };
       }
@@ -319,9 +344,14 @@ export class HomeTurntable {
       this.fig().classList.add('live');
     } catch (e) {
       console.warn('Accueil 3D indisponible', e);
-      this.failed = true;
+      this.failed = true; this.retryAt = performance.now() + 5000;
       const cv = this.el();
-      if (cv) this.fig().classList.remove('live');
+      if (cv) {
+        // l'image fixe remplace la 3D (jamais un cadre vide)
+        const f = this.fig(), im = f.querySelector('img[data-src]');
+        if (im && !im.getAttribute('src')) im.src = im.dataset.src;
+        f.classList.remove('live'); f.classList.add('fallback');
+      }
       return false;
     }
     return true;

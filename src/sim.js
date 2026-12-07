@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { Yard } from './sim-yard.js';
 import { DataPanel, wheelLoads } from './sim-donnees.js';
+import { BucketView, bucketState } from './sim-godet-view.js';
 import { BlindSpots } from './sim-angles-morts.js';
 import { Mirrors } from './sim-retro.js';
 import { LoaderSim, BALANCE } from './sim-physics.js';
@@ -48,6 +49,7 @@ const INSPECT_SAY = ['Pneus : usure, coupures, pression.', 'Godet, dents et lame
 const PRIO = { bad: 3, warn: 2, good: 2, info: 1 };
 // balance du godet : charge nominale (godet, braquage maximal) et nom affiché de chaque matériau
 const RATED = STAB_EXAMPLE.baseBraq * TOOL_RATIO[0].pct / 100;
+const GAUGE_MAX = 1.2;   // jauge de charge du godet : 0 à 120 % de la charge nominale
 const MAT_NAME = { gravier: 'gravier', sable: 'sable sec', pierre: 'pierre concassée' };
 
 // tableau des commandes (clavier et manette) : aide-mémoire de la conduite et page Pratique
@@ -523,31 +525,24 @@ export class Drive {
     $('#dr-range').textContent = String(S.range);
     $('#dr-park').classList.toggle('lit', S.park);
     $('#dr-belt').classList.toggle('on', S.belt); $('#dr-belt').classList.toggle('bad', !S.belt);
-    const deg = S.articulationDeg();
-    $('#dr-art').textContent = Math.abs(deg) < 1 ? 'droit' : `${nf(Math.abs(deg), 0)}° ${deg > 0 ? 'à gauche' : 'à droite'}`;
-    $('#dr-art-front').setAttribute('transform', `rotate(${(-deg).toFixed(1)})`);
-    $('#dr-art-all').setAttribute('transform', `rotate(${(deg / 2).toFixed(1)})`);   // chaque châssis : la moitié de l'angle
-    const h = S.carryHeight();
+    // godet : vue de côté, hauteur, état (cavé, à plat, lame vers le bas)
+    const h = S.carryHeight(), bs = bucketState(S);
     $('#dr-h').textContent = `${nf(h)} m`;
-    const hb = $('#dr-hbar'); hb.style.height = `${Math.min(100, h / 4.3 * 100)}%`; hb.classList.toggle('warn', h > 1.0);
-    $('#dr-curl').textContent = S.curl > 0.35 ? 'cavé' : S.curl > -0.15 ? 'à plat' : 'déversé';
+    const cu = $('#dr-curl'); cu.textContent = bs.txt; cu.className = 'bk-state k-' + bs.kind;
+    const full = STAB_EXAMPLE.godet * 1.1;   // godet comble (m³)
+    if (!this.bucketView) this.bucketView = new BucketView($('#bk-view'));
+    const mn = MAT_NAME[S.mat && S.mat.name] || '';
+    this.bucketView.draw(S, full, mn ? mn[0].toUpperCase() + mn.slice(1) : '');
     const t = S.loadMass() / 1000;
     $('#dr-load').textContent = S.load < 0.05 ? 'vide' : `${nf(S.load)} m³ · ${nf(t)} t`;
     $('#dr-load-c').textContent = S.load < 0.05 ? 'vide' : `${nf(t)} t`;
     // aide (niveau Initiation) : le godet est au-dessus de la benne
     $('#dr-bed').classList.toggle('hidden', !(this.level === 'initiation' && S.overBed && S.load > 0.05));
-    // équilibre
-    const bar = (id, v) => {
-      const p = Math.max(0, Math.min(1.2, v));
-      const el = $('#' + id); el.style.width = `${Math.min(100, p * 100)}%`;
-      el.className = p >= 0.85 ? 'bad' : p >= 0.6 ? 'warn' : 'good';
-      $(`#${id}-t`).textContent = `${Math.round(p * 100)} %`;
-    };
-    bar('eq-front', S.stab.front); bar('eq-side', S.stab.side);
     // balance : poids dans le godet, en % de la charge nominale (vert ; jaune > 90 % ; rouge > 100 %)
     {
       const kg = S.loadMass(), pc = kg / RATED, el = $('#eq-load');
-      el.style.width = `${Math.min(100, pc * 100)}%`;
+      el.style.height = `${Math.min(100, pc / GAUGE_MAX * 100)}%`;
+      $('#bk-full').style.bottom = `${Math.min(100, full * S.density() * 1000 / RATED / GAUGE_MAX * 100)}%`;
       el.className = pc > 1 ? 'bad' : pc > 0.9 ? 'warn' : 'good';
       $('#eq-load-t').textContent = `${Math.round(pc * 100)} %`;
       $('#eq-mat').textContent = S.load < 0.05 ? 'godet vide' : `${MAT_NAME[S.mat && S.mat.name] || 'matériau'} · ${nf(S.density())} t/m³`;
@@ -556,7 +551,7 @@ export class Drive {
       // références des couleurs de pneu : roue avant à la charge nominale, godet en transport ; roue arrière à vide
       const full = wheelLoads(BALANCE.compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: RATED }));
       const empty = wheelLoads(BALANCE.compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: 0 }));
-      this.dataPanel = new DataPanel($('#dr-col'), { front: full.w.avG, rear: empty.w.arG });
+      this.dataPanel = new DataPanel($('#dr-col'), { front: full.w.avG, rear: empty.w.arG, rated: RATED });
     }
     this.dataPanel.draw(S);
     const D = S.delivered;

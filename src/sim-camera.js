@@ -4,6 +4,8 @@
 //   en roulant, derrière et un peu de côté (plus vite = plus loin et plus haut) ;
 //   en marche arrière, de trois quarts avant, elle regarde la zone où recule le chargeur ;
 //   au travail (godet qui bouge, près d'un tas, du camion ou de la trémie), de côté à la hauteur du godet ;
+//   à l'approche d'un tas, du camion ou de la trémie (avant le contact), de côté et vers l'avant : on voit
+//   l'espace entre le godet et l'obstacle se fermer ;
 //   dans la rampe, de côté (on voit la pente) ; un piéton proche : la caméra recule et le montre aussi.
 // - Arrière : derrière le chargeur, dans l'axe moyen des deux châssis.
 // - Cabine : œil de l'opérateur, juste derrière sa tête (poste de conduite, volant et mains visibles).
@@ -183,7 +185,20 @@ export class SimCamera {
     // lieux importants près du godet : tas, benne, trémie
     const bk = F.bk, near = (x, z, r) => Math.hypot(bk.x - x, bk.z - z) < r;
     const place = Y.pileHeight(bk.x, bk.z) > 0.2 || near(Y.truck.X - 0.9 + Y.truck.off, Y.truck.Z, 6.5) || near(SITE.hopper.x, SITE.hopper.z, 5.5) || S.inPile;
-    let wkT = Math.max(s.toolT > 0 ? 1 : 0, place && spd < 1.4 ? 1 : 0);
+    // approche : un tas, le camion ou la trémie devant le godet, à moins de 1,5 m + 3,5 s de route. La caméra se
+    // place de côté et vers l'avant avant le contact : on voit le godet arriver au tas ou à la benne.
+    const tx = Y.truck.X - 0.9 + Y.truck.off, tz = Y.truck.Z;
+    let gap = -1;
+    if (S.v > -0.05 && !S.inPile) {
+      const reach = 1.5 + Math.max(0, S.v) * 3.5;
+      for (let d = 0; d <= reach; d += 0.3) {
+        const x = bk.x + F.f.x * d, z = bk.z + F.f.z * d;
+        if (Y.pileHeight(x, z) > 0.25 || Math.hypot(x - tx, z - tz) < 3.2 || Math.hypot(x - SITE.hopper.x, z - SITE.hopper.z) < 2) { gap = d; break; }
+      }
+    }
+    const apr = damp(s, 'apr', gap >= 0 ? 1 : 0, 0.6, dt);
+    if (gap >= 0) s.gap = gap;
+    let wkT = Math.max(s.toolT > 0 ? 1 : 0, place && spd < 1.4 ? 1 : 0, gap >= 0 ? 1 : 0);
     if (!toolNow) wkT *= 1 - s.revT;
     const wk = damp(s, 'wk', wkT, 1.0, dt);
     const slope = damp(s, 'sl', S.onSlope || Y.ground(S.jx, S.jz) > 0.05 ? 1 : 0, 1.2, dt);
@@ -196,7 +211,7 @@ export class SimCamera {
     if (wkT < 0.02 && s.revT < 0.5 && slope < 0.05 && wk < 0.05 && rev < 0.05) s.side = null;
     const side = s.side ?? (wrap(curA) < 0 ? -1 : 1);
     const turn = clamp(-(S.gamma || 0) * 0.6, -0.4, 0.4);
-    let a = lerp(lerp(lerp(side * lerp(0.55, 0.15, sp) + turn, side * (Math.PI - 0.8), rev), side * 1.5, slope), side * 1.75, wk);
+    let a = lerp(lerp(lerp(lerp(side * lerp(0.55, 0.15, sp) + turn, side * (Math.PI - 0.8), rev), side * 1.5, slope), side * 1.75, wk), side * 2.05, apr);
     const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
     s.a = aS + clamp(aD - aS, -0.9 * dt, 0.9 * dt);
     let dist = lerp(lerp(lerp(8 + spd, 9, rev), 9.5, slope), 7, wk) * this.zoom * lerp(1, 1.35, ped);
@@ -205,7 +220,10 @@ export class SimCamera {
     const look = ahead.clone().lerp(behind, rev).lerp(bk.clone().addScaledVector(F.f, -1.2), wk);
     look.y = lerp(lerp(S.y + 1.4, S.y + 1.0, rev), bk.y + 0.2, wk);
     if (ped > 0.01) look.lerp(new THREE.Vector3((W.x + S.jx) / 2, 1.2, (W.z + S.jz) / 2), ped * 0.45);
-    const center = F.c.clone().lerp(bk, wk * 0.5);
+    // approche : regarder l'espace entre le godet et l'obstacle (le point de contact)
+    const hit = bk.clone().addScaledVector(F.f, Math.min(s.gap ?? 0, 2.5) * 0.5 + 0.4);
+    look.lerp(hit, apr);
+    const center = F.c.clone().lerp(bk, wk * 0.5).lerp(hit, apr * 0.6);
     const yaw = s.a + u.yaw;
     hgt = Math.max(1.2, S.y + hgt + u.pitch * dist * 0.7);
     const dS = damp(s, 'd', dist, 0.6, dt), hS = damp(s, 'h', hgt, 0.7, dt);

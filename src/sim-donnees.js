@@ -18,7 +18,9 @@ export class DataPanel {
   // au-delà) ; charge d'une roue arrière du chargeur vide (pneu gris sous 25 % : presque soulevée)
   constructor(root, ref) {
     this.root = root; this.ref = ref;
-    this.c = root.querySelector('canvas');
+    this.c = root.querySelector('#dd-view');
+    this.bars = {};
+    for (const el of root.querySelectorAll('[data-bar]')) this.bars[el.dataset.bar] = el;
     this.cells = {};
     for (const el of root.querySelectorAll('[data-v]')) this.cells[el.dataset.v] = el;
     this.sm = null; this.t = 0;
@@ -41,9 +43,10 @@ export class DataPanel {
   // colorés selon la charge (vert, jaune, rouge ; gris pointillé : roue presque soulevée), part du poids
   // sur chaque roue, cercle pointillé = centre de gravité au repos, flèche = déplacement par l'inertie
   canvas(S, b, w, lift) {
-    const c = this.c, g = c.getContext('2d'), W = c.width, H = c.height, k = W / 240;
+    const c = this.c, g = c.getContext('2d'), W = c.width, H = c.height, k = W / 175;
     g.clearRect(0, 0, W, H);
-    const gam = S.gamma, s = 22 * k, ox = W / 2, oy = 12 * k + 4.6 * s;
+    // schéma au centre du tableau : le plus grand possible dans le canevas (largeur ≈ 7 m, hauteur ≈ 9 m)
+    const gam = S.gamma, s = Math.min(W / 6.6, (H - 26 * k) / 7.4), ox = W / 2, oy = 13 * k + 4.6 * s;
     // comme le vrai chargeur : chaque châssis pivote de la moitié de l'articulation, en sens contraires
     // (l'avant reste en haut du schéma) ; les roues arrière tournent donc aussi
     const P = (x, z) => { const [a, bb] = rot(x, z, -gam / 2); return [ox + bb * s, oy - a * s]; };
@@ -51,11 +54,27 @@ export class DataPanel {
     const font = (sz, wt = 700) => { g.font = `${wt} ${sz * k}px Barlow, system-ui, sans-serif`; };
     const now = performance.now(), blink = Math.floor(now / 250) % 2 === 0;
     const risk = Math.max(S.stab.front, S.stab.side), col = riskColor(risk);
+    // repère pour les tests : avant du châssis avant et articulation, en pixels du schéma
+    this.art = { tipX: P(...rot(2.4, 0, gam))[0], midX: P(0, 0)[0] };
     // silhouette (repère) : châssis arrière, châssis avant et godet
     path([[-3.4, -1.0], [0, -0.9], [0, 0.9], [-3.4, 1.0]], null, 'rgba(255,255,255,.14)', 1.2);
     path([[0, -0.75], [2.4, -1.0], [2.4, 1.0], [0, 0.75]].map(([u, v]) => rot(u, v, gam)), null, 'rgba(255,255,255,.14)', 1.2);
     const edge = S.bucket(1.75, -0.52).x;
-    path([[edge - 1.2, -1.5], [edge, -1.5], [edge, 1.5], [edge - 1.2, 1.5]].map(([u, v]) => rot(u, v, gam)), 'rgba(255,255,255,.08)', 'rgba(255,255,255,.18)', 1);
+    // godet : il se remplit de l'arrière vers la lame selon la charge (100 % = charge nominale)
+    {
+      const pc = S.loadMass() / (this.ref.rated || 1), f = Math.min(1, pc), bk = edge - 1.2;
+      const lc = pc > 1 ? '#ff5a4e' : pc > 0.9 ? '#f5b800' : '#34d07a';
+      const box = (u0, u1) => [[u0, -1.5], [u1, -1.5], [u1, 1.5], [u0, 1.5]].map(([u, v]) => rot(u, v, gam));
+      path(box(bk, edge), 'rgba(255,255,255,.06)');
+      if (f > 0.005) { g.globalAlpha = 0.75; path(box(bk, bk + 1.2 * f), lc); g.globalAlpha = 1; }
+      path(box(bk, edge), null, pc > 1 ? (blink ? '#ff5a4e' : 'rgba(255,90,78,.35)') : 'rgba(255,255,255,.35)', pc > 1 ? 1.8 : 1);
+      const [lx, ly] = P(...rot(edge - 0.6, 0, gam));
+      font(10.5, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      const lab = pc < 0.005 ? 'Godet vide' : `Godet ${Math.round(pc * 100)} %`;
+      g.strokeStyle = 'rgba(10,14,18,.85)'; g.lineWidth = 3 * k; g.strokeText(lab, lx, ly);
+      g.fillStyle = '#fff'; g.fillText(lab, lx, ly);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    }
     // essieu arrière oscillant : poutre et pivot central
     g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2 * k;
     g.beginPath(); g.moveTo(...P(-L, -1.12)); g.lineTo(...P(-L, 1.12)); g.stroke();
@@ -109,7 +128,6 @@ export class DataPanel {
     g.fillStyle = col; g.strokeStyle = '#111'; g.lineWidth = 1.2 * k;
     g.beginPath(); g.arc(ex, ez, 4 * k, 0, Math.PI * 2); g.fill(); g.stroke();
     font(8, 600); g.fillStyle = '#9fb0bd'; g.textAlign = 'center';
-    g.fillText('AVANT', ox, 9 * k);
     g.fillText('Pivot de l\'essieu arrière oscillant', ox, H - 3 * k);
     g.textAlign = 'left';
   }
@@ -121,6 +139,8 @@ export class DataPanel {
     set('mt', t(b.Mt));
     set('av', `${t(av)} · ${Math.round(av / tot * 100)} %`);
     set('ar', `${t(ar)} · ${Math.round(ar / tot * 100)} %`);
+    if (this.bars.av) this.bars.av.style.width = `${Math.round(av / tot * 100)}%`;
+    if (this.bars.ar) this.bars.ar.style.width = `${Math.round(ar / tot * 100)}%`;
     set('gd', `${t(w.avG)} / ${t(w.avD)}`);
     const d = L - b.uEff;
     set('cgx', d >= 0 ? `${nf(d, 2)} m derrière l'essieu avant` : `${nf(-d, 2)} m devant l'essieu avant`);
