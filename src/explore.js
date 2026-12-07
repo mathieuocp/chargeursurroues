@@ -625,6 +625,9 @@ export class Explorer {
       if (A.kind === 'steer') P.steer = Math.sin(A.t * 0.7) * 0.68;
     }
     this.app.machine.update(P, this.app.clock.elapsedTime);
+    if (this.app.machine.articulateInPlace) this.app.machine.articulateInPlace(P.steer);
+    const warn = document.getElementById('mv-warn');
+    if (warn) warn.classList.toggle('hidden', Math.abs(P.steer) < 0.05);
   }
 
   update(dt) {
