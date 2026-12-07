@@ -145,6 +145,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.23
+
+- Angles morts : nouveau dessin en triangles (méthode des ombres). Chaque pièce qui cache la vue (montants de la cabine, capot, contrepoids, bras, godet, roues) projette depuis l'œil de l'opérateur une ombre au sol qui s'élargit vers l'extérieur. Rouge foncé : une personne debout est cachée ; rouge pâle : une personne accroupie. Calcul de moins d'une milliseconde, refait seulement quand la pose change : plus de baisse d'images par seconde.
+
 ### 0.8.22
 
 - Balance du godet : couleur progressive, vert quand le godet est vide, jaune à moitié, rouge quand il est plein (100 % de la charge nominale). Au-dessus de 100 % : « Surcharge », jauge qui clignote, zone hachurée.

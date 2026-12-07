@@ -101,7 +101,7 @@ class App {
 
   // ------------------------------------------------------------- rendu 3D
   initRenderer() {
-    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: /[?&]capture/.test(location.search) });
+    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, preserveDrawingBuffer: /[?&]capture/.test(location.search) });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     r.setSize(innerWidth, innerHeight);
     r.shadowMap.enabled = this.settings.quality !== 'low';
