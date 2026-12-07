@@ -536,6 +536,9 @@ class App {
       if (a || e.target.closest('.qi-later')) this.closeQuizInvite();
     });
     host.appendChild(el);
+    // image trop petite (téléphone) : la carte s'affiche au centre de l'écran, entière
+    const card = el.querySelector('.qi-card');
+    if (card && card.scrollHeight + 24 > el.clientHeight) el.classList.add('qi-fixed');
     this.speakPage(QUIZ_INVITE);
   }
   closeQuizInvite() { $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e)); }

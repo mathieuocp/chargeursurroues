@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.16
+
+- Invitation au quiz : quand l'image est trop petite (téléphone), la carte s'affiche entière au centre de l'écran.
+
 ### 0.8.15
 
 - Rétroviseurs : plus grands, glace tournée vers l'opérateur ; en vue Cabine, deux images montrent ce qu'on voit dans chaque rétroviseur. Vérins de direction à l'extérieur des flasques, avec leurs chapes.
