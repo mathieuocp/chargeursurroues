@@ -611,10 +611,10 @@ export const DRIVE_TOUCH = [
 ];
 // missions courtes de la conduite libre (dans l'ordre)
 export const DRIVE_MISSIONS = [
-  { id: 'ready', t: 'Prêt à rouler', d: 'Bouclez la ceinture, desserrez le frein de stationnement et choisissez la marche avant.', ok: 'Prêt à rouler.' },
-  { id: 'fill', t: 'Remplir le godet', d: 'Entrez dans le tas, godet à plat, puis cavez le godet en poussant.', ok: 'Godet rempli.' },
-  { id: 'truck', t: 'Charger le camion', d: 'Levez le godet près du camion, avancez jusqu\'à la ligne jaune, puis déversez dans la benne.', ok: 'Premier godet dans la benne.' },
-  { id: 'five', t: 'Charger 5 t', d: 'Continuez les cycles : tas, camion, tas. Godet bas pendant le transport.', ok: 'Objectif atteint : 5 t dans le camion.' },
+  { id: 'ready', t: 'Prêt à rouler', d: 'Bouclez la ceinture {B}. Desserrez le frein de stationnement {P}. Choisissez la marche avant {E}.', ok: 'Prêt à rouler.' },
+  { id: 'fill', t: 'Remplir le godet', d: 'Entrez dans le tas {W}, godet à plat au sol {F}, puis cavez le godet en poussant {T}.', ok: 'Godet rempli.' },
+  { id: 'truck', t: 'Charger le camion', d: 'Reculez {Q}. Près du camion, levez le godet {R}, avancez {E} jusqu\'à la ligne jaune, puis déversez dans la benne {G}.', ok: 'Premier godet dans la benne.' },
+  { id: 'five', t: 'Charger 5 t', d: 'Continuez les cycles : tas, camion, tas. Godet bas pendant le transport {F}.', ok: 'Objectif atteint : 5 t dans le camion.' },
   { id: 'full', t: 'Remplir la benne', d: 'Remplissez la benne (environ 15 t). Le camion part, puis un camion vide le remplace.', ok: 'Benne pleine. Bon travail.' },
 ];
 
