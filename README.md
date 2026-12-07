@@ -145,6 +145,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.25
+
+- Menu : la section « Conduite » s'appelle maintenant « Simulateur ».
+- Conduite libre : nouvelle image de la cour, tirée du simulateur actuel (tas de gravier et son panneau, tas de pierre, camion à benne détaillé, passage pour piétons).
+
 ### 0.8.24
 
 - Signaux : la carte « Quiz des signaux » a la même hauteur que les autres cartes et le style des vignettes Quiz (fond bleu pâle, bordure pointillée).
