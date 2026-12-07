@@ -742,7 +742,7 @@ class App {
     const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
     $('#drive-body').innerHTML = `<div class="ex-top">
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
-        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur dans la cour : le tas de gravier devant, le camion à droite, l'aire de dépôt à gauche" loading="lazy"></span>
+        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur dans la cour du chantier : le tas de gravier et son panneau, le tas de pierre, le camion à benne à droite, le passage pour piétons" loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
         <span class="free-d">Dans la cour du chantier : trois tas (gravier, sable, pierre), un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas. Videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button></div>
