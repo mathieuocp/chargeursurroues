@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.14
+
+- Simulateur : le camion vide attend que sa place soit libre avant de reculer (il ne recule plus sur le chargeur) ; message pour dégager la place.
+
 ### 0.8.13
 
 - Simulateur : angles morts au sol (bouton, calculés depuis l'œil de l'opérateur) ; une seule colonne Conduite, Godet, Équilibre et Données, sans ascenseur ; les deux châssis pivotent dans les schémas ; vues plus proches (dessus à 20 m) ; son à chaque choc ; le sable ne sort plus par le dos du godet.

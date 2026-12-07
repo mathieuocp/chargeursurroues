@@ -419,7 +419,8 @@ export class Drive {
     }
     if (n >= 12) this.acc = 0;
     if (!S.tip) this.time += dt;
-    this.yard.update(dt);
+    this.yard.update(dt, () => [...S.bodyPts(), [S.jx, S.jz]]);
+    if (this.yard.truck.away && this.yard.truck.away.waiting) this.say('truck-blocked', 'Le camion vide attend : dégagez sa place pour qu\'il puisse reculer.', 'info');
     this.yard.walker.update(dt, S);
     this.yard.targets.pulse(this.time, S, Math.max(S.y, 0));
     this.mapT = (this.mapT || 0) - dt;
