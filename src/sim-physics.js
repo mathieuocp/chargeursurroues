@@ -16,7 +16,7 @@
 // Stabilité (schéma de principe, valeurs de la fiche type STAB_EXAMPLE) : voir src/sim-balance.js (masses,
 // centres de gravité, triangle de stabilité ; l'articulation tourne le châssis avant, le godet et la charge).
 //  - avant : moment de la charge, du freinage et de la pente par rapport à l'essieu avant, divisé par le
-//    moment de la machine qui la retient (plus petit à l'articulation complète) ;
+//    moment de la machine qui la retient (plus petit au braquage maximal) ;
 //  - côté : marge entre le centre de gravité (déplacé par la force centrifuge) et les côtés du triangle.
 import { Loader, ARM, WHEEL_R } from './loader.js';
 import { DENSITY } from './sim-yard.js';

@@ -425,9 +425,11 @@ export class Explorer {
     const id = this.idx < 0 ? 'chargeur' : PARTS[this.idx].id;
     // cadrage calculé sur la pose de la pièce (la machine peut être encore en mouvement vers cette pose)
     const goal = id === 'chargeur' ? this.pose : (SHOW[id] && SHOW[id].pose) || TRANSPORT;
-    m.update(goal, 0);
+    // la racine tourne de −steer/2 quand le chargeur s'articule sur place (articulateInPlace)
+    const turn = (q) => { if (m.articulateInPlace) m.root.rotation.y = -(q.steer || 0) / 2; };
+    m.update(goal, 0); turn(goal);
     m.root.updateMatrixWorld(true);
-    try { this.fitTo(id, smooth); } finally { m.update(this.pose, 0); m.root.updateMatrixWorld(true); }
+    try { this.fitTo(id, smooth); } finally { m.update(this.pose, 0); turn(this.pose); m.root.updateMatrixWorld(true); }
   }
 
   fitTo(id, smooth) {

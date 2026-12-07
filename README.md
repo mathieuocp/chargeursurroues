@@ -24,7 +24,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | 5 | **Poste de conduite** | 28 symboles : voyants d'alerte, témoins et interrupteurs, commandes. Couleur, fonction et quoi faire. Quiz (symbole → fonction). |
 | 6 | **Révision** | Quiz de révision (12 questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
 | Pratique | **Vérification journalière** | 16 points à vérifier ; une défectuosité est parfois cachée. |
-| Pratique | **Conduite libre** | Simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (avant et côté), conseils de sécurité, renversement. |
+| Pratique | **Conduite libre** | Simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
 
 À l'accueil, **Votre expérience** adapte le parcours : *Je découvre* (étapes dans l'ordre), *Je connais déjà*
 (tout est ouvert ; commencer par le quiz de chaque étape), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
@@ -143,6 +143,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.8.9
+
+- Simulateur, tableau Équilibre : balance du godet (tonnes et % de la charge nominale de 5 841 kg au braquage maximal, matériau et densité ; vert, jaune au-delà de 90 %, rouge au-delà de 100 %) ; schéma comme au chariot : vue de côté (centre de gravité de la machine, de la charge et combiné, ligne de basculement à l'essieu avant) et zone de stabilité vue de dessus (triangle des deux roues avant et du pivot de l'essieu arrière oscillant ; le point se déplace avec l'articulation, la pente, le freinage et la force centrifuge). Stabilité calculée avec les masses et les positions (`src/sim-balance.js`) : la charge de basculement au braquage maximal (environ 11 600 kg) sort du même modèle. Trois matériaux : gravier 1,8 t/m³ et 37°, pierre concassée 1,7 t/m³ et 40°, sable sec 1,6 t/m³ et 33° (forme des tas, poids du godet). Message quand le tas résiste au godet. Aide-mémoire : le tableau Équilibre en 3 phrases.
+- Vue des pièces : une vue choisie pour chaque pièce (pose du bras, du godet et de l'articulation, angle du « caméraman ») ; la pièce est au centre et remplit environ la moitié de l'image ; la machine prend la pose en même temps que la caméra se déplace. Boutons de mouvement sur une seule rangée. Test `npm run test:cadrage` (pièce au centre, assez grande, non coupée, non masquée).
 
 ### 0.8.8
 

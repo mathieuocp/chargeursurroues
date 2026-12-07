@@ -7,7 +7,7 @@
 // Masses (fiche type STAB_EXAMPLE : 18 724 kg) : châssis arrière (moteur, contrepoids, cabine), châssis avant,
 // bras de levage, godet vide, puis le matériau du godet. La position du châssis arrière est réglée pour que la
 // charge de basculement en ligne droite, bras horizontal, soit celle de la fiche (13 586 kg). Le même modèle
-// donne, à l'articulation complète (40°), environ 11 600 kg (fiche : 11 682 kg) : le contrepoids se rapproche de
+// donne, au braquage maximal (40°), environ 11 600 kg (fiche : 11 682 kg) : le contrepoids se rapproche de
 // la ligne de basculement.
 //
 // Zone de stabilité (vue de dessus) : triangle entre les deux roues avant (bord extérieur des pneus) et l'axe

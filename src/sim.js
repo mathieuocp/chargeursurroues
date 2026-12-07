@@ -44,7 +44,7 @@ const COST = { grave: 12, tip: 4 };
 // inspection avant usage : ce que la caméra montre pendant le tour du chargeur
 const INSPECT_SAY = ['Pneus : usure, coupures, pression.', 'Godet, dents et lame : fissures, usure.', 'Bras et vérins : fuites d\'huile, flexibles.', 'Articulation : barre de verrouillage rangée.', 'Cabine : vitres, rétroviseurs, ceinture, marches.'];
 const PRIO = { bad: 3, warn: 2, good: 2, info: 1 };
-// balance du godet : charge nominale (godet, articulation complète) et nom affiché de chaque matériau
+// balance du godet : charge nominale (godet, braquage maximal) et nom affiché de chaque matériau
 const RATED = STAB_EXAMPLE.baseBraq * TOOL_RATIO[0].pct / 100;
 const MAT_NAME = { gravier: 'gravier', sable: 'sable sec', pierre: 'pierre concassée' };
 
