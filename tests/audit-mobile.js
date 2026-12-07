@@ -36,11 +36,12 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
       poste: () => p.evaluate(() => window.app.selectTab('dash')),
       quiz: () => p.evaluate(() => { window.app.startQuiz('dash', 'dash'); }),
       synthese: () => p.evaluate(() => window.app.backToMenu('synth')),
-      verification: () => p.evaluate(() => window.app.selectTab('ex')),
       conduitePage: () => p.evaluate(() => window.app.selectTab('drive')),
       conduite: () => p.evaluate(() => window.app.drive.start()),
       conduiteAide: () => p.evaluate(() => window.app.drive.action('help')),
-      inspection: () => p.evaluate(() => { window.app.drive.action('help'); window.app.drive.exit(); window.app.startInspection(); }),
+      inspection: () => p.evaluate(() => { window.app.drive.action('help'); window.app.drive.exit(); window.app.startInspection(null); }),
+      inspectionPoints: () => p.evaluate(() => { document.querySelector('#insp-submit').click(); }),
+      inspectionResultat: () => p.evaluate(() => { document.querySelector('#insp-submit').click(); document.querySelector('#insp-submit').click(); }),
       outils: () => p.evaluate(() => window.app.backToMenu('help')),
     };
     for (const [k, go] of Object.entries(pages)) {

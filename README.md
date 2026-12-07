@@ -23,8 +23,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet ; fourches 80 % ou 60 %, ISO 14397-1 et EN 474-3 selon la fiche technique). Schéma de côté interactif (outil, articulation, charge), schéma arrière (hauteur du godet, pente, ligne de basculement de l'essieu oscillant) et poids du godet plein (volume × densité, godet de 3,1 m³). Quiz. |
 | 5 | **Poste de conduite** | 28 symboles : voyants d'alerte, témoins et interrupteurs, commandes. Couleur, fonction et quoi faire. Quiz (symbole → fonction). |
 | 6 | **Révision** | Quiz de révision (12 questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
-| Pratique | **Vérification journalière** | 16 points à vérifier ; une défectuosité est parfois cachée. |
-| Pratique | **Conduite libre** | Simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
+| Pratique | **Conduite libre** | Inspection avant usage d'abord (16 points ; une défectuosité est parfois cachée), puis le simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
 
 À l'accueil, **Votre expérience** adapte le parcours : *Je découvre* (étapes dans l'ordre), *Je connais déjà*
 (tout est ouvert ; commencer par le quiz de chaque étape), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
@@ -102,12 +101,12 @@ npm run version:bump         # numéro de version (?v= dans index.html et src/ve
 
 | Fichier | Rôle |
 |---|---|
-| `src/data.js` | Textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or, vérification. |
+| `src/data.js` | Textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or, inspection avant usage (points et pages). |
 | `src/illustrations.js` | Illustrations SVG (style dessin technique) : vignettes, signaux, symboles, schémas de stabilité. |
 | `src/loader.js` | Modèle 3D du chargeur articulé (pièces nommées, levage, cavage, articulation). |
 | `src/explore.js` | Catalogue 3D des pièces, boutons de mouvement, quiz des pièces. |
 | `src/home3d.js` | Accueil : le chargeur seul en 3D, caméra en orbite, mouvements occasionnels. |
-| `src/main.js` | Application : menus, étapes, vignettes, stabilité, poste de conduite, quiz, vérification, niveaux d'expérience, taille du texte, texte de la narration. |
+| `src/main.js` | Application : menus, étapes, vignettes, stabilité, poste de conduite, quiz, inspection avant usage (pages avant la conduite), niveaux d'expérience, taille du texte, texte de la narration. |
 | `src/sim.js` | Conduite : boucle à pas fixe, tableau de bord, Équilibre, missions, étapes des exercices, règles notées, bilan, messages. |
 | `src/sim-camera.js` | Caméras de conduite (reprises du chariot) : Caméraman automatique, arrière, cabine, godet, dessus ; fondus, gestes. |
 | `src/sim-exercises.js` | Six exercices notés (étapes, cibles au sol), plan du chantier (minicarte), plan des cartes. |
@@ -144,6 +143,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.8.28
+
+- **Inspection avant usage dans le simulateur**, comme au chariot élévateur. Avant chaque activité (conduite libre ou exercice), quatre pages : « Pourquoi inspecter ? », « Tour visuel » (10 points, moteur arrêté), « Essais au poste » (6 points, moteur en marche) et « Résultat » (constat, récapitulatif de chaque point). Le bouton « Prendre les commandes » lance ensuite la conduite.
+- Les 16 points et leurs constats sont ceux de l'ancienne section « Vérification ». Une défectuosité est parfois cachée dans un point. Une défectuosité manquée est une faute grave au bilan ; un point conforme signalé à tort est un conseil.
+- Inspection faite : la conduite libre ne demande plus le tour du chargeur (bouton Inspection). L'exercice « Inspection et départ » garde son tour de caméra.
+- Menu : la section « Vérification » est retirée. Outils : case « Inspection avant usage au début de chaque activité du simulateur » (cochée par défaut) pour passer l'inspection.
 
 ### 0.8.27
 

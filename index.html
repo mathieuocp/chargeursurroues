@@ -6,9 +6,9 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues : règles de sécurité, pièces du chargeur en 3D, techniques de travail, stabilité et charge nominale, poste de conduite, quiz et vérification journalière. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.27">
-<link rel="stylesheet" href="app/style-tech.css?v=0.8.27">
-<link rel="stylesheet" href="app/style.css?v=0.8.27">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.28">
+<link rel="stylesheet" href="app/style-tech.css?v=0.8.28">
+<link rel="stylesheet" href="app/style.css?v=0.8.28">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -96,7 +96,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <button data-tab="dash"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-tableau"/></svg></span><span class="step-n">5</span>Le poste</button>
     <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Révision</button>
     <div class="nav-sep" aria-hidden="true">Pratique</div>
-    <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-inspection"/></svg></span><span class="step-n" aria-hidden="true"></span>Vérification</button>
     <button data-tab="drive"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n" aria-hidden="true"></span>Conduire</button>
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
   </nav>
@@ -156,10 +155,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <header class="sec-head"></header>
       <div id="dash"></div>
     </section>
-    <section id="tab-ex" class="tab">
-      <header class="sec-head"></header>
-      <div id="ex-body"></div>
-    </section>
     <section id="tab-drive" class="tab">
       <header class="sec-head"></header>
       <div id="drive-body"></div>
@@ -202,8 +197,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <tr><td>4. Stabilité</td><td>Respecter la charge nominale</td><td>30 min</td><td>Faire prédire le résultat avant de déplacer un curseur. Utiliser les valeurs de la fiche technique de la machine du milieu.</td></tr>
           <tr><td>5. Poste de conduite</td><td>Lire les voyants</td><td>30 min</td><td>Montrer un symbole, faire dire sa couleur et l'action. Comparer avec le manuel de la machine du milieu : les symboles et leur place changent selon le fabricant.</td></tr>
           <tr><td>6. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %.</td></tr>
-          <tr><td>Pratique : vérification</td><td>Inspecter avant le quart</td><td>15 min</td><td>Faire l'exercice en groupe, puis la vraie vérification autour d'un chargeur, avec la liste du fabricant.</td></tr>
-          <tr><td>Pratique : conduite libre</td><td>Pratiquer le cycle de chargement</td><td>30 min</td><td>Un élève conduit, le groupe observe le tableau Équilibre. Faire remplir le godet au tas, puis charger le camion. Demander pourquoi le godet reste bas pendant le transport. Le simulateur ne remplace pas la pratique sur un vrai chargeur.</td></tr>
+          <tr><td>Pratique : conduite libre</td><td>Inspecter, puis pratiquer le cycle de chargement</td><td>45 min</td><td>Faire l'inspection avant usage en groupe, au début du simulateur. Ensuite, faire la vraie vérification autour d'un chargeur, avec la liste du fabricant. Un élève conduit, le groupe observe le tableau Équilibre. Faire remplir le godet au tas, puis charger le camion. Demander pourquoi le godet reste bas pendant le transport. Le simulateur ne remplace pas la pratique sur un vrai chargeur.</td></tr>
         </table>
       </details>
       <div class="help-grid">
@@ -228,6 +222,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
           </label>
+          <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant usage au début de chaque activité du simulateur</label>
         </div>
       </div>
     </section>
@@ -238,13 +233,13 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <!-- ===================== FENÊTRES ===================== -->
 <div id="inspection" class="screen hidden">
   <div class="modal wide insp-modal">
-    <h2>Vérification journalière</h2>
-    <p class="meta">Pour chaque point, lisez le constat. Choisissez <b>Conforme</b> ou <b>Défectueux</b>. Un chargeur défectueux ne doit pas être utilisé.</p>
+    <h2><svg class="i" aria-hidden="true"><use href="#i-search"/></svg> Inspection avant usage</h2>
+    <ol id="insp-steps" class="insp-steps"></ol>
     <div id="insp-list"></div>
     <div id="insp-result" class="hidden"></div>
     <div class="modal-actions">
       <button id="insp-cancel">Retour</button>
-      <button id="insp-submit" class="primary">Valider la vérification ▶</button>
+      <button id="insp-submit" class="primary">Suivant</button>
     </div>
   </div>
 </div>
@@ -427,6 +422,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.8.27"></script>
+<script src="app/chargeur.js?v=0.8.28"></script>
 </body>
 </html>

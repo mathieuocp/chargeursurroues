@@ -2,7 +2,7 @@
 // Kamouraska–Rivière-du-Loup).
 // Application : menus et étapes, vignettes de sécurité et de techniques de travail, signaux à bras,
 // chargeur en 3D (explore.js), module de stabilité, poste de conduite (symboles), quiz, révision,
-// vérification journalière. Même interface que la formation chariot élévateur (app/style-chariot.css).
+// inspection avant usage (dans le simulateur). Même interface que la formation chariot élévateur (app/style-chariot.css).
 import * as THREE from 'three';
 import { coneQC, baliseQC } from './signalisation-qc.js';
 import { installPhoneUI } from './phone-ui.js';
@@ -17,7 +17,7 @@ import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION,
+  STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
   WELCOME_VOICE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES,
 } from './data.js';
@@ -51,7 +51,7 @@ const DECKS = {
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, maxKmh: 13 }, store.get('settings', {}));
+    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, maxKmh: 13, inspection: true }, store.get('settings', {}));
     this.store = store;
     this.mode = 'menu';
     this.progress = store.get('progress', {}) || {};
@@ -65,7 +65,7 @@ class App {
     this.applyTouch();
     this.buildMenu();
     // téléphone : barre d'application, onglets en bas, feuilles, commande de la narration au même endroit (comme le chariot)
-    this.phone = installPhoneUI(this, { kicker: "Chargeur sur roues", title: "Conduite sécuritaire du chargeur sur roues", machine: 'discover', machineLabel: 'Le chargeur', practice: 'ex', practiceTabs: ['ex', 'drive'],
+    this.phone = installPhoneUI(this, { kicker: "Chargeur sur roues", title: "Conduite sécuritaire du chargeur sur roues", machine: 'discover', machineLabel: 'Le chargeur', practice: 'drive', practiceTabs: ['drive'],
       slide: (d) => { const k = this.currentTab; if (this.mode === 'menu' && DECKS[k]) { this.deckUser = true; this.showSlide(k, this.deckIdx[k] + d); } } });
     this.applyLook();
     $('#loading').classList.add('hidden');
@@ -270,7 +270,6 @@ class App {
     if (tab === 'stab') return { done: !!p.stabQuiz, text: 'réussir le quiz de stabilité' };
     if (tab === 'dash') return { done: !!p.dashQuiz, text: 'réussir le quiz du poste de conduite' };
     if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
-    if (tab === 'ex') return { done: !!p.inspection, text: 'réussir la vérification journalière' };
     if (tab === 'drive') return { done: !!p.drive, text: 'charger le camion au simulateur' };
     return { done: true, text: '' };
   }
@@ -416,7 +415,6 @@ class App {
     for (const k of Object.keys(DECKS)) this.buildDeck(k);
     this.buildStab();
     this.buildDash();
-    this.buildEx();
     this.buildDrive();
     this.buildSynth();
     this.syncSteps();
@@ -689,52 +687,135 @@ class App {
     $('#dash').addEventListener('click', (e) => { const b = e.target.closest('[data-sym]'); if (b) this.speakPage(symVoice(show(b.dataset.sym))); });
   }
 
-  // ------------------------------------------------------------- pratique : vérification journalière
-  buildEx() {
-    $('#ex-body').innerHTML = `<div class="ex-intro">
-      <figure class="th-fig ex-fig">${ILLUS.manuel()}</figure>
-      <div><h3>Le tour du chargeur</h3>
-      <p>Avant chaque quart, faites le tour du chargeur, moteur arrêté, godet au sol. Ensuite, vérifiez les instruments et les commandes, moteur en marche. Notez les défectuosités dans le registre et avisez votre superviseur.</p>
-      <p>L'exercice présente ${INSPECTION.length} points. Une défectuosité peut être cachée dans un point, ou aucune. Lisez chaque constat et décidez.</p>
-      <p class="note">La liste du fabricant (manuel de l'opérateur) reste la référence. Elle peut contenir d'autres points.</p>
-      <button class="primary big" data-act="inspection">Commencer la vérification ▶</button></div></div>
-      <details class="fold ex-points"><summary>Les ${INSPECTION.length} points de la vérification (état normal)</summary>
-      <ol class="insp-points">${INSPECTION.map((p) => `<li><b>${esc(p.t)}</b> <span>${esc(p.ok)}</span></li>`).join('')}</ol></details>`;
+  // ------------------------------------------------------------- pratique : inspection avant usage (dans le simulateur)
+  // Comme le chariot : avant chaque activité du simulateur (conduite libre ou exercice), l'inspection en pages :
+  // Pourquoi inspecter ? → Tour visuel → Essais au poste → Résultat, puis la conduite. Réglage : Outils.
+  openDrive(ex = null) {
+    this.ensure3D();
+    this.driveEx = ex;
+    if (this.settings.inspection !== false) this.startInspection(ex);
+    else { this.insp = null; this.drive.start(ex); }
   }
-  startInspection() {
+  startInspection(ex) {
+    if (ex !== undefined) this.driveEx = ex;
+    this.narrator.stop();
+    this.closeQuizInvite();
+    if (this.mode === 'explore') this.explorer.exit(null);
     this.mode = 'inspection';
     this.showScreen('#inspection');
-    const defect = Math.random() < 0.75 ? Math.floor(Math.random() * INSPECTION.length) : -1;
-    this.insp = { defect, ans: {} };
-    $('#insp-result').classList.add('hidden');
-    $('#insp-submit').textContent = 'Valider la vérification ▶';
-    $('#insp-submit').onclick = () => this.submitInspection();
-    $('#insp-list').innerHTML = `<div class="insp-grid">${INSPECTION.map((p, i) => `<div class="insp-card" data-i="${i}"><b>${i + 1}. ${esc(p.t)}</b><p>${esc(i === defect ? p.bad : p.ok)}</p>
-      <div class="insp-btns"><button data-v="ok">✔ Conforme</button><button data-v="bad">✖ Défectueux</button></div></div>`).join('')}</div>`;
-    $$('#insp-list .insp-card').forEach((c) => c.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-v]'); if (!b) return;
-      this.insp.ans[c.dataset.i] = b.dataset.v;
-      c.querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b));
-      c.classList.toggle('marked-bad', b.dataset.v === 'bad');
-    }));
+    // une défectuosité cachée dans un point, ou aucune
+    const defect = Math.random() < 0.75 ? INSPECTION[Math.floor(Math.random() * INSPECTION.length)].k : null;
+    this.insp = { defect, answers: {}, page: 0, done: false };
+    this.renderInspection();
   }
+  inspPages() { return ['Pourquoi inspecter ?', ...INSPECTION_CATS.map((c) => c.t), 'Résultat']; }
+  renderInspection() {
+    const I = this.insp, pages = this.inspPages(), last = pages.length - 1;
+    $('#insp-steps').innerHTML = pages.map((t, k) => `<li class="${k === I.page ? 'on' : k < I.page ? 'done' : ''}"><span>${k + 1}</span>${esc(t)}</li>`).join('');
+    $('#insp-result').classList.add('hidden');
+    let html = '';
+    if (I.page === 0) {
+      html = `<div class="ex-intro insp-why">
+        <figure class="th-fig ex-fig">${ILLUS.manuel()}</figure>
+        <div><p class="insp-lead">Avant chaque quart de travail, <b>inspectez le chargeur</b>. Un chargeur défectueux ne doit pas être utilisé.</p>
+        <ul>
+          <li><b>Ordre de l'inspection :</b> faites d'abord le <b>tour visuel</b> du chargeur, moteur arrêté, godet au sol. Ensuite, vérifiez les <b>instruments et les commandes</b>, moteur en marche.</li>
+          <li><b>Si un point est défectueux</b>, notez la défectuosité dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation.</li>
+          <li>La <b>liste du fabricant</b> (manuel de l'opérateur) reste la référence. Elle peut contenir d'autres points.</li>
+        </ul>
+        <div class="insp-how"><b>Utilisation des cartes</b>
+          <ol>
+            <li>Chaque carte donne <b>le constat</b> d'un des ${INSPECTION.length} points à vérifier.</li>
+            <li>Lisez le constat. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Défectueux</b>.</li>
+          </ol>
+        </div>
+        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée dans un point, ou aucune. Au simulateur, le bouton <b>Inspection</b> refait le tour du chargeur en 3D.</p></div>
+      </div>`;
+    } else if (I.page < last) {
+      const cat = INSPECTION_CATS[I.page - 1], items = INSPECTION.filter((p) => p.cat === cat.k);
+      html = `<p class="insp-lead">${esc(cat.lead)} Lisez chaque constat. Ensuite, choisissez <b>Conforme</b> ou <b>Défectueux</b>.</p>
+        <div class="ic-grid insp-txt" style="--ic-cols:${Math.ceil(items.length / 2)}">${items.map((p) => {
+        const a = I.answers[p.k];
+        return `<div class="ic${a ? ' answered' : ''}" data-k="${p.k}"><div class="ic-face"><b>${INSPECTION.indexOf(p) + 1}. ${esc(p.t)}</b><p>${esc(p.k === I.defect ? p.bad : p.ok)}</p></div>
+          <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Défectueux</button></div></div>`;
+      }).join('')}</div>`;
+    } else {
+      html = this.inspResultHtml();
+    }
+    $('#insp-list').innerHTML = html;
+    $$('#insp-list .ic').forEach((row) => row.querySelectorAll('.choice button').forEach((b) => b.addEventListener('click', () => {
+      if (I.done) return;
+      I.answers[row.dataset.k] = b.dataset.v;
+      row.classList.add('answered');
+      row.querySelectorAll('.choice button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
+      b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
+    })));
+    $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);
+    $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? 'Prendre les commandes' : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
+    $('#insp-cancel').innerHTML = I.page === 0 || I.page === last ? 'Menu' : `${icon('back')} Retour`;
+    $('#insp-list').scrollTop = 0;
+    this.fitInsp();
+    requestAnimationFrame(() => this.fitInsp());
+  }
+  // chaque page tient dans la fenêtre, sans ascenseur (bureau, téléviseur) : le contenu est réduit juste assez
+  fitInsp() {
+    const m = $('#inspection .insp-modal'), list = $('#insp-list');
+    if (!m || !list) return;
+    list.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.5, hi = 1;
+    for (let k = 0; k < 8; k++) { const z = (lo + hi) / 2; list.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    list.style.zoom = String(lo);
+  }
+  // bouton principal : page suivante, puis résultat, puis la conduite
   submitInspection() {
-    const I = this.insp, missing = INSPECTION.filter((_, i) => !I.ans[i]).length;
-    const res = $('#insp-result');
-    res.classList.remove('hidden');
-    if (missing) { res.innerHTML = `<b class="bad">Vérification incomplète :</b> ${missing} point(s) à vérifier.`; return; }
-    const falsePos = INSPECTION.filter((_, i) => i !== I.defect && I.ans[i] === 'bad').length;
-    const found = I.defect >= 0 && I.ans[I.defect] === 'bad';
-    $$('#insp-list .insp-card').forEach((c) => { const i = +c.dataset.i; c.classList.toggle('truth-bad', i === I.defect); c.classList.toggle('truth-ok', i !== I.defect); });
-    let html;
-    if (I.defect < 0) html = falsePos ? `<b class="warn-t">Le chargeur était conforme.</b> ${falsePos} point(s) signalé(s) à tort. Relisez les constats encadrés.` : '<b class="good">✔ Vérification juste : le chargeur est conforme.</b>';
-    else if (found) html = `<b class="good">✔ Défectuosité détectée : ${esc(INSPECTION[I.defect].t)}.</b> Notez-la dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation.${falsePos ? ` (${falsePos} autre(s) point(s) signalé(s) à tort.)` : ''}`;
-    else html = `<b class="bad">✖ Défectuosité non détectée : ${esc(INSPECTION[I.defect].t)}.</b> ${esc(INSPECTION[I.defect].bad)} Ce chargeur ne devait pas être utilisé.`;
-    res.innerHTML = html;
-    if (I.defect < 0 ? !falsePos : found) this.progressSet('inspection');
-    $('#insp-submit').textContent = 'Recommencer ▶';
-    $('#insp-submit').onclick = () => this.startInspection();
-    res.scrollIntoView({ block: 'nearest' });
+    const I = this.insp, last = this.inspPages().length - 1;
+    if (I.page === last) { this.drive.start(this.driveEx || null, this.inspOutcome()); return; }
+    I.page++;
+    if (I.page === last) this.gradeInspection();
+    this.renderInspection();
+  }
+  backInspection() {
+    const I = this.insp;
+    if (!I || I.page === 0 || I.page === this.inspPages().length - 1) { this.backToMenu('drive'); return; }
+    I.page--;
+    this.renderInspection();
+  }
+  gradeInspection() {
+    const I = this.insp;
+    I.done = true;
+    I.missed = I.defect && I.answers[I.defect] !== 'bad' ? INSPECTION.find((p) => p.k === I.defect) : null;
+    I.falsePos = INSPECTION.filter((p) => p.k !== I.defect && I.answers[p.k] === 'bad');
+    I.skipped = INSPECTION.filter((p) => !I.answers[p.k]).length;
+    if (!I.missed && !I.falsePos.length && !I.skipped) this.progressSet('inspection');
+  }
+  // résultat transmis au simulateur : inspection faite, défectuosité manquée, points signalés à tort
+  inspOutcome() {
+    const I = this.insp;
+    return I && I.done ? { done: true, missed: I.missed ? I.missed.t : null, falsePos: I.falsePos.length } : null;
+  }
+  inspResultHtml() {
+    const I = this.insp, def = INSPECTION.find((p) => p.k === I.defect);
+    let msg;
+    if (def && !I.missed) msg = `<div class="insp-verdict good"><b>${icon('check')} Défectuosité détectée :</b> « ${esc(def.bad)} »<br>Notez-la dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation. Pour la conduite, vous utilisez un autre chargeur, conforme.</div>`;
+    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chargeur ne devait pas être utilisé. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
+    else msg = `<div class="insp-verdict good"><b>${icon('check')} Aucune défectuosité aujourd'hui.</b> Vous pouvez utiliser le chargeur.</div>`;
+    const fp = I.falsePos.length;
+    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'points conformes signalés' : 'point conforme signalé'} à tort.</p>`;
+    if (I.skipped) msg += `<p class="note">${I.skipped} ${I.skipped > 1 ? 'points non vérifiés' : 'point non vérifié'}.</p>`;
+    let recap = '';
+    for (const cat of INSPECTION_CATS) {
+      recap += `<div class="insp-cat">${esc(cat.t)}</div><ul class="insp-recap">`;
+      for (const p of INSPECTION.filter((x) => x.cat === cat.k)) {
+        const isBad = p.k === I.defect, said = I.answers[p.k];
+        const right = (isBad && said === 'bad') || (!isBad && said === 'ok');
+        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${icon(right ? 'check' : 'x')}</span>${esc(p.t)}<em>${said === 'bad' ? 'défectueux' : said === 'ok' ? 'conforme' : 'non vérifié'}${isBad ? ' · défectuosité' : ''}</em></li>`;
+      }
+      recap += '</ul>';
+    }
+    return msg + `<div class="insp-recap-cols">${recap}</div>`;
   }
 
   // ------------------------------------------------------------- pratique : conduite libre (simulateur)
@@ -828,7 +909,10 @@ class App {
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
     this.syncMode();
-    $('#insp-cancel').onclick = () => this.backToMenu('ex');
+    $('#insp-cancel').onclick = () => this.backInspection();
+    $('#insp-submit').onclick = () => this.submitInspection();
+    // inspection avant usage au début de chaque activité du simulateur (comme le chariot)
+    $('#opt-inspection').checked = S.inspection !== false; $('#opt-inspection').onchange = (e) => { S.inspection = e.target.checked; save(); };
     $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
@@ -919,7 +1003,7 @@ class App {
 
   // Pages à vignettes (sections 4 et 5) : le texte garde toujours sa taille de lecture (aucune réduction) ;
   // seuls les schémas se limitent à la hauteur du cadre (--pg-h). Si une page dépasse quand même, son cadre
-  // défile. Les autres pages (Vérification, Conduite, Outils) gardent leur taille et défilent au besoin.
+  // défile. Les autres pages (Conduite, Outils) gardent leur taille et défilent au besoin.
   fitPage() {
     $$('.pg-in').forEach((x) => { x.style.zoom = ''; x.style.removeProperty('--pg-h'); });
     const tab = $('.menu-main > .tab.active');
@@ -1062,9 +1146,9 @@ class App {
     switch (act) {
       case 'quiz-theory': case 'quiz-tech': case 'quiz-stab': case 'quiz-dash': case 'quiz-review': case 'quiz-signals':
         this.startQuiz(act.slice(5), from); break;
-      case 'inspection': this.startInspection(); break;
-      case 'drive-start': this.ensure3D(); this.drive.start(); break;
-      case 'drive-ex': this.ensure3D(); this.drive.start(EXERCISES[+el.dataset.ex]); break;
+      case 'inspection': this.ensure3D(); this.startInspection(null); break;
+      case 'drive-start': this.openDrive(null); break;
+      case 'drive-ex': this.openDrive(EXERCISES[+el.dataset.ex]); break;
       case 'level-go': this.levelGo(); break;
       case 'font-up': this.stepScale(1); break;
       case 'font-down': this.stepScale(-1); break;

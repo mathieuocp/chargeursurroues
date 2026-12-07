@@ -32,12 +32,9 @@ export const STEPS = [
   { tab: 'synth', n: 6, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 25,
     lead: "Objectif : réviser toute la matière et retenir les règles d'or avant la pratique. Seuil de réussite : 80 %.",
     voice: "Section 6 : la révision. Faites le quiz de révision. Ensuite, relisez les dix règles d'or. Vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai chargeur, avec votre formateur." },
-  { tab: 'ex', n: 7, title: 'Vérification journalière', icon: 'inspection', practice: true, goal: 'Inspecter avant le quart', min: 15,
-    lead: 'Objectif : faire le tour du chargeur avant le quart de travail et reconnaître une défectuosité.',
-    voice: "La vérification journalière. Avant chaque quart de travail, faites le tour du chargeur. Pour chaque point, lisez le constat et décidez s'il est conforme ou défectueux. Un chargeur défectueux ne doit pas être utilisé." },
-  { tab: 'drive', n: 8, title: 'Conduite libre', icon: 'conduite', practice: true, goal: 'Pratiquer le cycle de chargement', min: 30,
-    lead: 'Objectif : pratiquer au simulateur le cycle de travail : remplir le godet au tas, le transporter bas, le vider dans le camion.',
-    voice: "La conduite libre. Dans la cour, remplissez le godet au tas de gravier. Transportez la charge avec le godet bas. Videz le godet dans la benne du camion ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur. Le simulateur ne remplace pas la pratique sur un vrai chargeur, avec votre formateur." },
+  { tab: 'drive', n: 7, title: 'Conduite libre', icon: 'conduite', practice: true, goal: 'Inspecter, puis pratiquer le cycle de chargement', min: 45,
+    lead: "Objectif : faire l'inspection avant usage, puis pratiquer au simulateur le cycle de travail : remplir le godet au tas, le transporter bas, le vider dans le camion.",
+    voice: "La conduite libre. Avant de conduire, faites l'inspection avant usage du chargeur. Ensuite, dans la cour, remplissez le godet au tas de gravier. Transportez la charge avec le godet bas. Videz le godet dans la benne du camion ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur. Le simulateur ne remplace pas la pratique sur un vrai chargeur, avec votre formateur." },
 ];
 
 // Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin et
@@ -529,12 +526,12 @@ export const READY = [
   { s: 'Je connais les méthodes de travail avec le godet, les fourches et le bras.', tab: 'tech' },
   { s: "J'explique la charge de basculement et la charge nominale.", tab: 'stab' },
   { s: "Je sais quoi faire quand un voyant rouge ou jaune s'allume.", tab: 'dash' },
-  { s: 'Je fais la vérification journalière sans oublier de point.', tab: 'ex' },
+  { s: 'Je fais la vérification journalière sans oublier de point.', tab: 'drive' },
   { s: 'Je transporte la charge avec le godet bas et je vide le godet au-dessus de la benne.', tab: 'drive' },
 ];
 
 export const NEXT_PATH = [
-  { t: 'Vérification journalière', d: "L'exercice de la section Pratique, puis sur un vrai chargeur." },
+  { t: 'Vérification journalière', d: "L'inspection avant usage, au début de chaque activité du simulateur, puis sur un vrai chargeur." },
   { t: 'Conduite libre', d: 'Au simulateur : le cycle de chargement, du tas au camion.' },
   { t: 'Pratique supervisée', d: 'Sur un vrai chargeur, avec votre formateur, dans une zone dégagée.' },
   { t: 'Évaluation', d: "Le formateur évalue l'inspection, les manœuvres et le stationnement." },
@@ -542,25 +539,31 @@ export const NEXT_PATH = [
   { t: 'Mise à jour', d: "Formation de rappel selon la politique de l'employeur et les changements de machine." },
 ];
 
-// ------------------------------------------------------------------ Vérification journalière
-// ok : le point est conforme ; bad : la défectuosité qui peut être cachée à sa place.
+// ------------------------------------------------------------------ Vérification journalière (inspection avant usage)
+// Faite dans le simulateur, avant la conduite (pages : Pourquoi inspecter ?, Tour visuel, Essais au poste, Résultat).
+// ok : le point est conforme ; bad : la défectuosité qui peut être cachée à sa place ;
+// cat : page de l'inspection (tour : tour visuel, moteur arrêté ; poste : essais au poste, moteur en marche).
+export const INSPECTION_CATS = [
+  { k: 'tour', t: 'Tour visuel', lead: 'Faites le tour du chargeur, moteur arrêté, godet au sol.' },
+  { k: 'poste', t: 'Essais au poste', lead: 'Assis au poste de conduite, ceinture bouclée, vérifiez les instruments et les commandes, moteur en marche.' },
+];
 export const INSPECTION = [
-  { k: 'tour', t: 'Tour de la machine', ok: 'Aucune personne ni objet sous la machine ou autour.', bad: "Une flaque d'huile fraîche est sous le châssis avant." },
-  { k: 'pneus', t: 'Pneus et roues', ok: 'Pression correcte, aucune coupure, tous les écrous en place. Aucune fissure ni soudure sur les jantes.', bad: 'Un pneu avant a une coupure profonde sur le flanc.' },
-  { k: 'godet', t: 'Godet, lame et dents', ok: 'Lame boulonnée, dents et goupilles en place.', bad: 'Une dent manque et sa goupille est absente.' },
-  { k: 'attache', t: 'Attache rapide', ok: 'Les deux axes de verrouillage sont sortis et engagés.', bad: "Un axe de verrouillage n'est pas engagé dans l'outil." },
-  { k: 'hydro', t: 'Vérins et flexibles', ok: 'Aucune fuite, flexibles sans usure ni pli.', bad: "Un flexible du vérin de cavage est usé jusqu'à la tresse d'acier." },
-  { k: 'articulation', t: 'Articulation et barre de verrouillage', ok: 'Axes graissés. La barre est rangée.', bad: 'La barre de verrouillage est encore installée entre les châssis.' },
-  { k: 'niveaux', t: 'Niveaux', ok: 'Huile moteur, liquide de refroidissement et huile hydraulique au bon niveau.', bad: "Le niveau d'huile hydraulique est sous le repère minimal." },
-  { k: 'radiateur', t: 'Radiateur et filtre à air', ok: "Radiateur propre, indicateur du filtre à air au vert.", bad: 'Le radiateur est bouché par de la paille et de la poussière.' },
-  { k: 'acces', t: 'Marches et mains courantes', ok: 'Marches propres, mains courantes solides.', bad: 'Une marche est couverte de glace et de boue.' },
-  { k: 'cabine', t: 'Cabine, vitres et rétroviseurs', ok: 'Vitres propres, rétroviseurs réglés, extincteur chargé.', bad: 'Le rétroviseur gauche est cassé.' },
-  { k: 'ceinture', t: 'Ceinture de sécurité', ok: 'La ceinture se boucle et se rétracte bien.', bad: 'La sangle de la ceinture est coupée.' },
-  { k: 'voyants', t: 'Voyants et instruments', ok: "Au contact, tous les voyants s'allument. Moteur en marche, ils s'éteignent.", bad: 'Le voyant de pression de freinage reste allumé, moteur en marche.' },
-  { k: 'feux', t: 'Klaxon, feux et gyrophare', ok: 'Le klaxon, les phares et le gyrophare fonctionnent.', bad: "Le gyrophare ne s'allume pas." },
-  { k: 'recul', t: 'Alarme de recul', ok: "L'alarme sonne en marche arrière.", bad: "L'alarme ne sonne pas en marche arrière." },
-  { k: 'freins', t: 'Freins et direction', ok: 'Les freins de service et de stationnement retiennent la machine. La direction répond.', bad: 'La machine avance lentement, frein de stationnement serré.' },
-  { k: 'commandes', t: 'Bras et godet', ok: 'Le bras et le godet bougent sans à-coup. Le verrouillage des commandes fonctionne.', bad: 'Le godet levé descend seul, levier au neutre.' },
+  { k: 'tour', cat: 'tour', t: 'Tour de la machine', ok: 'Aucune personne ni objet sous la machine ou autour.', bad: "Une flaque d'huile fraîche est sous le châssis avant." },
+  { k: 'pneus', cat: 'tour', t: 'Pneus et roues', ok: 'Pression correcte, aucune coupure, tous les écrous en place. Aucune fissure ni soudure sur les jantes.', bad: 'Un pneu avant a une coupure profonde sur le flanc.' },
+  { k: 'godet', cat: 'tour', t: 'Godet, lame et dents', ok: 'Lame boulonnée, dents et goupilles en place.', bad: 'Une dent manque et sa goupille est absente.' },
+  { k: 'attache', cat: 'tour', t: 'Attache rapide', ok: 'Les deux axes de verrouillage sont sortis et engagés.', bad: "Un axe de verrouillage n'est pas engagé dans l'outil." },
+  { k: 'hydro', cat: 'tour', t: 'Vérins et flexibles', ok: 'Aucune fuite, flexibles sans usure ni pli.', bad: "Un flexible du vérin de cavage est usé jusqu'à la tresse d'acier." },
+  { k: 'articulation', cat: 'tour', t: 'Articulation et barre de verrouillage', ok: 'Axes graissés. La barre est rangée.', bad: 'La barre de verrouillage est encore installée entre les châssis.' },
+  { k: 'niveaux', cat: 'tour', t: 'Niveaux', ok: 'Huile moteur, liquide de refroidissement et huile hydraulique au bon niveau.', bad: "Le niveau d'huile hydraulique est sous le repère minimal." },
+  { k: 'radiateur', cat: 'tour', t: 'Radiateur et filtre à air', ok: "Radiateur propre, indicateur du filtre à air au vert.", bad: 'Le radiateur est bouché par de la paille et de la poussière.' },
+  { k: 'acces', cat: 'tour', t: 'Marches et mains courantes', ok: 'Marches propres, mains courantes solides.', bad: 'Une marche est couverte de glace et de boue.' },
+  { k: 'cabine', cat: 'tour', t: 'Cabine, vitres et rétroviseurs', ok: 'Vitres propres, rétroviseurs réglés, extincteur chargé.', bad: 'Le rétroviseur gauche est cassé.' },
+  { k: 'ceinture', cat: 'poste', t: 'Ceinture de sécurité', ok: 'La ceinture se boucle et se rétracte bien.', bad: 'La sangle de la ceinture est coupée.' },
+  { k: 'voyants', cat: 'poste', t: 'Voyants et instruments', ok: "Au contact, tous les voyants s'allument. Moteur en marche, ils s'éteignent.", bad: 'Le voyant de pression de freinage reste allumé, moteur en marche.' },
+  { k: 'feux', cat: 'poste', t: 'Klaxon, feux et gyrophare', ok: 'Le klaxon, les phares et le gyrophare fonctionnent.', bad: "Le gyrophare ne s'allume pas." },
+  { k: 'recul', cat: 'poste', t: 'Alarme de recul', ok: "L'alarme sonne en marche arrière.", bad: "L'alarme ne sonne pas en marche arrière." },
+  { k: 'freins', cat: 'poste', t: 'Freins et direction', ok: 'Les freins de service et de stationnement retiennent la machine. La direction répond.', bad: 'La machine avance lentement, frein de stationnement serré.' },
+  { k: 'commandes', cat: 'poste', t: 'Bras et godet', ok: 'Le bras et le godet bougent sans à-coup. Le verrouillage des commandes fonctionne.', bad: 'Le godet levé descend seul, levier au neutre.' },
 ];
 
 // ------------------------------------------------------------------ Pratique : conduite libre (simulateur)

@@ -99,7 +99,9 @@ export class Drive {
 
   // ------------------------------------------------------------- entrer / sortir
   // ex : exercice noté (src/sim-exercises.js) ; sans exercice : conduite libre
-  start(ex = null) {
+  // insp : résultat de l'inspection en pages faite avant la conduite (main.js) : { done, missed, falsePos } ou null
+  start(ex = null, insp = null) {
+    this.preInsp = insp;
     // conduite : la simulation déplace la machine elle-même (pas d'articulation « sur place »)
     this.app.machine.showcase = false; this.app.machine.inPlace = 0;
     for (const w of this.app.machine.wheels) w.userData.prev = null;
@@ -185,6 +187,14 @@ export class Drive {
     const st = this.ex && this.ex.start;
     if (st) { this.sim.x = st.x; this.sim.z = st.z; this.sim.psi = st.psi; this.sim.joint(); this.sim.groundPose(); }
     this.inspected = false; this.hornT = -99; this.revStart = false; this.lastV = 0;
+    // inspection en pages déjà faite : la conduite libre et les exercices sans étape d'inspection ne la redemandent pas ;
+    // défectuosité manquée ou point signalé à tort : noté au bilan
+    const pi = this.preInsp;
+    if (pi && pi.done) {
+      if (!this.ex || !this.ex.inspect) this.inspected = true;
+      if (pi.missed) this.faults['insp-missed'] = { n: 1, text: `Inspection avant usage : défectuosité non détectée (${pi.missed}).`, grave: true };
+      if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé à tort.', grave: false };
+    }
     this.step = 0; this.base = { ...this.sim.delivered }; this.done = false;
     if (this.ex && this.ex.setup) this.ex.setup(this);
     $('#drive').classList.toggle('dr-ex', !!this.ex);
