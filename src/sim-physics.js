@@ -80,6 +80,7 @@ export class LoaderSim {
     this.tip = null;                    // renversement en cours : { kind, t, dir }
     this.events = [];                   // messages pour l'interface
     this.contact = null;
+    this.impacts = [];         // chocs à faire entendre : { kind, v } (vidé par le son)
     this.dist = 0;
     this.aLong = 0; this.aLat = 0;
     this.pileDepth = 0;
@@ -155,7 +156,10 @@ export class LoaderSim {
     const blocked = (l, c) => { const h = this.bucketHit(l, c); return h && (!hit0 || this.bucketLow(l, c) < this.bucketLow() - 1e-4); };
     if (nl !== this.lift) {
       if ((this.bucketLow(nl, this.curl) > -0.03 || nl > this.lift) && !blocked(nl, this.curl)) this.lift = nl;
-      else if (nl < this.lift && this.bucketHit(nl, this.curl)) this.say('bucket-' + this.bucketHit(nl, this.curl), 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
+      else if (nl < this.lift && this.bucketHit(nl, this.curl)) {
+        if (!hit0) this.impacts.push({ kind: 'truck', v: 0.6 });     // le godet frappe la benne en descendant
+        this.say('bucket-' + this.bucketHit(nl, this.curl), 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
+      }
       else if (nl < this.lift && this.lift > 0.02) this.groundMsg(dt);
     }
     if (nc !== this.curl) {
@@ -219,6 +223,7 @@ export class LoaderSim {
       const before = this.collide(true);
       if (before && before === hit && hit !== 'pile' && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); this.groundPose(); hit = null; }
       else {
+        if (hit !== this.contact && hit !== 'pile' && Math.abs(this.v) > 0.1) this.impacts.push({ kind: hit, v: Math.abs(this.v) });
         if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, HIT_MSG[hit] || 'Contact avec un obstacle. Reculez et reprenez l\'approche.', 'bad');
         // roues avant au pied du tas, à basse vitesse : le chargeur s'arrête, le message dit pourquoi
         else if (hit === 'pile') this.say('pile-wheels', 'Les roues avant touchent le tas : le chargeur s\'arrête. Ne montez pas sur le tas : cavez et levez le godet, puis reculez.', 'info');
@@ -278,6 +283,7 @@ export class LoaderSim {
       if (c.down) continue;
       if (pts.some(([x, z]) => Math.hypot(x - c.x, z - c.z) < 0.45) || this.insideMachine(c.x, c.z)) {
         c.down = true;
+        this.impacts.push({ kind: 'cone', v: Math.abs(this.v) });
         const a = Math.atan2(c.z - this.jz, c.x - this.jx);
         c.g.rotation.set(Math.sin(a) * 1.4, 0, -Math.cos(a) * 1.4);
         c.g.position.y = 0.18;

@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.13
+
+- Simulateur : angles morts au sol (bouton, calculés depuis l'œil de l'opérateur) ; une seule colonne Conduite, Godet, Équilibre et Données, sans ascenseur ; les deux châssis pivotent dans les schémas ; vues plus proches (dessus à 20 m) ; son à chaque choc ; le sable ne sort plus par le dos du godet.
+
 ### 0.8.12
 
 - Vérins de levage : chape sous le bras (le vérin ne traverse plus le bras) ; support du garde-boue déplacé à l'extérieur du vérin.

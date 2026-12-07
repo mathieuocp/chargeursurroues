@@ -163,12 +163,12 @@ export class SimCamera {
     const s = this.s, S = F.S, u = this.u;
     const H = damp(s, 'H', s.H === undefined ? F.H : s.H + wrap(F.H - s.H), 0.45, dt);
     const f = new THREE.Vector3(Math.cos(H), 0, -Math.sin(H));
-    const back = damp(s, 'back', 12.5 + 3 * Math.min(1, Math.abs(S.v) / 3.6), 0.7, dt) * this.zoom;
+    const back = damp(s, 'back', 9.5 + 2.5 * Math.min(1, Math.abs(S.v) / 3.6), 0.7, dt) * this.zoom;
     const up = damp(s, 'up', Math.max(0, S.carryHeight() - 1.5) * 0.45, 0.7, dt);
     const tgt = F.c.clone().setY(S.y + 1.6 + up).addScaledVector(f, 2.5);
     const a = u.yaw, r = new THREE.Vector3(Math.sin(H), 0, Math.cos(H));
     const p = F.c.clone().addScaledVector(f, -Math.cos(a) * back).addScaledVector(r, Math.sin(a) * back);
-    p.y = S.y + 6.2 + up * 0.5 + u.pitch * back * 0.7;
+    p.y = S.y + 4.6 + up * 0.5 + u.pitch * back * 0.7;
     cam.fov = 55; cam.near = 0.1;
     cam.position.copy(this.keep(p)); cam.lookAt(tgt);
   }
@@ -199,8 +199,8 @@ export class SimCamera {
     let a = lerp(lerp(lerp(side * lerp(0.55, 0.15, sp) + turn, side * (Math.PI - 0.8), rev), side * 1.5, slope), side * 1.75, wk);
     const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
     s.a = aS + clamp(aD - aS, -0.9 * dt, 0.9 * dt);
-    let dist = lerp(lerp(lerp(10 + spd * 1.2, 11, rev), 12, slope), 9, wk) * this.zoom * lerp(1, 1.35, ped);
-    let hgt = lerp(lerp(4.2 + spd * 0.5, 5.5, rev), clamp(bk.y + 1.8, 2.6, 6.5), wk) + ped * 2;
+    let dist = lerp(lerp(lerp(8 + spd, 9, rev), 9.5, slope), 7, wk) * this.zoom * lerp(1, 1.35, ped);
+    let hgt = lerp(lerp(3.6 + spd * 0.4, 4.6, rev), clamp(bk.y + 1.6, 2.4, 6), wk) + ped * 2;
     const ahead = F.c.clone().addScaledVector(F.f, 2.5 + spd * 1.3), behind = F.c.clone().addScaledVector(F.f, -5 - spd);
     const look = ahead.clone().lerp(behind, rev).lerp(bk.clone().addScaledVector(F.f, -1.2), wk);
     look.y = lerp(lerp(S.y + 1.4, S.y + 1.0, rev), bk.y + 0.2, wk);
@@ -221,7 +221,7 @@ export class SimCamera {
     const s = this.s, u = this.u, bk = F.bk;
     const by = damp(s, 'by', bk.y, 0.25, dt);
     const ctr = new THREE.Vector3(bk.x, by, bk.z);
-    const a = -1.45 + u.yaw, d = 6.5 * this.zoom;
+    const a = -1.45 + u.yaw, d = 5 * this.zoom;
     const p = this.around(F, a, d, by + 0.9 + u.pitch * 3, ctr.clone().addScaledVector(F.f, -1.4));
     cam.fov = 55; cam.near = 0.1;
     cam.position.copy(this.keep(p)); cam.lookAt(ctr.x - F.f.x * 1.0, by - 0.1, ctr.z - F.f.z * 1.0);
@@ -231,10 +231,12 @@ export class SimCamera {
     const s = this.s;
     const H = damp(s, 'H', s.H === undefined ? F.H : s.H + wrap(F.H - s.H), 0.5, dt);
     const f = new THREE.Vector3(Math.cos(H), 0, -Math.sin(H));
-    const h = 40 * this.zoom;
+    // à la verticale du chargeur (centré entre le contrepoids et le godet), assez bas pour voir la machine
+    // et ce qui l'entoure à environ 8 m (angles morts, piétons, cônes)
+    const h = 20 * this.zoom;
     cam.fov = 50; cam.near = 0.5;
-    cam.position.set(F.c.x, h, F.c.z).addScaledVector(f, 7);
+    cam.position.set(F.c.x, h, F.c.z).addScaledVector(f, 1);
     cam.up.copy(f);
-    cam.lookAt(F.c.x + f.x * 7, 0, F.c.z + f.z * 7);
+    cam.lookAt(F.c.x + f.x * 1, 0, F.c.z + f.z * 1);
   }
 }

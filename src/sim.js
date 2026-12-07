@@ -13,8 +13,8 @@
 // (virage trop rapide, basculement, contact) s'affichent chaque fois. Sur écran tactile, pas de nom de touche.
 import * as THREE from 'three';
 import { Yard } from './sim-yard.js';
-import { BalanceView } from './sim-balance-view.js';
 import { DataPanel, wheelLoads } from './sim-donnees.js';
+import { BlindSpots } from './sim-angles-morts.js';
 import { LoaderSim, BALANCE } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
 import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS, STAB_EXAMPLE, TOOL_RATIO } from './data.js';
@@ -98,6 +98,7 @@ export class Drive {
     // conduite : la simulation déplace la machine elle-même (pas d'articulation « sur place »)
     this.app.machine.showcase = false; this.app.machine.inPlace = 0;
     for (const w of this.app.machine.wheels) w.userData.prev = null;
+    { let on = false; try { on = localStorage.getItem('chargeur-angles-morts') === '1'; } catch (e) { /* stockage indisponible */ } this.setBlind(on); }
     const app = this.app;
     this.ex = ex;
     app.closeQuizInvite && app.closeQuizInvite();
@@ -113,8 +114,18 @@ export class Drive {
     if (document.body.classList.contains('touch')) this.input.lastDevice = 'tactile';
     this.restart();
   }
+  // angles morts au sol : choix mémorisé
+  setBlind(on) {
+    this.blind = this.blind || new BlindSpots(this.app.machine);
+    this.blind.setOn(on);
+    const b = $('#dr-top [data-dact="blind"]'); if (b) b.setAttribute('aria-pressed', String(on));
+    $('#dr-bs-leg').classList.toggle('hidden', !on);
+    try { localStorage.setItem('chargeur-angles-morts', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
+  }
+
   exit() {
     const app = this.app, m = app.machine;
+    if (this.blind) this.blind.mesh.visible = false;
     m.showcase = true; m.inPlace = 0;
     this.engine.stop();
     this.input.active = false;
@@ -210,6 +221,7 @@ export class Drive {
       case 'camera': this.cams.next(); break;
       case 'horn': this.beep(330, 0.35, 0.18); this.hornT = this.time; break;
       case 'inspect': this.inspect(); break;
+      case 'blind': this.setBlind(!(this.blind && this.blind.on)); break;
       case 'help': $('#dr-help').classList.toggle('hidden'); break;
       case 'help-pause': this.setPause(false); $('#dr-help').classList.remove('hidden'); break;
       case 'pause': this.setPause(!this.paused); break;
@@ -416,6 +428,12 @@ export class Drive {
       // plan sous la barre de boutons (elle peut passer sur deux lignes)
       const tb = $('#dr-top').getBoundingClientRect(), mp = $('#dr-map');
       const top = Math.round(tb.bottom + 8) + 'px'; if (mp.style.top !== top) mp.style.top = top;
+      // colonne de gauche : s'arrête au-dessus des boutons de marche (hauteur variable selon l'écran)
+      const col = $('#dr-col'), pd = $('#dr-pad .dp-drive');
+      if (col && pd && !matchMedia('(max-height: 560px)').matches) {
+        const bot = Math.max(12, Math.round(innerHeight - pd.getBoundingClientRect().top + 10)) + 'px';
+        if (col.style.bottom !== bot) col.style.bottom = bot;
+      } else if (col && col.style.bottom) col.style.bottom = '';
     }
     if (this.yard.truck.away && !this.truckFullT) this.truckFullT = this.time;
     if (this.yard.truckBack) { this.yard.truckBack = false; this.say('truck-back', 'Le camion vide est en place.', 'info', 0); }
@@ -491,6 +509,7 @@ export class Drive {
   sync(dt) {
     const S = this.sim, m = this.app.machine;
     m.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, this.app.clock.elapsedTime);
+    if (this.blind) this.blind.update({ lift: S.lift, curl: S.curl, steer: S.gamma });
     m.setFill(S.load / 3.1);
     this.pose(dt);
     m.rollFromWorld();
@@ -504,6 +523,7 @@ export class Drive {
     const deg = S.articulationDeg();
     $('#dr-art').textContent = Math.abs(deg) < 1 ? 'droit' : `${nf(Math.abs(deg), 0)}° ${deg > 0 ? 'à gauche' : 'à droite'}`;
     $('#dr-art-front').setAttribute('transform', `rotate(${(-deg).toFixed(1)})`);
+    $('#dr-art-all').setAttribute('transform', `rotate(${(deg / 2).toFixed(1)})`);   // chaque châssis : la moitié de l'angle
     const h = S.carryHeight();
     $('#dr-h').textContent = `${nf(h)} m`;
     const hb = $('#dr-hbar'); hb.style.height = `${Math.min(100, h / 4.3 * 100)}%`; hb.classList.toggle('warn', h > 1.0);
@@ -527,21 +547,13 @@ export class Drive {
       el.style.width = `${Math.min(100, pc * 100)}%`;
       el.className = pc > 1 ? 'bad' : pc > 0.9 ? 'warn' : 'good';
       $('#eq-load-t').textContent = `${Math.round(pc * 100)} %`;
-      $('#eq-kg').textContent = `${nf(kg / 1000)} t`;
       $('#eq-mat').textContent = S.load < 0.05 ? 'godet vide' : `${MAT_NAME[S.mat && S.mat.name] || 'matériau'} · ${nf(S.density())} t/m³`;
     }
-    (this.balView || (this.balView = new BalanceView($('#eq-view')))).draw(S);
     if (!this.dataPanel) {
       // références des couleurs de pneu : roue avant à la charge nominale, godet en transport ; roue arrière à vide
       const full = wheelLoads(BALANCE.compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: RATED }));
       const empty = wheelLoads(BALANCE.compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: 0 }));
-      this.dataPanel = new DataPanel($('#dr-data'), { front: full.w.avG, rear: empty.w.arG });
-      const btn = $('#eq-data-btn'), box = $('#dr-data');
-      const show = (on) => { box.classList.toggle('hidden', !on); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'Données ◂' : 'Données ▸'; try { localStorage.setItem('chargeur-donnees', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ } };
-      btn.addEventListener('click', () => show(box.classList.contains('hidden')));
-      box.querySelector('[data-act="eq-data-close"]').addEventListener('click', () => show(false));
-      let saved = null; try { saved = localStorage.getItem('chargeur-donnees'); } catch (e) { /* stockage indisponible */ }
-      show(saved !== '0');   // ouvert par défaut sur grand écran
+      this.dataPanel = new DataPanel($('#dr-col'), { front: full.w.avG, rear: empty.w.arG });
     }
     this.dataPanel.draw(S);
     const D = S.delivered;
@@ -633,6 +645,8 @@ export class Drive {
     const S = this.sim, inp = this.lastInp || {};
     this.engine.init(this.ac);
     this.ac = this.ac || this.engine.ctx;
+    // chocs : un son à chaque contact (camion, blocs, trémie, cônes…)
+    for (const im of S.impacts.splice(0)) this.engine.impact(im.kind, im.v, this.muted);
     const hyd = Math.min(1, Math.abs(inp.lift || 0) + 0.6 * Math.abs(inp.curl || 0));
     this.engine.update({ on: !S.tip, muted: this.muted, throttle: S.park ? 0.15 * (inp.throttle || 0) : inp.throttle || 0, v: S.v, hyd, load: S.inPile ? Math.min(1, S.pileDepth * 2) : 0 }, dt);
     if (S.gear === 'AR' && !S.park && !S.tip) {
