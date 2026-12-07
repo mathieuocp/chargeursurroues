@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.10
+
+- Simulateur : chaque roue roule selon son déplacement au sol (aussi en articulant sur place) ; volant qui tourne ; accueil : les deux châssis pivotent ; cônes québécois (bout arrondi, bandes réfléchissantes) et balises tubulaires.
+
 ### 0.8.9
 
 - Simulateur, tableau Équilibre : balance du godet (tonnes et % de la charge nominale de 5 841 kg au braquage maximal, matériau et densité ; vert, jaune au-delà de 90 %, rouge au-delà de 100 %) ; schéma comme au chariot : vue de côté (centre de gravité de la machine, de la charge et combiné, ligne de basculement à l'essieu avant) et zone de stabilité vue de dessus (triangle des deux roues avant et du pivot de l'essieu arrière oscillant ; le point se déplace avec l'articulation, la pente, le freinage et la force centrifuge). Stabilité calculée avec les masses et les positions (`src/sim-balance.js`) : la charge de basculement au braquage maximal (environ 11 600 kg) sort du même modèle. Trois matériaux : gravier 1,8 t/m³ et 37°, pierre concassée 1,7 t/m³ et 40°, sable sec 1,6 t/m³ et 33° (forme des tas, poids du godet). Message quand le tas résiste au godet. Aide-mémoire : le tableau Équilibre en 3 phrases.
