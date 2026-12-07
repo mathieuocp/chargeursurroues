@@ -383,14 +383,16 @@ export const symbolSVG = (id, cls = '') => `<svg class="sym-svg${cls ? ' ' + cls
 export function stabSide({ load, tip, rated }) {
   const ratio = Math.min(1.35, load / tip), tilting = ratio >= 1;
   const rot = tilting ? 6 : ratio > 0.85 ? (ratio - 0.85) * 12 : 0;
-  const o = { x: 108, y: 132, s: 14, lift: 0.3, curl: 20, load: load > 0, tilt: -rot };
+  // roues au sol (y 140) ; en basculement, la machine pivote sur le contact de la roue avant (essieu à 1,65 m)
+  const t = -rot * Math.PI / 180;
+  const o = { x: 108 + 1.65 * 14 * (1 - Math.cos(t)), y: 140 + 1.65 * 14 * Math.sin(t), s: 14, lift: 0.3, curl: 20, load: load > 0, tilt: -rot };
   const l = loaderSide(o);
   const pivX = 108 + 1.65 * 14;
   const ratedX = 34, w = 172;
   const bar = (v, c) => r2(Math.min(1, v / (tip * 1.2)) * w);
   return `<svg class="th-svg stab-svg" viewBox="0 0 240 178" fill="none" stroke-linejoin="round" stroke-linecap="round">${ground(8, 232, 140)}${l}
-    <path d="M${r2(pivX)} 140 l-5 8 h10 Z" fill="${RED}" stroke="none"/>${txt(r2(pivX + 8), 152, 'Ligne de basculement : essieu avant', { size: 5, fill: RED })}
-    ${arrow(o.pin[0], o.pin[1] + 12, o.pin[0], o.pin[1] + 12 + 6 + 24 * Math.min(1.3, ratio), { c: RED, w: 2.2, s: 6 })}
+    <path d="M${r2(pivX)} 140 l-5 8 h10 Z" fill="${RED}" stroke="none"/>${txt(r2(pivX), 153.5, 'Ligne de basculement : essieu avant', { size: 5, fill: RED, anchor: 'middle' })}
+    ${arrow(o.pin[0] + 6, o.pin[1] - 22 - 6 - 24 * Math.min(1.3, ratio), o.pin[0] + 6, o.pin[1] - 20, { c: RED, w: 2.2, s: 6 })}
     <g transform="translate(${ratedX} 156)"><rect width="${w}" height="9" fill="${WHT}" stroke="${INK}" stroke-width=".8"/><rect width="${bar(load)}" height="9" fill="${load > tip ? RED : load > rated ? '#f08a1a' : GRN}" stroke="none"/>
     <path d="M${bar(rated)} -3 V12" stroke="${INK}" stroke-width="1.4"/><path d="M${bar(tip)} -3 V12" stroke="${RED}" stroke-width="1.4"/>${txt(bar(rated), 17, 'nominale', { size: 5, anchor: 'middle' })}${txt(bar(tip), 17, 'basculement', { size: 5, anchor: 'middle', fill: RED })}</g>
     ${tilting ? `${txt(130, 20, 'Les roues arrière quittent le sol', { size: 7, fill: RED, anchor: 'middle', weight: 800 })}` : ''}</svg>`;

@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.3
+
+- **Stabilité, vue de côté** : le chargeur pose ses roues sur le sol (il flottait au-dessus de la ligne) ; en basculement, il pivote sur la roue avant ; la flèche de la charge descend sur le godet.
+
 ### 0.8.2
 
 - **Éclairage du chariot** dans la conduite : exposition 1,1, reflets, ciel et sol de l'hémisphère, brouillard plus loin ;
