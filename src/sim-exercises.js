@@ -107,54 +107,66 @@ export const EXERCISES = [
 // ---------------------------------------------------------------- plan de la cour (minicarte)
 // Nord en haut = +x (direction de départ du chargeur) ; gauche = −z.
 export class Minimap {
-  constructor(canvas) { this.c = canvas; this.x = canvas.getContext('2d'); }
+  constructor(canvas) { this.c = canvas; this.x = canvas.getContext('2d'); this.mode = 'heading'; }
+  // Plan rapproché autour du chargeur (environ 36 m de large), comme le plan du chariot élévateur :
+  //  - mode « heading » : le plan tourne avec le chargeur, l'avant vers le haut (comme un GPS) ;
+  //  - mode « north » : plan fixe, x (le fond de la cour, les tas) vers le haut.
   draw(D) {
     const c = this.c, x = this.x, S = D.sim, Y = D.yard, F = SITE.fence;
-    const W = c.clientWidth || 160, H = c.clientHeight || 160, dpr = Math.min(2, devicePixelRatio || 1);
+    const W = c.clientWidth || 240, H = c.clientHeight || 150, dpr = Math.min(2, devicePixelRatio || 1);
     if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // échelle : toute la cour (92 m × 64 m), x vers le haut
-    const sc = Math.min(W / (F.z1 - F.z0 + 4), H / (F.x1 - F.x0 + 4));
-    const P = (wx, wz) => [W / 2 + wz * sc, H / 2 - wx * sc];
+    const sc = W / 36, head = this.mode === 'heading';
+    const a = S.psi + S.gamma / 2;
+    const th = head ? -Math.PI / 2 - Math.atan2(-Math.cos(a), -Math.sin(a)) : 0;
+    const ct = Math.cos(th), st = Math.sin(th), cx0 = W / 2, cy0 = head ? H * 0.62 : H / 2;
+    const P = (wx, wz) => { const u = wz - S.jz, v = -(wx - S.jx); return [cx0 + (u * ct - v * st) * sc, cy0 + (u * st + v * ct) * sc]; };
     x.clearRect(0, 0, W, H);
-    x.fillStyle = 'rgba(179,171,156,0.95)';
-    const [a0, b0] = P(F.x1, F.z0), [a1, b1] = P(F.x0, F.z1);
-    x.fillRect(a0, b0, a1 - a0, b1 - b0);
-    x.strokeStyle = '#5a6068'; x.lineWidth = 1.5; x.strokeRect(a0, b0, a1 - a0, b1 - b0);
-    const rect = (cx, cz, hx, hz, fill) => { const [u, v] = P(cx + hx, cz - hz); x.fillStyle = fill; x.fillRect(u, v, 2 * hz * sc, 2 * hx * sc); };
+    x.fillStyle = '#1e252d'; x.fillRect(0, 0, W, H);
+    const poly = (pts, fill, stroke, lw = 1) => { x.beginPath(); pts.forEach(([wx, wz], i) => { const [u, v] = P(wx, wz); if (i) x.lineTo(u, v); else x.moveTo(u, v); }); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); } };
+    const rect = (cx, cz, hx, hz, fill, stroke) => poly([[cx - hx, cz - hz], [cx + hx, cz - hz], [cx + hx, cz + hz], [cx - hx, cz + hz]], fill, stroke);
+    rect((F.x0 + F.x1) / 2, (F.z0 + F.z1) / 2, (F.x1 - F.x0) / 2, (F.z1 - F.z0) / 2, '#b3ab9c', '#5a6068');
     // tas
-    for (const p of Y.piles) { const [u, v] = P(p.cx, p.cz); x.fillStyle = '#' + p.color.toString(16).padStart(6, '0'); x.beginPath(); x.arc(u, v, 5.4 * sc, 0, 7); x.fill(); }
+    for (const p of Y.piles) { const [u, v] = P(p.cx, p.cz); x.fillStyle = '#' + p.color.toString(16).padStart(6, '0'); x.beginPath(); x.arc(u, v, 5.4 * sc, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1; x.stroke(); }
     // rampe, trémie, roulotte, camion, aire de dépôt, stationnement, zone piétonne
     const R = SITE.ramp; rect((R.x0 + R.x1) / 2, (R.z0 + R.z1) / 2, (R.x1 - R.x0) / 2, (R.z1 - R.z0) / 2, '#9c958a');
     rect((R.up + R.top) / 2, (R.z0 + R.z1) / 2, (R.up - R.top) / 2, (R.z1 - R.z0) / 2, '#857e72');
-    rect(SITE.hopper.x, SITE.hopper.z, 1.7, 1.7, '#2b7399');
-    rect(SITE.trailer.x, SITE.trailer.z, SITE.trailer.hx, SITE.trailer.hz, '#e9e6df');
-    rect(Y.truck.X + 0.9 + Y.truck.off, Y.truck.Z, 4.6, 1.3, '#b5322c');
-    rect(8, -17.3, 4.4, 4.4, 'rgba(143,133,116,0.7)');
-    rect(-5, 0, 5, 2.2, 'rgba(255,255,255,0.35)');
+    rect(SITE.hopper.x, SITE.hopper.z, 1.7, 1.7, '#2b7399', '#1d1f22');
+    rect(SITE.trailer.x, SITE.trailer.z, SITE.trailer.hx, SITE.trailer.hz, '#e9e6df', '#5a6068');
+    rect(Y.truck.X + 0.9 + Y.truck.off, Y.truck.Z, 4.6, 1.3, '#b5322c', '#1d1f22');
+    rect(Y.truck.X - 0.9 + Y.truck.off, Y.truck.Z, 2.7, 1.15, '#d0574f');
+    rect(8, -17.3, 4.4, 4.4, 'rgba(143,133,116,0.7)', 'rgba(255,255,255,.5)');
+    rect(-5, 0, 5, 2.2, null, 'rgba(255,255,255,0.8)');
     rect(SITE.cross.x, (SITE.cross.z0 + SITE.cross.z1) / 2, 1, (SITE.cross.z1 - SITE.cross.z0) / 2, 'rgba(255,255,255,0.75)');
     rect(-1.4, -9.8, 5.6, 0.75, '#e8c547'); rect(1.4, 7.5, 3.2, 0.7, '#e8c547');
+    // noms des tas (lisibles : toujours à l'endroit)
+    x.font = '700 10px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (const p of Y.piles) { const [u, v] = P(p.cx, p.cz); if (u < -30 || u > W + 30 || v < -10 || v > H + 10) continue; x.fillStyle = 'rgba(0,0,0,.55)'; const t = PILE_LABEL[p.name] || p.name; const w = x.measureText(t).width + 8; x.fillRect(u - w / 2, v - 7, w, 14); x.fillStyle = '#fff'; x.fillText(t, u, v); }
+    { const [u, v] = P(Y.truck.X + Y.truck.off, Y.truck.Z); if (u > 0 && u < W && v > 0 && v < H) { x.fillStyle = '#fff'; x.fillText('Camion', u, v - 2.6 * sc); } }
     // chemin vers les deux prochaines cibles
     const T = D.targetList || [];
     if (T.length) {
-      x.setLineDash([4, 3]); x.strokeStyle = '#1e516d'; x.lineWidth = 2;
+      x.setLineDash([5, 4]); x.strokeStyle = '#78b9d9'; x.lineWidth = 2.2;
       x.beginPath(); x.moveTo(...P(S.jx, S.jz)); for (const t of T) x.lineTo(...P(t.x, t.z)); x.stroke(); x.setLineDash([]);
       T.forEach((t, k) => {
-        const [u, v] = P(t.x, t.z);
+        let [u, v] = P(t.x, t.z);
+        // cible hors du plan : au bord, dans sa direction
+        const m = 9, out = u < m || u > W - m || v < m || v > H - m;
+        if (out) { const dx = u - cx0, dy = v - cy0, f = Math.min(Math.abs((W / 2 - m) / (dx || 1e-6)), Math.abs(((dy > 0 ? H - cy0 : cy0) - m) / (dy || 1e-6))); u = cx0 + dx * f; v = cy0 + dy * f; }
         x.fillStyle = k ? '#5a6068' : '#f2c200'; x.strokeStyle = '#1d1f22'; x.lineWidth = 1.2;
-        x.beginPath(); x.arc(u, v, 6.5, 0, 7); x.fill(); x.stroke();
-        x.fillStyle = k ? '#fff' : '#1d1f22'; x.font = '700 8px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(t.label ?? ''), u, v + 0.5);
+        x.beginPath(); x.arc(u, v, 8, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = k ? '#fff' : '#1d1f22'; x.font = '700 10px Arial'; x.fillText(String(t.label ?? ''), u, v + 0.5);
       });
     }
     // piéton
-    { const [u, v] = P(Y.walker.x, Y.walker.z); x.fillStyle = '#ff7a00'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(u, v, 3.6, 0, 7); x.fill(); x.stroke(); }
-    // chargeur : halo blanc (repère bien visible), puis les deux châssis
-    { const [u, v] = P(S.jx, S.jz); x.fillStyle = 'rgba(255,255,255,0.75)'; x.beginPath(); x.arc(u, v, 6.5, 0, 7); x.fill(); }
-    const quad = (pts, fill) => { x.fillStyle = fill; x.beginPath(); pts.forEach(([wx, wz], i) => { const [u, v] = P(wx, wz); if (i) x.lineTo(u, v); else x.moveTo(u, v); }); x.closePath(); x.fill(); x.strokeStyle = '#1d1f22'; x.lineWidth = 1; x.stroke(); };
-    quad([[-3.5, -1.3], [0, -1.3], [0, 1.3], [-3.5, 1.3]].map(([u, w]) => S.rearPt(u, w)), '#e8b10c');
-    quad([[0, -1.3], [3.2, -1.3], [4.2, -1.5], [4.2, 1.5], [3.2, 1.3], [0, 1.3]].map(([u, w]) => S.frontPt(u, w)), '#f2c200');
+    { const [u, v] = P(Y.walker.x, Y.walker.z); x.fillStyle = '#ff7a00'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(u, v, 4.5, 0, 7); x.fill(); x.stroke(); }
+    // chargeur : les deux châssis, à l'échelle
+    poly([[-3.5, -1.3], [0, -1.3], [0, 1.3], [-3.5, 1.3]].map(([u, w]) => S.rearPt(u, w)), '#e8b10c', '#1d1f22');
+    poly([[0, -1.3], [3.2, -1.3], [4.2, -1.5], [4.2, 1.5], [3.2, 1.3], [0, 1.3]].map(([u, w]) => S.frontPt(u, w)), '#f2c200', '#1d1f22');
   }
 }
+
+const PILE_LABEL = { gravier: 'Gravier', sable: 'Sable', pierre: 'Pierre' };
 
 // petit plan de l'exercice pour sa carte (SVG) : la cour, les cibles numérotées et le départ
 export function exercisePlanSVG(ex) {

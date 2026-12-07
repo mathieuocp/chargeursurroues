@@ -34,10 +34,10 @@ export const MAX_KMH = [10, 13, 16, 20];   // choix de la vitesse maximale du ra
 const BUCKET_CAP = STAB_EXAMPLE.godet;  // m³ à ras (3,1 m³)
 const EDGE = [1.75, -0.52];           // lame (repère du godet)
 const HEEL = [0.32, -0.45], BACK = [0.14, -0.15];
-const LOAD_CG = [0.85, 0.05];         // centre de gravité du matériau (repère du godet)
-// bras de levier de référence de la charge de basculement : bras horizontal, godet à plat
-const LIFT_REF = -ARM.a0 / (ARM.a1 - ARM.a0);
-export const BALANCE = makeBalance(Loader.bucketPoint, [ARM.px, ARM.py], LOAD_CG, LIFT_REF, STAB_EXAMPLE.baseLigne);
+const LOAD_CG = [0.7, 0.1];           // centre de gravité du matériau (repère du godet)
+// position de référence de la charge de basculement (ISO 14397-1) : bras horizontal, godet cavé à fond
+const LIFT_REF = -ARM.a0 / (ARM.a1 - ARM.a0), CURL_REF = 0.7;
+export const BALANCE = makeBalance(Loader.bucketPoint, [ARM.px, ARM.py], LOAD_CG, LIFT_REF, STAB_EXAMPLE.baseLigne, CURL_REF);
 
 // messages de contact, selon l'obstacle
 const HIT_MSG = {
@@ -55,6 +55,18 @@ const HIT_MSG = {
   'ramp-bucket': 'Le godet touche la rampe. Levez un peu le godet {R}.',
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// Basculement (comme le chariot élévateur) : la machine pivote sur une ligne d'appui au sol. Équation du
+// mouvement d'un corps qui pivote sur une arête : d = distance horizontale du centre de gravité à l'arête (côté
+// intérieur), h = hauteur du centre de gravité, a = accélération d'inertie qui pousse vers l'arête, k = rayon
+// de giration. Retourne θ'' (rad/s²). θ'' > 0 : la machine se soulève ; elle retombe si θ'' < 0.
+export function pivotAccel(theta, d, h, a, k) {
+  const c = Math.cos(theta), s = Math.sin(theta);
+  return (a * (d * s + h * c) - G * (d * c - h * s)) / (k * k + d * d + h * h);
+}
+const K_ROLL = 1.1, K_PITCH = 2.2;   // rayons de giration (m) : roulis, tangage
+export const AXLE_STOP = 10 * DEG;   // oscillation de l'essieu arrière jusqu'à la butée
+const ROLL_GROUND = 1.45;            // couché sur le côté (rad)
 const approach = (v, t, d) => (v < t ? Math.min(t, v + d) : Math.max(t, v - d));
 
 export class LoaderSim {
@@ -79,6 +91,9 @@ export class LoaderSim {
     this.delivered = { truck: 0, zone: 0, hopper: 0, spilt: 0 };
     this.stab = { front: 0, side: 0 };
     this.tip = null;                    // renversement en cours : { kind, t, dir }
+    this.roll = 0; this.rollVel = 0; this.rollDir = 1;   // roulis : roues avant du côté opposé soulevées
+    this.pitchTip = 0; this.pitchVel = 0;                // tangage : roues arrière soulevées
+    this.liftWarned = false; this.rearWarned = false;
     this.tires = new Tires();           // pneus : ressort et amortisseur (sim-pneus.js)
     this.events = [];                   // messages pour l'interface
     this.contact = null;
@@ -144,7 +159,7 @@ export class LoaderSim {
   // inp : { throttle 0..1, brake 0..1, steer −1..1 (vitesse d'articulation), lift −1..1, curl −1..1 }
   step(dt, inp) {
     // renversement : la machine est couchée, plus rien ne bouge ni ne coule
-    if (this.tip) { this.tip.t += dt; this.v = 0; this.pouring = 0; return; }
+    if (this.tip) { this.tip.t += dt; this.v = 0; this.pouring = 0; this.fall(dt); return; }
     const Y = this.yard;
     // camion qui part ou qui revient : pas de déversement près de la benne
     if (Y.truck.away && inp.curl < 0 && this.load > 0.05 && Math.hypot(this.jx - Y.truck.X, this.jz - Y.truck.Z) < 11) {
@@ -247,7 +262,7 @@ export class LoaderSim {
     // ---- déversement : le matériau qui dépasse la contenance retenue s'écoule par la lame
     this.spill(dt);
     // ---- stabilité
-    this.stability();
+    this.stability(dt);
     this.tires.step(dt, this);
   }
 
@@ -413,7 +428,7 @@ export class LoaderSim {
     }
   }
 
-  stability() {
+  stability(dt) {
     const b = BALANCE.compute({ lift: this.lift, curl: this.curl, gamma: this.gamma, loadKg: this.loadMass(),
       aLong: this.aLong, aLat: this.aLat, pitch: this.pitch, forward: this.v > 0.1 });
     this.bal = b;
@@ -422,8 +437,94 @@ export class LoaderSim {
     this.stab.front += (b.front - this.stab.front) * k;
     this.stab.side += (b.side - this.stab.side) * k;
     this.cgH = b.cg.h;
-    if (this.stab.side >= 1) this.tip = { kind: 'side', t: 0, dir: b.sideDir };
-    else if (this.stab.front >= 1) this.tip = { kind: 'front', t: 0, dir: 1 };
+    this.tipDyn(dt, b);
+  }
+
+  // Roulis : la machine pivote d'abord sur un côté du triangle (roue avant – axe d'oscillation de l'essieu
+  // arrière) : la roue avant du côté opposé se soulève. Après 10°, l'essieu arrière arrive en butée : elle pivote
+  // sur la ligne roue avant – roue arrière, plus large. Passé le point de non-retour (centre de gravité au-dessus
+  // de cette ligne), elle se renverse. Avant ce point, si l'opérateur ralentit ou redresse, elle retombe sur ses
+  // roues. Tangage : la machine pivote sur l'essieu avant, les roues arrière se soulèvent ; le godet au sol
+  // l'arrête.
+  tipDyn(dt, b) {
+    const h = Math.max(0.5, b.cg.h), Ln = b.lines;
+    // accélération d'inertie vers une ligne : déplacement du centre de gravité × g / h
+    const acc = (dd, th, kk) => pivotAccel(th, dd[0], h, G * (dd[0] - dd[1]) / h, kk);
+    // ---- côté
+    if (this.pitchTip <= 0) {
+      if (this.roll <= 0) {
+        const dir = b.sideDir;
+        if (acc(Ln[dir].tri, 0, K_ROLL) > 0) { this.rollDir = dir; this.roll = 1e-4; this.rollVel = 0; }
+      }
+      if (this.roll > 0) {
+        const L2 = Ln[this.rollDir], st = AXLE_STOP;
+        const a1 = acc(L2.tri, Math.min(this.roll, st), K_ROLL);
+        let a;
+        if (this.roll < st) a = a1;
+        else {
+          const a2 = acc(L2.quad, this.roll - st, K_ROLL);
+          // appuyé sur la butée : il y reste tant que l'inertie le tient penché, sinon il revient
+          if (this.roll <= st + 1e-4 && a2 <= 0 && this.rollVel <= 0) { a = a1 > 0 ? 0 : a1; if (a1 > 0) this.rollVel = 0; } else a = a2;
+        }
+        const before = this.roll;
+        this.rollVel += a * dt;
+        this.rollVel *= Math.exp(-0.6 * dt);      // pneus et essieu : un peu d'amortissement
+        this.roll += this.rollVel * dt;
+        if (before < st && this.roll >= st && this.rollVel > 0) {
+          // arrivée sur la butée : choc amorti par la roue arrière extérieure
+          this.rollVel *= 0.35;
+          if (acc(L2.quad, 0, K_ROLL) <= 0 && this.rollVel < 0.25) { this.roll = st; this.rollVel = 0; }
+          this.impacts.push({ kind: 'stop', v: 0.6 });
+        }
+        if (this.roll <= 0) {
+          if (this.rollVel < -0.25) { this.impacts.push({ kind: 'drop', v: -this.rollVel * 3 }); this.tires.kick(0); }
+          this.roll = 0; this.rollVel = 0; this.liftWarned = false;
+        }
+        if (this.roll > 0.02 && !this.liftWarned) {
+          this.liftWarned = true;
+          this.say('wheel-lift', 'Une roue avant quitte le sol : le chargeur commence à se renverser. Ralentissez, redressez l\'articulation et abaissez le godet.', 'bad');
+        }
+        const noReturn = st + Math.atan2(Math.max(0, L2.quad[0]), h);
+        if (!this.tip && this.roll > noReturn) this.tip = { kind: 'side', t: 0, dir: this.rollDir, h, d: L2.quad[0] };
+      }
+    }
+    // ---- avant (sur l'essieu avant)
+    if (this.roll <= 0) {
+      const F = Ln.front, ap = acc(F, this.pitchTip, K_PITCH);
+      if (this.pitchTip > 0 || ap > 0) {
+        // le godet touche le sol : la machine s'appuie dessus
+        const lip = this.bucket(...EDGE), maxP = clamp(Math.atan2(Math.max(0, this.bucketLow() + 0.05), Math.max(0.6, lip.x - L)), 0.02, 0.6);
+        this.pitchVel += ap * dt;
+        this.pitchVel *= Math.exp(-0.6 * dt);
+        this.pitchTip += this.pitchVel * dt;
+        if (this.pitchTip >= maxP) {
+          if (this.pitchVel > 0.3) this.impacts.push({ kind: 'drop', v: this.pitchVel * 3 });
+          this.pitchTip = maxP; this.pitchVel = Math.min(0, this.pitchVel);
+          if (maxP >= 0.55 && !this.tip) this.tip = { kind: 'front', t: 0, dir: 1, h, d: F[0] };
+        }
+        if (this.pitchTip <= 0) {
+          if (this.pitchVel < -0.25) { this.impacts.push({ kind: 'drop', v: -this.pitchVel * 3 }); this.tires.kick(0.05); }
+          this.pitchTip = 0; this.pitchVel = 0; this.rearWarned = false;
+        }
+        if (this.pitchTip > 0.02 && !this.rearWarned) {
+          this.rearWarned = true;
+          this.say('rear-lift', 'Les roues arrière quittent le sol : le chargeur bascule vers l\'avant. Abaissez le godet au sol.', 'bad');
+        }
+      }
+    }
+  }
+
+  // après le point de non-retour : la machine finit de tomber (pesanteur seule)
+  fall(dt) {
+    const T = this.tip, k = T.kind === 'side' ? K_ROLL : K_PITCH;
+    if (T.kind === 'side') {
+      if (this.roll >= ROLL_GROUND) { T.down = (T.down || 0) + dt; return; }
+      this.rollVel += Math.max(0.5, pivotAccel(this.roll - AXLE_STOP, T.d, T.h, 0, k)) * dt;
+      this.roll = Math.min(ROLL_GROUND, this.roll + this.rollVel * dt);
+      if (this.roll >= ROLL_GROUND) this.impacts.push({ kind: 'drop', v: 8 });
+    } else {
+      T.down = (T.down || 0) + dt;
+    }
   }
 
   // hauteur et tangage sur la rampe : hauteur du sol sous l'essieu arrière et sous l'essieu avant

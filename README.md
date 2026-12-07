@@ -145,6 +145,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.27
+
+- Simulateur : **aide à l'approche**, comme au chariot élévateur. Près d'un tas, de la benne du camion ou de la trémie, un panneau s'ouvre à droite : vue de côté du godet et de la cible, distance, hauteur du godet par rapport au bord, angle du godet, vitesse.
+- Rétroviseurs : l'image réfléchie est aussi sur la glace des rétroviseurs de la cabine ; les deux images à l'écran sont plus petites.
+- Équilibre : centre de gravité revu d'après les fiches de chargeuses de même taille. Chargeur vide : 42 % sur l'essieu avant, 58 % à l'arrière (avant : 31 / 69). La charge de basculement est mesurée godet cavé à fond, bras horizontal (ISO 14397-1).
+- Godet : dents moins pointues, au bout arrondi. Image d'accueil refaite.
+- **Plan du chantier** plus grand et rapproché, comme au chariot élévateur : il tourne avec le chargeur (l'avant toujours vers le haut) ou reste fixe (boutons du titre) ; noms des tas, prochaine cible et sa distance.
+- Menu : la section du simulateur s'appelle maintenant « Conduire » (comme au chariot élévateur).
+- **Renversement** calculé comme au chariot élévateur : la machine pivote sur la ligne d'appui des roues. En virage trop rapide, la roue avant intérieure quitte le sol (message), l'essieu arrière oscillant arrive en butée à 10°, puis la machine passe le point de non-retour. Avant ce point, si l'opérateur ralentit et redresse, elle retombe sur ses roues. Au freinage brusque avec une charge lourde et haute, les roues arrière se soulèvent ; le godet au sol arrête la bascule.
+
 ### 0.8.26
 
 - Simulateur : les angles morts au sol sont remplacés par la **zone interdite aux piétons** (bouton « Zone piétons », affichée par défaut) : 3,5 m autour du chargeur et du godet, elle suit l'articulation. Jaune : zone libre ; rouge : un piéton est dans la zone, arrêtez le chargeur.

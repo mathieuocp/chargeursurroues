@@ -436,8 +436,10 @@ export class Loader {
     this.strip([1.36, -0.545], [1.68, -0.53], W - 0.04, 0.04, C.grey, 'lame', b);
     for (let i = 0; i < 8; i++) {
       const z = -1.31 + i * (2.62 / 7);
-      const t = this.add(new THREE.ConeGeometry(0.07, 0.36, 4), C.grey, 'dents', b, 1.82, -0.52, z, { metalness: 0.4 });
-      t.rotation.z = -Math.PI / 2; t.scale.set(1, 1, 0.55);
+      // dent vue de côté : s'amincit vers l'avant et finit par un bout arrondi (pas une pointe)
+      const nose = [];
+      for (let k = 0; k <= 6; k++) { const a = Math.PI / 2 - k * Math.PI / 6; nose.push([1.935 + 0.032 * Math.cos(a), -0.522 + 0.032 * Math.sin(a)]); }
+      this.plate([[1.64, -0.455], [1.8, -0.475], ...nose, [1.8, -0.57], [1.64, -0.585]], 0.11, C.grey, 'dents', b, z, { metalness: 0.4, bevel: 0.025 });
       this.box(0.18, 0.06, 0.1, C.grey, 'dents', b, 1.62, -0.5, z);
     }
     // attache rapide : cadre, crochets et axes de verrouillage
