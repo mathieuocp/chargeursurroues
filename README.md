@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.19
+
+- Sécurité : la CNESST a le mandat de faire respecter la LSST et ses règlements ; ses inspecteurs peuvent arrêter les travaux dangereux.
+
 ### 0.8.18
 
 - Simulateur : la machine repose sur ses pneus (ressort raide, peu amorti) : elle s'écrase sous la charge, tangue au freinage et après un choc, et roule un peu en virage.

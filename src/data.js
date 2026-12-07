@@ -72,6 +72,7 @@ export const THEORY = [
     t: "Formation et manuel de l'opérateur", w: 'Formation', ill: 'manuel',
     d: "Un opérateur qui ne connaît pas la machine fait des **erreurs de commande**. Chaque modèle a ses commandes et ses limites.",
     p: [
+      "Au Québec, la **CNESST** a le mandat de faire respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter les travaux** dangereux (LSST, art. 186).",
       "L'employeur doit vous **former** et vous **superviser** avant de vous confier le chargeur (LSST, art. 51).",
       "Lisez le **manuel de l'opérateur** du modèle que vous conduisez. Il doit rester dans la cabine.",
       "Avant le travail, essayez **toutes les commandes** dans un endroit dégagé.",
