@@ -4,10 +4,13 @@
 // y vers le haut. Le châssis avant (bras, godet, charge) tourne de γ autour de l'articulation (+ = à gauche) :
 // un point (u, w) du châssis avant est en x = u cos γ + w sin γ, z = −u sin γ + w cos γ.
 //
+// Charge de basculement (ISO 14397-1) : bras horizontal, godet cavé à fond, charge au centre du godet. Le chargeur
+// vide (godet baissé, en ligne droite) porte alors environ 42 % de son poids sur l'essieu avant, 58 % à l'arrière,
+// comme les chargeuses de cette taille (fiches JCB 427 et 437 : 45 et 47 % ; Cat 986K : 44 à 47 %).
 // Masses (fiche type STAB_EXAMPLE : 18 724 kg) : châssis arrière (moteur, contrepoids, cabine), châssis avant,
 // bras de levage, godet vide, puis le matériau du godet. La position du châssis arrière est réglée pour que la
 // charge de basculement en ligne droite, bras horizontal, soit celle de la fiche (13 586 kg). Le même modèle
-// donne, au braquage maximal (40°), environ 11 600 kg (fiche : 11 682 kg) : le contrepoids se rapproche de
+// donne, au braquage maximal (40°), environ 11 800 kg (fiche : 11 682 kg) : le contrepoids se rapproche de
 // la ligne de basculement.
 //
 // Zone de stabilité (vue de dessus) : triangle entre les deux roues avant (bord extérieur des pneus) et l'axe
@@ -28,7 +31,7 @@ const BUCKET_CG = [0.7, 0.1];     // centre de gravité du godet vide (repère d
 export function rot(u, w, g) { const c = Math.cos(g), s = Math.sin(g); return [u * c + w * s, -u * s + w * c]; }
 
 // bp(lift, curl, bx, by) : point du godet dans le châssis avant (Loader.bucketPoint)
-export function makeBalance(bp, armPivot, loadCg, liftRef, tipLine) {
+export function makeBalance(bp, armPivot, loadCg, liftRef, tipLine, refCurl = 0) {
   // pièces du châssis avant (u, h) pour une pose
   const frontParts = (lift, curl) => {
     const pin = bp(lift, curl, 0, 0), bk = bp(lift, curl, ...BUCKET_CG);
@@ -39,8 +42,8 @@ export function makeBalance(bp, armPivot, loadCg, liftRef, tipLine) {
     ];
   };
   // position du châssis arrière : moment qui retient, en ligne droite, bras horizontal = charge de basculement
-  const ref = bp(liftRef, 0, ...loadCg), refArm = ref.x - L;
-  const tip0 = tipLine * refArm + frontParts(liftRef, 0).reduce((a, p) => a + p.m * (p.u - L), 0);
+  const ref = bp(liftRef, refCurl, ...loadCg), refArm = ref.x - L;
+  const tip0 = tipLine * refArm + frontParts(liftRef, refCurl).reduce((a, p) => a + p.m * (p.u - L), 0);
   const xRear = L - tip0 / MASS.rear;
 
   // triangle de stabilité (repère arrière) pour une articulation γ
@@ -78,7 +81,16 @@ export function makeBalance(bp, armPivot, loadCg, liftRef, tipLine) {
     const T = triangle(gamma), ins = [(T.fl[0] + T.fr[0] + T.p[0]) / 3, (T.fl[1] + T.fr[1] + T.p[1]) / 3];
     const dR = sdist(eff, T.p, T.fr, ins), dL = sdist(eff, T.p, T.fl, ins);
     const dmin = Math.min(dR, dL);
-    return { parts, load, all, Mt, cg, mc, eff, tri: T, front, sideMargin: dmin, sideDir: dR < dL ? 1 : -1, hold, uEff: uOf(...eff) };
+    // lignes de basculement : distance du centre de gravité (d0, au repos) et du centre de gravité déplacé par
+    // l'inertie (dE). Triangle : roue avant – axe d'oscillation ; quadrilatère (essieu arrière en butée) : roue
+    // avant – roue arrière du même côté. Avant : essieu avant.
+    const cgp = [cg.x, cg.z], rr = [-L, EDGE_W], rl = [-L, -EDGE_W];
+    const lines = {
+      1: { tri: [sdist(cgp, T.p, T.fr, ins), dR], quad: [sdist(cgp, rr, T.fr, ins), sdist(eff, rr, T.fr, ins)] },
+      [-1]: { tri: [sdist(cgp, T.p, T.fl, ins), dL], quad: [sdist(cgp, rl, T.fl, ins), sdist(eff, rl, T.fl, ins)] },
+      front: [L - uOf(cg.x, cg.z), L - uOf(...eff)],
+    };
+    return { parts, load, all, Mt, cg, mc, eff, tri: T, front, sideMargin: dmin, sideDir: dR < dL ? 1 : -1, hold, uEff: uOf(...eff), lines };
   }
   // marge de référence : chargeur vide, ligne droite, godet en position de transport
   const empty = compute({ lift: 0.06, curl: 0.2, gamma: 0, loadKg: 0 });
@@ -86,7 +98,7 @@ export function makeBalance(bp, armPivot, loadCg, liftRef, tipLine) {
   return {
     compute(st) { const r = compute(st); r.side = Math.max(0, 1 - r.sideMargin / refMargin); return r; },
     xRear, refMargin, refArm, empty,
-    tipLoad: (gamma) => { const r = compute({ lift: liftRef, curl: 0, gamma, loadKg: 0 }); return r.hold / refArm; },
+    tipLoad: (gamma) => { const r = compute({ lift: liftRef, curl: refCurl, gamma, loadKg: 0 }); return r.hold / refArm; },
   };
 }
 

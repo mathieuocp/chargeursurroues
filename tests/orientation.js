@@ -326,9 +326,9 @@ const HELPERS = () => {
     __run(1.5, { lift: -1 }); const l2 = S.lift;
     const c0 = S.curl, e0 = __c('lame').y; __run(0.8, { curl: 1 }); const c1 = S.curl, e1 = __c('lame').y; __run(1.6, { curl: -1 }); const c2 = S.curl;
     // renversement latéral en virage à gauche : la machine bascule vers l'extérieur (sa droite, +z)
-    D.restart(); S.tip = { kind: 'side', t: 1.4, dir: Math.sign(avL.aLat) }; D.pose(0); app.machine.root.updateMatrixWorld(true);
+    D.restart(); S.step(1 / 120, { throttle: 0, brake: 0, steer: 0, lift: 0, curl: 0 }); S.rollDir = Math.sign(avL.aLat); S.roll = 1.0; D.pose(0); app.machine.root.updateMatrixWorld(true);
     const upZ = new V3(0, 1, 0).applyQuaternion(app.machine.root.quaternion).z;
-    S.tip = null; D.restart();
+    S.roll = 0; S.tip = null; D.restart();
     return { still, av, ar, avL, arL, topMove: { before: s0.y, after: p0.y, now: s1.y }, lift: [l0, l1, l2, y1 - y0, sy1 - sy0], curl: [c0, c1, c2, e1 - e0], upZ };
   });
   check(drv.av.along > 1 && drv.av.v > 0, 'conduite : marche avant + accélérateur = le chargeur avance', drv.av);

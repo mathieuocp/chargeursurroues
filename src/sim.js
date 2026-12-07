@@ -16,8 +16,9 @@ import { Yard } from './sim-yard.js';
 import { DataPanel, wheelLoads } from './sim-donnees.js';
 import { BucketView, bucketState, loadColor } from './sim-godet-view.js';
 import { PedZone, ZONE_R } from './sim-zone.js';
+import { Approach } from './sim-approche.js';
 import { Mirrors } from './sim-retro.js';
-import { LoaderSim, BALANCE } from './sim-physics.js';
+import { LoaderSim, BALANCE, AXLE_STOP } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
 import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS, STAB_EXAMPLE, TOOL_RATIO } from './data.js';
 import { SimCamera } from './sim-camera.js';
@@ -39,7 +40,7 @@ const KEYS = {
   touch: {},
 };
 // dangers du moment : affichés chaque fois (avec un délai), comptés dans le bilan
-const DANGER = /^(turn-fast|front|hit-|bucket-|park-moving|reverse-moving|pedestrian|ped-cross|blind|speed)/;
+const DANGER = /^(turn-fast|front|wheel-lift|rear-lift|hit-|bucket-|park-moving|reverse-moving|pedestrian|ped-cross|blind|speed)/;
 // fautes graves (bilan) : contacts avec le camion ou les blocs, cônes renversés ; le renversement arrête le parcours
 const GRAVE = /^(hit-|bucket-|cone|pedestrian|ped-cross|blind)/;
 // points retirés par faute (au plus 3 fois par sujet) : faute grave, conseil
@@ -93,6 +94,7 @@ export class Drive {
     $('#dr-mis').innerHTML = DRIVE_MISSIONS.map((m) => `<li data-m="${m.id}">${esc(m.t)}</li>`).join('');
     $('#dr-mis-of').textContent = String(DRIVE_MISSIONS.length);
     this.map = new Minimap($('#dr-map-c'));
+    { let m = 'heading'; try { if (localStorage.getItem('chargeur-plan') === 'north') m = 'north'; } catch (e) { /* stockage indisponible */ } this.setMapMode(m); }
   }
 
   // ------------------------------------------------------------- entrer / sortir
@@ -117,6 +119,13 @@ export class Drive {
     if (document.body.classList.contains('touch')) this.input.lastDevice = 'tactile';
     this.restart();
   }
+  // plan : tourne avec le chargeur (GPS) ou fixe ; choix mémorisé
+  setMapMode(mode) {
+    this.map.mode = mode;
+    document.querySelectorAll('#dr-map .map-ori').forEach((b) => { const on = b.dataset.dact === 'map-' + mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    try { localStorage.setItem('chargeur-plan', mode); } catch (e) { /* stockage indisponible */ }
+    this.mapT = 0;
+  }
   // zone interdite aux piétons, au sol : choix mémorisé (affichée par défaut)
   setBlind(on) {
     this.blind = this.blind || new PedZone(this.app.machine);
@@ -129,6 +138,8 @@ export class Drive {
   exit() {
     const app = this.app, m = app.machine;
     if (this.mirrors) this.mirrors.setOn(false);
+    if (this.apr) this.apr.update(0, false);
+    this.app.afterRender = null;
     if (this.blind) this.blind.mesh.visible = false;
     m.showcase = true; m.inPlace = 0;
     this.engine.stop();
@@ -225,6 +236,7 @@ export class Drive {
       case 'camera': this.cams.next(); break;
       case 'horn': this.beep(330, 0.35, 0.18); this.hornT = this.time; break;
       case 'inspect': this.inspect(); break;
+      case 'map-heading': case 'map-north': this.setMapMode(a === 'map-north' ? 'north' : 'heading'); break;
       case 'blind': this.setBlind(!(this.blind && this.blind.on)); break;
       case 'help': $('#dr-help').classList.toggle('hidden'); break;
       case 'help-pause': this.setPause(false); $('#dr-help').classList.remove('hidden'); break;
@@ -430,6 +442,10 @@ export class Drive {
     this.mapT = (this.mapT || 0) - dt;
     if (this.mapT <= 0) {
       this.mapT = 0.1; this.map.draw(this);
+      // prochaine cible : numéro et distance (comme le plan du chariot)
+      { const T = this.targetList && this.targetList[0], el = $('#dr-map-next'), S = this.sim;
+        const t = T ? `→ ${T.label ?? ''} · ${Math.round(Math.hypot(T.x - S.jx, T.z - S.jz))} m` : '';
+        if (el && el.textContent !== t) el.textContent = t; }
       // plan sous la barre de boutons (elle peut passer sur deux lignes)
       const tb = $('#dr-top').getBoundingClientRect(), mp = $('#dr-map');
       const top = Math.round(tb.bottom + 8) + 'px'; if (mp.style.top !== top) mp.style.top = top;
@@ -588,23 +604,34 @@ export class Drive {
   pose(dt) {
     const S = this.sim, root = this.app.machine.root;
     root.rotation.order = 'YXZ';
-    let roll = 0, pitch = 0, piv = null;
-    if (S.tip) {
-      const k = Math.min(1, S.tip.t / 1.4), e = k * k;
-      if (S.tip.kind === 'side') { roll = S.tip.dir * e * 1.45; piv = new THREE.Vector3(0, 0, S.tip.dir * 1.4); } else { pitch = -e * 0.32; piv = new THREE.Vector3(1.65, 0, 0); }
-      if (S.tip.t > 1.6 && $('#dr-over').classList.contains('hidden')) this.over(S.tip.kind);
-    }
-    const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), S.psi);
     // pneus : la machine s'écrase, tangue et roule un peu sur ses pneus (sim-pneus.js)
     const T = S.tires;
-    root.rotation.set(roll + T.r, S.psi, pitch + T.p);
+    root.rotation.set(T.r, S.psi, T.p);
     root.position.set(S.jx, T.y, S.jz);
-    if (piv) {
-      // garder le point d'appui (roues du côté bas ou essieu avant) immobile
-      const q = new THREE.Quaternion().setFromEuler(root.rotation);
-      const a = piv.clone().applyQuaternion(yaw), b = piv.clone().applyQuaternion(q);
-      root.position.add(a.sub(b));
+    // basculement (repère du châssis arrière) : rotation autour de la ligne d'appui au sol
+    if (S.roll > 0 || S.pitchTip > 0) {
+      const B = S.bal && S.bal.tri, g = S.gamma, M = new THREE.Matrix4();
+      const about = (a, b, ang) => {
+        // axe a → b au sol ; sens : le côté intérieur (articulation) monte
+        const P = new THREE.Vector3(a[0], 0, a[1]), ax = new THREE.Vector3(b[0] - a[0], 0, b[1] - a[1]).normalize();
+        const R = new THREE.Matrix4().makeRotationAxis(ax, ang), q = new THREE.Vector3(0, 0, 0).sub(P).applyMatrix4(R);
+        const sgn = q.y >= 0 ? 1 : -1;
+        R.makeRotationAxis(ax, sgn * ang);
+        return new THREE.Matrix4().makeTranslation(P.x, 0, P.z).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-P.x, 0, -P.z));
+      };
+      if (S.roll > 0 && B) {
+        const d = S.rollDir, fw = d > 0 ? B.fr : B.fl, st = AXLE_STOP;
+        M.multiply(about(fw, [-1.65, d * 1.4], Math.max(0, S.roll - st)));
+        M.multiply(about(B.p, fw, Math.min(S.roll, st)));
+      } else if (S.pitchTip > 0) {
+        const c = Math.cos(g), s2 = Math.sin(g);
+        M.multiply(about([1.65 * c - 1.4 * s2, -1.65 * s2 - 1.4 * c], [1.65 * c + 1.4 * s2, -1.65 * s2 + 1.4 * c], S.pitchTip));
+      }
+      root.updateMatrix();
+      root.matrix.multiply(M);
+      root.matrix.decompose(root.position, root.quaternion, root.scale);
     }
+    if (S.tip && S.tip.down > 0.8 && $('#dr-over').classList.contains('hidden')) this.over(S.tip.kind);
   }
 
   over(kind) {
@@ -677,6 +704,11 @@ export class Drive {
     this.cams.update(dt); this.sunFollow();
     // rétroviseurs : image réfléchie en vue Cabine
     (this.mirrors || (this.mirrors = new Mirrors(this.app))).setOn(this.cams.mode === 'cab' && !this.cams.tour);
+    // aide à l'approche (tas, benne, trémie) : panneau à droite avec une vue de côté du godet
+    if (!this.apr) this.apr = new Approach(this);
+    this.apr.update(dt, this.app.mode === 'drive' && !this.paused && !this.cams.tour);
+    // dessins après l'image principale : rétroviseurs, vue d'approche
+    this.app.afterRender = (r) => { if (this.mirrors && this.mirrors.on) this.mirrors.draw(r); if (this.apr && this.apr.on) this.apr.draw(r); };
   }
   // soleil (et ombres) centré sur le chargeur, par pas de 2 m (ombres stables) ; zone d'ombre large comme au chariot
   sunFollow(on = true) {

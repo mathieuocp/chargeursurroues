@@ -337,9 +337,14 @@ body.touch #dr-pad .dp-ready { min-height: 56px; }
 .dr-score b { font-size: 2.6em; line-height: 1; color: #1E516D; }
 .dr-score .dr-score-t { flex-basis: 100%; font-weight: 700; color: #2B7399; }
 /* plan du chantier (minicarte) : à droite, sous les boutons */
-#dr-map { right: 12px; top: calc(12px + 3.6em); width: 10.5em; padding: .45em .5em .5em; }
+#dr-map { right: 12px; top: calc(12px + 3.6em); width: 16.5em; padding: .45em .5em .5em; }
 #dr-map .ptitle { margin-bottom: .35em; }
-#dr-map canvas { display: block; width: 100%; aspect-ratio: 68 / 96; border-radius: 4px; }
+#dr-map canvas { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; }
+#dr-map .ptitle { align-items: center; }
+#dr-map .map-next { margin-left: auto; color: #f5c400; font-weight: 700; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+#dr-map .map-orient { display: inline-flex; gap: 3px; }
+#dr-map .map-ori { display: grid; place-items: center; width: 22px; height: 20px; padding: 0; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .18); background: transparent; color: #cfe8f5; cursor: pointer; }
+#dr-map .map-ori.on { background: rgba(120, 185, 217, .28); border-color: #78b9d9; }
 @media (max-width: 800px), (max-height: 560px) {
   #dr-map { width: 6.6em; top: calc(6px + 52px); right: calc(6px + env(safe-area-inset-right, 0px)); padding: .25em; }
   #dr-map .ptitle { display: none; }
@@ -543,7 +548,7 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 @media (max-width: 1500px) and (min-height: 561px) { #dr-top .dt-insp .dt-lab, #dr-top .dt-help .dt-lab, #dr-top .dt-blind .dt-lab { display: none; } }
 
 /* rétroviseurs en vue Cabine : cadre noir arrondi ; l'image est dessinée dessous par le moteur 3D */
-.dr-retro { position: absolute; top: 34%; width: min(15em, 17vw); aspect-ratio: 3 / 2; border: 6px solid #15181b; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); pointer-events: none !important; }
+.dr-retro { position: absolute; top: 34%; width: min(11em, 12.5vw); aspect-ratio: 3 / 2; border: 6px solid #15181b; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); pointer-events: none !important; }
 .dr-retro.hidden { display: none; }
 .dr-retro span { position: absolute; left: 50%; bottom: -1.6em; transform: translateX(-50%); white-space: nowrap; font-size: .7em; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; }
 #dr-retro-g { left: calc(30px + 18.5em); }
@@ -566,3 +571,20 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
   .eq-num dd { font-size: .85em; }
   #dr-eq .gm-legend { display: none; }
 }
+
+/* aide à l'approche (tas, benne, trémie) : sous le plan du chantier, à droite */
+#dr-apr { right: 12px; top: calc(12px + 3.6em + 22.5em); width: 17em; padding: .45em .5em .55em; }
+#dr-apr.hidden { display: none; }
+#dr-apr .ptitle b { color: #f5c400; }
+/* le panneau est transparent là où la vue 3D est dessinée (sous le HTML) : fond seulement sur le titre et les repères */
+#drive #dr-apr { background: none; backdrop-filter: none; border: 0; box-shadow: none; padding: 0; }
+#dr-apr .ptitle { background: rgba(16, 24, 32, .9); border-radius: 8px 8px 0 0; padding: .45em .6em .35em !important; margin: 0 !important; }
+#dr-apr .apr-chips { background: rgba(16, 24, 32, .9); border-radius: 0 0 8px 8px; padding: .45em .5em .5em; }
+#dr-apr .apr-view { width: 100%; aspect-ratio: 16 / 9; outline: 1px solid rgba(255, 255, 255, .18); outline-offset: -1px; }
+#dr-apr .apr-chips { display: grid; grid-template-columns: 1fr 1fr; gap: .3em; }
+#dr-apr .ap-chip { display: grid; gap: .1em; padding: .3em .45em; border-radius: 5px; background: rgba(255, 255, 255, .06); border-left: 3px solid #78b9d9; }
+#dr-apr .ap-chip small { font-size: .62em; text-transform: uppercase; letter-spacing: .05em; color: #aebbc6; }
+#dr-apr .ap-chip b { font-size: .85em; color: #fff; }
+#dr-apr .ap-chip.ok { border-left-color: #34d07a; } #dr-apr .ap-chip.ok b { color: #8df0b5; }
+#dr-apr .ap-chip.warn { border-left-color: #f5b400; } #dr-apr .ap-chip.warn b { color: #ffd36b; }
+#dr-apr .ap-chip.bad { border-left-color: #ff5a4e; } #dr-apr .ap-chip.bad b { color: #ff8a80; }
