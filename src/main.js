@@ -183,6 +183,7 @@ class App {
     }
     if (this.camera.aspect !== innerWidth / innerHeight) { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
     r.render(this.scene, this.camera);
+    if (this.afterRender) this.afterRender(r);   // simulateur : rétroviseurs en vue Cabine
   }
 
   // menu : la caméra tourne lentement autour du chargeur (arrière-plan des pages)

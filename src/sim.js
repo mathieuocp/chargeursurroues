@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { Yard } from './sim-yard.js';
 import { DataPanel, wheelLoads } from './sim-donnees.js';
 import { BlindSpots } from './sim-angles-morts.js';
+import { Mirrors } from './sim-retro.js';
 import { LoaderSim, BALANCE } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
 import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS, STAB_EXAMPLE, TOOL_RATIO } from './data.js';
@@ -125,6 +126,7 @@ export class Drive {
 
   exit() {
     const app = this.app, m = app.machine;
+    if (this.mirrors) this.mirrors.setOn(false);
     if (this.blind) this.blind.mesh.visible = false;
     m.showcase = true; m.inPlace = 0;
     this.engine.stop();
@@ -657,7 +659,11 @@ export class Drive {
   }
 
   // ------------------------------------------------------------- caméras (src/sim-camera.js)
-  camera(dt) { this.cams.update(dt); this.sunFollow(); }
+  camera(dt) {
+    this.cams.update(dt); this.sunFollow();
+    // rétroviseurs : image réfléchie en vue Cabine
+    (this.mirrors || (this.mirrors = new Mirrors(this.app))).setOn(this.cams.mode === 'cab' && !this.cams.tour);
+  }
   // soleil (et ombres) centré sur le chargeur, par pas de 2 m (ombres stables) ; zone d'ombre large comme au chariot
   sunFollow(on = true) {
     const sun = this.app.sun; if (!sun) return;

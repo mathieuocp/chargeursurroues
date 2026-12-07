@@ -23,6 +23,9 @@ export const WHEEL_BASE = 3.3, HALF_TRACK = 1.12, WHEEL_R = 0.8;
 // vérins de levage : axe inférieur sur le châssis avant, tête de tige sous le bras (distance le long du bras, décalage)
 // bras baissé : environ 1,4 m ; bras levé : environ 2,5 m (course plausible pour un corps de 1,3 m)
 const LIFT_BASE = [0.75, 1.3], LIFT_ROD = [1.7, -0.4];
+// vérins de direction : à l'extérieur des flasques des deux châssis, sous les supports des vérins de levage ;
+// fond sur le châssis arrière, tige sur le châssis avant (x, y, |z|)
+const STEER_REAR = [-1.05, 1.0, 0.66], STEER_FRONT = [0.45, 1.0, 0.66];
 export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
 const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
 
@@ -273,11 +276,23 @@ export class Loader {
     for (const x of [-0.85, -0.38]) this.box(0.04, 1.1, 0.04, C.dark, 'marchepied', R, x, 0.88, -0.98);
     this.cyl(0.02, 1.1, C.yel, 'marchepied', cab, -1.55, 2.45, -0.75);
     this.cyl(0.02, 1.1, C.yel, 'marchepied', cab, -0.08, 2.45, -0.78);
-    // rétroviseurs
+    // rétroviseurs : un de chaque côté, au bout d'un bras fixé au montant avant de la cabine. La glace est
+    // tournée vers l'opérateur et orientée pour montrer l'arrière et le côté de la machine (en vue Cabine,
+    // sim-retro.js y dessine l'image réfléchie)
+    this.mirrors = [];
+    const eye = new THREE.Vector3(-1.28, 3.12, -0.26);
     for (const s of [-1, 1]) {
-      const arm = this.cyl(0.015, 0.5, C.black, 'retros', cab, -0.08, 3.1, s * 0.95, 'z'); void arm;
-      this.box(0.04, 0.32, 0.2, C.black, 'retros', cab, -0.02, 2.95, s * 1.22);
-      this.box(0.01, 0.28, 0.17, 0xbfd6e2, 'retros', cab, 0.005, 2.95, s * 1.22, { metalness: 0.8, roughness: 0.1 });
+      this.cyl(0.018, 0.76, C.black, 'retros', cab, -0.06, 3.12, s * 1.06, 'z');
+      this.cyl(0.018, 0.2, C.black, 'retros', cab, -0.06, 3.03, s * 1.43);
+      const m = new THREE.Vector3(-0.04, 2.92, s * 1.44);
+      const n = eye.clone().sub(m).normalize().add(new THREE.Vector3(-1, -0.2, s * 0.02).normalize()).normalize();   // réglé pour voir le flanc et le sol derrière
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+      const hous = this.box(0.26, 0.4, 0.06, C.black, 'retros', cab, m.x - n.x * 0.035, m.y - n.y * 0.035, m.z - n.z * 0.035);
+      hous.quaternion.copy(q);
+      const glass = this.add(new THREE.PlaneGeometry(0.23, 0.36), 0x9fb4c0, 'retros', cab, m.x + n.x * 0.002, m.y, m.z + n.z * 0.002);
+      glass.quaternion.copy(q);
+      glass.material = new THREE.MeshBasicMaterial({ color: 0xa9bcc8 });
+      this.mirrors.push({ glass, s, m, n });
     }
     // phares de travail (toit, avant et arrière) et feux arrière
     for (const s of [-1, 1]) {
@@ -295,6 +310,8 @@ export class Loader {
     // barre de verrouillage de l'articulation (rangée le long du châssis arrière, côté gauche)
     this.cyl(0.035, 0.85, C.red, 'barreArt', R, -0.62, 1.22, -0.53, 'x');
     for (const x of [-1.0, -0.24]) this.cyl(0.05, 0.08, C.red, 'barreArt', R, x, 1.22, -0.53, 'z');
+    // chapes des fonds des vérins de direction (côté extérieur des flasques)
+    for (const s of [-1, 1]) { this.box(0.22, 0.2, 0.16, C.yel, 'verinsDir', R, STEER_REAR[0], STEER_REAR[1], s * 0.58); this.cyl(0.035, 0.26, C.steel, 'verinsDir', R, STEER_REAR[0], STEER_REAR[1], s * STEER_REAR[2]); }
     // articulation centrale : chapes du châssis arrière
     for (const y of [0.78, 1.38]) this.box(0.34, 0.08, 0.6, C.yel, 'articulation', R, -0.08, y, 0);
   }
@@ -357,6 +374,8 @@ export class Loader {
     this.box(0.3, 0.1, 0.9, C.yel, 'chassisAv', F, 2.35, 1.42, 0);
     this.box(0.3, 0.2, 0.9, C.yel, 'chassisAv', F, 0.6, 2.85, 0);
     this.box(1.6, 0.08, 0.8, C.dark, 'chassisAv', F, 1.2, 0.8, 0);
+    // chapes des tiges des vérins de direction (côté extérieur des flasques)
+    for (const s of [-1, 1]) { this.box(0.22, 0.2, 0.16, C.yel, 'verinsDir', F, STEER_FRONT[0], STEER_FRONT[1], s * 0.58); this.cyl(0.035, 0.26, C.steel, 'verinsDir', F, STEER_FRONT[0], STEER_FRONT[1], s * STEER_FRONT[2]); }
     // chapes de l'articulation et axes verticaux
     for (const y of [0.86, 1.3]) this.box(0.34, 0.08, 0.5, C.yel, 'articulation', F, 0.12, y, 0);
     for (const y of [0.82, 1.34]) this.cyl(0.1, 0.24, C.steel, 'articulation', F, 0, y, 0, 'y', { metalness: 0.6 });
@@ -619,7 +638,7 @@ export class Loader {
     // déplace lui-même la machine : il met showcase à false)
     if (this.showcase !== false) this.articulateInPlace(st.steer);
     const rot = (x, y, z) => new THREE.Vector3(x * Math.cos(st.steer) + z * Math.sin(st.steer), y, -x * Math.sin(st.steer) + z * Math.cos(st.steer));
-    for (const { s, c } of this.steerCyl) c.set(new THREE.Vector3(-0.85, 1.05, s * 0.52), rot(0.55, 1.05, s * 0.6));
+    for (const { s, c } of this.steerCyl) c.set(new THREE.Vector3(STEER_REAR[0], STEER_REAR[1], s * STEER_REAR[2]), rot(STEER_FRONT[0], STEER_FRONT[1], s * STEER_FRONT[2]));
     // gyrophare
     const on = this.beaconOn && Math.floor(t * 3) % 2 === 0;
     this.beacon.material.emissive.setHex(on ? 0xff6a00 : 0x000000);
