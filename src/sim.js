@@ -115,6 +115,7 @@ export class Drive {
     app.site.visible = true;
     m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.setFill(0);
     if (m.driverHead) m.driverHead.visible = true;
+    this.sunFollow(false);
     this.yard.targets.set([]);
     m.update({ lift: 0.08, curl: 0.25, steer: 0 }, 0);
     app.camera.up.set(0, 1, 0); app.camera.fov = 45; app.camera.near = 0.05; app.camera.updateProjectionMatrix();
@@ -398,7 +399,7 @@ export class Drive {
     if (!S.tip) this.time += dt;
     this.yard.update(dt);
     this.yard.walker.update(dt, S);
-    this.yard.targets.pulse(this.time);
+    this.yard.targets.pulse(this.time, S, Math.max(S.y, 0));
     this.mapT = (this.mapT || 0) - dt;
     if (this.mapT <= 0) {
       this.mapT = 0.1; this.map.draw(this);
@@ -559,7 +560,7 @@ export class Drive {
   updateGrains(dt) {
     const S = this.sim, scene = this.app.scene;
     if (S.pouring > 0.05 && S.pourAt && !S.tip) {
-      this.grainMat = this.grainMat || new THREE.MeshStandardMaterial({ color: 0x8f8574, roughness: 1 });
+      this.grainMat = this.grainMat || new THREE.MeshStandardMaterial({ color: 0x7a6f5f, roughness: 1 });
       if (S.mat) this.grainMat.color.setHex(S.mat.color);
       this.grainGeo = this.grainGeo || new THREE.DodecahedronGeometry(0.09, 0);
       const k = Math.min(6, Math.ceil(S.pouring * 3));
@@ -603,5 +604,18 @@ export class Drive {
   }
 
   // ------------------------------------------------------------- caméras (src/sim-camera.js)
-  camera(dt) { this.cams.update(dt); }
+  camera(dt) { this.cams.update(dt); this.sunFollow(); }
+  // soleil (et ombres) centré sur le chargeur, par pas de 2 m (ombres stables) ; zone d'ombre large comme au chariot
+  sunFollow(on = true) {
+    const sun = this.app.sun; if (!sun) return;
+    const sc = sun.shadow.camera;
+    if (!on) {
+      sun.position.set(9, 18, 7); sun.target.position.set(0, 0, 0);
+      Object.assign(sc, { left: -12, right: 12, top: 10, bottom: -10, near: 1, far: 50 }); sc.updateProjectionMatrix();
+      this.sunWide = false; return;
+    }
+    if (!this.sunWide) { Object.assign(sc, { left: -34, right: 34, top: 24, bottom: -24, near: 1, far: 80 }); sc.updateProjectionMatrix(); this.sunWide = true; }
+    const x = Math.round(this.sim.jx / 2) * 2, z = Math.round(this.sim.jz / 2) * 2;
+    sun.position.set(x + 14, 30, z + 8); sun.target.position.set(x, 0, z);
+  }
 }

@@ -75,11 +75,11 @@ export function buildSite(Y, { Heightfield, Box2 }) {
 
   // ---- tas de sable (fin, lisse, clair) et de pierre concassée (gris, bosselé)
   Y.piles[0].name = 'gravier';
-  Y.piles.push(Object.assign(new Heightfield(g, { cx: 32, cz: -17, size: 16, n: 64, color: 0xd2b27a, floor: 0xb3ab9c,
-    init: (dx, dz) => { const r = Math.hypot(dx * 0.95, dz * 1.1); const t = Math.max(0, 1 - r / 5.6); return Math.min(2.5, 3.2 * t); } }), { name: 'sable', color: 0xd2b27a }));
-  Y.piles.push(Object.assign(new Heightfield(g, { cx: 33, cz: 17, size: 16, n: 64, color: 0x767b81, floor: 0xb3ab9c,
-    init: (dx, dz) => { const r = Math.hypot(dx * 1.05, dz); const t = Math.max(0, 1 - r / 5.6); return t > 0 ? Math.min(2.8, 3.4 * t) + 0.16 * Math.sin(dx * 5.3 + dz * 1.7) * Math.sin(dz * 4.1 - dx) * Math.min(1, t * 3) : 0; } }), { name: 'pierre', color: 0x767b81 }));
-  Y.piles[0].color = 0x8f8574;
+  Y.piles.push(Object.assign(new Heightfield(g, { cx: 32, cz: -17, size: 16, n: 64, color: 0xc49a5a, floor: 0x978d7b,
+    init: (dx, dz) => { const r = Math.hypot(dx * 0.95, dz * 1.1); const t = Math.max(0, 1 - r / 5.6); return Math.min(2.5, 3.2 * t); } }), { name: 'sable', color: 0xc49a5a }));
+  Y.piles.push(Object.assign(new Heightfield(g, { cx: 33, cz: 17, size: 16, n: 64, color: 0x5d6269, floor: 0x978d7b,
+    init: (dx, dz) => { const r = Math.hypot(dx * 1.05, dz); const t = Math.max(0, 1 - r / 5.6); return t > 0 ? Math.min(2.8, 3.4 * t) + 0.16 * Math.sin(dx * 5.3 + dz * 1.7) * Math.sin(dz * 4.1 - dx) * Math.min(1, t * 3) : 0; } }), { name: 'pierre', color: 0x5d6269 }));
+  Y.piles[0].color = 0x7a6f5f;
 
   // ---- clôture du chantier : poteaux, lisse du haut, grillage (texture de mailles)
   const F = SITE.fence;
@@ -291,8 +291,21 @@ export class Targets {
       const tex = new THREE.CanvasTexture(cv);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: k ? 0.6 : 1 }));
       sp.scale.set(1.4, 1.4, 1); sp.position.y = 4.3; t.add(sp);
-      return { t, ring, col, cv, tex, sp, label: null };
+      // flèche « par ici » au-dessus de la cible (comme le chariot) : elle monte et descend
+      let arrow = null;
+      if (!k) {
+        const am = new THREE.MeshStandardMaterial({ color: 0xf2c200, emissive: 0x6a5200, roughness: 0.5 });
+        arrow = new THREE.Group();
+        const head = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 20), am); head.rotation.x = Math.PI; arrow.add(head);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.8, 14), am); shaft.position.y = 0.8; arrow.add(shaft);
+        arrow.position.y = 5.6; t.add(arrow);
+      }
+      return { t, ring, col, cv, tex, sp, arrow, label: null };
     });
+    // flèche au sol devant le chargeur, tournée vers la prochaine cible (visible quand la cible est à plus de 9 m)
+    const sh = new THREE.Shape([[-0.45, 0], [0.45, 0], [0.45, 1.6], [1.1, 1.6], [0, 2.8], [-1.1, 1.6], [-0.45, 1.6]].map(([x, y]) => new THREE.Vector2(x, y)));
+    this.guide = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: 0xf2c200, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+    this.guide.geometry.rotateX(Math.PI / 2); this.guide.visible = false; this.g.add(this.guide);
   }
   // list : [{ x, z, y?, label }] (au plus deux)
   set(list) {
@@ -312,5 +325,18 @@ export class Targets {
       }
     });
   }
-  pulse(t) { const it = this.items[0]; if (it.t.visible) it.col.material.opacity = 0.12 + 0.07 * Math.sin(t * 4); }
+  pulse(t, S, y0 = 0) {
+    const it = this.items[0];
+    if (it.t.visible) { it.col.material.opacity = 0.12 + 0.07 * Math.sin(t * 4); it.arrow.position.y = 5.4 + 0.35 * Math.sin(t * 3.5); it.arrow.rotation.y = t; }
+    const g = this.guide;
+    g.visible = false;
+    if (!it.t.visible || !S) return;
+    const dx = it.t.position.x - S.jx, dz = it.t.position.z - S.jz, d = Math.hypot(dx, dz);
+    if (d < 9) return;
+    // devant l'articulation, à 6,8 m (devant le godet), flèche vers la cible
+    const ux = dx / d, uz = dz / d;
+    g.visible = true;
+    g.position.set(S.jx + ux * 6.8, y0 + 0.05, S.jz + uz * 6.8);
+    g.rotation.y = Math.atan2(ux, uz);
+  }
 }

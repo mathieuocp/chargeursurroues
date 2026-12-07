@@ -9,6 +9,21 @@ import { buildSite, rampHeight } from './sim-site.js';
 export const DENSITY = 1.7;          // t/m³ (gravier)
 const REPOSE = Math.tan(36 * Math.PI / 180);   // pente maximale du matériau (angle de talus naturel)
 
+// grain du gravier compacté (bruit doux, 4 m par motif) : le sol et les tas ne sont plus d'une seule teinte
+let grainCanvas = null;
+export function gravelTex(repeat) {
+  if (!grainCanvas) {
+    grainCanvas = document.createElement('canvas'); grainCanvas.width = grainCanvas.height = 256;
+    const x = grainCanvas.getContext('2d'), im = x.createImageData(256, 256);
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 256 * 256; i++) { const v = 200 + rnd() * 55 - (rnd() < 0.05 ? 60 : 0); im.data.set([v, v, v * 0.98, 255], i * 4); }
+    x.putImageData(im, 0, 0);
+  }
+  const t = new THREE.CanvasTexture(grainCanvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
 // Grille de hauteurs carrée : centre (cx, cz), côté size (m), n cellules par côté
 export class Heightfield {
   constructor(scene, { cx, cz, size, n, color, floor, init }) {
@@ -23,7 +38,7 @@ export class Heightfield {
     // couleur par sommet : sol à plat (floor), matériau dès qu'il y en a (color)
     this.cFloor = new THREE.Color(floor); this.cMat = new THREE.Color(color);
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
-    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1 }));
+    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, map: gravelTex(size / 4) }));
     this.mesh.position.set(cx, 0, cz);
     this.mesh.receiveShadow = true; this.mesh.castShadow = true;
     scene.add(this.mesh);
@@ -125,17 +140,17 @@ export class Yard {
     const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.9, metalness: o.m ?? 0 });
     const box = (w, h, d, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
     // sol : grande aire de gravier compacté, allée de départ marquée
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), M(0xb3ab9c, { r: 1 }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x978d7b, roughness: 1, map: gravelTex(35) }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
     const paint = M(0xf2f2ee, { r: 0.8 });
     const line = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), paint); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.01, z); g.add(m); };
     // case de départ (stationnement)
     line(-5, -2.2, 10, 0.12); line(-5, 2.2, 10, 0.12); line(-10, 0, 0.12, 4.5);
     // tas de gravier : devant le chargeur (x ≈ 22), grille de 18 m
-    this.pile = new Heightfield(g, { cx: 23, cz: 0, size: 18, n: 72, color: 0x8f8574, floor: 0xb3ab9c,
+    this.pile = new Heightfield(g, { cx: 23, cz: 0, size: 18, n: 72, color: 0x7a6f5f, floor: 0x978d7b,
       init: (dx, dz) => { const r = Math.hypot(dx, dz * 1.15); const t = Math.max(0, 1 - r / 6.2); return Math.min(2.9, 3.6 * t) + (t > 0 ? 0.05 * Math.sin(dx * 3.1) * Math.sin(dz * 2.7) : 0); } });
     // aire de dépôt : à gauche du départ (côté -z), bordée de blocs de béton
-    this.zone = new Heightfield(g, { cx: 8, cz: -17, size: 9, n: 36, color: 0x8f8574, floor: 0x9f988b, init: () => 0 });
+    this.zone = new Heightfield(g, { cx: 8, cz: -17, size: 9, n: 36, color: 0x7a6f5f, floor: 0x8a8170, init: () => 0 });
     const conc = M(0xc9c6bd, { r: 0.95 });
     for (let i = 0; i < 6; i++) box(1.5, 0.75, 0.75, conc, 8 - 3.75 + i * 1.5, 0.375, -21.9);
     for (const x of [3.1, 12.9]) for (let i = 0; i < 3; i++) box(0.75, 0.75, 1.5, conc, x, 0.375, -20.5 + i * 1.5);
@@ -199,7 +214,7 @@ export class Yard {
     box(0.05, 0.8, 2.0, glass, 4.56, 2.45, 0, t);
     box(1.2, 0.7, 0.05, glass, 3.6, 2.45, 1.21, t); box(1.2, 0.7, 0.05, glass, 3.6, 2.45, -1.21, t);
     // matériau dans la benne
-    const load = new THREE.Mesh(new THREE.BoxGeometry(5.3, 1, 2.3), M(0x8f8574, { r: 1 }));
+    const load = new THREE.Mesh(new THREE.BoxGeometry(5.3, 1, 2.3), M(0x7a6f5f, { r: 1 }));
     load.position.set(-0.9, 1.35, 0); load.visible = false; load.castShadow = true; t.add(load);
     const T = {
       g: t, load, X, Z, vol: 0, cap: 9,          // 9 m³ ≈ 15 t
