@@ -529,3 +529,12 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 #dr-retro-g { left: calc(30px + 18.5em); }
 #dr-retro-d { right: calc(24px + 10.5em); }
 @media (max-height: 560px) { #dr-retro-g { left: calc(12px + 14em); } #dr-retro-d { right: 12px; top: 30%; } .dr-retro { width: 20vw; } }
+
+/* Stabilité : écran bas (zoom 150 %) : schéma réduit, sans défilement */
+@media (max-height: 800px) {
+  .pg-in .pg-lab .stab-fig .th-svg { height: 30vh; }
+  .stab-out .calc-key { padding: 3px 0; }
+  .stab-out p { margin: 4px 0; }
+  .stab-out .note { font-size: .88em; }
+}
+@media (max-height: 650px) { .pg-in .pg-lab .stab-fig .th-svg { height: 22vh; } .stab-out .note { display: none; } }
