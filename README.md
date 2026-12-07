@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.20
+
+- Quiz de la section 1 : quel organisme fait respecter la LSST et ses règlements (CNESST).
+
 ### 0.8.19
 
 - Sécurité : la CNESST a le mandat de faire respecter la LSST et ses règlements ; ses inspecteurs peuvent arrêter les travaux dangereux.
