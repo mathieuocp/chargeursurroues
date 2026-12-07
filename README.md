@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.17
+
+- Stabilité : plus de barre de défilement à 150 % ; section 2 : boutons Précédente / Suivante, 18 tonnes, l'avant et l'arrière pivotent.
+
 ### 0.8.16
 
 - Invitation au quiz : quand l'image est trop petite (téléphone), la carte s'affiche entière au centre de l'écran.
