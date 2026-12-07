@@ -13,6 +13,7 @@ import { Explorer } from './explore.js';
 import { Drive, driveKeysHTML, driveTouchHTML } from './sim.js';
 import { EXERCISES, exercisePlanSVG } from './sim-exercises.js';
 import { HomeTurntable } from './home3d.js';
+import { inspectionArt } from './inspection-art.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
@@ -22,6 +23,8 @@ import {
   LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES,
 } from './data.js';
 
+// icône « retourner la carte » (cartes de l'inspection, comme le chariot)
+const FLIP = '<svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></g></svg>';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -725,31 +728,46 @@ class App {
         </ul>
         <div class="insp-how"><b>Utilisation des cartes</b>
           <ol>
-            <li>Chaque carte donne <b>le constat</b> d'un des ${INSPECTION.length} points à vérifier.</li>
-            <li>Lisez le constat. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Défectueux</b>.</li>
+            <li>Chaque carte montre <b>un dessin</b> d'un des ${INSPECTION.length} points à vérifier : ce que vous voyez pendant la vérification.</li>
+            <li>Regardez attentivement : <b>le dessin montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Défectueux</b>.</li>
+            <li>Si le dessin n'est pas clair, <b>cliquez sur la carte</b>. Le verso donne le constat écrit. Pour revenir au dessin, cliquez de nouveau.</li>
           </ol>
         </div>
-        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée dans un point, ou aucune. Au simulateur, le bouton <b>Inspection</b> refait le tour du chargeur en 3D.</p></div>
+        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée dans un point, ou aucune. L'inspection faite ici est valable pour toute l'activité du simulateur.</p></div>
       </div>`;
     } else if (I.page < last) {
       const cat = INSPECTION_CATS[I.page - 1], items = INSPECTION.filter((p) => p.cat === cat.k);
-      html = `<p class="insp-lead">${esc(cat.lead)} Lisez chaque constat. Ensuite, choisissez <b>Conforme</b> ou <b>Défectueux</b>.</p>
-        <div class="ic-grid insp-txt" style="--ic-cols:${Math.ceil(items.length / 2)}">${items.map((p) => {
-        const a = I.answers[p.k];
-        return `<div class="ic${a ? ' answered' : ''}" data-k="${p.k}"><div class="ic-face"><b>${INSPECTION.indexOf(p) + 1}. ${esc(p.t)}</b><p>${esc(p.k === I.defect ? p.bad : p.ok)}</p></div>
+      // cartes : dessin au recto (la défectuosité est dessinée, pas nommée), constat écrit au verso
+      html = `<p class="insp-lead">${esc(cat.lead)} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Défectueux</b>.</p>
+        <p class="flip-hint">${FLIP}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat écrit.</span></p>
+        <div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${Math.ceil(items.length / 2)}">${items.map((p) => {
+        const a = I.answers[p.k], bad = p.k === I.defect, n = `${INSPECTION.indexOf(p) + 1}. ${esc(p.t)}`;
+        return `<div class="ic${a ? ' answered' : ''}" data-k="${p.k}">
+          <div class="ic-flip" role="button" tabindex="0" title="Cliquer pour retourner la carte" aria-label="${esc(p.t)} : retourner la carte"><div class="ic-in">
+            <div class="ic-face ic-front">${inspectionArt(p.k, bad)}<b>${n}</b><span class="ic-turn">${FLIP}Retourner</span></div>
+            <div class="ic-face ic-back"><b>${n}</b><p>${esc(bad ? p.bad : p.ok)}</p><span class="ic-turn">${FLIP}Voir le dessin</span></div>
+          </div></div>
           <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Défectueux</button></div></div>`;
       }).join('')}</div>`;
     } else {
       html = this.inspResultHtml();
     }
     $('#insp-list').innerHTML = html;
-    $$('#insp-list .ic').forEach((row) => row.querySelectorAll('.choice button').forEach((b) => b.addEventListener('click', () => {
-      if (I.done) return;
-      I.answers[row.dataset.k] = b.dataset.v;
-      row.classList.add('answered');
-      row.querySelectorAll('.choice button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
-      b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
-    })));
+    $$('#insp-list .ic').forEach((row) => {
+      row.querySelectorAll('.choice button').forEach((b) => b.addEventListener('click', () => {
+        if (I.done) return;
+        I.answers[row.dataset.k] = b.dataset.v;
+        row.classList.add('answered');
+        row.querySelectorAll('.choice button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
+        b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
+      }));
+      // carte : un clic (ou Entrée, Espace) la retourne
+      const flip = row.querySelector('.ic-flip');
+      if (!flip) return;
+      const turn = () => { row.classList.toggle('flipped'); this.inspFlipped = true; $$('#insp-list .ic-grid.hint').forEach((g) => g.classList.remove('hint')); };
+      flip.addEventListener('click', turn);
+      flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+    });
     $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);
     $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? 'Prendre les commandes' : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
     $('#insp-cancel').innerHTML = I.page === 0 || I.page === last ? 'Menu' : `${icon('back')} Retour`;

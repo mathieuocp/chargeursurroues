@@ -33,6 +33,7 @@ export const SPEEDS = [0, 7, 13];     // vitesse maximale par rapport (km/h) ; r
 export const MAX_KMH = [10, 13, 16, 20];   // choix de la vitesse maximale du rapport 2 (km/h)
 const BUCKET_CAP = STAB_EXAMPLE.godet;  // m³ à ras (3,1 m³)
 const EDGE = [1.75, -0.52];           // lame (repère du godet)
+const POUR_EDGE = [1.84, -0.46];      // bord avant du dessus de la lame, entre les dents : le matériau sort là
 const HEEL = [0.32, -0.45], BACK = [0.14, -0.15];
 const LOAD_CG = [0.7, 0.1];           // centre de gravité du matériau (repère du godet)
 // position de référence de la charge de basculement (ISO 14397-1) : bras horizontal, godet cavé à fond
@@ -395,7 +396,12 @@ export class LoaderSim {
     // le matériau quitte la lame et tombe juste en dessous
     const lip = this.bucket(...EDGE);
     const [x, z] = this.frontPt(lip.x - 0.1, 0);
-    this.pourAt = [x, lip.y, z];
+    // jet visible : il sort par-dessus le bord avant de la lame, entre les dents (repère du godet : suit
+    // l'angle du godet et la hauteur du bras), et part dans le sens du fond du godet
+    const out = this.bucket(...POUR_EDGE), inb = this.bucket(1.3, -0.5), [ox, oz] = this.frontPt(out.x, 0);
+    const dl = Math.hypot(out.x - inb.x, out.y - inb.y) || 1;
+    this.pourAt = [ox, out.y, oz];
+    this.pourDir = [(out.x - inb.x) / dl, (out.y - inb.y) / dl];
     const [tu, tw] = this.truckLocal(x, z);
     const nearTruck = !T.away && Math.abs(tu) < T.bed.hx + 1.5 && Math.abs(tw) < T.bed.hz + 2.5;
     if (!T.away && T.bed.contains(x, z, margin) && lip.y > minH) {

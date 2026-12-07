@@ -591,7 +591,6 @@ export const DRIVE_KEYS = [
   ['H', 'Bouton du bas (A)', 'Klaxon'],
   ['C', 'Bouton du haut (Y)', 'Vue : Caméraman, arrière, cabine, godet, dessus'],
   ['J · L, glisser la souris, molette', 'Pavé directionnel ← →', 'Tourner la caméra autour du chargeur · zoom. Sans geste, la caméra revient seule après 4 s.'],
-  ['I', 'Clic du manche gauche (L3)', 'Inspection avant usage (chargeur arrêté) : la caméra fait le tour du chargeur'],
   ['Tabulation', 'Bouton Affichage ⧉', 'Aide-mémoire des commandes'],
   ['Échap', 'Bouton Menu ☰', 'Pause : reprendre, recommencer, changer de niveau, quitter'],
   ['M', '—', 'Couper ou remettre le son (klaxon, alarme de recul)'],
@@ -606,7 +605,6 @@ export const DRIVE_TOUCH = [
   ['Manche du godet (pouce droit)', 'Tirez vers vous : lever. Poussez : abaisser. À gauche : caver. À droite : déverser.'],
   ['Caméra', 'Vue : Caméraman, arrière, cabine, godet, dessus'],
   ['Glisser un doigt sur la vue · pincer', 'Tourner la caméra autour du chargeur · zoom'],
-  ['Inspection', 'Inspection avant usage (chargeur arrêté) : la caméra fait le tour du chargeur'],
   ['Pause', 'Reprendre, aide-mémoire, recommencer, changer de niveau, quitter'],
 ];
 // missions courtes de la conduite libre (dans l'ordre)

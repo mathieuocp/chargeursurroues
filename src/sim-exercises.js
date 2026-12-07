@@ -27,12 +27,9 @@ const delivered = (k, t) => (D) => (D.sim.delivered[k] || 0) - (D.base[k] || 0) 
 
 export const EXERCISES = [
   {
-    id: 'inspect', t: 'Inspection et départ', dur: '3 min', level: 'Débutant',
-    d: 'Faites le tour du chargeur avant de l\'utiliser. Préparez le départ, roulez jusqu\'au point 1, puis reculez dans la case « P ».',
-    inspect: true,
+    id: 'depart', t: 'Départ et stationnement', dur: '3 min', level: 'Débutant',
+    d: 'Préparez le départ, roulez jusqu\'au point 1, puis reculez dans la case « P ». Arrêtez le chargeur correctement.',
     steps: [
-      { text: 'Faites l\'inspection avant usage {I}. La caméra fait le tour du chargeur.',
-        todo: (D) => (D.dev() === 'touch' ? 'Touchez Inspection (la loupe, en haut à droite). La caméra fait le tour du chargeur.' : ''), check: (D) => D.inspected },
       READY,
       { gear: 'AV', text: 'Klaxonnez {H}, puis roulez jusqu\'au point 1 {W}, godet à environ 40 cm du sol {R}. Arrêtez-vous au point 1 {S}.', dest: at(12, 0, 1), check: (D) => near(D, 12, 0) && stopped(D) },
       { gear: 'AR', text: 'Regardez derrière vous. Reculez en ligne droite jusqu\'à la case « P » {W}. Arrêtez-vous dans la case {S}.', dest: at(PARK_BOX.x, PARK_BOX.z, 'P', 1.8), check: (D) => near(D, PARK_BOX.x, PARK_BOX.z, 1.8) && stopped(D) },

@@ -7,11 +7,11 @@ import { findGamePad } from './gamepad.js';
 
 const KEY_ACTIONS = {
   KeyE: 'gear-AV', KeyX: 'gear-N', KeyQ: 'gear-AR', Digit1: 'range-1', Digit2: 'range-2', Numpad1: 'range-1', Numpad2: 'range-2',
-  KeyP: 'park', KeyB: 'belt', KeyC: 'camera', KeyI: 'inspect', KeyH: 'horn', Tab: 'help', Escape: 'esc', KeyM: 'mute',
+  KeyP: 'park', KeyB: 'belt', KeyC: 'camera', KeyH: 'horn', Tab: 'help', Escape: 'esc', KeyM: 'mute',
 };
 // boutons de la manette (disposition standard) : action au moment de l'appui.
 // Affichage ⧉ (8) = aide-mémoire ; Menu ☰ (9) = pause (jamais « quitter » d'un seul bouton)
-const PAD_ACTIONS = { 0: 'horn', 1: 'belt', 2: 'park', 3: 'camera', 4: 'gear-down', 5: 'gear-up', 8: 'help', 9: 'pause', 10: 'inspect', 12: 'range-2', 13: 'range-1' };
+const PAD_ACTIONS = { 0: 'horn', 1: 'belt', 2: 'park', 3: 'camera', 4: 'gear-down', 5: 'gear-up', 8: 'help', 9: 'pause', 12: 'range-2', 13: 'range-1' };
 
 export class SimInput {
   constructor() {

@@ -23,7 +23,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 | 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet ; fourches 80 % ou 60 %, ISO 14397-1 et EN 474-3 selon la fiche technique). Schéma de côté interactif (outil, articulation, charge), schéma arrière (hauteur du godet, pente, ligne de basculement de l'essieu oscillant) et poids du godet plein (volume × densité, godet de 3,1 m³). Quiz. |
 | 5 | **Poste de conduite** | 28 symboles : voyants d'alerte, témoins et interrupteurs, commandes. Couleur, fonction et quoi faire. Quiz (symbole → fonction). |
 | 6 | **Révision** | Quiz de révision (12 questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
-| Pratique | **Conduite libre** | Inspection avant usage d'abord (16 points ; une défectuosité est parfois cachée), puis le simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
+| Pratique | **Conduite libre** | Inspection avant usage d'abord (16 cartes : dessin au recto, constat au verso ; une défectuosité est parfois cachée et dessinée), puis le simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
 
 À l'accueil, **Votre expérience** adapte le parcours : *Je découvre* (étapes dans l'ordre), *Je connais déjà*
 (tout est ouvert ; commencer par le quiz de chaque étape), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
@@ -43,15 +43,14 @@ narration** de la page.
 | T · G | Manche droit : à gauche · à droite | Caver · déverser le godet |
 | P · B · H · C | Bouton gauche (X) · bouton droit (B) · bouton du bas (A) · bouton du haut (Y) | Frein de stationnement · ceinture · klaxon · vue (Caméraman, arrière, cabine, godet, dessus) |
 | J · L, glisser la souris, molette | Pavé directionnel ← → | Tourner la caméra autour du chargeur · zoom (retour doux après 4 s sans geste) |
-| I | Clic du manche gauche (L3) | Inspection avant usage (chargeur arrêté) : la caméra fait le tour du chargeur |
 | Tabulation | Bouton Affichage ⧉ | Aide-mémoire (la conduite attend) |
 | Échap | Bouton Menu ☰ | Pause : bilan, niveau, reprendre, recommencer, quitter (pavé ↑ ↓ et bouton du bas (A) dans le menu) |
 | M | — | Couper ou remettre le son |
 
 À l'écran (souris) : mêmes commandes en boutons. Écran tactile : pouce gauche = direction (◀ ▶), sélecteur
 AR · N · AV et P ; pouce droit = Frein, Accélérateur et **manche du godet** (tirer = lever, pousser = abaisser,
-gauche = caver, droite = déverser). Glisser un doigt sur la vue : tourner la caméra ; pincer : zoom. Bouton
-Inspection dans la barre du haut. Cibles d'au moins 48 px. Sur téléphone, la conduite se fait à l'horizontale
+gauche = caver, droite = déverser). Glisser un doigt sur la vue : tourner la caméra ; pincer : zoom.
+Cibles d'au moins 48 px. Sur téléphone, la conduite se fait à l'horizontale
 (en portrait : pause et bouton Retour au menu). Manette connectée ou débranchée : message ; au débranchement, pause.
 
 Niveaux : **Initiation** (par défaut : 6 km/h au plus, rapport 1, bouton « Prêt à rouler », indicateur « Au-dessus de
@@ -143,6 +142,20 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.8.30
+
+- **Cartes de l'inspection avant usage**, comme au chariot élévateur : au recto, un dessin du point vérifié
+  (pneu, godet et dents, attache rapide, flexibles, barre de verrouillage, niveaux, radiateur, marches,
+  rétroviseur, ceinture, voyants, gyrophare, alarme de recul, freins, bras et godet). Une défectuosité se
+  voit sur le dessin (coupure du pneu, dent manquante, flexible usé, flaque d'huile…), sans être nommée.
+  Un clic retourne la carte : le verso donne le constat écrit. Dessins faits pour la formation (`src/inspection-art.js`).
+- Simulateur : **plus d'inspection en 3D** (tour de la caméra). L'inspection se fait avant, avec les cartes.
+  Bouton Inspection, touche I et clic du manche gauche (L3) retirés. Le premier exercice devient
+  « Départ et stationnement ».
+- **Déversement** : le matériau sort par le bord avant de la lame, entre les dents, et part dans le sens du
+  fond du godet. Dans le godet, sa surface reste horizontale : quand le godet bascule, le matériau glisse vers
+  la lame. Godet cavé (transport) : le dôme reste ; godet à plat ou déversé : le niveau ne dépasse pas la lame.
 
 ### 0.8.29
 

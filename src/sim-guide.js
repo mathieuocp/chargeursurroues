@@ -33,7 +33,6 @@ export const CMD = {
   B: { kb: 'B', pad: ['B'], say: 'bouton droit (B)' },
   H: { kb: 'H', pad: ['A'], say: 'bouton du bas (A)' },
   C: { kb: 'C', pad: ['Y'], say: 'bouton du haut (Y)' },
-  I: { kb: 'I', pad: ['L3'], say: 'clic du manche gauche (L3)' },
   1: { kb: '1', pad: ['✛'], say: 'pavé directionnel ↓' },
   2: { kb: '2', pad: ['✛'], say: 'pavé directionnel ↑' },
   Esc: { kb: 'Échap', pad: ['☰'], say: 'bouton Menu ☰' },
@@ -78,7 +77,7 @@ const KB_ROWS = [
   ['Caver · déverser le godet', K(['T', 'T'], ['G', 'G']), 'KeyT KeyG'],
   ['Frein de stationnement', K(['P', 'P']), 'KeyP'],
   ['Ceinture', K(['B', 'B']), 'KeyB'],
-  ['Klaxon · inspection', K(['H', 'H'], ['I', 'I']), 'KeyH KeyI'],
+  ['Klaxon', K(['H', 'H']), 'KeyH'],
   ['Vue · tourner la caméra', K(['C', 'C']) + ' ' + K(['J'], ['L']), 'KeyC KeyJ KeyL'],
   ['Aide · pause', K(['Tabulation']) + ' ' + K(['Échap', 'Esc']), 'Tab Escape'],
 ];
@@ -93,7 +92,7 @@ const PAD_ROWS = [
   ['Godet : caver · déverser', P('D', 'Manche droit', 'T G') + '<small>gauche · droite</small>'],
   ['Frein de stationnement', P('X', 'Bouton gauche (X)', 'P')],
   ['Ceinture', P('B', 'Bouton droit (B)', 'B')],
-  ['Klaxon · inspection', P('A', 'Bouton du bas (A)', 'H') + P('L3', 'Clic du manche gauche (L3)', 'I')],
+  ['Klaxon', P('A', 'Bouton du bas (A)', 'H')],
   ['Vue · tourner la caméra', P('Y', 'Bouton du haut (Y)', 'C') + P('✛', 'Pavé directionnel') + '<small>← →</small>'],
   ['Aide · pause', P('⧉', 'Bouton Affichage ⧉') + P('☰', 'Bouton Menu ☰', 'Esc')],
 ];
