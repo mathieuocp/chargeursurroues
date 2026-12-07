@@ -94,6 +94,9 @@ export class Drive {
   // ------------------------------------------------------------- entrer / sortir
   // ex : exercice noté (src/sim-exercises.js) ; sans exercice : conduite libre
   start(ex = null) {
+    // conduite : la simulation déplace la machine elle-même (pas d'articulation « sur place »)
+    this.app.machine.showcase = false; this.app.machine.inPlace = 0;
+    for (const w of this.app.machine.wheels) w.userData.prev = null;
     const app = this.app;
     this.ex = ex;
     app.closeQuizInvite && app.closeQuizInvite();
@@ -111,6 +114,7 @@ export class Drive {
   }
   exit() {
     const app = this.app, m = app.machine;
+    m.showcase = true; m.inPlace = 0;
     this.engine.stop();
     this.input.active = false;
     this.paused = false;
@@ -397,9 +401,7 @@ export class Drive {
     const inp = this.input.get();
     this.lastInp = inp;
     while (this.acc >= STEP && n < 12) {
-      const d0 = S.dist;
       S.step(STEP, inp);
-      this.app.machine.roll(S.dist - d0);
       this.acc -= STEP; n++;
     }
     if (n >= 12) this.acc = 0;
@@ -490,6 +492,7 @@ export class Drive {
     m.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, this.app.clock.elapsedTime);
     m.setFill(S.load / 3.1);
     this.pose(dt);
+    m.rollFromWorld();
     // tableau de bord
     const kmh = S.kmh();
     $('#dr-v').textContent = nf(Math.abs(kmh), 0);

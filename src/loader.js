@@ -248,8 +248,14 @@ export class Loader {
     // volant perpendiculaire à la colonne : la colonne monte vers le conducteur, le volant est presque à plat,
     // son bord avant plus haut que son bord arrière (face tournée vers le conducteur et vers le haut)
     const colDir = new THREE.Vector3(-Math.sin(0.55), Math.cos(0.55), 0);
-    const sw = this.add(new THREE.TorusGeometry(0.19, 0.028, 8, 24), C.black, 'cabine', cab, -0.63, 2.4, 0);
-    sw.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), colDir);
+    // volant : couronne, deux branches et une boule (pommeau), dans un groupe qui tourne autour de la colonne
+    const swG = this.steerWheel = new THREE.Group();
+    swG.position.set(-0.63, 2.4, 0); swG.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), colDir); cab.add(swG);
+    this.swBase = swG.quaternion.clone();
+    this.add(new THREE.TorusGeometry(0.19, 0.028, 8, 24), C.black, 'cabine', swG, 0, 0, 0);
+    this.box(0.36, 0.035, 0.03, C.black, 'cabine', swG, 0, 0, 0);
+    this.box(0.035, 0.17, 0.03, C.black, 'cabine', swG, 0, -0.09, 0);
+    this.add(new THREE.SphereGeometry(0.03, 10, 8), C.black, 'cabine', swG, 0.13, 0.13, 0.04);
     const hub = this.cyl(0.035, 0.06, C.black, 'cabine', cab, -0.63, 2.4, 0);       // moyeu du volant, dans l'axe de la colonne
     hub.rotation.z = 0.55;
     // pédales : frein (gauche) et accélérateur (droite), plaques inclinées comme sur un vrai engin : le haut
@@ -505,6 +511,23 @@ export class Loader {
   // rotation des roues : d = distance parcourue (m)
   roll(d) { for (const w of this.wheels) w.rotation.z -= d / RW; }
 
+  // Conduite : chaque roue tourne selon son propre déplacement au sol (centre de la roue, projeté sur
+  // l'axe avant de son châssis). En virage ou en articulant sur place, les roues d'un même essieu ne
+  // roulent donc pas de la même distance, et elles roulent même quand la machine ne fait que plier.
+  rollFromWorld(reset) {
+    this.root.updateMatrixWorld(true);
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), f = new THREE.Vector3();
+    for (const w of this.wheels) {
+      w.getWorldPosition(p);
+      if (!reset && w.userData.prev && p.distanceTo(w.userData.prev) < 1) {
+        w.parent.getWorldQuaternion(q);
+        f.set(1, 0, 0).applyQuaternion(q);
+        w.rotation.z -= p.clone().sub(w.userData.prev).dot(f) / RW;
+      }
+      w.userData.prev = p.clone();
+    }
+  }
+
   // Articulation, machine arrêtée (vue des pièces) : les deux châssis pivotent autour des axes de
   // l'articulation, chacun de la moitié de l'angle, en sens contraires. Les roues roulent : sur un essieu,
   // la roue à l'extérieur du virage avance et l'autre recule ; à l'arrière, c'est l'inverse de l'avant.
@@ -581,6 +604,11 @@ export class Loader {
     }
     // articulation
     this.front.rotation.y = st.steer;
+    // volant : environ 4 tours d'une butée à l'autre (±40°) ; vers la gauche = sens antihoraire vu du conducteur
+    if (this.steerWheel) this.steerWheel.quaternion.copy(this.swBase).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), st.steer * 18));
+    // accueil, vue des pièces, démonstrations : machine arrêtée, les deux châssis pivotent (le simulateur
+    // déplace lui-même la machine : il met showcase à false)
+    if (this.showcase !== false) this.articulateInPlace(st.steer);
     const rot = (x, y, z) => new THREE.Vector3(x * Math.cos(st.steer) + z * Math.sin(st.steer), y, -x * Math.sin(st.steer) + z * Math.cos(st.steer));
     for (const { s, c } of this.steerCyl) c.set(new THREE.Vector3(-0.85, 1.05, s * 0.52), rot(0.55, 1.05, s * 0.6));
     // gyrophare

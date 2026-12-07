@@ -4,6 +4,7 @@
 // Contenu : sol de gravier, tas de gravier (grille de hauteurs qui se creuse et s'éboule), aire de dépôt
 // (grille de hauteurs qui reçoit le matériau), camion à benne, cônes.
 import * as THREE from 'three';
+import { coneQC } from './signalisation-qc.js';
 import { buildSite, rampHeight } from './sim-site.js';
 import { buildCamion } from './camion-modele.js';
 
@@ -175,7 +176,6 @@ export class Yard {
     this.truck = this.buildTruck(M, box);
     // cônes : sortie de la case de départ
     this.cones = [];
-    this.coneMat = M(0xff6a13, { r: 0.6 }); this.coneWhite = M(0xffffff, { r: 0.6 });
     for (const [x, z] of [[0.5, -3.6], [3, -3.6], [0.5, 3.6], [3, 3.6]]) this.addCone(x, z);
     // panneaux d'aire (poteaux) pour se repérer
     const post = M(0x2b7399, { r: 0.6 });
@@ -187,9 +187,7 @@ export class Yard {
 
   addCone(x, z) {
     const c = new THREE.Group(); c.position.set(x, 0, z); this.g.add(c);
-    const body = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.7, 16), this.coneMat); body.position.y = 0.35; body.castShadow = true; c.add(body);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.1, 16), this.coneWhite); band.position.y = 0.42; c.add(band);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.42), this.coneMat); foot.position.y = 0.02; c.add(foot);
+    c.add(coneQC());   // cône de chantier québécois : bout arrondi, deux bandes réfléchissantes
     this.cones.push({ g: c, x, z, down: false, x0: x, z0: z });
   }
   // hauteur du sol (rampe) ; tas : voir pileAt

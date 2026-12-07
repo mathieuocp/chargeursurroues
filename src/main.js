@@ -4,6 +4,7 @@
 // chargeur en 3D (explore.js), module de stabilité, poste de conduite (symboles), quiz, révision,
 // vérification journalière. Même interface que la formation chariot élévateur (app/style-chariot.css).
 import * as THREE from 'three';
+import { coneQC, baliseQC } from './signalisation-qc.js';
 import { installPhoneUI } from './phone-ui.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { VERSION } from './version.js';
@@ -145,10 +146,10 @@ class App {
     const pile = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.6, 28, 1, false), new THREE.MeshStandardMaterial({ color: 0x8c8577, roughness: 1, flatShading: true }));
     pile.position.set(10.5, 1.3, -6); pile.scale.set(1, 1, 0.8); pile.castShadow = true; pile.receiveShadow = true; s.add(pile);
     const cone = (x, z) => {
-      const c = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 14), new THREE.MeshStandardMaterial({ color: 0xff6a13, roughness: 0.6 }));
-      c.position.set(x, 0.25, z); c.castShadow = true; s.add(c);
+      const c = coneQC(); c.position.set(x, 0, z); s.add(c);
     };
-    cone(-6.5, 4); cone(-6.5, -4); cone(6.5, 5);
+    cone(-6.5, 4); cone(-6.5, -4);
+    for (const [x, z] of [[6.5, 5], [5.5, 6.5]]) { const b = baliseQC(); b.position.set(x, 0, z); s.add(b); }
   }
 
   // ------------------------------------------------------------- boucle
