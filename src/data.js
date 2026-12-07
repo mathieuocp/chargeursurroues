@@ -420,12 +420,12 @@ export const STAB_NOTES = {
   rear: "Schéma de principe. L'essieu arrière oscille : la machine bascule sur une ligne entre la roue avant du côté bas et l'axe de l'essieu arrière. Levez le godet et augmentez la pente transversale.",
 };
 export const TOOL_RATIO = [
-  { id: 'godet', n: 'Godet', pct: 50, d: "50 % de la charge de basculement, articulation complète (ISO 14397-1)." },
-  { id: 'fourche', n: 'Fourches, sol ferme et plat', pct: 80, d: "80 % de la charge de basculement, articulation complète (ISO 14397-1 et EN 474-3, selon la fiche technique)." },
-  { id: 'fourche2', n: 'Fourches, terrain accidenté', pct: 60, d: "60 % de la charge de basculement, articulation complète (ISO 14397-1 et EN 474-3, selon la fiche technique)." },
+  { id: 'godet', n: 'Godet', pct: 50, d: "50 % de la charge de basculement en braquage maximal (ISO 14397-1)." },
+  { id: 'fourche', n: 'Fourches, sol ferme et plat', pct: 80, d: "80 % de la charge de basculement en braquage maximal (ISO 14397-1 et EN 474-3, selon la fiche technique)." },
+  { id: 'fourche2', n: 'Fourches, terrain accidenté', pct: 60, d: "60 % de la charge de basculement en braquage maximal (ISO 14397-1 et EN 474-3, selon la fiche technique)." },
 ];
 export const STAB_TEXT = [
-  { t: 'Charge de basculement', d: "La **charge de basculement** est la charge, au bout de l'outil, qui soulève les roues arrière du sol. La machine pivote alors sur l'**essieu avant**. Le fabricant la mesure avec la machine en ligne droite et avec l'**articulation complète**." },
+  { t: 'Charge de basculement', d: "La **charge de basculement** est la charge, au bout de l'outil, qui soulève les roues arrière du sol. La machine pivote alors sur l'**essieu avant**. Le fabricant la mesure deux fois : machine **en ligne droite**, puis machine **en braquage maximal** (pliée au maximum à l'articulation). En braquage maximal, la valeur est plus petite : la charge nominale se calcule avec cette valeur." },
   { t: 'Charge nominale', d: "La **charge nominale** est la charge permise au travail. Elle est une fraction de la charge de basculement : **50 %** pour un godet. Le reste est une **marge** pour les bosses, les freinages et les virages." },
   { t: 'Ce qui réduit la stabilité', d: "Un **virage** (le contrepoids se rapproche de la ligne de basculement), un **godet levé** (le centre de gravité monte), une **pente**, un **sol mou ou accidenté**, une **vitesse** trop grande et un outil plus lourd que prévu." },
 ];
@@ -443,7 +443,7 @@ export const WEIGHT_TEXT = [
   "Le godet plein pèse : **volume du godet × densité du matériau**. Comparez ce poids à la **charge nominale** du godet.",
   "Le même godet peut être permis avec un matériau et trop lourd avec un autre. Si le matériau est lourd, remplissez moins le godet ou utilisez un godet plus petit.",
 ];
-export const STAB_VOICE = "La charge de basculement est la charge qui soulève les roues arrière du sol. La charge nominale d'un godet est la moitié de la charge de basculement, avec l'articulation complète. Un virage, un godet levé, une pente ou un sol mou réduisent la stabilité. Pour connaître le poids du godet plein, multipliez le volume du godet par la densité du matériau. Comparez ce poids à la charge nominale.";
+export const STAB_VOICE = "La charge de basculement est la charge qui soulève les roues arrière du sol. La charge nominale d'un godet est la moitié de la charge de basculement en braquage maximal. Un virage, un godet levé, une pente ou un sol mou réduisent la stabilité. Pour connaître le poids du godet plein, multipliez le volume du godet par la densité du matériau. Comparez ce poids à la charge nominale.";
 
 // ------------------------------------------------------------------ Questionnaires
 // s : étape ; c : index de la bonne réponse (les choix sont mélangés à l'affichage).
@@ -480,7 +480,7 @@ export const QUIZ = [
   { s: 'tech', q: 'Pourquoi faire le plein à la fin du quart ?', a: ["Pour limiter l'eau de condensation", 'Pour garder le carburant chaud la nuit', 'Pour éviter le gel du filtre à air', 'Pour vérifier le niveau moteur chaud'], c: 0, e: "Un réservoir plein contient peu d'air humide : il se forme moins d'eau pendant la nuit. L'eau abîme le système d'injection." },
   // ---- Étape 4 : stabilité
   { s: 'stab', q: "Qu'est-ce que la charge de basculement ?", a: ['La charge qui soulève les roues arrière du sol', 'La charge maximale permise pendant le travail', 'La charge qui fait patiner les roues avant', 'La charge qui arrête le bras en position haute'], c: 0, e: "À la charge de basculement, la machine pivote sur l'essieu avant. La charge permise au travail est la charge nominale, plus petite." },
-  { s: 'stab', q: 'Pour un godet, la charge nominale est égale à quel pourcentage de la charge de basculement (articulation complète) ?', a: ['50 %', '60 %', '80 %', '100 %'], c: 0, e: 'Godet : 50 % (ISO 14397-1). Fourches : 80 % sur sol ferme et plat, 60 % sur terrain accidenté, selon la fiche technique.' },
+  { s: 'stab', q: 'Pour un godet, la charge nominale est égale à quel pourcentage de la charge de basculement (braquage maximal) ?', a: ['50 %', '60 %', '80 %', '100 %'], c: 0, e: 'Godet : 50 % (ISO 14397-1). Fourches : 80 % sur sol ferme et plat, 60 % sur terrain accidenté, selon la fiche technique.' },
   { s: 'stab', q: 'Pourquoi la charge de basculement baisse-t-elle quand le chargeur est articulé ?', a: ['Le contrepoids se rapproche de la ligne de basculement', "Le godet s'éloigne de l'essieu avant et pèse plus", "Les pneus du côté intérieur s'écrasent sous le poids", 'Le bras de levage monte moins haut en virage'], c: 0, e: 'En virage, le châssis arrière pivote : le contrepoids est moins loin de la ligne de basculement. Il équilibre donc moins bien la charge.' },
   { s: 'stab', q: 'Pourquoi un godet chargé levé haut est-il dangereux en déplacement ?', a: ['Le centre de gravité monte et la marge diminue', 'Le godet cache la vue, sans autre effet', 'Le poids du godet augmente avec la hauteur', 'Les vérins de levage perdent leur pression'], c: 0, e: 'Plus le centre de gravité est haut, plus une petite pente ou un virage peut renverser la machine sur le côté.' },
   { s: 'stab', q: "L'essieu arrière oscille. Sur quelle ligne la machine bascule-t-elle sur le côté ?", a: ["De la roue avant du côté bas à l'axe de l'essieu arrière", 'De la roue avant à la roue arrière du côté bas', "De l'articulation centrale à la roue arrière du côté bas", "Du godet à l'axe de l'essieu arrière"], c: 0, e: "L'essieu arrière pivote autour de son axe : il ne retient pas la machine sur le côté. La ligne de basculement est plus proche du centre. La marge est plus petite qu'elle ne paraît." },

@@ -603,7 +603,7 @@ class App {
           <p class="note">${SIDE_NOTE}</p>
           <div class="stab-ctl">
             <label>Outil <select id="st-tool">${TOOL_RATIO.map((t) => `<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select></label>
-            <label>Articulation <select id="st-art"><option value="ligne">Machine droite</option><option value="braq" selected>Complète (40°)</option></select></label>
+            <label>Braquage <select id="st-art"><option value="ligne">En ligne droite</option><option value="braq" selected>Maximal (40°)</option></select></label>
             <label class="st-range">Charge dans l'outil <span><input type="range" id="st-load" min="0" max="${Math.round(E.baseLigne * 1.15 / 100) * 100}" step="100" value="4000"><b id="st-load-t"></b></span></label>
           </div>
           </div>
@@ -630,7 +630,7 @@ class App {
       $('#st-side').innerHTML = stabSide({ load, tip, rated });
       const lvl = load > tip ? 'bad' : load > rated ? 'warn' : 'good';
       const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ Charge trop lourde : elle dépasse la charge nominale. La marge de sécurité est perdue.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
-      $('#st-side-out').innerHTML = `<div class="calc-key"><span>Charge de basculement (${art === 'ligne' ? 'machine droite' : 'articulation complète'})</span><b>${kg(tip)}</b></div>
+      $('#st-side-out').innerHTML = `<div class="calc-key"><span>Charge de basculement (${art === 'ligne' ? 'en ligne droite' : 'en braquage maximal'})</span><b>${kg(tip)}</b></div>
         <div class="calc-key"><span>Charge nominale : ${tool.pct} % (${esc(tool.n.toLowerCase())})</span><b>${kg(rated)}</b></div>
         <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p><p class="note">${esc(tool.d)}</p>`;
     };
@@ -649,7 +649,7 @@ class App {
     side(); rear();
   }
 
-  // Poids du godet plein : volume × densité, comparé à la charge nominale (godet, articulation complète)
+  // Poids du godet plein : volume × densité, comparé à la charge nominale (godet, braquage maximal)
   weightHTML() {
     const E = STAB_EXAMPLE, rated = E.baseBraq * TOOL_RATIO[0].pct / 100, vol = String(E.godet).replace('.', ',');
     const rows = DENSITY.map((m) => {
@@ -657,7 +657,7 @@ class App {
       return `<div class="calc-key"><span>${esc(m.n)} : ${vol} m³ × ${String(m.v).replace('.', ',')} t/m³</span><b class="${okW ? 'good' : 'bad'}">${kg(w)} ${okW ? '✔ permis' : '✖ trop lourd'}</b></div>`;
     }).join('');
     return `<div class="stab-panel stab-weight"><h3>Poids du godet plein</h3>${WEIGHT_TEXT.map((t) => `<p>${strong(t)}</p>`).join('')}
-      <p class="note">Exemple : godet de ${vol} m³. Charge nominale du godet, articulation complète : ${kg(rated)}. Densités moyennes : la densité réelle change avec l'humidité.</p>
+      <p class="note">Exemple : godet de ${vol} m³. Charge nominale du godet, en braquage maximal : ${kg(rated)}. Densités moyennes : la densité réelle change avec l'humidité.</p>
       <div class="stab-out">${rows}</div></div>`;
   }
 

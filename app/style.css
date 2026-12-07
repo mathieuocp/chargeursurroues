@@ -64,6 +64,8 @@ body.theme-sae #narr-ctl #nc-toggle { background: var(--sae-bleu-clair); color: 
 #xp-moves button { font: inherit; font-size: 14px; font-weight: 700; padding: 7px 10px; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; border: 1px solid #9aa3ab; color: var(--text); cursor: pointer; }
 #xp-moves button.on { background: var(--sae-bleu-clair); border-color: var(--sae-bleu); color: #0f2a3a; }
 #xp-moves .mv-reset { background: var(--surface-2); }
+#xp-moves .mv-warn { flex-basis: 100%; text-align: center; font-size: 13px; font-weight: 700; color: var(--sae-rouge, #c4313a); }
+#xp-moves .mv-warn.hidden { display: none; }
 body.xp-catalog #xp-moves .mv-all { display: none; }
 body.phone-ui #xp-moves .mv-all .mv-t { display: none; }
 body.phone-ui #xp-moves .mv-all svg.i { margin: 0; }
