@@ -23,6 +23,7 @@ import { DENSITY } from './sim-yard.js';
 import { makeBalance } from './sim-balance.js';
 import { STAB_EXAMPLE } from './data.js';
 import { SITE } from './sim-site.js';
+import { Tires } from './sim-pneus.js';
 
 const L = 1.65;                       // articulation – essieu (m)
 const G = 9.81;
@@ -78,6 +79,7 @@ export class LoaderSim {
     this.delivered = { truck: 0, zone: 0, hopper: 0, spilt: 0 };
     this.stab = { front: 0, side: 0 };
     this.tip = null;                    // renversement en cours : { kind, t, dir }
+    this.tires = new Tires();           // pneus : ressort et amortisseur (sim-pneus.js)
     this.events = [];                   // messages pour l'interface
     this.contact = null;
     this.impacts = [];         // chocs à faire entendre : { kind, v } (vidé par le son)
@@ -223,7 +225,7 @@ export class LoaderSim {
       const before = this.collide(true);
       if (before && before === hit && hit !== 'pile' && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); this.groundPose(); hit = null; }
       else {
-        if (hit !== this.contact && hit !== 'pile' && Math.abs(this.v) > 0.1) this.impacts.push({ kind: hit, v: Math.abs(this.v) });
+        if (hit !== this.contact && hit !== 'pile' && Math.abs(this.v) > 0.1) { this.impacts.push({ kind: hit, v: Math.abs(this.v) }); this.tires.kick(-Math.sign(this.v) * Math.min(0.25, Math.abs(this.v) * 0.08)); }
         if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, HIT_MSG[hit] || 'Contact avec un obstacle. Reculez et reprenez l\'approche.', 'bad');
         // roues avant au pied du tas, à basse vitesse : le chargeur s'arrête, le message dit pourquoi
         else if (hit === 'pile') this.say('pile-wheels', 'Les roues avant touchent le tas : le chargeur s\'arrête. Ne montez pas sur le tas : cavez et levez le godet, puis reculez.', 'info');
@@ -243,6 +245,7 @@ export class LoaderSim {
     this.spill(dt);
     // ---- stabilité
     this.stability();
+    this.tires.step(dt, this);
   }
 
   // contour de la machine : châssis arrière (contrepoids), roues (bande de roulement : rayon 0,8 m devant et
