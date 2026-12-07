@@ -22,7 +22,7 @@ const C = { yel: 0xe0a80d, dark: 0x2e3237, grey: 0x5b6168, steel: 0x9aa0a6, rod:
 export const WHEEL_BASE = 3.3, HALF_TRACK = 1.12, WHEEL_R = 0.8;
 // vérins de levage : axe inférieur sur le châssis avant, tête de tige sous le bras (distance le long du bras, décalage)
 // bras baissé : environ 1,4 m ; bras levé : environ 2,5 m (course plausible pour un corps de 1,3 m)
-const LIFT_BASE = [0.75, 1.3], LIFT_ROD = [1.7, -0.25];
+const LIFT_BASE = [0.75, 1.3], LIFT_ROD = [1.7, -0.4];
 export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
 const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
 
@@ -370,7 +370,7 @@ export class Loader {
       const arc = new THREE.CylinderGeometry(0.99, 0.99, 0.74, 22, 1, true, Math.PI / 2 + 0.35, 1.85); arc.rotateX(Math.PI / 2);
       this.add(arc, C.yel, 'chassisAv', F, WB, RW, s * TR, { side: THREE.DoubleSide });
       this.add(new THREE.TorusGeometry(0.99, 0.025, 6, 22, 1.85), C.yel, 'chassisAv', F, WB, RW, s * (TR + 0.37)).rotation.z = 0.35;   // bord roulé, côté extérieur
-      this.box(0.4, 0.05, 0.16, C.yel, 'chassisAv', F, WB - 0.3, 1.6, s * 0.6);
+      this.box(0.4, 0.05, 0.12, C.yel, 'chassisAv', F, WB - 0.3, 1.6, s * 0.86);   // support, à l'extérieur du vérin de levage
     }
     // supports des vérins de levage : chapes boulonnées sur les flasques du châssis avant, derrière l'essieu
     for (const s of [-1, 1]) this.box(0.3, 0.3, 0.12, C.yel, 'chassisAv', F, LIFT_BASE[0], LIFT_BASE[1], s * 0.53);
@@ -385,6 +385,9 @@ export class Loader {
     for (const s of [-1, 1]) {
       this.plate([[-0.18, -0.2], [0.4, -0.24], [1.55, -0.3], [L - 0.2, -0.18], [L + 0.12, -0.08], [L + 0.12, 0.1], [L - 0.2, 0.16], [1.55, 0.32], [0.4, 0.22], [-0.18, 0.2]], 0.12, C.yel, 'bras', g, s * 0.62);
       this.cyl(0.11, 0.16, C.steel, 'bras', g, 0, 0, s * 0.62, 'z', { metalness: 0.6 });
+      // chape sous le bras : tête de tige du vérin de levage (le vérin reste sous le bras, sans le traverser)
+      this.plate([[LIFT_ROD[0] - 0.2, -0.26], [LIFT_ROD[0] + 0.2, -0.27], [LIFT_ROD[0] + 0.1, LIFT_ROD[1] - 0.1], [LIFT_ROD[0] - 0.1, LIFT_ROD[1] - 0.1]], 0.12, C.yel, 'bras', g, s * 0.62);
+      this.cyl(0.05, 0.16, C.dark, 'bras', g, LIFT_ROD[0], LIFT_ROD[1], s * 0.62, 'z');
     }
     this.cyl(0.13, 1.12, C.yel, 'bras', g, 1.6, 0.05, 0, 'z');            // tube transversal
     for (const s of [-1, 1]) this.box(0.3, 0.42, 0.12, C.yel, 'timonerie', g, 1.6, 0.3, s * 0.12);  // chapes du levier

@@ -144,6 +144,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.12
+
+- Vérins de levage : chape sous le bras (le vérin ne traverse plus le bras) ; support du garde-boue déplacé à l'extérieur du vérin.
+
 ### 0.8.11
 
 - Simulateur : panneau Données (bouton dans Équilibre) : triangle de stabilité vu de dessus comme au chariot, charge sur chaque roue (t et %), essieux, centre de gravité, réserve avant le basculement, marge sur le côté, freinage, virage, pente.
