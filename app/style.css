@@ -206,9 +206,12 @@ body.xp-catalog #xp-view .xv-views { flex-wrap: wrap; justify-content: center; m
 .bk-gauge > b { font: 700 1.15em/1 'Barlow Condensed', 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
 .bk-gauge > small { font-size: .68em; color: #a9b8c4; text-transform: uppercase; letter-spacing: .05em; }
 /* 0 à 120 % : vert jusqu'à 90 %, jaune jusqu'à 100 %, rouge au-delà */
-.bk-tube { position: relative; flex: 1 1 auto; width: 1.2em; border-radius: 6px; background: linear-gradient(0deg, rgba(52, 208, 122, .16) 0 75%, rgba(245, 184, 0, .22) 75% 83.3%, rgba(218, 58, 66, .25) 83.3%); }
+.bk-tube { position: relative; flex: 1 1 auto; width: 1.2em; border-radius: 6px; background: linear-gradient(0deg, rgba(52, 208, 122, .2) 0%, rgba(245, 184, 0, .22) 45%, rgba(255, 90, 78, .28) 83.3%, transparent 83.3%), linear-gradient(0deg, #1b252e 0 83.3%, transparent 83.3%), repeating-linear-gradient(45deg, rgba(255, 90, 78, .3) 0 4px, rgba(255, 90, 78, .06) 4px 8px); }
 .bk-tube i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px; transition: height .1s linear; }
-.bk-tube i.good { background: #34d07a; } .bk-tube i.warn { background: #f5b800; } .bk-tube i.bad { background: #ff5a4e; }
+.bk-tube i.over { animation: bk-over .5s steps(2) infinite; }
+@keyframes bk-over { 50% { opacity: .45; } }
+.bk-gauge.over > b, .bk-gauge.over > small { color: #ff7a70; }
+@media (prefers-reduced-motion: reduce) { .bk-tube i.over { animation: none; } }
 .bk-tube em, .bk-tube s { position: absolute; left: -.25em; right: -.25em; height: 0; text-decoration: none; }
 .bk-tube em { bottom: 83.33%; border-top: 2px solid #fff; }
 .bk-tube s { border-top: 2px dashed #cfe8f5; }

@@ -6,9 +6,9 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues : règles de sécurité, pièces du chargeur en 3D, techniques de travail, stabilité et charge nominale, poste de conduite, quiz et vérification journalière. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.21">
-<link rel="stylesheet" href="app/style-tech.css?v=0.8.21">
-<link rel="stylesheet" href="app/style.css?v=0.8.21">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.22">
+<link rel="stylesheet" href="app/style-tech.css?v=0.8.22">
+<link rel="stylesheet" href="app/style.css?v=0.8.22">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -322,10 +322,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="ptitle"><span>Godet</span><span id="dr-curl" class="bk-state">à plat</span></div>
       <div class="bk-row">
         <div class="bk-view"><canvas id="bk-view" width="440" height="400" role="img" aria-label="Godet vu de côté : hauteur au-dessus du sol, angle et matériau" title="Godet vu de côté, l'avant à droite. Trait pointillé blanc : 40 cm (transport). Trait rouge : rebord de la benne (2,45 m). Le pointillé jaune prolonge le fond du godet : comparez-le avec le sol."></canvas><span class="bk-h">Hauteur du godet : <b id="dr-h">0,0 m</b></span></div>
-        <div class="bk-gauge" title="Balance du godet : beaucoup de chargeurs pèsent la charge par la pression des vérins de levage. Poids = volume dans le godet × densité du matériau. 100 % = charge nominale (5 841 kg, 50 % de la charge de basculement, braquage maximal). Vert : charge permise ; jaune : plus de 90 % ; rouge : plus de 100 %, le godet est trop lourd. Le trait « Comble » montre le godet plein de ce matériau.">
+        <div class="bk-gauge" id="bk-gauge" title="Balance du godet : beaucoup de chargeurs pèsent la charge par la pression des vérins de levage. Poids = volume dans le godet × densité du matériau. 100 % = charge nominale (5 841 kg, 50 % de la charge de basculement, braquage maximal). Vert : godet vide ; jaune : à moitié ; rouge : plein, à la charge nominale. Au-dessus de 100 %, le godet est surchargé : déversez un peu de matériau. Le trait « Comble » montre le godet comble de ce matériau.">
           <b id="eq-load-t">0 %</b>
           <div class="bk-tube"><i id="eq-load"></i><em class="m100"><span>100</span></em><s id="bk-full"><span>Comble</span></s></div>
-          <small>Charge</small>
+          <small id="bk-gauge-l">Charge</small>
         </div>
       </div>
       <div class="dc-load"><b id="dr-load">vide</b><small id="eq-mat">godet vide</small></div>
@@ -378,7 +378,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <h3 class="dr-help-h">Tableau Équilibre</h3>
     <ul class="dr-help-eq">
       <li><b>Godet</b> : le dessin montre le godet vu de côté, à sa hauteur au-dessus du sol. Le pointillé jaune prolonge le fond du godet : comparez-le avec le sol (cavé, à plat, lame vers le bas). Trait blanc : 40 cm (transport). Trait rouge : rebord de la benne.</li>
-      <li><b>Charge</b> : la jauge verticale monte quand le godet se remplit. La balance pèse le godet (volume × densité du matériau). Restez sous 100 % de la charge nominale (5 841 kg, braquage maximal). Le trait « Comble » montre le godet plein de ce matériau.</li>
+      <li><b>Charge</b> : la jauge verticale monte quand le godet se remplit. La balance pèse le godet (volume × densité du matériau). Vert : vide ; jaune : à moitié ; rouge : plein, à 100 % de la charge nominale (5 841 kg, braquage maximal). Ne dépassez pas 100 % : un godet comble de gravier pèse 105 %. La marge prévue par le fabricant pour les bosses, les freinages et les virages diminue. Déversez un peu de matériau avant de rouler.</li>
       <li><b>Équilibre</b> : vue de dessus. L'essieu arrière oscillant forme un triangle avec les deux roues avant. Le point est le centre de gravité. La charge, le bras loin devant, le freinage, l'articulation, la pente et le virage le déplacent. Si le point sort du triangle, le chargeur se renverse.</li>
       <li><b>Pneus</b> : la charge sur chaque roue, en tonnes et en pourcentage. Les deux roues arrière portent toujours la même charge (essieu oscillant). En virage ou en articulant avec le godet plein, regardez la roue avant à l'extérieur : elle porte presque tout.</li>
       <li><b>Angles morts</b> (bouton en haut) : les zones rouges au sol sont celles que l'opérateur ne voit pas directement, sans rétroviseurs ni caméra. Rouge foncé : une personne debout est cachée. Rouge pâle : une personne accroupie est cachée. Les zones changent quand le bras monte ou que le chargeur s'articule.</li>
@@ -426,6 +426,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.8.21"></script>
+<script src="app/chargeur.js?v=0.8.22"></script>
 </body>
 </html>

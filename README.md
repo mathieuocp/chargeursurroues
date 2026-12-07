@@ -145,6 +145,12 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.8.22
+
+- Balance du godet : couleur progressive, vert quand le godet est vide, jaune à moitié, rouge quand il est plein (100 % de la charge nominale). Au-dessus de 100 % : « Surcharge », jauge qui clignote, zone hachurée.
+- Surcharge (un godet comble de gravier pèse 105 %) : à l'arrêt, un message demande de déverser un peu de matériau avant de rouler ; rouler avec un godet surchargé est une faute comptée au bilan.
+- Aide-mémoire du tableau de bord : explication de la surcharge et de la marge de stabilité.
+
 ### 0.8.21
 
 - Simulateur, panneau de gauche réorganisé pour être plus visuel :

@@ -12,6 +12,16 @@ const SHELL = [[1.75, -0.52], [0.32, -0.45], [0.14, -0.15], [0.02, 0.75], [0.3, 
 const INSIDE = [[1.7, -0.46], [0.36, -0.39], [0.2, -0.13], [0.1, 0.66]];
 const BED = 2.45, CARRY = 0.4;
 
+// couleur de la charge du godet (pc = part de la charge nominale) : vert vide, jaune à mi-chemin, rouge plein
+// (100 %) ; au-delà, surcharge (rouge, clignote dans les vues)
+const STOPS = [[0, [52, 208, 122]], [0.55, [245, 184, 0]], [0.82, [255, 140, 50]], [1, [255, 90, 78]]];
+export function loadColor(pc) {
+  const x = Math.max(0, Math.min(1, pc));
+  let i = 1; while (i < STOPS.length - 1 && x > STOPS[i][0]) i++;
+  const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], t = (x - a) / (b - a || 1);
+  return `rgb(${ca.map((v, k) => Math.round(v + (cb[k] - v) * t)).join(',')})`;
+}
+
 // partie d'un polygone (x, y) sous le niveau y = lv
 function below(poly, lv) {
   const out = [];
