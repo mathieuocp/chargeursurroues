@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { Yard } from './sim-yard.js';
 import { DataPanel, wheelLoads } from './sim-donnees.js';
-import { BucketView, bucketState, loadColor } from './sim-godet-view.js';
+import { BucketView, bucketState, loadColor, frontScan } from './sim-godet-view.js';
 import { PedZone, ZONE_R } from './sim-zone.js';
 import { Approach } from './sim-approche.js';
 import { Mirrors } from './sim-retro.js';
@@ -31,7 +31,6 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const nf = (n, d = 1) => n.toLocaleString('fr-CA', { minimumFractionDigits: d, maximumFractionDigits: d });
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
 const STEP = 1 / 120;
-const GEAR_NAME = { AV: 'Marche avant', N: 'Point mort', AR: 'Marche arrière' };
 const LEVEL_NAME = { initiation: 'Initiation', normal: 'Normal' };
 // noms des commandes selon l'appareil : jetons {B}, {P}, {E}… (src/sim-guide.js). Sur écran tactile : aucun nom de touche.
 // dangers du moment : affichés chaque fois (avec un délai), comptés dans le bilan
@@ -84,7 +83,6 @@ export class Drive {
     this.input.bindStick($('#dp-stick'));
     $('#dr-help-t').innerHTML = driveKeysHTML();
     $('#dr-help-touch').innerHTML = driveTouchHTML();
-    $('#dr-mis').innerHTML = DRIVE_MISSIONS.map((m) => `<li data-m="${m.id}">${esc(m.t)}</li>`).join('');
     $('#dr-mis-of').textContent = String(DRIVE_MISSIONS.length);
     this.map = new Minimap($('#dr-map-c'));
     { let m = 'heading'; try { if (localStorage.getItem('chargeur-plan') === 'north') m = 'north'; } catch (e) { /* stockage indisponible */ } this.setMapMode(m); }
@@ -275,15 +273,53 @@ export class Drive {
     try { localStorage.setItem('chargeur-commandes-plie', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
     this.cmdFitKey = null;
   }
+  // haut d'une zone : le plus haut des éléments du bas (console, boutons d'articulation, pédales) qui sont sous
+  // la bande horizontale [l, r] ; sinon le bas de l'écran
+  floorUnder(l, r) {
+    let y = innerHeight - 12;
+    for (const el of $$('#hud-dash, #dr-pad .dp-drive, #dr-pad .dp-tool, #dr-ready')) {
+      if (el.offsetParent === null) continue;
+      const b = el.getBoundingClientRect();
+      if (b.width > 0 && b.right > l + 2 && b.left < r - 2) y = Math.min(y, b.top - 10);
+    }
+    return y;
+  }
+  // écran tactile : la console se centre entre les boutons d'articulation (coin gauche) et les pédales (coin
+  // droit) ; si elle manque de place, elle passe sur deux lignes
+  fitDash() {
+    const d = $('#hud-dash'), pad = $('#dr-pad');
+    if (!document.body.classList.contains('touch')) { if (d.style.left) { d.style.left = ''; d.style.maxWidth = ''; } return; }
+    const a = $('#dr-pad .dp-drive').getBoundingClientRect(), t = $('#dr-pad .dp-tool').getBoundingClientRect(), P = pad.getBoundingClientRect();
+    const l = a.right + 8, r = t.left - 8, css = Math.round((l + r) / 2 - P.left) + 'px', mw = Math.max(160, Math.round(r - l)) + 'px';
+    if (d.style.left !== css) d.style.left = css;
+    if (d.style.maxWidth !== mw) d.style.maxWidth = mw;
+  }
+  // colonne de gauche (Communication, Godet, Équilibre) : jamais d'ascenseur. Si la place manque au-dessus des
+  // commandes du bas, l'équilibre se cache d'abord (il reste dans l'aide), puis la ligne du matériau.
+  fitLeft() {
+    const box = $('#dr-left');
+    if (!box || box.offsetParent === null) return;
+    const b = box.getBoundingClientRect(), lim = this.floorUnder(b.left, b.right);
+    const css = Math.max(120, Math.round(lim - b.top)) + 'px';
+    if (box.style.maxHeight !== css) box.style.maxHeight = css;
+    const col = $('#dr-col');
+    const over = () => col.scrollHeight > col.clientHeight + 2 || box.scrollHeight > box.clientHeight + 2;
+    const key = css + '|' + innerWidth + '|' + $('#dr-goal').offsetHeight;
+    if (key === this.leftKey) return;
+    this.leftKey = key;
+    col.classList.remove('tight1', 'tight2');
+    if (over()) col.classList.add('tight1');
+    if (over()) col.classList.add('tight2');
+  }
   // place le panneau sous le plan (et sous l'aide à l'approche), au-dessus des boutons de conduite, et réduit son
   // contenu pour tenir sans ascenseur ; s'il reste trop peu de place, seules les commandes demandées restent
   fitCmd() {
     const box = $('#dr-cmd');
     if (box.classList.contains('hidden') || box.offsetParent === null) return;
-    const mp = $('#dr-map'), apr = $('#dr-apr'), pd = $('#dr-pad .dp-tool');
+    const mp = $('#dr-map'), apr = $('#dr-apr'), bb = box.getBoundingClientRect();
     const drv = $('#drive').getBoundingClientRect();
     let top = mp.getBoundingClientRect().bottom + 8;
-    let lim = pd && pd.offsetParent !== null ? pd.getBoundingClientRect().top - 10 : innerHeight - 12;
+    let lim = this.floorUnder(bb.left, bb.right);
     if (apr && !apr.classList.contains('hidden')) { const a = apr.getBoundingClientRect(); if (a.top - top > 90) lim = Math.min(lim, a.top - 8); else top = a.bottom + 8; }
     const css = Math.round(top - drv.top) + 'px'; if (box.style.top !== css) box.style.top = css;
     const room = Math.max(40, lim - top), body = $('#dr-cmd-body'), title = box.querySelector('.ptitle');
@@ -407,6 +443,8 @@ export class Drive {
     $('#dr-mis-of').textContent = String(N);
     $('#dr-mis-t').textContent = ex.t + '.';
     $('#dr-mis-d').textContent = this.done ? 'Exercice terminé.' : String(ex.d).split(/(?<=\.)\s/)[0];
+    this.setGoalTitle();
+    $('#dr-prog').style.width = `${Math.round((this.done ? N : this.step) / N * 100)}%`;
     this.nowKey = null;
     const T = [];
     for (let k = this.step; k < N && T.length < 2 && !this.done; k++) { const d = ex.steps[k].dest && ex.steps[k].dest(this); if (d) T.push(d); }
@@ -448,8 +486,13 @@ export class Drive {
     $('#dr-mis-n').textContent = String(Math.min(this.mission + 1, N));
     $('#dr-mis-t').textContent = end ? 'Missions terminées.' : m.t + '.';
     $('#dr-mis-d').textContent = end ? 'Continuez à charger les camions.' : '';
+    this.setGoalTitle();
+    $('#dr-prog').style.width = `${Math.round(Math.min(this.mission, N) / N * 100)}%`;
     this.nowKey = null;
-    $$('#dr-mis li').forEach((li) => li.classList.toggle('ok', !!this.missionsDone[li.dataset.m]));
+  }
+  // objectif sur une ligne : le texte complet reste dans l'infobulle
+  setGoalTitle() {
+    const g = $('#drive .dr-goal-t'); if (g) g.title = `${$('#dr-mis-t').textContent} ${$('#dr-mis-d').textContent}`.trim();
   }
   missions() {
     if (this.ex) { this.exercise(); return; }
@@ -539,16 +582,9 @@ export class Drive {
       // plan sous la barre de boutons (elle peut passer sur deux lignes)
       const tb = $('#dr-top').getBoundingClientRect(), mp = $('#dr-map');
       const top = Math.round(tb.bottom + 8) + 'px'; if (mp.style.top !== top) mp.style.top = top;
-      // colonne de gauche : s'arrête au-dessus des boutons de marche (hauteur variable selon l'écran)
-      const col = $('#dr-col'), pd = $('#dr-pad .dp-drive');
-      if (col && pd && !matchMedia('(max-height: 560px)').matches) {
-        const bot = Math.max(12, Math.round(innerHeight - pd.getBoundingClientRect().top + 10)) + 'px';
-        if (col.style.bottom !== bot) col.style.bottom = bot;
-      } else if (col && col.style.bottom) col.style.bottom = '';
+      this.fitDash();
+      this.fitLeft();
       this.fitCmd();
-      // messages : juste sous le panneau Communication (sa hauteur suit la consigne)
-      { const gb = $('#dr-goal').getBoundingClientRect(), dr = $('#drive').getBoundingClientRect(), mb = $('#dr-msgs');
-        const t = Math.round(gb.bottom - dr.top + 8) + 'px'; if (mb.style.top !== t) mb.style.top = t; }
     }
     if (this.yard.truck.away && !this.truckFullT) this.truckFullT = this.time;
     if (this.yard.truckBack) { this.yard.truckBack = false; this.say('truck-back', 'Le camion vide est en place.', 'info', 0); }
@@ -634,11 +670,7 @@ export class Drive {
     m.rollFromWorld();
     // tableau de bord
     const kmh = S.kmh();
-    $('#dr-v').textContent = nf(Math.abs(kmh), 0);
-    const g = $('#dr-gear'); g.textContent = S.gear; g.title = GEAR_NAME[S.gear]; g.className = 'dr-gear g-' + S.gear;
-    $('#dr-range').textContent = String(S.range);
-    $('#dr-park').classList.toggle('lit', S.park);
-    $('#dr-belt').classList.toggle('on', S.belt); $('#dr-belt').classList.toggle('bad', !S.belt);
+    this.dash(S, kmh);
     // godet : vue de côté, hauteur, état (cavé, à plat, lame vers le bas)
     const h = S.carryHeight(), bs = bucketState(S);
     $('#dr-h').textContent = `${nf(h)} m`;
@@ -646,10 +678,13 @@ export class Drive {
     const full = STAB_EXAMPLE.godet * 1.1;   // godet comble (m³)
     if (!this.bucketView) this.bucketView = new BucketView($('#bk-view'));
     const mn = MAT_NAME[S.mat && S.mat.name] || '';
-    this.bucketView.draw(S, full, mn ? mn[0].toUpperCase() + mn.slice(1) : '');
+    // devant le godet : obstacle et distance horizontale depuis la lame (lue à la même échelle que le godet)
+    this.front = frontScan(S, this.yard);
+    this.bucketView.draw(S, full, mn ? mn[0].toUpperCase() + mn.slice(1) : '', this.front);
+    { const f = this.front, el = $('#dr-front'), v = f ? `${f.name}, ${f.gap < 0.05 ? (f.over ? 'sous le godet' : 'contact') : nf(f.gap) + ' m'}` : 'rien à moins de 10 m';
+      if (el.textContent !== v) el.textContent = v; }
     const t = S.loadMass() / 1000;
     $('#dr-load').textContent = S.load < 0.05 ? 'vide' : `${nf(S.load)} m³ · ${nf(t)} t`;
-    $('#dr-load-c').textContent = S.load < 0.05 ? 'vide' : `${nf(t)} t`;
     // aide (niveau Initiation) : le godet est au-dessus de la benne
     $('#dr-bed').classList.toggle('hidden', !(this.level === 'initiation' && S.overBed && S.load > 0.05));
     // balance : poids dans le godet, en % de la charge nominale (vert vide, jaune, rouge plein ; au-delà : surcharge)
@@ -671,17 +706,35 @@ export class Drive {
       this.dataPanel = new DataPanel($('#dr-col'), { front: full.w.avG, rear: empty.w.arG, rated: RATED });
     }
     this.dataPanel.draw(S);
-    const D = S.delivered;
-    $('#dr-truck').textContent = `${nf(D.truck)} t`; $('#dr-truck-c').textContent = `${nf(D.truck)} t`;
-    $('#dr-zone').textContent = `${nf(D.zone)} t`; $('#dr-spilt').textContent = `${nf(D.spilt)} t`;
-    $('#dr-time').textContent = mmss(this.time);
-    $('#dr-cam').textContent = this.cams.label;
-    $$('#dr-pad [data-dact^="gear-"]').forEach((b) => b.classList.toggle('on', b.dataset.dact === 'gear-' + S.gear));
-    $$('#dr-pad [data-dact^="range-"]').forEach((b) => b.classList.toggle('on', b.dataset.dact === 'range-' + S.range));
-    $('#dr-pad .dp-park').classList.toggle('on', S.park);
-    $('#dr-pad .dp-belt').classList.toggle('on', S.belt);
+    { const tt = mmss(this.time), el = $('#dr-time'); if (el.textContent !== tt) el.textContent = tt; }
+    { const cl = this.cams.label, el = $('#dr-cam'); if (el.textContent !== cl) el.textContent = cl; }
+  }
+
+  // console du bas (comme la bande du bas du chariot) : voyants ronds, vitesse, marche, rapport, articulation.
+  // Démarrage : les commandes encore à faire (ceinture, frein P, marche) sont encadrées et s'allument à tour de rôle.
+  dash(S, kmh) {
+    const set = (el, cls) => { if (el && el.className !== cls) el.className = cls; };
+    const notReady = !(S.belt && !S.park && S.gear !== 'N') && !S.tip;
+    const todo = notReady ? [!S.belt && 'dv-belt', S.park && 'dv-park', S.gear === 'N' && 'gear'].filter(Boolean) : [];
+    const turn = todo.length ? todo[Math.floor(performance.now() / 900) % todo.length] : null;
+    const dv = (id, cls) => set($('#' + id), 'dv ' + (id === 'dv-belt' || id === 'dv-park' ? 'dv-btn ' : 'dv-eng ') + cls + (todo.includes(id) ? ' todo' : '') + (id === turn ? ' todo-on' : ''));
+    dv('dv-belt', S.belt ? 'ok' : 'bad');
+    dv('dv-engine', 'ok');
+    dv('dv-beacon', 'amber blink');
+    dv('dv-park', S.park ? 'amber' : '');
+    const v = nf(Math.abs(kmh), 0); if ($('#dr-v').textContent !== v) $('#dr-v').textContent = v;
+    $('#hud-dash').classList.toggle('over', Math.abs(kmh) > 10.5);
+    for (const b of $$('#hud-dash [data-dact^="gear-"]')) { const g = b.dataset.dact.slice(5); set(b, (g === S.gear ? 'on g-' + g : '') + (turn === 'gear' && g === 'AV' ? ' todo-on' : '')); }
+    for (const b of $$('#hud-dash [data-dact^="range-"]')) set(b, b.dataset.dact === 'range-' + S.range ? 'on' : '');
+    // articulation : châssis avant tourné (vue de dessus), angle et côté ; ψ + = à gauche
+    const deg = S.gamma * 180 / Math.PI, a = Math.round(Math.abs(deg));
+    const f = $('#dd-art-f'), tr = `rotate(${(-deg).toFixed(1)})`; if (f.getAttribute('transform') !== tr) f.setAttribute('transform', tr);
+    const st = a < 2 ? 'Droit' : `${deg > 0 ? '← ' : ''}${a}°${deg < 0 ? ' →' : ''}`;
+    if ($('#dd-steer').textContent !== st) $('#dd-steer').textContent = st;
+    const sr = Math.max(-1, Math.min(1, S.gamma / 0.7)), sb = $('#dd-sbar');
+    sb.style.left = `${50 - Math.max(0, sr) * 50}%`; sb.style.width = `${Math.abs(sr) * 50}%`;
     // « Prêt à rouler » (Initiation) : seulement tant que le chargeur n'est pas prêt
-    $('#dr-ready').classList.toggle('hidden', !(this.level === 'initiation' && !(S.belt && !S.park && S.gear !== 'N') && !S.tip));
+    $('#dr-ready').classList.toggle('hidden', !(this.level === 'initiation' && notReady));
   }
 
   // position du modèle ; renversement : rotation autour de la ligne des roues (côté) ou de l'essieu avant

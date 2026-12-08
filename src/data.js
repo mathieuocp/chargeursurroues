@@ -598,8 +598,9 @@ export const DRIVE_KEYS = [
 // commandes à l'écran (tactile) : [commande, action]
 export const DRIVE_TOUCH = [
   ['◀ ▶ (pouce gauche)', "Direction : articulation vers la gauche ou vers la droite. Maintenez le bouton."],
-  ['AR · N · AV', 'Sélecteur de marche : marche arrière, point mort, marche avant'],
-  ['P', 'Frein de stationnement'],
+  ['Console (en bas, au centre)', 'Voyants ronds : ceinture et frein de stationnement (touchez pour les changer), vitesse, marche, rapport, articulation'],
+  ['AR · N · AV', 'Sélecteur de marche, dans la console : marche arrière, point mort, marche avant'],
+  ['P', 'Frein de stationnement, dans la console'],
   ['Prêt à rouler', 'Ceinture bouclée, frein de stationnement desserré, marche avant (niveau Initiation)'],
   ['Frein · Accél. (pouce droit)', "Frein de service et accélérateur. En marche avant ou arrière, le chargeur avance lentement sans accélérateur."],
   ['Manche du godet (pouce droit)', 'Tirez vers vous : lever. Poussez : abaisser. À gauche : caver. À droite : déverser.'],

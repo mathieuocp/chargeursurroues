@@ -174,7 +174,7 @@ async function wide(p) {
     if (!(drv.truck > 3)) fail(`${tag} : conduite : le godet ne se vide pas dans la benne (${JSON.stringify(drv)})`);
     await p.waitForTimeout(300);
     await p.screenshot({ path: path.join(OUT, `${tag}-conduite.png`) });
-    const ovd = await overlaps(p, ['#dr-col', '#dr-goal', '#dr-top', '#dr-map', '#dr-pad .dp-drive', '#dr-pad .dp-tool']);
+    const ovd = await overlaps(p, ['#dr-left', '#dr-top', '#dr-map', '#dr-cmd', '#hud-dash', '#dr-pad .dp-drive', '#dr-pad .dp-tool']);
     if (ovd.length) fail(`${tag} conduite : panneaux superposés : ${ovd.join(', ')}`);
     await p.evaluate(() => app.drive.exit());
     ok(`${tag} : conduite libre (direction, remplissage, déversement)`);

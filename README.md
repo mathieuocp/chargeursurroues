@@ -47,8 +47,8 @@ narration** de la page.
 | Échap | Bouton Menu ☰ | Pause : bilan, niveau, reprendre, recommencer, quitter (pavé ↑ ↓ et bouton du bas (A) dans le menu) |
 | M | — | Couper ou remettre le son |
 
-À l'écran (souris) : mêmes commandes en boutons. Écran tactile : pouce gauche = direction (◀ ▶), sélecteur
-AR · N · AV et P ; pouce droit = Frein, Accélérateur et **manche du godet** (tirer = lever, pousser = abaisser,
+À l'écran (souris) : mêmes commandes en boutons, dans la console du bas, au centre. Écran tactile : console au
+centre (ceinture, frein P, vitesse, sélecteur AR · N · AV, rapport) ; pouce gauche = direction (◀ ▶) ; pouce droit = Frein, Accélérateur et **manche du godet** (tirer = lever, pousser = abaisser,
 gauche = caver, droite = déverser). Glisser un doigt sur la vue : tourner la caméra ; pincer : zoom.
 Cibles d'au moins 48 px. Sur téléphone, la conduite se fait à l'horizontale
 (en portrait : pause et bouton Retour au menu). Manette connectée ou débranchée : message ; au débranchement, pause.
@@ -110,7 +110,7 @@ npm run version:bump         # numéro de version (?v= dans index.html et src/ve
 | `src/sim-camera.js` | Caméras de conduite (reprises du chariot) : Caméraman automatique, arrière, cabine, godet, dessus ; fondus, gestes. |
 | `src/sim-exercises.js` | Six exercices notés (étapes, cibles au sol), plan du chantier (minicarte), plan des cartes. |
 | `src/sim-site.js` | Le chantier : tas de sable et de pierre, trémie, rampe, roulotte, zone piétonne, piéton, clôture, panneaux, cibles. |
-| `src/sim-godet-view.js` | Tableau de bord : godet vu de côté (hauteur, angle, matériau, repères). |
+| `src/sim-godet-view.js` | Tableau de bord : godet vu de côté (hauteur, angle, matériau, repères) et obstacle devant le godet avec sa distance (`frontScan`). |
 | `src/sim-physics.js` | Physique du chargeur : direction articulée, traction, hydraulique, remplissage, déversement, stabilité. |
 | `src/sim-yard.js` | La cour : tas et aire de dépôt (grilles de hauteurs), camion à benne, cônes ; appelle `sim-site.js`. |
 | `src/sim-input.js`, `src/gamepad.js` | Clavier, manette (Gamepad API, repris du chariot), commandes à l'écran. |
@@ -142,6 +142,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.8.32
+
+- **Interface de conduite comme le chariot élévateur.** Les indications prennent beaucoup moins de place : la machine et le godet se voient mieux.
+  - **Communication** en haut à gauche : objectif sur une ligne, « À faire maintenant » avec la touche ou le bouton à utiliser, étape (ou mission) x / N et barre de progression. La liste des missions et les totaux (camion, aire, échappé) sont dans la pause (bilan).
+  - **Godet** sous Communication : vue de côté du godet et, à la même échelle, **ce qui est devant le godet** (tas, benne du camion, trémie, blocs, glissière, muret, clôture, cône, piéton) avec la **distance horizontale** entre la lame et l'obstacle. La vue reste de côté, même quand la caméra filme de l'arrière.
+  - **Équilibre** compact : petit schéma des 4 roues (part du poids en %), avant, arrière, marge sur le côté et réserve, avec des icônes. Le tableau des données (centre de gravité, freinage, pente) est retiré de l'écran.
+  - **Console unique au centre, en bas**, comme la bande du bas du chariot : voyants ronds (ceinture, moteur, gyrophare, frein de stationnement ; icônes du chariot), vitesse, marche AR · N · AV, rapport, angle d'articulation (l'équivalent du volant), puis les commandes à maintenir (articuler, frein, accélérateur, lever, abaisser, caver, déverser). On clique sur la ceinture, le frein P, la marche et le rapport. Au démarrage, les commandes à faire clignotent à tour de rôle. « Prêt à rouler » est au-dessus de la console. Les coins restent libres pour la scène.
+  - Écran tactile (comme le chariot) : console au centre ; boutons d'articulation dans le coin gauche ; pédales et manche du godet dans le coin droit. Sur iPad, la console passe sur deux lignes si la place manque.
+- Messages en haut, au centre. Aide-mémoire : la console et la vue « devant le godet » sont expliquées.
 
 ### 0.8.31
 

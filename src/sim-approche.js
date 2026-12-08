@@ -75,10 +75,10 @@ export class Approach {
 
   // sous le plan du chantier ; s'il manque de place au-dessus des commandes du bas, à gauche du plan
   place() {
-    const el = this.el, par = el.offsetParent, map = document.getElementById('dr-map'), pad = document.querySelector('#dr-pad .dp-tool');
+    const el = this.el, par = el.offsetParent, map = document.getElementById('dr-map');
     if (!par || !map || map.offsetParent === null) return;
     const P = par.getBoundingClientRect(), m = map.getBoundingClientRect(), h = el.offsetHeight;
-    const low = pad && pad.offsetParent !== null ? pad.getBoundingClientRect().top : innerHeight;
+    const low = this.d.floorUnder ? this.d.floorUnder(m.right - el.offsetWidth, m.right) + 10 : innerHeight;
     let top = m.bottom + 8, right = P.right - m.right;
     if (top + h > low - 8) { top = m.top; right = P.right - m.left + 8; }
     const css = { top: `${Math.round(top - P.top)}px`, right: `${Math.round(right)}px` };
