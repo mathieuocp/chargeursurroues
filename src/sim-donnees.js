@@ -44,10 +44,12 @@ export class DataPanel {
   // colorés selon la charge (vert, jaune, rouge ; gris pointillé : roue presque soulevée), part du poids
   // sur chaque roue, cercle pointillé = centre de gravité au repos, flèche = déplacement par l'inertie
   canvas(S, b, w, lift) {
-    const c = this.c, g = c.getContext('2d'), W = c.width, H = c.height, k = W / 175;
+    const c = this.c, g = c.getContext('2d'), W = c.width, H = c.height;
+    // schéma compact (colonne de gauche) : seulement la part du poids sur chaque roue, en plus gros
+    const compact = (c.clientWidth || W) < 190, k = W / 175 * (compact ? 1.45 : 1);
     g.clearRect(0, 0, W, H);
     // schéma au centre du tableau : le plus grand possible dans le canevas (largeur ≈ 7 m, hauteur ≈ 9 m)
-    const gam = S.gamma, s = Math.min(W / 6.6, (H - 26 * k) / 7.4), ox = W / 2, oy = 13 * k + 4.6 * s;
+    const gam = S.gamma, s = compact ? Math.min(W / 7.4, (H - 8 * k) / 7.4) : Math.min(W / 6.6, (H - 26 * k) / 7.4), ox = W / 2, oy = (compact ? 4 * k : 13 * k) + 4.6 * s;
     // comme le vrai chargeur : chaque châssis pivote de la moitié de l'articulation, en sens contraires
     // (l'avant reste en haut du schéma) ; les roues arrière tournent donc aussi
     const P = (x, z) => { const [a, bb] = rot(x, z, -gam / 2); return [ox + bb * s, oy - a * s]; };
@@ -71,7 +73,7 @@ export class DataPanel {
       path(box(bk, edge), null, pc > 1.005 ? (blink ? '#ff5a4e' : 'rgba(255,90,78,.35)') : 'rgba(255,255,255,.35)', pc > 1.005 ? 1.8 : 1);
       const [lx, ly] = P(...rot(edge - 0.6, 0, gam));
       font(10.5, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      const lab = pc < 0.005 ? 'Godet vide' : pc > 1.005 ? `Surcharge ${Math.round(pc * 100)} %` : `Godet ${Math.round(pc * 100)} %`;
+      const lab = compact ? (pc < 0.005 ? '' : `${Math.round(pc * 100)} %`) : pc < 0.005 ? 'Godet vide' : pc > 1.005 ? `Surcharge ${Math.round(pc * 100)} %` : `Godet ${Math.round(pc * 100)} %`;
       g.strokeStyle = 'rgba(10,14,18,.85)'; g.lineWidth = 3 * k; g.strokeText(lab, lx, ly);
       g.fillStyle = '#fff'; g.fillText(lab, lx, ly);
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -108,9 +110,8 @@ export class DataPanel {
       const [tx, ty] = P(...tr(wh.u, wh.v + wh.side * 0.48));
       g.textAlign = wh.side < 0 ? 'right' : 'left';
       font(11); g.fillStyle = light ? '#c9d3dd' : c0;
-      g.fillText(`${Math.round(kg / total * 100)} %`, tx, ty - 5 * k);
-      font(9, 600); g.fillStyle = '#dfe7ee';
-      g.fillText(`${nf(kg / 1000)} t`, tx, ty + 6 * k);
+      g.fillText(`${Math.round(kg / total * 100)} %`, tx, compact ? ty : ty - 5 * k);
+      if (!compact) { font(9, 600); g.fillStyle = '#dfe7ee'; g.fillText(`${nf(kg / 1000)} t`, tx, ty + 6 * k); }
     }
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     // centre de gravité au repos (cercle pointillé), flèche de l'inertie et point effectif
@@ -129,7 +130,7 @@ export class DataPanel {
     g.fillStyle = col; g.strokeStyle = '#111'; g.lineWidth = 1.2 * k;
     g.beginPath(); g.arc(ex, ez, 4 * k, 0, Math.PI * 2); g.fill(); g.stroke();
     font(8, 600); g.fillStyle = '#9fb0bd'; g.textAlign = 'center';
-    g.fillText('Pivot de l\'essieu arrière oscillant', ox, H - 3 * k);
+    if (!compact) g.fillText('Pivot de l\'essieu arrière oscillant', ox, H - 3 * k);
     g.textAlign = 'left';
   }
 
@@ -138,8 +139,8 @@ export class DataPanel {
     const t = (kg) => `${nf(kg / 1000)} t`;
     const av = Math.max(0, w.avG) + Math.max(0, w.avD), ar = Math.max(0, w.arG) + Math.max(0, w.arD), tot = Math.max(1, av + ar);
     set('mt', t(b.Mt));
-    set('av', `${t(av)} · ${Math.round(av / tot * 100)} %`);
-    set('ar', `${t(ar)} · ${Math.round(ar / tot * 100)} %`);
+    set('av', `${Math.round(av / tot * 100)} % · ${t(av)}`);
+    set('ar', `${Math.round(ar / tot * 100)} % · ${t(ar)}`);
     if (this.bars.av) this.bars.av.style.width = `${Math.round(av / tot * 100)}%`;
     if (this.bars.ar) this.bars.ar.style.width = `${Math.round(ar / tot * 100)}%`;
     set('gd', `${t(w.avG)} / ${t(w.avD)}`);
