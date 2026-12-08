@@ -6,7 +6,7 @@
 //   la caméra, marches à gauche ; dessus = godet à droite, marches en haut ; isométrique = avant droit ; gros plan
 //   = pièce au centre.
 // - Conduite : caméras arrière, cabine et dessus : godet devant, au centre ; articuler à gauche déplace le godet
-//   vers la gauche de l'écran ; la marche avant éloigne le chargeur vers l'avant (vers le haut en vue de dessus),
+//   vers la gauche de l'écran (vue cabine : le regard suit l'articulation, le godet reste au centre) ; la marche avant éloigne le chargeur vers l'avant (vers le haut en vue de dessus),
 //   la marche arrière le ramène ; lever monte le godet ; caver relève la lame.
 // - Commandes : clavier, manette (disposition standard), boutons à l'écran et boutons de la vue 3D.
 // - Accueil : la caméra qui tourne ne donne pas une image en miroir.
@@ -238,6 +238,9 @@ const HELPERS = () => {
     // l'arrière à droite (chacun environ la moitié de l'angle) : le godet et le contrepoids vont vers
     // l'intérieur du virage (à gauche) ; la caméra reste centrée sur l'articulation
     if (n === 'dessus') check(C.gamma > 0.3 && C.b.g.x < C.a.g.x - 0.03 && C.b.cw.x < C.a.cw.x - 0.01, `conduite, vue ${n} : articuler à gauche : le godet et le contrepoids vont vers la gauche (intérieur du virage)`, C);
+    // vue cabine : la cabine est sur le châssis arrière et le regard suit l'articulation (vers où pointe le châssis
+    // avant) : articulé à gauche, le godet reste près du centre et l'articulation (châssis arrière) glisse à droite
+    else if (n === 'cabine') check(C.gamma > 0.3 && Math.abs(C.b.g.x) < 0.25 && C.b.j.x > C.a.j.x + 0.1, `conduite, vue ${n} : articuler à gauche tourne le regard à gauche (godet au centre, châssis arrière vers la droite de l'écran)`, C);
     else check(C.gamma > 0.3 && C.b.g.x < C.a.g.x - 0.05, `conduite, vue ${n} : articuler à gauche déplace le godet vers la gauche de l'écran`, C);
   }
   // Caméraman et Godet : le chargeur (godet et contrepoids) reste dans le cadre ; vue Godet : godet près du centre
