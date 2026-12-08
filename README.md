@@ -107,7 +107,7 @@ npm run version:bump         # numéro de version (?v= dans index.html et src/ve
 | `src/home3d.js` | Accueil : le chargeur seul en 3D, caméra en orbite, mouvements occasionnels. |
 | `src/main.js` | Application : menus, étapes, vignettes, stabilité, poste de conduite, quiz, inspection avant usage (pages avant la conduite), niveaux d'expérience, taille du texte, texte de la narration. |
 | `src/sim.js` | Conduite : boucle à pas fixe, tableau de bord, Équilibre, missions, étapes des exercices, règles notées, bilan, messages. |
-| `src/sim-camera.js` | Caméras de conduite (reprises du chariot) : Caméraman automatique, arrière, cabine, godet, dessus ; fondus, gestes. |
+| `src/sim-camera.js` | Caméras de conduite (reprises du chariot) : Caméraman automatique (réalisateur : situation → plan, règles dans `docs/camera-direction.md`), arrière, cabine (suit l'articulation), godet, dessus ; fondus, gestes. |
 | `src/sim-exercises.js` | Six exercices notés (étapes, cibles au sol), plan du chantier (minicarte), plan des cartes. |
 | `src/sim-site.js` | Le chantier : tas de sable et de pierre, trémie, rampe, roulotte, zone piétonne, piéton, clôture, panneaux, cibles. |
 | `src/sim-godet-view.js` | Tableau de bord : godet vu de côté (hauteur, angle, matériau, repères) et obstacle devant le godet avec sa distance (`frontScan`). |
@@ -142,6 +142,21 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.8.33
+
+- **Caméraman : un vrai réalisateur.** La caméra choisit son plan selon ce que vous faites, sans que vous changiez de vue
+  (règles et sources : `docs/camera-direction.md`) :
+  - en approchant du tas : chargeur vu de l'avant, de trois quarts (≈ 45°) : angle d'attaque du godet et articulation ;
+    en approchant du camion et au déversement : de côté, à la hauteur du rebord de la benne ;
+  - en marche arrière : la caméra montre la zone où recule le chargeur ;
+  - au changement de marche, elle décide tout de suite ; dans le doute (arrêt, point mort), plan neutre de trois quarts arrière ;
+  - un plan dure au moins 3,5 s ; la caméra marche autour du chargeur par le plus court chemin, sans saut ;
+  - plan large de temps en temps sur une longue route, plan serré au travail ; espace devant le chargeur dans le sens de la marche ;
+  - piéton à moins de 14 m : il entre dans l'image, et la caméra se place de côté pour montrer la distance qui le sépare du chargeur ;
+  - cadrage dans la partie de l'écran libre entre les panneaux ; la caméra évite ce qui cache le chargeur ou encombre le premier plan.
+- **Vue Cabine : le regard suit l'articulation.** La cabine est sur le châssis arrière : en braquant, la vue tourne vers où pointe
+  le châssis avant (un peu plus loin en roulant), presque sans retard. La tête du conducteur tourne de la même façon dans les vues extérieures.
 
 ### 0.8.32
 
