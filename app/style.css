@@ -695,3 +695,6 @@ body.touch #dr-pad .dp-ready { min-height: 52px; }
    puis une seule taille pour 130 % et 150 %). Le zoom du menu suit --nav-scale ; sa largeur à l'écran reste --nav-w. */
 body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
 body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }
+
+/* logo du SAE : ramène à la page des formations */
+a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
