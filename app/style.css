@@ -690,3 +690,8 @@ body.touch #dr-pad .dp-ready { min-height: 52px; }
   body.touch #hud-dash .dv-btn { min-width: 40px; min-height: 40px; align-content: center; }
   .dr-bed { bottom: calc(12px + 64px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Taille du texte (A− / A+) : le menu de gauche ne grossit pas avec le contenu (--nav-scale : 100 % jusqu'à 115 %,
+   puis une seule taille pour 130 % et 150 %). Le zoom du menu suit --nav-scale ; sa largeur à l'écran reste --nav-w. */
+body #side-nav, body.in-play #side-nav, body.demo #side-nav, body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
+body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }
