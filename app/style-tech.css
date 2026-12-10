@@ -57,6 +57,9 @@ body:not(.sec-stack) #sec-slide-tech.fit-fig {align-items: start;}
 body:not(.sec-stack) #sec-slide-tech.fit-fig .sec-text {padding-top: 0; margin-top: 0;}
 body:not(.sec-stack) #sec-slide-tech.fit-fig .sec-text > h3:first-child, body:not(.sec-stack) #sec-slide-tech.fit-fig .sec-text > h2:first-child {margin-top: 0; padding-top: 0; line-height: 1;}
 #tab-tech.sec-tight .sec-thumb .th-mini {aspect-ratio: 2 / 1;}
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > #tab-tech {max-width: var(--std-page-max); margin-left: auto; margin-right: auto;}
+}
 #stab h3 {margin: 16px 0 6px; color: var(--accent-ink);}
 #stab ul {margin: 0; padding-left: 20px;}
 #stab li {margin: 3px 0;}
@@ -113,6 +116,9 @@ body:not(.sec-stack) #sec-slide-stab.fit-fig {align-items: start;}
 body:not(.sec-stack) #sec-slide-stab.fit-fig .sec-text {padding-top: 0; margin-top: 0;}
 body:not(.sec-stack) #sec-slide-stab.fit-fig .sec-text > h3:first-child, body:not(.sec-stack) #sec-slide-stab.fit-fig .sec-text > h2:first-child {margin-top: 0; padding-top: 0; line-height: 1;}
 #tab-stab.sec-tight .sec-thumb .th-mini {aspect-ratio: 2 / 1;}
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > #tab-stab {max-width: var(--std-page-max); margin-left: auto; margin-right: auto;}
+}
 #dash h3 {margin: 16px 0 6px; color: var(--accent-ink);}
 #dash ul {margin: 0; padding-left: 20px;}
 #dash li {margin: 3px 0;}
@@ -169,3 +175,6 @@ body:not(.sec-stack) #sec-slide-dash.fit-fig {align-items: start;}
 body:not(.sec-stack) #sec-slide-dash.fit-fig .sec-text {padding-top: 0; margin-top: 0;}
 body:not(.sec-stack) #sec-slide-dash.fit-fig .sec-text > h3:first-child, body:not(.sec-stack) #sec-slide-dash.fit-fig .sec-text > h2:first-child {margin-top: 0; padding-top: 0; line-height: 1;}
 #tab-dash.sec-tight .sec-thumb .th-mini {aspect-ratio: 2 / 1;}
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > #tab-dash {max-width: var(--std-page-max); margin-left: auto; margin-right: auto;}
+}

@@ -110,7 +110,7 @@ b.bad, .bad { color: var(--bad); }
 .status { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
 .ind { font-size: 12px; padding: 3px 6px; border-radius: 6px; background: var(--bad-bg); color: var(--bad-ink); }
 .ind.on { background: var(--good-bg); color: var(--good-ink); }
-.plate { display: grid; gap: 1px; font-size: 12px; background: #d9d9d9; color: #111; border-radius: 4px; padding: 6px 8px; }
+.plate { display: grid; gap: 1px; font-size: 14px; background: #d9d9d9; color: #111; border-radius: 4px; padding: 6px 8px; }
 #hud-steps { top: 12px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 520px)); min-width: 300px; text-align: center; }
 #hud-steps .ptitle { text-align: left; }
 #ex-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -168,15 +168,15 @@ b.bad, .bad { color: var(--bad); }
 .demo-btns { display: flex; gap: 6px; }
 body.demo #hud-steps, body.demo #hud-tr, body.demo #touch, body.demo #map-panel { display: none; }
 
-/* ---------------- Aide-mémoire des commandes ---------------- */#ctrl-card { top: 212px; left: 12px; width: 250px; padding: 8px 10px; font-size: 12px; overflow-y: auto; }
+/* ---------------- Aide-mémoire des commandes ---------------- */#ctrl-card { top: 212px; left: 12px; width: 250px; padding: 8px 10px; font-size: 14px; overflow-y: auto; }
 #ctrl-mode { margin-left: 6px; text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--muted); background: var(--surface-2); border-radius: 4px; padding: 1px 6px; }
 .ctrl-start { font-size: 11.5px; color: var(--accent-ink); margin: 2px 0 6px; line-height: 1.7; }
 .crow { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 1px 4px; border-radius: 4px; line-height: 1.5; }
 .crow:nth-child(odd) { background: var(--surface); }
 .crow span:last-child { white-space: nowrap; }
-.crow kbd { font-size: 11px; }
+.crow kbd { font-size: 12.5px; }
 .crow .pad { color: var(--text-2); font-size: 11.5px; }
-.ctrl-mouse { margin-top: 6px; font-size: 11.5px; color: var(--text-2); line-height: 1.4; }
+.ctrl-mouse { margin-top: 6px; font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
 .crow.on { background: rgba(120, 185, 217,.25); }
 .crow.on kbd { background: var(--accent); color: #111; border-color: #2b7399; }
 .icon-btn.active { background: var(--sel-bg); border-color: var(--accent); }
@@ -211,7 +211,6 @@ body.xp-quiz #xp-card { max-height: none; }
 .xp-nav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
 .xp-nav button { width: 100%; }
 #xp-count { color: var(--muted); font-size: 13px; text-align: center; min-width: 48px; font-variant-numeric: tabular-nums; }
-#xp-anim { white-space: nowrap; min-height: 30px; }
 #xp-label { position: absolute; transform: translate(-50%, -130%); background: var(--accent); color: #111; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 14px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px var(--shadow); }
 #xp-label::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
 #xp-help { position: absolute; bottom: 12px; left: calc((var(--nav-w) + 100% - 392px * var(--ui-scale)) / 2); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -278,7 +277,7 @@ body.with-nav #side-nav { display: flex; }
 .nav-foot { margin-top: auto; display: grid; justify-items: center; padding: 0 6px 4px; }
 .nav-foot .logo-css-wrap { background: #fff; border-radius: 8px; padding: 6px 10px; }
 .nav-foot .logo-css { width: 100%; max-width: 170px; height: auto; display: block; }
-.menu-main { overflow: auto; padding: 56px 48px 48px; user-select: text; }
+.menu-main { overflow: auto; padding: 56px 48px 48px; -webkit-user-select: text; user-select: text; }
 .menu-main > .tab, .menu-main > .pad-hint { max-width: 1180px; margin-left: auto; margin-right: auto; }
 .tab-title { margin: 0 0 10px; font-size: 1.9em; }
 .lead { font-size: 1.12em; color: #c9d3dd; max-width: 60ch; margin: 0 0 22px; line-height: 1.5; }
@@ -1320,11 +1319,6 @@ body.still-illus .ic-grid.hint .ic-turn .flip-ico { animation: none; }
 #demo-cap .dc-ico .talk-ico { width: 32px; height: 29px; }
 #demo-cap .dc-ico .eng-ico { width: 22px; height: 22px; }
 #demo-cap #narr-btn.off .talk-w1, #demo-cap #narr-btn.off .talk-w2 { opacity: .2; }
-#demo-cap #eng-btn.off .eng-ico { opacity: .45; }
-#demo-cap #eng-btn.off { position: relative; }
-#demo-cap #eng-btn.off::after { content: ''; position: absolute; width: 26px; height: 2px; background: var(--bad); transform: rotate(-40deg); border-radius: 2px; }
-#demo-cap .dc-eng { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 0; border-radius: 12px; background: rgba(255, 255, 255, .05); }
-#demo-cap #eng-vol { width: 84px; accent-color: #78b9d9; }
 .eng-vol-row { display: flex; align-items: center; gap: 8px; }
 .eng-vol-row input[type=range] { width: 160px; accent-color: var(--accent); }
 
@@ -1338,7 +1332,6 @@ body.still-illus .ic-grid.hint .ic-turn .flip-ico { animation: none; }
 #demo-cap .dtl.paused .dtl-play .i-pause { display: none; }
 #demo-cap #dtl-range { flex: 1 1 160px; min-width: 120px; accent-color: #78b9d9; }
 #demo-cap .dtl-time { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 82px; text-align: right; }
-#demo-cap .dtl.paused .dtl-time::before { content: 'PAUSE · '; color: #78b9d9; font-weight: 700; }
 
 /* ---------------- Le chariot : liste des pièces claire et structurée ---------------- */
 #xp-side .xp-head { padding: 2px 2px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
@@ -1654,11 +1647,8 @@ body.mobile #xp-help { display: none; }
 #demo-cap .dtl-seg.on span { color: #fff; }
 #demo-cap #dtl-range { flex: 0 0 auto; width: 100%; min-width: 0; margin: 0; }
 #demo-cap .dtl-time { min-width: 78px; }
-#demo-cap .dtl.paused .dtl-time::before { content: 'PAUSE · '; }
 #demo-cap .dtl-dn { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 #demo-cap .demo-btns { display: flex; gap: 6px; align-items: center; }
-#demo-cap .dc-audio { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 12px; background: rgba(255, 255, 255, .06); }
-#demo-cap .dc-audio .dc-eng { background: none; padding: 0 6px 0 0; }
 #demo-cap .dc-quit { font-size: 18px; }
 @media (max-width: 1100px) {
   #demo-cap .dtl-dn { display: none; }
@@ -1683,7 +1673,7 @@ body.mobile #xp-help { display: none; }
 /* voyant de ralenti : en haut au centre (le panneau de vitesse occupe le coin droit) */
 
 @media (max-width: 900px), (max-height: 500px) { }
-@media (max-width: 800px), (max-height: 500px) { #demo-cap .demo-btns { align-self: end; } #demo-cap .dc-audio #eng-vol { width: 60px; } }
+@media (max-width: 800px), (max-height: 500px) { #demo-cap .demo-btns { align-self: end; } }
 
 /* ---------- Barre d'outils du haut : boutons réguliers (même taille, mêmes coins, icônes de même taille) ---------- */
 
@@ -1797,8 +1787,8 @@ body.xp-quiz .xp-quizzes { display: none; }
 #g-meter { display: block; width: 100%; height: auto; aspect-ratio: 520 / 330; border-radius: 10px; background: #161c24; border: 1px solid rgba(255,255,255,.08); }
 .gm-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 4px; }
 .gm-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; }
-.gm-bar small { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
-.gm-bar b { font-family: var(--hud-num, inherit); font-size: 16px; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.gm-bar small { color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.gm-bar b { font-family: var(--hud-num, inherit); font-size: 21px; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .gm-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
 .gm-track i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .1s; }
 #hud #hud-bl.gm-alert { border-color: rgba(120, 185, 217,.8); box-shadow: 0 0 0 2px rgba(120, 185, 217,.35), 0 0 22px rgba(120, 185, 217,.35); }
@@ -1845,6 +1835,12 @@ body.pad .pad-hint { display: none; }
 .sec-head.slim .sec-ico { width: 40px; height: 40px; }
 
 .pb-stick { width: 24px; min-width: 24px; padding: 0; border-radius: 50%; background: radial-gradient(circle, #59636f 0 45%, #2a3039 47%); border: 2px solid #59636f; font-size: 10.5px; }
+.pb-face.pb-ps { background: #1d2229; font-size: 15px; font-weight: 700; } .pb-a.pb-ps { color: #86aef0; } .pb-b.pb-ps { color: #f0727a; } .pb-x.pb-ps { color: #ea93cc; } .pb-y.pb-ps { color: #4cc9a8; }
+.padcard.big .pb-face.pb-ps { font-size: 20px; }
+.pb-opt { border-radius: 9px; padding: 0 6px; height: 20px; background: #2a3039; font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.padcard.big .pb-opt { height: 26px; font-size: 12.5px; }
+.pad-icons .pd-touch { fill: #22272e; stroke: rgba(255, 255, 255, .22); stroke-width: 2; }
+.pad-icons .pd-home { fill: #16191d; stroke: rgba(255, 255, 255, .3); stroke-width: 2; }
 .padcard.big .pb-stick { width: 34px; min-width: 34px; height: 34px; }
 .padcard.big .pc-group { align-content: start; }
 body.demo:not(.touch):not(.mobile) #demo-cap { left: 356px; }
@@ -1918,7 +1914,7 @@ body #hud .panel.collapsed .ptitle::after { display: none; }
 #hud-dash { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%) perspective(1100px) rotateX(10deg); transform-origin: center bottom; align-items: center; gap: 12px; padding: 8px 16px; zoom: var(--ui-scale); }
 #hud-dash .dv { display: grid; justify-items: center; gap: 2px; color: rgba(220, 226, 232, .35); min-width: 56px; }
 #hud-dash .dv svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#hud-dash .dv span { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+#hud-dash .dv span { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
 #hud-dash .dv-btn { cursor: pointer; pointer-events: auto; border-radius: 8px; padding: 2px 4px; transition: background .15s; }
 #hud-dash .dv-btn:hover, #hud-dash .dv-btn:focus-visible { background: rgba(120, 185, 217, .18); outline: none; }
 #hud-dash .dv.ok { color: #34d07a; filter: drop-shadow(0 0 6px rgba(52, 208, 122, .7)); }
@@ -1930,7 +1926,7 @@ body #hud .panel.collapsed .ptitle::after { display: none; }
 #hud-dash .dd-speed { display: grid; gap: 3px; min-width: 88px; }
 #hud-dash .dd-v { display: flex; align-items: baseline; gap: 4px; }
 #hud-dash .dd-v b { font-family: var(--hud-num, inherit); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
-#hud-dash .dd-v small { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+#hud-dash .dd-v small { color: var(--muted); font-size: 13px; text-transform: uppercase; }
 #hud-dash.over .dd-v b { color: #ff6b5e; text-shadow: 0 0 12px rgba(255, 90, 78, .7); }
 #hud-dash .dd-thr { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 #hud-dash .dd-thr i { display: block; height: 100%; width: 0; background: #34d07a; } #hud-dash .dd-thr i.r { background: #ffb300; }
@@ -1942,8 +1938,8 @@ body #hud .panel.collapsed .ptitle::after { display: none; }
 #hud-dash .dd-fbar i { position: absolute; left: 0; right: 0; bottom: 0; background: #78b9d9; }
 #hud-dash .dd-fbar em { position: absolute; left: 0; right: 0; height: 1px; background: #ff5a4e; }
 #hud-dash .dd-g { display: grid; gap: 1px; min-width: 64px; }
-#hud-dash .dd-g small { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
-#hud-dash .dd-g b { font-family: var(--hud-num, inherit); font-size: 17px; font-variant-numeric: tabular-nums; }
+#hud-dash .dd-g small { color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+#hud-dash .dd-g b { font-family: var(--hud-num, inherit); font-size: 20px; font-variant-numeric: tabular-nums; }
 #hud-dash .dd-wheel { display: flex; align-items: center; gap: 8px; }
 #hud-dash .dd-wheel svg { width: 42px; height: 42px; overflow: visible; }
 #hud-dash .dd-wheel .w-rim { fill: none; stroke: #dce2e8; stroke-width: 3.5; }
@@ -1985,7 +1981,17 @@ body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { width: 360px; }
 #toasts.center { right: auto; left: 50%; transform: translateX(-50%); width: min(520px, 40vw); align-items: stretch; }
 
 /* Conduite : conduite libre en grand (choix par défaut) à côté de l'accueil ; défis par niveau */
-.ex-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: stretch; margin-bottom: 8px; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; margin-bottom: 8px; }
+/* Accueil de la conduite : 3 choix (Découverte, Défis, Conduite libre) */
+.choice3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.choice-card { display: flex; flex-direction: column; height: 100%; width: 100%; text-align: left; font-size: 1.08em; }
+.choice-card .vcard-pic { aspect-ratio: 16 / 8; position: relative; }
+.choice-card .free-txt { display: grid; gap: 6px; padding: 12px 16px 16px; flex: 1; align-content: start; }
+.choice-card h3 { font-size: 1.6em; margin: 0; }
+.choice-card .free-go { align-self: end; }
+.seen-mark { display: none; position: absolute; top: 10px; right: 10px; width: 54px; height: 54px; border-radius: 50%; background: #1f9d55; color: #fff; font: 900 34px/54px system-ui, sans-serif; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.35); border: 3px solid #fff; }
+.discover-card.seen .seen-mark { display: block; }
+@media (max-width: 900px), (max-height: 520px) { .choice3 { grid-template-columns: 1fr; gap: 10px; } .choice-card { flex-direction: row; align-items: stretch; } .choice-card .vcard-pic { width: 32%; flex: none; aspect-ratio: auto; min-height: 110px; } .choice-card .vcard-img { height: 100%; object-fit: cover; } .choice-card h3 { font-size: 1.3em; } .choice-card .free-txt { padding: 10px 14px; } .seen-mark { width: 40px; height: 40px; font-size: 24px; line-height: 40px; } }
 .ex-top .ex-welcome { margin: 0; }
 .free-card { display: flex; flex-direction: column; height: 100%; width: 100%; text-align: left; }
 .free-card .vcard-pic { aspect-ratio: 16 / 8; }
@@ -2021,8 +2027,6 @@ body.xp-catalog #xp-sheet { border-top: 6px solid var(--safety, #78b9d9); }
 #xp-sheet h2 { margin: 4px 0 14px; font-size: 2em; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
 #xp-sheet h4, #xp-foot h4 { margin: 12px 0 4px; font-size: .78em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 #xp-sheet p, #xp-foot p { margin: 0 0 8px; }
-#xp-sheet .xs-sim { font-family: inherit; padding: 6px 10px; background: var(--surface-2, #eef0f2); border-left: 3px solid var(--line); }
-#xp-sheet #xp-anim { margin-top: 10px; }
 #xp-foot .xs-row { display: flex; gap: 24px; align-items: stretch; height: 100%; }
 #xp-foot .xs-text { flex: 1 1 auto; overflow: auto; }
 #xp-foot .xs-safe { padding: 10px 16px; background: rgba(217, 52, 43, .07); border-left: 5px solid #d9342b; }
@@ -2042,7 +2046,7 @@ body.xp-catalog .xp-ref { display: inline-block; min-width: 2.1em; margin-right:
 .xp-ref { display: none; }
 #xp-foot .xs-row { align-items: center; }
 #xp-foot .xs-text { align-self: stretch; }
-#xp-foot .xs-safe { align-self: center; }
+#xp-foot .xs-safe { align-self: center; max-height: 100%; overflow: auto; }
 #xp-view .xv-views button { white-space: nowrap; }
 
 /* ---------------- Planches techniques (Sécurité, règles d'or, inspection) ----------------
@@ -2124,6 +2128,7 @@ body:not(.compact):not(.mobile) #map-panel .legend i { width: 11px; height: 11px
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { width: 260px; }
 body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { width: 290px; overflow: hidden; }
 #ctrl-body svg { max-width: 100%; height: auto; }
+#ctrl-body svg.i { width: 1.2em; height: 1.2em; vertical-align: -.2em; }
 body:not(.compact):not(.mobile) #minimap { width: 100%; height: auto; aspect-ratio: 860 / 500; border-radius: 0; }
 /* fenêtre « Commandes de la manette » : schéma à gauche, liste à droite, sans défilement */
 .modal.pad-modal { overflow: hidden; border-radius: 4px; }
@@ -2239,10 +2244,10 @@ body.theme-cahier {
   --text: #1b1d1f;
   --text-2: #36393d;
   --muted: #5a5d62;
-  --manual-red: #c4313a;
+  --manual-red: #da3a42;
   --safety: #1e516d;           /* identité SAE : les repères deviennent marine */
-  --accent: #c4313a;
-  --accent-ink: #c4313a;
+  --accent: #da3a42;
+  --accent-ink: #da3a42;
   --ink: #1e516d;
   --sel-bg: #e4f1f8;
   --radius: 0px;
@@ -2391,7 +2396,7 @@ body.theme-cahier #xp-view .xv-hint { color: #6b6a66; }
 /* ===== Niveaux d'expérience (accueil) et éléments « À revoir » ===== */
 .level-pick { margin: 6px 0 2px; }
 .level-h { margin: 0 0 6px; font-size: .78em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.level-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.level-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .level-btn { display: grid; gap: 3px; align-content: start; text-align: left; padding: 9px 11px; border-radius: 8px; border: 2px solid var(--line); background: var(--surface, rgba(255,255,255,.04)); color: inherit; font: inherit; cursor: pointer; }
 .level-btn b { font-size: .98em; }
 .level-btn span { font-size: .78em; color: var(--muted); line-height: 1.3; }
@@ -2400,7 +2405,7 @@ body.theme-cahier #xp-view .xv-hint { color: #6b6a66; }
 .level-path { margin: 8px 0 0; font-size: .9em; line-height: 1.4; min-height: 2.8em; }
 body.theme-cahier .level-btn { background: #fff; }
 body.theme-cahier .level-btn.on { background: #e8f3fa; border-color: #2b7399; box-shadow: inset 4px 0 0 #78b9d9; }
-@media (max-width: 1000px) { .level-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 .sec-thumb.todo::after, #demo-list .vcard.todo::after { content: 'À revoir'; position: absolute; left: 4px; top: 4px; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 800; letter-spacing: .02em; background: #d9480f; color: #fff; pointer-events: none; }
 #demo-list .vcard { position: relative; }
 .sec-thumb.todo { outline: 2px solid #d9480f; outline-offset: -2px; }
@@ -2620,7 +2625,7 @@ body.mobile #nc-inline:not(.hidden) { order: 10; flex: 1 0 100%; justify-content
 #approach .ap-chip b { font-size: 14px; color: #14222c; white-space: nowrap; }
 #approach .ap-chip.ok { border-left-color: #1f9d55; }
 #approach .ap-chip.warn { border-left-color: #e0a100; }
-#approach .ap-chip.bad { border-left-color: #c4313a; background: #fbeced; }
+#approach .ap-chip.bad { border-left-color: #da3a42; background: #fbeced; }
 #approach .ap-chip.info { border-left-color: #4590b7; }
 /* bureau : messages dans le coin en haut à gauche (au-dessus du triangle d'équilibre) */
 body:not(.mobile):not(.touch):not(.demo) #toasts.left { left: 12px; right: auto; transform: none; width: 300px; overflow: hidden; align-items: stretch; }
@@ -2633,9 +2638,8 @@ body.mobile #approach { display: none !important; }
 #msg-box, #mast-view, .st-plate, #hud-bl .st-t { display: none; }
 .gm-row { display: block; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl,
-body:not(.mobile):not(.touch):not(.demo) #hud-dash .dd-mast,
-body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-o { display: none !important; }
-body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-t { display: inline; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-t { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-o { display: inline; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { width: 420px; top: auto; bottom: 12px; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { aspect-ratio: 440 / 360; }
@@ -2770,7 +2774,7 @@ body.phone-ui #nav-toggle, body.theme-cahier.phone-ui #nav-toggle { display: gri
 body.phone-ui #nav-toggle .nt-cur, body.phone-ui #nav-toggle .nt-caret { display: none; }
 body.phone-ui #nav-toggle .nt-burger { display: block; width: 24px; height: 24px; color: var(--sae-marine); }
 body.phone-ui .ab-title { display: grid; flex: 1; min-width: 0; padding: 0 4px; line-height: 1.15; }
-body.phone-ui .ab-title small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sae-bleu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.phone-ui .ab-title small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sae-bleu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.phone-ui .ab-title b { font-size: 17px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.phone-ui .ab-actions { display: flex; flex: none; align-items: center; gap: 2px; }
 body.phone-ui .ab-btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--sae-marine); box-shadow: none; }
@@ -3027,7 +3031,7 @@ body:not(.phone-ui) #side-nav .tabs button, body.theme-cahier:not(.phone-ui) #si
 #cam-tags .cam-tag { position: absolute; left: 0; top: 0; padding: 4px 11px 5px; border-radius: 999px; background: var(--sae-marine, #1e516d); color: #fff;
   font: 700 15px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); border: 2px solid var(--sae-bleu-clair, #78b9d9); will-change: transform; }
 #cam-tags .cam-tag::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--sae-bleu-clair, #78b9d9); border-bottom: 0; }
-#cam-tags .cam-tag.me { background: var(--sae-rouge, #c4313a); border-color: #fff; }
+#cam-tags .cam-tag.me { background: var(--sae-rouge, #da3a42); border-color: #fff; }
 #cam-tags .cam-tag.me::after { border-top-color: #fff; }
 #cam-tags .cam-tag.edge::after { display: none; }
 #cam-tags .cam-tag.edge[data-dir="g"]::before { content: '◀ '; }
@@ -3216,16 +3220,16 @@ body.phone-ui #nav-tools { display: none !important; }
 #demo-side.hidden, #demo-film.hidden, #demo-mark.hidden { display: none !important; }
 #demo-side { zoom: 1; display: flex; flex-direction: column; gap: calc(14px * var(--ui-scale, 1)); overflow: auto; padding: clamp(16px, 2.2vw, 44px) clamp(16px, 2vw, 40px);
   background: #fff; color: #13303f; border-radius: 16px; box-shadow: 0 6px 20px rgba(19, 48, 63, .07); border: 1px solid rgba(30, 81, 109, .1); font-family: Barlow, system-ui, sans-serif; }
-#demo-side .ds-num { display: none; margin: 0; font-size: calc(clamp(12px, .9vw, 18px) * var(--ui-scale, 1)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c4313a; }
+#demo-side .ds-num { display: none; margin: 0; font-size: calc(clamp(12px, .9vw, 18px) * var(--ui-scale, 1)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #da3a42; }
 #demo-side .ds-badge { align-self: flex-start; padding: .35em .9em; border-radius: 999px; font-size: calc(clamp(12px, .95vw, 19px) * var(--ui-scale, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-#demo-side .ds-badge.bad { background: #fbecec; color: #c4313a; }
+#demo-side .ds-badge.bad { background: #fbecec; color: #da3a42; }
 #demo-side .ds-badge.key { background: #e4eef4; color: #1e516d; }
 #demo-side .ds-badge.good { background: #e8f3ec; color: #2e7d4f; }
 #demo-side .ds-title { margin: 0; font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; font-size: calc(clamp(22px, 2.5vw, 50px) * var(--ui-scale, 1)); line-height: 1.05; color: #13303f; text-transform: none; letter-spacing: 0; }
 #demo-side .ds-log { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 1em; font-size: calc(clamp(14px, 1.15vw, 23px) * var(--ui-scale, 1)); line-height: 1.4; color: #4d6573; }
 #demo-side .dl-part h4 { margin: 0 0 .4em; padding-bottom: .25em; border-bottom: 2px solid #e4eef4; font-family: 'Barlow Condensed', Barlow, sans-serif; font-size: .9em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a9aa4; }
 #demo-side .dl-part.act h4 { color: #13303f; }
-#demo-side .dl-part.bad.act h4 { border-color: #c4313a; } #demo-side .dl-part.key.act h4 { border-color: #1e516d; } #demo-side .dl-part.good.act h4, #demo-side .dl-part.ret h4 { border-color: #2e7d4f; }
+#demo-side .dl-part.bad.act h4 { border-color: #da3a42; } #demo-side .dl-part.key.act h4 { border-color: #1e516d; } #demo-side .dl-part.good.act h4, #demo-side .dl-part.ret h4 { border-color: #2e7d4f; }
 #demo-side .dl-part ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .45em; counter-reset: st; }
 #demo-side .dl-part li { position: relative; padding-left: 1.1em; }
 #demo-side .dl-part li::before { content: ''; position: absolute; left: .15em; top: .6em; width: .42em; height: .42em; border-radius: 50%; background: #b9c8d1; }
@@ -3233,10 +3237,10 @@ body.phone-ui #nav-tools { display: none !important; }
 #demo-side .dl-part.key ul { counter-reset: st; }
 #demo-side .dl-part.key li { counter-increment: st; padding-left: 1.9em; }
 #demo-side .dl-part.key li::before { content: counter(st); display: grid; place-items: center; left: 0; top: .05em; width: 1.45em; height: 1.45em; font-size: .85em; font-weight: 700; background: #e4eef4; color: #1e516d; }
-#demo-side .dl-part li.cons { color: #c4313a; }
+#demo-side .dl-part li.cons { color: #da3a42; }
 #demo-side .dl-part li.on { color: #13303f; font-weight: 600; }
-#demo-side .dl-part.bad li.on::before { background: #c4313a; } #demo-side .dl-part.good li.on::before, #demo-side .dl-part.ret li.on::before { background: #2e7d4f; }
-#demo-side .dl-part.key li.on::before { background: #c4313a; color: #fff; }
+#demo-side .dl-part.bad li.on::before { background: #da3a42; } #demo-side .dl-part.good li.on::before, #demo-side .dl-part.ret li.on::before { background: #2e7d4f; }
+#demo-side .dl-part.key li.on::before { background: #da3a42; color: #fff; }
 #demo-side .dl-part.ret li { font-size: 1.15em; font-weight: 700; color: #2e7d4f; }
 #demo-side [hidden] { display: none !important; }
 /* cadre du film : la scène 3D apparaît au travers */
@@ -3249,26 +3253,24 @@ body.demo #demo-cap .dtl-btn { background: #eef3f6; color: #1e516d; border: 0; w
 body.demo #demo-cap .dtl-play { background: #1e516d; color: #fff; width: 46px; height: 46px; }
 body.demo #demo-cap .dtl-track { flex: 1 1 auto; min-width: 120px; }
 body.demo #demo-cap .dtl-seg span { color: #4d6573; }
-body.demo #demo-cap .dtl-seg.bad i { background: #c4313a; } body.demo #demo-cap .dtl-seg.replay i { background: #1e516d; } body.demo #demo-cap .dtl-seg.good i { background: #2e7d4f; }
+body.demo #demo-cap .dtl-seg.bad i { background: #da3a42; } body.demo #demo-cap .dtl-seg.replay i { background: #1e516d; } body.demo #demo-cap .dtl-seg.good i { background: #2e7d4f; }
 body.demo #demo-cap .dtl-seg i { position: relative; }
-body.demo #demo-cap .dtl-stop { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px #c4313a; }
+body.demo #demo-cap .dtl-stop { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px #da3a42; }
 body.demo #demo-cap #dtl-range { accent-color: #1e516d; }
 body.demo #demo-cap .dtl-time, body.demo #demo-cap .dtl-dn { color: #4d6573; }
-body.demo #demo-cap .dtl.paused .dtl-time::before { color: #c4313a; }
 body.demo #demo-cap .demo-btns { flex: none; display: flex; align-items: center; gap: 6px; }
 body.demo #demo-cap .dc-ico { color: #1e516d; background: #eef3f6; border: 0; }
-body.demo #demo-cap .dc-eng { background: #eef3f6; }
 /* panneaux du chariot dans le film : tableau Équilibre en haut à gauche, tableau de bord en bas au centre */
 body.demo #hud #hud-tl, body.demo #hud #toasts, body.demo #hud #warn, body.demo #hud #approach, body.demo #hud #fork-big, body.demo #hud #ctx-acts { display: none !important; }
 body.demo #hud #hud-bl { left: calc(var(--film-l) + 10px) !important; top: calc(var(--film-t) + 10px) !important; right: auto !important; bottom: auto !important; width: 300px !important;
   zoom: 1 !important; transform: scale(var(--film-z, 1)) !important; transform-origin: left top !important; padding: 10px 12px; display: block !important; }
 body.demo #hud #hud-bl .gauge-big, body.demo #hud #hud-bl .thr-row, body.demo #hud #hud-bl .gauges, body.demo #hud #hud-bl .stab, body.demo #hud #hud-bl .gm-legend, body.demo #hud #hud-bl #g-stop { display: none !important; }
-body.demo #hud #hud-dash { display: flex !important; left: calc(var(--film-l) + var(--film-w) / 2) !important; top: calc(var(--film-t) + var(--film-h) - 10px) !important; bottom: auto !important; right: auto !important;
-  zoom: 1 !important; transform: translate(-50%, -100%) scale(var(--film-z, 1)) !important; transform-origin: center bottom !important; }
+body.demo #hud #hud-dash { display: flex !important; left: var(--dash-cx, calc(var(--film-l) + var(--film-w) / 2)) !important; top: calc(var(--film-t) + var(--film-h) - 10px) !important; bottom: auto !important; right: auto !important;
+  zoom: 1 !important; transform: translate(-50%, -100%) scale(var(--dash-z, var(--film-z, 1))) !important; transform-origin: center bottom !important; }
 body.demo #hud #hud-dash .kb-only { display: none !important; }
 /* repère de l'arrêt sur image : cercle rouge SAE qui pulse */
 #demo-mark { z-index: 30; pointer-events: none; }
-#demo-mark .dm-ring { position: absolute; inset: 0; border: 4px solid #c4313a; border-radius: 18px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 0 18px rgba(196, 49, 58, .55); animation: dm-pulse 1.1s ease-out infinite; }
+#demo-mark .dm-ring { position: absolute; inset: 0; border: 4px solid #da3a42; border-radius: 18px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 0 18px rgba(218, 58, 66, .55); animation: dm-pulse 1.1s ease-out infinite; }
 #demo-mark.world .dm-ring { border-radius: 50%; }
 #demo-mark .dm-ring2 { animation: dm-wave 1.1s ease-out infinite; box-shadow: none; border-width: 3px; }
 @keyframes dm-pulse { 0% { transform: scale(1.12); opacity: .4; } 35% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
@@ -3279,7 +3281,7 @@ body.demo #hud #hud-dash .kb-only { display: none !important; }
   body.demo #hud #demo-cap { gap: 6px; padding: 5px 8px; font-size: 13px; }
   body.demo #demo-cap .dtl-btn { width: 32px; height: 32px; }
   body.demo #demo-cap .dtl-play { width: 38px; height: 38px; }
-  body.demo #demo-cap .dtl-btn[data-tl="prev"], body.demo #demo-cap .dtl-dn, body.demo #demo-cap .dc-eng #eng-vol { display: none; }
+  body.demo #demo-cap .dtl-btn[data-tl="prev"], body.demo #demo-cap .dtl-dn { display: none; }
   body.demo #demo-cap .dc-ico { width: 34px; height: 34px; }
   #demo-side { gap: 8px; border-radius: 12px; }
 }
@@ -3305,7 +3307,7 @@ body.demo-wrapcap #demo-cap .dtl-track { flex-basis: 100% !important; order: -1 
 body.demo-wrapcap #demo-cap .dtl-time { margin-left: auto; }
 body.demo-wrapcap #hud #demo-cap { align-items: flex-end; }
 /* arrêt sur image : mention discrète dans le coin du film */
-body.demo-hold #demo-film::after { content: 'Arrêt sur image'; position: absolute; top: 10px; right: 10px; padding: 4px 12px; border-radius: 999px; background: #c4313a; color: #fff;
+body.demo-hold #demo-film::after { content: 'Arrêt sur image'; position: absolute; top: 10px; right: 10px; padding: 4px 12px; border-radius: 999px; background: #da3a42; color: #fff;
   font: 700 calc(clamp(11px, .8vw, 16px) * var(--ui-scale, 1)) / 1.4 Barlow, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 
 /* Vignettes vidéo (Prévention, Conduite) : bouton ▶ rond, marine SAE, triangle blanc centré
@@ -3330,9 +3332,6 @@ body.theme-cahier button.vcard:hover .vcard-play, button.vcard:hover .vcard-play
 #hud #hud-steps.comm > .ptitle { margin-bottom: 0; }
 #hud #hud-steps.comm .ptitle #step-count { margin-left: auto; }
 #hud #hud-steps.comm small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #9fb3c3; }
-#hud #hud-steps .comm-goal { font-size: 13.5px; line-height: 1.3; color: #dce2e8; }
-#hud #hud-steps .comm-goal small { margin-bottom: 1px; }
-#hud #hud-steps .comm-goal small span { color: var(--sae-bleu-clair, #78b9d9); text-transform: none; letter-spacing: 0; font-size: 11.5px; }
 #hud #hud-steps .comm-now { padding: 6px 10px 8px; background: rgba(30, 81, 109, .55); border-left: 4px solid var(--sae-bleu-clair, #78b9d9); }
 #hud #hud-steps .comm-now small { color: #a9d6ee; }
 #hud #hud-steps.comm #step-text { font-size: 19px; line-height: 1.25; margin: 2px 0 0; text-align: left; }
@@ -3346,16 +3345,6 @@ body.theme-cahier button.vcard:hover .vcard-play, button.vcard:hover .vcard-play
 #hud #hud-steps #comm-live .toast { font-size: 13.5px; padding: 6px 8px 6px 12px; box-shadow: none; backdrop-filter: none; margin: 0; }
 #hud #hud-steps #comm-live #warn { position: static; transform: none; zoom: 1; left: auto; top: auto; padding: 6px 10px; font-size: 15px; text-align: center; border-radius: 0; }
 #hud #hud-steps #comm-live #warn.hidden { display: none; }
-#hud #hud-steps .comm-hist { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 3px; }
-#hud #hud-steps .comm-hist:not(:has(li)) { display: none; }
-#hud #hud-steps #comm-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
-#hud #hud-steps #comm-log li { font-size: 12.5px; line-height: 1.3; color: #c3cdd7; padding: 2px 0 2px 8px; border-left: 3px solid #70767d; }
-#hud #hud-steps #comm-log li .i { width: 13px; height: 13px; vertical-align: -2px; color: #34d07a; }
-#hud #hud-steps #comm-log li.cl-done { border-left-color: #34d07a; }
-#hud #hud-steps #comm-log li:is(.cl-warn) { border-left-color: #ffb300; }
-#hud #hud-steps #comm-log li:is(.cl-bad, .cl-critical) { border-left-color: var(--sae-rouge, #da3a42); }
-#hud #hud-steps #comm-log li:nth-child(n+4) { opacity: .7; }
-#hud #hud-steps #comm-log li:nth-child(n+6) { opacity: .5; }
 /* replié : seulement l'indication en cours et le message actif */
 #hud #hud-steps.comm.collapsed > .comm-now, #hud #hud-steps.comm.collapsed > #comm-live { display: block !important; }
 #hud #hud-steps.comm.collapsed > #comm-live:not(:has(.toast, #warn:not(.hidden))) { display: none !important; }
@@ -3372,22 +3361,11 @@ body.touch:not(.mobile) #hud #hud-tl { left: auto; right: 12px; }
   body.in-play #hud #hud-steps.comm .comm-now small, body.in-play #hud #hud-steps.comm .progress { display: none; }
   body.in-play #hud #hud-steps #comm-live .toast { font-size: 12.5px; padding: 4px 6px 4px 10px; }
   body.in-play #hud #hud-steps #comm-live #warn { font-size: 13px; padding: 3px 8px; }
-  body.in-play #hud #hud-steps #comm-log li:nth-child(n+4) { display: none; }
 }
 /* aide-mémoire de la manette : fonction des boutons en clair */
 .pad-faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 10px; margin: 2px 0 4px; font-size: 12px; }
 .pad-faces > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 body.demo #hud #hud-steps.comm { display: none !important; }
-/* menu Caméra : courte liste des plans sous le bouton (panneau Évaluation), plan actif marqué */
-#hud #hud-tr #cam-menu { position: absolute; z-index: 30; top: 96px; left: 8px; right: 8px; display: grid; gap: 3px; padding: 6px;
-  background: #1c2733; border: 1px solid var(--sae-bleu-moyen, #4590b7); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
-#hud #hud-tr #cam-menu[hidden] { display: none; }
-#hud #hud-tr #cam-menu button { font: 600 14px/1.2 inherit; font-family: inherit; text-align: left; padding: 7px 10px 7px 28px; min-height: 36px; border: 0; border-radius: 0;
-  background: transparent; color: #dce2e8; cursor: pointer; position: relative; }
-#hud #hud-tr #cam-menu button:hover, #hud #hud-tr #cam-menu button:focus-visible { background: rgba(120, 185, 217, .18); }
-#hud #hud-tr #cam-menu button.on { background: var(--sae-marine, #1e516d); color: #fff; }
-#hud #hud-tr #cam-menu button.on::before { content: ''; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--sae-bleu-clair, #78b9d9); }
-@media (max-height: 500px) and (orientation: landscape) { #hud #hud-tr #cam-menu { top: 70px; } #hud #hud-tr #cam-menu button { min-height: 32px; font-size: 13px; padding: 4px 8px 4px 24px; } }
 
 /* Outils du menu (bureau, iPad, téléviseur) : deux rangées, groupes séparés par un filet.
    Rangée 1 : mode d'enseignement | plein écran · paramètres. Rangée 2 : taille du texte | texte de la narration · narrateur.
@@ -3440,14 +3418,6 @@ body:not(.mobile) #inspection .ic .choice { grid-template-columns: 1fr 1fr; }
 body:not(.mobile) #inspection .ic-front .ic-svg { max-height: clamp(110px, 21vh, 230px); object-fit: contain; }
 body:not(.mobile) #inspection .ic-back { position: absolute; inset: 0; overflow: auto; }
 @media (max-height: 860px) { body:not(.mobile) #inspection .ic-front .ic-svg { max-height: clamp(84px, 14vh, 150px); } }
-
-/* Bloc Communication : objectif plus gros (lisible d'un coup d'oeil) ; historique limité aux 3 derniers messages */
-#hud #hud-steps .comm-goal { font-size: 16px; line-height: 1.3; }
-#hud #hud-steps .comm-goal small { font-size: 11.5px; }
-#hud #hud-steps .comm-goal small span { font-size: 13px; }
-#hud #hud-steps .comm-hist { flex: 0 0 auto; }
-#hud #hud-steps #comm-log li:nth-child(n+2) { opacity: .75; }
-#hud #hud-steps #comm-log li:nth-child(n+3) { opacity: .55; }
 
 /* Grand écran, texte agrandi (A+) : la page commence plus haut (le titre et sa ligne bleue au niveau du
    haut du menu de gauche) et le texte courant est un peu plus épais (Barlow 500 : lisible de loin, en classe). */
@@ -3506,7 +3476,7 @@ body.big-ui .nav-foot .nf-logos img { max-width: 48%; height: auto; }
 /* conduite et démonstrations : le tableau de bord ne dépasse pas 115 % (la vue de l'entrepôt reste dégagée) */
 body.in-play, body.demo { --ui-scale: var(--hud-scale, 1); }
 /* page Prévention : le menu latéral garde la taille des autres pages */
-body.demo-wide #side-nav { --ui-scale: var(--page-scale, 1); }
+body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
 /* outils et logos partenaires du menu : toujours à leur taille de 100 % (ils entrent dans la largeur du menu) */
 body.big-ui:not(.mobile) #side-nav #nav-tools, body.big-ui:not(.mobile) #side-nav .nav-foot { zoom: calc(1 / var(--ui-scale, 1)); }
 body.big-ui:not(.mobile) #side-nav .brand { zoom: calc(1 / var(--ui-scale, 1)); }
@@ -3699,8 +3669,8 @@ body.demo #hud #hud-bl .bl-gear { display: none; }
 /* crochet blanc dans la pastille verte (une règle d'image de vignette l'agrandissait sous la pastille) */
 body .sec-strip .sec-thumb .seen svg { width: 1.3em; height: 1.3em; flex: none; }
 body:not(.phone-ui) .sec-strip { overflow-y: hidden; grid-auto-columns: minmax(0, 1fr); }
-/* Pages alignées à gauche (pas centrées de gauche à droite) : le titre est toujours au même endroit.
-   Sécurité occupe toute la largeur disponible (image et texte plus grands). */
+/* Ancienne règle (pages alignées à gauche, Sécurité sur toute la largeur) : remplacée par R9 (1.99.0),
+   pages centrées à 1240 px au plus, dans le bloc « STANDARD DE PRÉSENTATION » à la fin du fichier. */
 @media (min-width: 801px) {
   body:not(.mobile):not(.phone-ui) .menu-main > .tab { margin-left: 0; margin-right: 0; }
   body:not(.mobile):not(.phone-ui) .menu-main > #tab-theory { max-width: none; }
@@ -3750,9 +3720,9 @@ body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h3:first-child, body:not(.se
 #demo-strip .ds-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #demo-strip .ds-ico { display: grid; place-items: center; background: #f1f3f5; }
 #demo-strip .ds-ico .sec-ico { width: calc(var(--ds-ph, 80px) * .6); height: calc(var(--ds-ph, 80px) * .6); }
-#hud #demo-strip .ds-quiz { border: 1px dashed var(--sae-rouge, #c4313a); }
+#hud #demo-strip .ds-quiz { border: 1px dashed var(--sae-rouge, #da3a42); }
 #demo-strip .ds-word { align-self: center; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 15px; line-height: 1.1; letter-spacing: .01em; font-size: calc(15px * var(--ui-scale, 1)); color: #13303f; }
-#demo-strip .ds-word b { color: var(--sae-rouge, #c4313a); margin-right: .15em; }
+#demo-strip .ds-word b { color: var(--sae-rouge, #da3a42); margin-right: .15em; }
 #demo-strip .seen { position: absolute; top: 5px; right: 5px; display: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sae-bleu, #2b7399); color: #fff; }
 #demo-strip .seen svg { width: 13px; height: 13px; }
 #demo-strip .read .seen { display: grid; }
@@ -3779,9 +3749,730 @@ body:not(.phone-ui) #ex-list .lvl-group .vcard h3, body:not(.phone-ui) #proc-lis
    Seule exception : un titre trop long pour la largeur du menu est réduit juste assez (fitNavLabels). */
 body:not(.phone-ui):not(.mobile) #side-nav .tabs button[data-tab], body.theme-cahier:not(.phone-ui):not(.mobile) #side-nav .tabs button[data-tab] { font-size: 17.2px; }
 body.big-ui:not(.mobile) #side-nav .tabs .ico, body.big-ui:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 33px; height: 33px; }
-/* 150 % : le menu s'élargit pour que « PRÉVENTION ✔ » garde la grande police (les pages se calent sur --nav-w) */
-body.ui-xxl:not(.phone-ui):not(.mobile) { --nav-w: 312px; }
+/* Menu de gauche : il ne grossit pas avec le contenu (--nav-scale : 100 % jusqu'à 115 %, puis une seule taille
+   pour 130 % et 150 %). Le zoom du menu suit --nav-scale, pas --ui-scale ; sa largeur à l'écran reste --nav-w. */
+body #side-nav, body.in-play #side-nav, body.demo #side-nav { --ui-scale: var(--nav-scale, 1); }
+body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }
 
 /* invitation au quiz : image trop petite pour la carte → au centre de l'écran */
 .quiz-invite.qi-fixed { position: fixed; inset: 0; z-index: 60; border-radius: 0; }
 .quiz-invite .qi-card { max-height: calc(100% - 8px); overflow: auto; }
+
+/* ---------------- Visite guidée de l'écran de conduite (src/tour.js) ---------------- */
+#tour.screen { zoom: 1 !important; inset: 0; top: 0; left: 0; width: 100vw; height: 100vh; padding: 0 !important; display: block; background: none; z-index: 60; }
+/* voile sombre percé d'un trou par panneau éclairé (contour bleu clair) ; repère secondaire : l'élément que la voix nomme */
+#tour .tour-dim { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+#tour .tour-dim path { fill: rgba(10, 14, 19, .62); }
+#tour .tour-rings i { position: fixed; border-radius: 14px; box-shadow: 0 0 0 4px var(--sae-bleu-clair); pointer-events: none; }
+#tour .tour-hls i { position: fixed; display: none; border-radius: 6px; pointer-events: none; border: 3px solid #fff;
+  box-shadow: 0 0 0 3px var(--sae-bleu), 0 0 18px 4px rgba(120, 185, 217, .85); transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; animation: tour-hl 1.6s ease-in-out infinite; }
+#tour .tour-hls i.on { display: block; }
+#tour .tour-hls i.round { border-radius: 50%; }
+@keyframes tour-hl { 50% { box-shadow: 0 0 0 3px var(--sae-bleu), 0 0 26px 8px rgba(120, 185, 217, .55); } }
+@media (prefers-reduced-motion: reduce) { #tour .tour-hls i { animation: none; transition: none; } }
+#tour .tour-card { position: fixed; width: min(420px, calc(100vw - 16px)); background: #fff; color: #16181b; border-radius: 16px; padding: 20px 22px 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); border-top: 6px solid var(--sae-marine); transition: left .35s ease, top .35s ease; }
+#tour.center .tour-card { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
+#tour .tour-n { font: 700 14px/1 Barlow, system-ui, sans-serif; color: var(--sae-bleu); letter-spacing: .06em; }
+#tour h3 { margin: 6px 0 8px; font: 700 26px/1.15 'Barlow Condensed', Barlow, system-ui, sans-serif; color: var(--sae-marine); text-transform: none; }
+#tour #tour-p { margin: 0 0 16px; font: 500 20px/1.45 Barlow, system-ui, sans-serif; }
+#tour .tour-acts { display: flex; gap: 10px; justify-content: flex-end; }
+#tour .tour-acts button { min-height: 52px; min-width: 130px; font: 700 18px Barlow, system-ui, sans-serif; border-radius: 10px; border: 2px solid var(--sae-marine); background: #fff; color: var(--sae-marine); cursor: pointer; }
+#tour .tour-acts button.primary { background: var(--sae-marine); color: #fff; }
+#tour .tour-acts button:disabled { opacity: .35; cursor: default; }
+#tour .tour-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e3e6ea; }
+#tour .tour-off { display: flex; align-items: center; gap: 8px; font: 600 17px Barlow, system-ui, sans-serif; cursor: pointer; }
+#tour .tour-off input { width: 24px; height: 24px; accent-color: var(--sae-marine); }
+#tour .tour-skip { background: none; border: 0; font: 600 16px Barlow, system-ui, sans-serif; color: #4a5560; text-decoration: underline; cursor: pointer; padding: 8px 4px; }
+#tour .tour-pad { margin: 8px 0 0; font: 500 14px Barlow, system-ui, sans-serif; color: #5b6672; }
+#tour button:focus-visible, #tour button.padfocus, #tour input:focus-visible { outline: 3px solid var(--sae-bleu-clair); outline-offset: 2px; }
+@media (max-height: 500px) { #tour .tour-card { width: min(330px, calc(100vw - 16px)); padding: 10px 14px 8px; } #tour #tour-p { font-size: 16px; line-height: 1.35; margin-bottom: 8px; } #tour h3 { font-size: 20px; margin: 2px 0 4px; } #tour .tour-acts button { min-height: 42px; min-width: 100px; font-size: 16px; } #tour .tour-foot { margin-top: 8px; padding-top: 6px; } #tour .tour-off { font-size: 15px; } #tour .tour-pad { display: none; } }
+
+/* ---------------- Démonstration d'une mission (src/pilote.js) ---------------- */
+.auto-cap { position: absolute; left: 50%; bottom: 132px; transform: translateX(-50%); z-index: 30; width: min(640px, calc(100% - 40px)); display: grid; gap: 10px; padding: 16px 20px 18px; background: rgba(255, 255, 255, .97); color: #1b2430; border-radius: 14px; border-top: 6px solid #1e516d; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); pointer-events: auto; overflow: hidden; }
+.auto-cap.hidden { display: none; }
+.auto-cap p { margin: 0; font-size: 22px; line-height: 1.4; font-weight: 600; }
+.auto-badge { justify-self: start; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: #1e516d; padding: 3px 10px; border-radius: 999px; }
+.auto-cap-acts { display: flex; gap: 10px; justify-content: flex-end; }
+.auto-cap-acts button { min-height: 48px; font-size: 17px; padding: 0 20px; }
+.auto-cap-bar { position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: #78b9d9; transform-origin: left; transform: scaleX(0); }
+.auto-cap.run .auto-cap-bar { animation: autoBar var(--auto-dur, 4s) linear forwards; }
+@keyframes autoBar { to { transform: scaleX(1); } }
+.auto-hl { outline: 4px solid #ffd23f !important; outline-offset: 4px; box-shadow: 0 0 0 10px rgba(255, 210, 63, .25) !important; }
+body.auto-demo #hud::before { content: 'DÉMONSTRATION'; position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); z-index: 29; padding: 6px 16px; border-radius: 999px; background: #1e516d; color: #fff; font-weight: 800; letter-spacing: .12em; font-size: 15px; }
+.auto-end-card { max-width: 560px; text-align: center; }
+.auto-end-card p { font-size: 1.15em; }
+.auto-end-card .modal-actions { justify-content: center; }
+.auto-end-card .modal-actions button { min-height: 52px; font-size: 1.1em; }
+@media (prefers-reduced-motion: reduce) { .auto-cap.run .auto-cap-bar { animation: none; } }
+/* Visite à la manette : grand dessin au centre, boutons de l'étape éclairés */
+#tour.wide .tour-card { width: min(760px, calc(100vw - 16px)); }
+#tour .tour-pad-big { display: flex; justify-content: center; margin: 2px 0 8px; padding: 8px; border-radius: 14px; background: #16212c; }
+#tour .tour-pad-big .pad-icons { width: 100%; max-height: 52vh; height: auto; }
+#tour .tour-pad-big .pbtn { transition: opacity .3s; }
+#tour .tour-pad-big .pbtn:not(.hl) { opacity: .2; }
+#tour .tour-pad-big .pbtn.hl .pd-halo { stroke: #ffd23f; stroke-width: 8; }
+@media (max-height: 500px) { #tour .tour-pad-big .pad-icons { max-height: 46vh; } }
+#tour .tour-pad-big.all .pbtn { opacity: 1; }
+/* Visite : bouton Voix (coupe ou remet la voix de la visite seulement) et images des cartes */
+#tour .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#tour .tour-voice { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 52px; min-height: 44px; padding: 3px 8px; border: 1px solid #c9d1d9; border-radius: 4px; background: #fff; color: var(--sae-marine); font: 700 12px/1 Barlow, system-ui, sans-serif; cursor: pointer; }
+#tour .tour-voice svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#tour .tour-voice.off { color: #5b6570; background: #eef1f4; }
+#tour .tour-img { margin: 2px 0 12px; }
+#tour .tour-img[hidden] { display: none; }
+#tour .fn-ic { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#tour .fn-ic .f { fill: currentColor; stroke: none; }
+#tour .ti-i { width: 30px; height: 30px; fill: none; stroke: var(--sae-bleu); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#tour .ti-plan { display: block; width: 100%; height: auto; max-height: 34vh; border-radius: 4px; background: #2a333d; }
+#tour .ti-plan rect { fill: #4a5866; stroke: #78b9d9; stroke-width: 3; }
+#tour .ti-plan circle { fill: var(--sae-marine); stroke: #fff; stroke-width: 3; }
+#tour .ti-plan text { fill: #fff; font-weight: 800; text-anchor: middle; font-family: Barlow, system-ui, sans-serif; }
+#tour .ti-cons { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 4px; background: #16212c; color: #fff; border-left: 5px solid var(--sae-bleu-clair); font: 700 20px/1.2 Barlow, system-ui, sans-serif; }
+#tour .ti-cons .fn-ic { color: #78b9d9; }
+#tour .ti-cons.sm { font-size: 16px; padding: 8px 10px; gap: 8px; }
+#tour .ti-cons.sm .fn-ic { width: 30px; height: 30px; }
+#tour .ti-onoff, #tour .ti-score, #tour .ti-arrow { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px; border-radius: 4px; background: #16212c; }
+#tour .ti-dv { display: grid; justify-items: center; gap: 4px; min-width: 84px; padding: 8px 10px; border-radius: 4px; border: 1px solid #3c4a57; background: #222c36; color: #9aa7b4; font: 700 13px/1 Barlow, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+#tour .ti-dv.on { color: #5fe39a; border-color: #34d07a; background: rgba(52, 208, 122, .14); box-shadow: 0 0 12px rgba(52, 208, 122, .45); }
+#tour .ti-onoff .ti-i { stroke: #78b9d9; }
+#tour .ti-dir { display: flex; justify-content: center; gap: 4px; padding: 10px; border-radius: 4px; background: #16212c; }
+#tour .ti-dir i { font: 800 18px/1 Barlow, system-ui, sans-serif; font-style: normal; padding: 10px 14px; border-radius: 4px; background: #222c36; color: #7d8a97; }
+#tour .ti-dir i.on { background: #1f9d55; color: #fff; }
+#tour .ti-tri { display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto; }
+#tour .ti-plate { display: grid; gap: 4px; max-width: 280px; margin: 0 auto; padding: 12px 16px; border-radius: 4px; background: linear-gradient(#e9edf0, #c9d0d6); border: 2px solid #8b959e; color: #16181b; font: 600 17px/1.25 Barlow, system-ui, sans-serif; box-shadow: inset 0 0 0 4px #f6f8f9; }
+#tour .ti-plate > b { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: #1e516d; }
+#tour .ti-plate span b { font-size: 22px; }
+#tour .ti-ped { display: block; width: 100%; height: auto; max-height: 26vh; }
+#tour .ti-sc { display: grid; justify-items: center; color: #9aa7b4; font: 700 13px/1 Barlow, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+#tour .ti-sc b { font: 800 44px/1 'Barlow Condensed', Barlow, system-ui, sans-serif; color: #78b9d9; }
+#tour .ti-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#tour .ti-views figure { margin: 0; min-width: 0; width: 100%; justify-self: stretch; }
+#tour .ti-views figcaption { margin-top: 4px; }
+#tour .ti-views img, #tour .ti-noimg { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: #2a333d; }
+#tour .ti-views figcaption { font: 700 14px/1.15 Barlow, system-ui, sans-serif; text-align: center; color: #16181b; }
+#tour .ti-rows { display: grid; gap: 4px; padding: 8px; border-radius: 4px; background: #16212c; }
+#tour .ti-row { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 4px; background: #222c36 !important; color: #e4e1d8; border-left: 5px solid var(--g, #888); font: 700 16px/1.1 Barlow, system-ui, sans-serif; }
+#tour .ti-row > span { display: flex; gap: 2px; color: var(--g, #888); }
+#tour .ti-row .fn-ic { width: 26px; height: 26px; }
+#tour .ti-row.g-start { --g: #d9822b; } #tour .ti-row.g-roll { --g: #1f9d55; } #tour .ti-row.g-forks { --g: #2a7bbf; } #tour .ti-row.g-look { --g: #9b7bc6; }
+#tour .ti-row.blink { animation: ti-blink 1.1s ease-in-out infinite; }
+@keyframes ti-blink { 50% { background: #5a3d1c !important; box-shadow: 0 0 0 2px #d9822b; } }
+@media (prefers-reduced-motion: reduce) { #tour .ti-row.blink { animation: none; box-shadow: 0 0 0 2px #d9822b; } }
+#tour .ti-arrow { flex-direction: column; gap: 2px; }
+#tour .ti-arrow .ti-go { stroke: #78b9d9; transform: rotate(90deg); }
+@media (max-height: 500px) {
+  #tour .tour-img { margin: 0 0 6px; }
+  #tour .tour-top .tour-voice { min-height: 36px; padding: 2px 6px; }
+  #tour .ti-plan { max-height: 26vh; }
+  #tour .ti-cons { font-size: 16px; padding: 6px 10px; }
+  #tour .ti-onoff, #tour .ti-score, #tour .ti-arrow, #tour .ti-dir, #tour .ti-rows { padding: 5px; gap: 8px; }
+  #tour .ti-dv { min-width: 64px; padding: 4px 6px; }
+  #tour .fn-ic { width: 28px; height: 28px; }
+  #tour .ti-tri { max-width: 220px; }
+  #tour .ti-plate { padding: 6px 10px; font-size: 14px; } #tour .ti-plate span b { font-size: 16px; }
+  #tour .ti-ped { max-height: 20vh; }
+  #tour .ti-sc b { font-size: 30px; }
+  #tour .ti-rows { grid-template-columns: 1fr 1fr; }
+  #tour .ti-row { font-size: 14px; padding: 3px 6px; }
+  #tour .ti-views figcaption { font-size: 13px; }
+  #tour .ti-arrow { flex-direction: row; gap: 8px; } #tour .ti-arrow .ti-go { transform: none; }
+}
+
+/* Accueil : 2 choix avec image ; résultat du test de positionnement en images */
+.level-btn { justify-items: center; text-align: center; padding: 14px 12px; }
+.level-btn b { font-size: 1.15em; }
+.lv-pic { position: relative; display: block; width: 74px; height: 64px; }
+.lv-pic .sec-ico { width: 74px; height: 64px; }
+.lv-badge { position: absolute; right: -8px; top: -6px; width: 32px; height: 32px; border-radius: 50%; background: #1e516d; color: #fff; font: 900 18px/32px system-ui, sans-serif; font-style: normal; text-align: center; }
+.level-btn[data-level="experimente"] .lv-badge { background: #1f9d55; }
+.place-done { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.place-done > svg.i { width: 64px; height: 64px; color: #fff; background: #1f9d55; border-radius: 50%; padding: 12px; }
+.place-lead { font-size: 1.2em; font-weight: 700; margin: 0 0 10px; }
+.place-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.place-item { display: grid; gap: 6px; padding: 8px; border-radius: 12px; border: 2px solid #d9342b; background: #fff; color: #1b2430; font: inherit; cursor: pointer; text-align: center; }
+.place-item .pi-pic { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: #eef1f4; }
+.place-item .pi-pic img, .place-item .pi-pic svg { width: 100%; height: 100%; object-fit: cover; }
+.place-item .pi-t { font-weight: 700; }
+
+/* ===================== Page Prévention (1.97.23) : grande vue 3D sur toute la largeur =====================
+   Vignettes des situations en haut, film (16:9 si la hauteur le permet), bande de la phrase en cours en gros,
+   puis le lecteur. Le texte complet de la situation s'ouvre au-dessus de la bande (bouton ☰, body.demo-logopen).
+   Étiquettes discrètes (pas de badge) ; jamais plus petit que le texte du menu (--demo-min, layoutDemo). */
+#demo-side .ds-now { display: flex; align-items: baseline; gap: .8em; min-width: 0; }
+#demo-side .ds-tag { flex: none; font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  font-size: max(var(--demo-min, 0px), calc(clamp(12px, .95vw, 19px) * var(--ui-scale, 1))); color: #8a9aa4; }
+#demo-side .ds-tag.bad { color: #da3a42; }
+#demo-side .ds-tag.key { color: #1e516d; }
+#demo-side .ds-tag.good { color: #2e7d4f; }
+body:not(.demo-wide) #demo-side .ds-now, #demo-side .ds-more { display: none; }   /* écran étroit : les titres de la liste suffisent */
+#demo-side .ds-full { display: flex; flex-direction: column; gap: inherit; min-height: 0; flex: 1 1 auto; }
+#demo-side .ds-log { font-size: max(var(--demo-min, 0px), calc(clamp(14px, 1.15vw, 23px) * var(--ui-scale, 1))); }
+/* grand écran : bande sous le film (étiquette | phrase en cours | ☰) */
+body.demo-wide #demo-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; overflow: visible;
+  padding: 8px 10px 8px 16px; border: 1px solid var(--line); border-left: 6px solid #da3a42; border-top-width: 1px; }
+body.demo-wide #demo-side:has(.ds-tag.key) { border-left-color: #1e516d; }
+body.demo-wide #demo-side:has(.ds-tag.good) { border-left-color: #2e7d4f; }
+body.demo-wide #demo-side .ds-now { align-items: center; gap: 0 16px; }
+body.demo-wide #demo-side .ds-tag { width: 6.2em; line-height: 1.1; padding-right: 14px; border-right: 1px solid var(--line); }
+body.demo-wide #demo-side .ds-line { flex: 1 1 auto; min-width: 0; margin: 0; min-height: 2.5em; display: flex; align-items: center; font-family: Barlow, system-ui, sans-serif; font-weight: 600; line-height: 1.25; color: #13303f;
+  font-size: max(calc(var(--demo-min, 0px) * 1.25), calc(clamp(17px, 1.45vw, 30px) * (.4 + .6 * var(--ui-scale, 1)))); }
+body.demo-wide #demo-side .ds-line.cons { color: #da3a42; }
+body.demo-wide #demo-side .ds-line .ds-n { flex: none; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: .5em; border-radius: 50%; background: #da3a42; color: #fff; font-size: .8em; }
+body.demo-wide #demo-side .ds-more { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 0; background: #eef3f6; color: #1e516d; cursor: pointer; zoom: var(--ui-scale, 1); }
+body.demo-wide #demo-side .ds-more svg { width: 26px; height: 26px; }
+body.demo-wide #demo-side .ds-more:hover, body.demo-logopen #demo-side .ds-more { background: #1e516d; color: #fff; border-color: #1e516d; }
+body.demo-wide #demo-side .ds-full { display: none; }
+body.demo-wide.demo-logopen #demo-side .ds-full { display: flex; position: absolute; z-index: 8; right: -1px; bottom: calc(100% + 12px); width: min(46%, 640px); max-height: calc(var(--film-h, 400px) - 20px);
+  box-sizing: border-box; gap: 10px; padding: 16px 20px; background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--sae-marine, #1e516d); box-shadow: 0 8px 28px rgba(19, 48, 63, .18); overflow: hidden; }
+body.demo-wide #demo-side .ds-full .ds-num { display: block; }
+body.demo-wide #demo-side .ds-full .ds-title { font-size: max(calc(var(--demo-min, 0px) * 1.2), calc(clamp(20px, 1.6vw, 32px) * var(--ui-scale, 1))); }
+/* texte de la page jamais plus petit que celui du menu : vignettes, lecteur, mention de l'arrêt sur image */
+body.demo-wide #demo-strip .ds-word { font-size: max(var(--demo-min, 0px), calc(15px * (.4 + .6 * var(--ui-scale, 1)))); }
+body.demo-wide #hud #demo-cap { font-size: max(var(--demo-min, 0px), calc(15px * var(--ui-scale, 1))); }
+body.demo-wide #demo-cap .dtl-seg span, body.demo-wide #demo-cap .dtl-time { font-size: max(var(--demo-min, 0px), 1em); }
+body.demo-wide #demo-cap .dtl-dn { display: none; }   /* la vignette active montre déjà la situation */
+body.demo-wide.demo-hold #demo-film::after { font-size: max(var(--demo-min, 0px), calc(clamp(11px, .8vw, 16px) * var(--ui-scale, 1))); }
+
+/* ===================== 1.98 : conduite sur ordinateur, trois zones fixes =====================
+   Haut, à gauche : la consigne « À faire maintenant » (#hud-steps) ; l'aide aux commandes dessous (#ctrl-card).
+   Bas, au centre : le tableau de bord (#hud-dash). Bas, à droite : la Stabilité (#hud-bl), toujours visible.
+   Haut, à droite : l'évaluation sur une ligne (#hud-tr), puis le plan (#map-panel).
+   Positions fines (plan qui rapetisse, tableau de bord décalé, commandes réduites) : layoutDesk() dans src/main.js. */
+
+
+/* aide aux commandes : le dessin de la fonction, son nom, puis les touches */
+#ctrl-body .crow .c-ic { flex: none; display: inline-flex; gap: 1px; }
+#ctrl-body .crow .c-l { flex: 1 1 auto; min-width: 0; }
+#ctrl-body .fn-ic { width: 20px; height: 20px; fill: none; stroke: #a9d6ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ctrl-body .fn-ic .f { fill: #a9d6ee; stroke: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { left: 12px; right: auto; width: 340px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card.no-room { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow { font-size: 14px; }
+
+/* évaluation : une seule ligne (score, caméra, son, pause, plans) ; le temps est au bilan */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr { left: auto; right: 12px; top: 12px; width: auto; display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr > .ptitle { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line { gap: 8px; padding: 0 8px 0 4px; border-right: 1px solid rgba(255, 255, 255, .15); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line b { font-size: 28px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row .icon-btn { flex: none !important; min-height: 40px; min-width: 40px; justify-content: center; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child { max-width: 200px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .cam-shots .cs-t { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .free-end { margin: 0; width: auto; min-height: 40px; padding: 0 12px; }
+
+/* plan : sous l'évaluation ; légende derrière le bouton « ? » (par-dessus le plan, sans le pousser) */
+body:not(.mobile):not(.touch):not(.demo) #hud #map-panel { left: auto; right: 12px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #map-panel.no-room { display: none !important; }
+#hud #map-panel .legend { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 8px 10px; background: rgba(20, 26, 33, .96); border: 1px solid rgba(255, 255, 255, .22); }
+#hud #map-panel .legend[hidden] { display: none !important; }
+#hud #map-panel .map-help { font: 800 15px/1 inherit; font-family: inherit; }
+#hud #map-panel.legend-open .map-help { background: var(--sae-bleu-clair, #78b9d9); color: #13303f; }
+
+/* tableau de bord : gros boutons (dessin + mot) ; inverseur AV / N / AR ; fourches et inclinaison */
+#hud-dash .dd-btns { display: flex; align-items: stretch; gap: 6px; }
+#hud-dash .dv[hidden] { display: none !important; }
+#hud-dash .dd-dir { display: inline-flex; align-items: stretch; padding: 0; gap: 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, .2); background: none; }
+#hud-dash .dd-dir.f, #hud-dash .dd-dir.r { background: none; border-color: rgba(255, 255, 255, .2); }
+#hud-dash .dd-dir i { font-style: normal; padding: 4px 7px; color: rgba(220, 226, 232, .38); }
+#hud-dash .dd-dir i + i { border-left: 1px solid rgba(255, 255, 255, .12); }
+#hud-dash .dd-dir i.on { color: #fff; background: #5b636b; }
+#hud-dash .dd-dir i.on[data-g="AV"] { color: #8df0b5; background: rgba(52, 208, 122, .3); }
+#hud-dash .dd-dir i.on[data-g="AR"] { color: #a9d6ee; background: rgba(120, 185, 217, .3); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash { right: auto; bottom: 12px; transform: none; gap: 10px; padding: 6px 10px; max-width: none; }
+#hud-dash .dd-inst { display: flex; align-items: center; gap: 12px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dd-inst { gap: 10px; }
+/* écran étroit : les boutons sur une ligne, les instruments dessous (le tableau tient entre les deux colonnes) */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap { flex-direction: column; align-items: center; gap: 6px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-sep0 { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash :is(#dv-beacon, .dd-loadg, .dd-wsep, .dd-wheel) { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn { min-width: 66px; min-height: 58px; padding: 5px 6px 4px; gap: 3px; align-content: center; border: 1px solid rgba(255, 255, 255, .22); border-radius: 3px;
+  background: rgba(255, 255, 255, .06); color: #dce2e8; user-select: none; touch-action: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn span { font-size: 12.5px; letter-spacing: .04em; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn:hover, body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn:focus-visible { background: rgba(120, 185, 217, .2); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn.ok { color: #34d07a; border-color: rgba(52, 208, 122, .65); background: rgba(52, 208, 122, .12); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn.bad { color: #ff6b5e; border-color: rgba(255, 90, 78, .65); background: rgba(255, 90, 78, .1); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn.amber { color: #ffb300; border-color: rgba(255, 179, 0, .6); background: rgba(255, 179, 0, .1); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash #dv-horn.on { color: #13303f; background: #78b9d9; border-color: #78b9d9; }
+
+/* Stabilité : à droite, en bas ; une seule plaque de capacité. Repli — / + : R2, à la fin du fichier */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { left: auto; right: 12px; top: auto; bottom: 12px; width: 420px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle { pointer-events: none; cursor: default; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle .bl-gear { pointer-events: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle .drawer-btn { display: none; }
+@media (max-height: 820px) {
+  body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { width: 360px; padding-top: 6px; padding-bottom: 8px; }
+  body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-legend { display: flex; gap: 0 10px; font-size: 11.5px; }
+  body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-bars { gap: 2px !important; }
+  body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate { margin-top: 4px; padding: 3px 8px; }
+}
+/* légende des pneus */
+#hud .gm-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 2px; font-size: 12.5px; line-height: 1.3; color: #c3cdd7; }
+#hud .gm-legend > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* jauges à 3 zones : vert « Stable », jaune « Limite proche », rouge « Risque de basculement » ; repère blanc */
+
+/* ===================== Prévention : bouton « Lancer la situation » au centre exact de la vue 3D =====================
+   Calque posé sur le film (variables --film-*, mesurées par layoutDemo) et centré par flexbox : le zoom du
+   bouton (texte agrandi) et la hauteur des barres n'y changent rien. */
+#demo-go-wrap { display: none; position: absolute; z-index: 6; left: var(--film-l, 0); top: var(--film-t, 0); width: var(--film-w, 0); height: var(--film-h, 0);
+  align-items: center; justify-content: center; pointer-events: none; }
+body.demo #demo-go-wrap { display: flex; }
+body #hud #demo-go { position: static; left: auto; top: auto; transform: none; margin: 0; }
+/* plan étroit (petit écran, texte agrandi) : la destination se raccourcit, les boutons du titre restent visibles */
+#hud #map-panel > .ptitle { display: flex; align-items: center; min-width: 0; }
+#hud #map-panel > .ptitle > span:first-child { flex: none; }
+#hud #map-panel .map-next { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+#hud #map-panel .map-orient, #hud #map-panel .map-help, #hud #map-panel .drawer-btn { flex: none; }
+/* messages dans la consigne : ils apparaissent sur place (pas de glissement hors du panneau) */
+#hud #hud-steps #comm-live .toast { animation: comm-in .3s ease-out; }
+@keyframes comm-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #hud #hud-steps #comm-live .toast { animation: none; } }
+/* démonstrations : la retenue et le niveleur ne sont pas des voyants du film */
+body.demo #hud-dash :is(#dv-lock, #dv-level) { display: none !important; }
+/* tableau de bord sur deux lignes : boutons un peu plus étroits (il tient entre les deux colonnes) */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dv-btn { min-width: 56px; padding-left: 4px; padding-right: 4px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dv-btn span { letter-spacing: 0; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-btns { gap: 5px; }
+
+/* ===================== Commandes : une ligne entre les tâches ; image du clavier (visite guidée) ===================== */
+#ctrl-body .crow.g-first { border-top: 1px solid rgba(255, 255, 255, .16); margin-top: 3px; padding-top: 3px; }
+#tour .kb-map { display: grid; gap: 12px; margin: 6px 0 8px; }
+#tour .kb-keys { display: flex; align-items: flex-end; gap: 14px; justify-content: center; }
+#tour .kb-main, #tour .kb-arrows { display: grid; gap: 4px; }
+#tour .kr { display: flex; gap: 4px; }
+#tour .kk { width: calc(var(--w, 1) * 34px + (var(--w, 1) - 1) * 4px); height: 34px; border-radius: 4px; display: grid; place-items: center; flex: none;
+  font: 700 15px Barlow, system-ui, sans-serif; color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22); white-space: nowrap; overflow: hidden; }
+#tour .kk.wide { font-size: 12px; font-weight: 600; }
+#tour .kk.off { background: #eef1f4; color: #9aa5af; box-shadow: inset 0 -3px 0 #d6dce2; font-weight: 600; }
+#tour .kk.gap { background: none; box-shadow: none; }
+#tour .g-start { background: #d9822b; }
+#tour .g-roll { background: #1f9d55; }
+#tour .g-forks { background: #2a7bbf; }
+#tour .g-look { background: #7d5ba6; }
+#tour .g-dock { background: #0f8b8d; }
+#tour .kb-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; font: 700 17px Barlow, system-ui, sans-serif; color: #16181b; }
+#tour .kl { display: inline-flex; align-items: center; gap: 7px; }
+#tour .kl i { width: 18px; height: 18px; border-radius: 4px; }
+@media (max-height: 500px) { #tour .kk { width: calc(var(--w, 1) * 22px + (var(--w, 1) - 1) * 3px); height: 22px; font-size: 11px; } #tour .kk.wide { font-size: 8px; } #tour .kb-legend { font-size: 14px; } }
+#ctrl-body .crow.g-start { box-shadow: inset 3px 0 #d9822b; } #ctrl-body .crow.g-roll { box-shadow: inset 3px 0 #1f9d55; }
+#ctrl-body .crow.g-forks { box-shadow: inset 3px 0 #2a7bbf; } #ctrl-body .crow.g-look { box-shadow: inset 3px 0 #7d5ba6; }
+#ctrl-body .crow.g-dock { box-shadow: inset 3px 0 #0f8b8d; }
+/* logo du SAE : ramène à la page des formations */
+a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
+/* image du clavier : lettre et dessin de la fonction en alternance (pour mémoriser) ; choix de la main qui conduit */
+#tour .kk.alt { position: relative; }
+#tour .kk .kf { grid-area: 1 / 1; display: grid; place-items: center; font: inherit; animation: kb-swap 4s ease-in-out infinite; }
+#tour .kk .kl-i { opacity: 0; animation-name: kb-swap-i; }
+#tour .kk .kl-i .fn-ic { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#tour .kk .kl-i .fn-ic .f { fill: #fff; stroke: none; }
+@keyframes kb-swap { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes kb-swap-i { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #tour .kk .kf { animation: none; } #tour .kk .kl-i { display: none; } }
+#tour .kb-hand { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; font: 600 14px Barlow, system-ui, sans-serif; color: #5b6570; }
+#tour .kb-hand span { margin-right: 4px; }
+#tour .kb-hand button { font: 700 14px Barlow, system-ui, sans-serif; padding: 5px 12px; border-radius: 4px; border: 1px solid #c9d1d9; background: #fff; color: #16181b; cursor: pointer; }
+#tour .kb-hand button[aria-pressed="true"] { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+/* demande 81 : choix de la main (clavier) et gestes du démarrage, dessinés */
+#tour .kb-hand button { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+#tour .kb-hand .kh-k { display: inline-flex; gap: 2px; }
+#tour .kb-hand kbd { min-width: 1.5em; padding: 1px 4px; border: 1px solid currentColor; border-radius: 3px; font: 700 13px/1.2 Barlow, system-ui, sans-serif; text-align: center; }
+#tour .ti-start { gap: 4px; padding: 8px 6px; flex-wrap: nowrap; }
+#tour .ti-start .ti-dv { min-width: 0; padding: 6px 4px; font-size: 10.5px; letter-spacing: 0; white-space: nowrap; color: #e4e1d8; }
+#tour .ti-start .ti-dv .fn-ic { width: 28px; height: 28px; color: #78b9d9; }
+#tour .ti-start .ti-i { width: 16px; height: 16px; stroke: #78b9d9; }
+@media (max-width: 1000px) { #tour .ti-start { gap: 2px; } #tour .ti-start .ti-i { width: 10px; height: 10px; } #tour .ti-start .ti-dv { font-size: 9.5px; padding: 5px 3px; } }
+@media (max-height: 500px) { #tour .kk .kl-i .fn-ic { width: 15px; height: 15px; } #tour .kb-hand, #tour .kb-hand button { font-size: 11px; } #tour .kb-hand button { padding: 2px 8px; } }
+/* visite : la carte tient toujours dans l'écran (portable à 150 %, téléphone) ; clavier plus petit sur écran bas */
+#tour .tour-card { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); overflow-y: auto; }
+@media (max-height: 640px) { #tour.wide .tour-card { padding: 10px 16px 8px; } #tour .kk { width: calc(var(--w, 1) * 26px + (var(--w, 1) - 1) * 3px); height: 26px; font-size: 12px; }
+  #tour .kk.wide { font-size: 10px; } #tour .kb-main, #tour .kb-arrows, #tour .kr { gap: 3px; } #tour .kb-map { gap: 6px; margin: 2px 0 4px; } #tour .kb-legend { font-size: 15px; } #tour .kk .kl-i .fn-ic { width: 17px; height: 17px; }
+  #tour.wide #tour-p { margin-bottom: 4px; } #tour.wide h3 { margin: 2px 0 2px; } #tour.wide .tour-foot { margin-top: 6px; padding-top: 4px; } }
+@media (max-height: 500px) { #tour .kk { width: calc(var(--w, 1) * 24px + (var(--w, 1) - 1) * 3px); height: 24px; font-size: 12px; } #tour .kk.wide { font-size: 9px; } }
+/* téléphone en paysage, écran bas (Safari avec ses barres) : le klaxon passe à gauche des pédales,
+   sinon il chevauche le panneau du score */
+@media (max-height: 360px) { #touch .tk-pedals { flex-direction: row; align-items: flex-end; } }
+
+/* =====================================================================================================
+   STANDARD DE PRÉSENTATION (1.99.0) : docs/regles-presentation.md, règles R1 à R11.
+   Variables communes aux pages du cours et à l'écran de conduite. Les quatre formations (chariot élévateur,
+   camion-grue, chargeur sur roues, pont roulant) copient ce bloc tel quel ; il passe après tous les autres.
+   ===================================================================================================== */
+:root {
+  --std-r: 4px;                    /* R1 : coins des panneaux, boutons, touches, étiquettes et fenêtres */
+  --std-pill: 999px;               /* R1 : seulement les très petites pastilles d'état */
+  --std-edge: 12px;                /* R2 : marge au bord de l'écran */
+  --std-gap: 12px;                 /* R2 : écart entre panneaux */
+  --std-pad: 12px;                 /* R2 : marge intérieure des panneaux */
+  --std-col-max: 280px;            /* R2 : largeur d'une colonne à 100 % (au plus 22 % de l'écran : layoutDesk) */
+  --std-line-c: #70767d;
+  --std-line: 1px solid var(--std-line-c);   /* R3 : bordure de tous les panneaux */
+  --std-sel: #78b9d9;              /* R3 : sélection, commande à utiliser maintenant */
+  --std-ok: #34d07a;               /* couleurs d'état : normal, limite proche (60 %), risque (85 %) */
+  --std-near: #f5b800;
+  --std-risk: #ff5a4e;
+  --std-bg: rgba(26, 30, 34, .9);  /* R4 : fond unique des panneaux de conduite */
+  --std-btn-h: 44px;               /* R5 : hauteur des boutons de commande à 100 % */
+  --std-fs-title: 13px;            /* R6 : titre de panneau (majuscules) */
+  --std-fs-text: 16px;             /* R6 : texte */
+  --std-fs-cue: 22px;              /* R6 : consigne */
+  --std-fs-num: 28px;              /* R6 : chiffre important */
+  --std-font: Barlow, system-ui, sans-serif;
+  --std-font-title: 'Barlow Condensed', Barlow, system-ui, sans-serif;
+  --std-page-max: 1240px;          /* R9 : largeur du contenu des pages du cours */
+}
+
+/* ---- R1, R3, R4 : panneaux de conduite (toutes les tailles d'écran) ---- */
+body #hud .panel { background: var(--std-bg); border: var(--std-line); border-radius: var(--std-r); }
+#hud .icon-btn, #hud .drawer-btn, #hud .bl-gear, #hud .map-ori, #hud #step-count, #hud #warn,
+#hud-dash .dv, #hud-dash .dd-dir, #hud #minimap, #hud #g-meter, #hud .bl-set, #hud .bl-set select, #ctrl-body kbd { border-radius: var(--std-r); }
+#hud #hud-steps.comm { border-top: var(--std-line); }
+#hud-dash .dv.todo { outline: 2px solid var(--std-sel); outline-offset: 2px; border-radius: var(--std-r); }
+
+/* ---- Bouton de repli (R2) : — quand le panneau est ouvert, + quand il est replié. Souris, clavier et toucher ---- */
+#hud .drawer-btn { width: 28px; height: 28px; border-radius: var(--std-r); }
+#hud .drawer-btn svg, #hud .panel.collapsed .drawer-btn svg { width: 12px; height: 12px; transform: none; }
+#hud .drawer-btn .db-v { display: none; }
+#hud .panel.collapsed .drawer-btn .db-v { display: inline; }
+#hud .drawer-btn:focus-visible { outline: 2px solid var(--std-sel); outline-offset: 2px; }
+body.touch #hud .drawer-btn { width: 36px; height: 36px; }
+
+/* ---- R2 : grille de l'écran de conduite sur ordinateur. Deux colonnes de même largeur (--col-w, posée par
+   layoutDesk : 280 px à 100 %, au plus 22 % de l'écran), marge 12 px, écart 12 px, marge intérieure 12 px ---- */
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #ctrl-card, #hud-tr, #map-panel, #hud-bl) {
+  width: var(--col-w, var(--std-col-max)); box-sizing: border-box; padding: 10px var(--std-pad) var(--std-pad); transform: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #ctrl-card, #hud-tr, #map-panel, #hud-bl).collapsed { padding-bottom: 8px; padding-top: 8px; }
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #ctrl-card) { left: var(--std-edge); right: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps { top: var(--std-edge); }
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-tr, #map-panel, #hud-bl) { right: var(--std-edge); left: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr { top: var(--std-edge); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { bottom: var(--std-edge); top: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash { bottom: var(--std-edge); padding: 8px var(--std-pad); }
+/* R6 : titres de panneau 13 px en majuscules ; consigne 22 px ; texte 16 px ; chiffre important 28 px */
+body:not(.mobile):not(.touch):not(.demo) #hud .panel > .ptitle { font-size: var(--std-fs-title); letter-spacing: .08em; text-transform: uppercase; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps.comm #step-text { font-size: var(--std-fs-cue); line-height: 1.2; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow { font-size: 14px; }   /* liste compacte (R6) */
+/* plan : largeur de la colonne, mêmes proportions que le dessin */
+body:not(.mobile):not(.touch):not(.demo) #hud #minimap { width: 100%; height: auto; aspect-ratio: 860 / 500; }
+
+/* ---- R5 : barre du score. Le score sur la première ligne, puis six boutons identiques (dessin et mot court
+   dessous) sur deux rangées. Terminer a sa place réservée, la dernière : elle reste vide hors conduite libre ---- */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row { display: contents; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding: 0 2px 6px; border: 0; border-bottom: var(--std-line); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line > span { font-size: var(--std-fs-title); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e4e1d8; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line b { font-size: var(--std-fs-num); line-height: 1; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row .icon-btn,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .cam-shots .icon-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-width: 0; max-width: none;
+  height: var(--std-btn-h); min-height: var(--std-btn-h); margin: 0; padding: 2px 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: var(--std-r);
+  background: rgba(255, 255, 255, .06); color: #dce2e8; font: 600 var(--std-fs-title)/1.1 var(--std-font); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn:hover, body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn:focus-visible { background: rgba(120, 185, 217, .2); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn .i { width: 18px; height: 18px; flex: none; margin: 0; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn .b-t { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .free-end { display: flex; order: 9; visibility: hidden; }
+body.free-ex:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .free-end { visibility: visible; }
+
+/* ---- R4, R11 : Stabilité. Un seul fond foncé (la plaque de capacité aussi) ; la hauteur et l'inclinaison des
+   fourches sont au tableau de bord seulement (la vue de côté du mât, qui les répétait, est retirée) ---- */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle { pointer-events: auto; cursor: pointer; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle .drawer-btn { display: grid; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #mast-view { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { grid-template-columns: 1fr; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { width: 100%; height: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate, body.demo #hud #hud-bl .st-plate {
+  background: transparent; color: #e4e1d8; border: var(--std-line); border-radius: var(--std-r); font-size: 12.5px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate b, body.demo #hud #hud-bl .st-plate b { color: #fff; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate > b:first-child, body.demo #hud #hud-bl .st-plate > b:first-child { color: #e4e1d8; }
+
+/* ---- R7 : fenêtres par-dessus (visite guidée, pause, bilan, quiz) : mêmes coins et même bordure que les panneaux ---- */
+body .modal, body.theme-cahier .modal, body.theme-cahier.phone-ui .modal { border-radius: var(--std-r); }
+#tour .tour-card { border-radius: var(--std-r); border: var(--std-line); border-top: var(--std-line); }
+#tour .tour-card h3 { font-family: var(--std-font-title); }
+
+/* ---- R9 : pages du cours centrées, au plus 1240 px de large (lignes lisibles sur grand écran).
+   La largeur suit le réglage A− / A+ (zoom de l'écran) : la longueur des lignes reste la même. ---- */
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > .tab,
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > #tab-theory,
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > #tab-home { max-width: var(--std-page-max); margin-left: auto; margin-right: auto; }
+}
+/* R5 sur tablette et téléphone : les mêmes six boutons (dessin et mot dessous), sur deux colonnes */
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr > .ptitle { display: none; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row { display: contents; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .score-line { grid-column: 1 / -1; margin: 0; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .icon-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-width: 0; max-width: none;
+  height: var(--std-btn-h); min-height: var(--std-btn-h); margin: 0; padding: 2px 0; border-radius: var(--std-r);
+  font: 600 var(--std-fs-title)/1.1 var(--std-font); letter-spacing: 0; white-space: nowrap; overflow: hidden; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .icon-btn .i { width: 18px; height: 18px; flex: none; margin: 0; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .icon-btn .b-t { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .free-end { display: flex; order: 9; visibility: hidden; }
+body.free-ex:is(.mobile, .touch):not(.demo) #hud #hud-tr .free-end { visibility: visible; }
+/* consigne : le titre et le numéro de l'étape sur une seule ligne, dans la colonne plafonnée */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #step-count { flex: none; white-space: nowrap; font-size: 12px; padding: 1px 7px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #step-count .sc-w { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps > .ptitle > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tour .tour-acts button, #tour .kb-hand button, #tour .tour-item { border-radius: var(--std-r); }
+/* commandes dans la colonne plafonnée : dessins un peu plus petits, le nom garde la place */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow { gap: 4px; padding: 1px 2px; line-height: 1.35; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow .fn-ic { width: 17px; height: 17px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow kbd { padding: 0 4px; }
+#hud #step-count:empty { display: none; }
+
+/* R1 (1.99.0, contrôle de qualité) : rayons restants ramenés à 4 px. Ces sélecteurs gagnent sur des règles
+   plus anciennes et très précises : d'où !important, limité à la propriété border-radius. */
+#hud-dash .dv, #hud-dash .dv-btn, #hud-dash .dd-thr, #hud .drawer-btn, #hud .bl-gear, #hud .gl-dot,
+#hud .map-ori, #hud #map-help, #hud #map-head, #hud #map-fix, #xp-whole, #vol-pop, #cab-tip, #hud #g-dir, #hud .cam-tag,
+#touch .tl b, #narr-ctl, .modal .version, #pause .modal button, .screen .modal button.primary, #hud kbd, #ctrl-body kbd, #step-text .step-key,
+#hud #warn, #hud #step-count, #hud .icon-btn { border-radius: var(--std-r) !important; }
+/* Pause sur écran bas (téléphone à l'horizontale) : titre et boutons sur deux colonnes, tout tient sans défiler */
+@media (max-height: 500px) {
+  #pause .modal { padding: 10px 16px 12px; width: min(620px, calc(100vw - 24px)); }
+  #pause .modal h2 { margin: 0 0 8px; font-size: 22px; }
+  #pause .modal .stack { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #pause .modal .stack button { min-height: 40px; margin: 0; padding: 6px 10px; font-size: 16px; }
+  #pause .modal .stack button.primary { grid-column: 1 / -1; }
+}
+/* Téléphone en conduite : aucun texte sous 12 px à l'écran (les panneaux y sont réduits par zoom) */
+body.phone-ui.in-play #hud #hud-steps > .ptitle span, body.phone-ui.in-play #hud #hud-steps #step-count { font-size: 15px; }
+body.phone-ui.in-play:not(.demo) #hud #hud-tr { width: 216px; }
+body.phone-ui.in-play:not(.demo) #hud #hud-tr .score-line > span { font-size: 18px; }
+body.phone-ui.in-play:not(.demo) #hud #hud-tr .icon-btn { font-size: 17.5px; letter-spacing: -.01em; }
+body.phone-ui.in-play #hud #hud-bl .spd-read small, body.phone-ui.in-play #hud #hud-bl #g-dir { font-size: 20px; }
+body.phone-ui.in-play #touch :is(.tw-l, .tb span, .tl span, .tg button, .tp span) { font-size: 15px !important; }
+/* ordinateur : le mode de la carte Commandes (Clavier, Manette) à 12 px au moins */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-mode { font-size: 12px; }
+
+/* Taille du texte (A− / A+), 1.99.1 : le texte de lecture grossit à plein (environ 2 pt par palier) ;
+   les titres, déjà gros, grossissent peu (environ 1 pt par palier) pour ne pas pousser le contenu vers le bas.
+   Les pages sont agrandies en bloc (zoom --ui-scale de .screen) : un zoom propre aux titres compense une partie
+   de cet agrandissement. --t-big : grands titres de page ; --t-mid : titres de section et de fiche. */
+#menu, #explore {
+  --t-big: min(1, calc((1 + (var(--ui-scale, 1) - 1) * .25) / var(--ui-scale, 1)));
+  --t-mid: min(1, calc((1 + (var(--ui-scale, 1) - 1) * .5) / var(--ui-scale, 1)));
+}
+/* sous 100 % (A−), tout rapetisse à plein : min(1, …) ; au-dessus, les titres et l'en-tête grossissent peu */
+#menu .tab :is(.tab-title, .sec-head .step-num) { zoom: var(--t-big); }
+#menu .tab :is(.sec-text h3, .synth-h, .sec-title, .lvl-t, .vcard h3, .sec-head .lead, .sec-head .sec-tools) { zoom: var(--t-mid); }
+body.xp-catalog #xp-sheet h2 { zoom: var(--t-mid); }
+/* page Prévention (lecteur de démonstrations) : le texte suit le réglage A+ entier, pas la limite de 115 % de la conduite */
+body.demo-wide :is(#demo-side, #demo-strip) { --ui-scale: var(--page-scale, 1); }
+/* téléphone : hauteur des fourches en petit, sous le panneau du score (placée par updateForkBig) */
+body.phone-ui #fork-big.docked { padding: 3px 8px; }
+body.phone-ui #fork-big.docked small { font-size: 12px; }
+body.phone-ui #fork-big.docked b { font-size: 18px; }
+body.phone-ui #fork-big.docked #fb-ok { font-size: 12px; margin-top: 0; }
+/* en-tête étroit (petit écran agrandi) : le bouton passe dessous au lieu d'écraser l'objectif en colonne */
+#menu .sec-head { flex-wrap: wrap; }
+#menu .sec-head > div:not(.sec-tools):not(.sec-actions) { flex: 1 1 15em; }
+/* vignettes de Sécurité trop étroites (petit écran, texte réduit) : l'image seule, sans mot illisible */
+@container (max-width: 92px) { .sec-thumb .th-word { display: none; } }
+/* fiche d'une pièce dans la liste : un peu d'air sous l'encadré « Bonne pratique » quand la liste défile */
+.xp-detail { scroll-margin-bottom: 12px; }
+/* frise du lecteur : chaque étape garde son nom entier (Mise en situation, Moments clés, Bonnes pratiques) */
+#demo-cap .dtl-seg { min-width: max-content; }
+/* Conduite (1.99.2) : trois boutons de même taille, alignés au bas des cartes, libellé sur une ligne */
+.choice-card .free-txt { grid-template-rows: auto auto 1fr auto; align-content: stretch; }
+.choice-card .free-go { justify-self: stretch; align-self: end; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; text-align: center; margin-top: 8px; }
+/* « Faire la visite » tant que la visite n'a jamais été faite : bouton plein qui pulse doucement */
+body .menu-main .choice-card.discover-card:not(.seen) .free-go { background: var(--sae-bleu, #2b7399); border-color: var(--sae-bleu, #2b7399); color: #fff; animation: discover-pulse 2.4s ease-in-out infinite; }
+@keyframes discover-pulse {
+  0%, 100% { background-color: var(--sae-bleu, #2b7399); box-shadow: 0 0 0 0 rgba(69, 144, 183, .55); }
+  50% { background-color: var(--sae-bleu-moyen, #4590b7); box-shadow: 0 0 0 8px rgba(69, 144, 183, 0); }
+}
+@media (prefers-reduced-motion: reduce) { body .menu-main .choice-card.discover-card:not(.seen) .free-go { animation: none; box-shadow: 0 0 0 3px var(--sae-bleu-clair, #78b9d9); } }
+/* liste des défis : « Pour commencer » avant les niveaux ; la notation, dépliant fermé, à la fin de la liste */
+.lvl-t.lvl-0::before { background: var(--sae-marine, #1e516d); }
+#ex-defis { scroll-margin-top: 12px; }
+details#ex-welcome { margin: 4px 0 18px; padding-top: 0; padding-bottom: 0; }
+details#ex-welcome > summary { font-weight: 700; }
+details#ex-welcome[open] > summary { margin-bottom: 8px; }
+/* la flèche du bouton garde sa taille sur la carte Découverte déjà vue (.seen grossit les crochets) */
+.choice-card .free-go svg.i { width: 1.2em; height: 1.2em; stroke-width: 1.9; vertical-align: -.22em; }
+
+/* Texte des pages : on peut le sélectionner (copier une consigne, une définition) ; Safari demande le préfixe -webkit- */
+.menu-main, #xp-sheet, #xp-foot .xs-text, .modal, .narr-sheet .ns-box, #demo-side .ds-line, .qi-card p { -webkit-user-select: text; user-select: text; }
+.menu-main button, #xp-foot button, .modal button { -webkit-user-select: none; user-select: none; }
+
+/* Prévention, grand écran : plus de bouton ☰ ni de fiche complète de la situation (la phrase en cours suffit) */
+body.demo-wide #ds-more, body.demo-wide #ds-full { display: none !important; }
+
+/* =====================================================================================================
+   Écran de conduite, demandes 51 à 53, 57 et 82 (positions fines : layoutDesk dans src/main.js)
+   Ordinateur : colonne de gauche = « À faire maintenant », Commandes, Stabilité ;
+   colonne de droite = score et boutons, plan, aide à l'approche (en bas). Tableau de bord en bas, entre les deux.
+   ===================================================================================================== */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { left: var(--std-edge); right: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { right: auto; left: var(--std-edge); }
+body:not(.mobile):not(.touch):not(.demo) #hud #approach { left: auto; right: var(--std-edge); top: auto; bottom: var(--std-edge); box-sizing: border-box; padding: 10px var(--std-pad) var(--std-pad); }
+/* demande 82 : « À faire maintenant » a une hauteur fixe (layoutDesk) ; la liste remplit la place et défile,
+   l'action en cours reste en bas */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #comm-log { flex: 1 1 auto; max-height: none; }
+/* Commandes : sous la consigne ; s'il manque de place, la liste défile (barre fine, comme « À faire maintenant ») */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card:not(.collapsed) { display: flex; flex-direction: column; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card #ctrl-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(120, 185, 217, .55) transparent; }
+#hud #approach > .ptitle { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; overflow: hidden; }
+#hud #approach > .ptitle .ap-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#hud #approach > .ptitle .ap-name { flex: none; margin-left: auto; color: var(--sae-bleu-clair, #78b9d9); }
+
+
+/* demande 53 : la ligne du panneau Commandes, reprise dans la consigne et mise en évidence */
+#step-text .step-rows { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 14px; font-weight: 400; text-shadow: none; }
+#step-text .step-rows .crow { display: flex; align-items: center; gap: 4px; padding: 2px 4px; line-height: 1.35; background: rgba(120, 185, 217, .22); box-shadow: inset 3px 0 0 #a9d6ee; border-radius: var(--std-r); }
+#step-text .step-rows .crow .c-ic { flex: none; display: inline-flex; gap: 1px; }
+#step-text .step-rows .crow .c-l { flex: 1 1 auto; min-width: 0; }
+#step-text .step-rows .crow .c-k { flex: none; white-space: nowrap; }
+#step-text .step-rows .fn-ic { width: 17px; height: 17px; fill: none; stroke: #a9d6ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#step-text .step-rows .fn-ic .f { fill: #a9d6ee; stroke: none; }
+#step-text .step-rows kbd { padding: 0 4px; font-size: 12.5px; }
+#step-text .step-rows kbd.hl { animation: guide-pulse 1s ease-in-out infinite; background: var(--accent, #78b9d9); color: #111; border-color: #2b7399; }
+#step-text .step-rows .crow .step-chip { transform: none; margin: 0; }
+#step-text .step-rows .crow .pad { color: #dce2e8; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { #step-text .step-rows kbd.hl { animation: none; } }
+/* couleur de la tâche, comme dans Commandes */
+#step-text .step-rows .crow.g-start { box-shadow: inset 3px 0 0 #d9822b; }
+#step-text .step-rows .crow.g-roll { box-shadow: inset 3px 0 0 #1f9d55; }
+#step-text .step-rows .crow.g-forks { box-shadow: inset 3px 0 0 #2a7bbf; }
+#step-text .step-rows .crow.g-look { box-shadow: inset 3px 0 0 #7d5ba6; }
+#step-text .step-rows .crow.g-dock { box-shadow: inset 3px 0 0 #0f8b8d; }
+body.phone-ui.in-play #step-text .step-rows { font-size: 15px; margin-top: 3px; }
+
+/* demande 57 : l'inverseur du tableau de bord se choisit au clic (avant, neutre, arrière) */
+#hud-dash .dd-dir i[role="button"] { cursor: pointer; pointer-events: auto; user-select: none; }
+#hud-dash .dd-dir i[role="button"]:hover { color: #fff; background: rgba(120, 185, 217, .2); }
+#hud-dash .dd-dir i[role="button"]:focus-visible { outline: 2px solid var(--std-sel); outline-offset: -2px; }
+
+/* demande 62 : colonne de gauche plus large (--col-l, layoutDesk) ; la Stabilité y est la même qu'en Prévention :
+   vue de dessus (triangle) et vue de côté (mât, fourches, hauteur de la tablette visée), mot d'état, plaque */
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #hud-bl, #approach) { width: var(--col-l, var(--col-w, var(--std-col-max))); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { width: 100%; height: auto; aspect-ratio: 440 / 360; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #mast-view { display: block !important; width: 100%; height: auto; aspect-ratio: 300 / 360; border-radius: var(--std-r); background: #161c24; border: 1px solid rgba(255, 255, 255, .08); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-legend { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl.collapsed .gm-row { display: none; }
+body.demo #hud #hud-bl #mast-view { border-radius: var(--std-r); }
+
+/* demande 62 : un seul tableau de bord, en Prévention et en Conduire. La hauteur des fourches, l'inclinaison et la
+   charge sont dans la Stabilité (vue de côté) : elles quittent le tableau de bord. Le gyrophare s'allume avec le moteur. */
+body:not(.mobile):not(.touch) #hud #hud-dash .dd-mast { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash #dv-beacon { display: grid; }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv { min-width: 66px; min-height: 58px; padding: 5px 6px 4px; gap: 3px; align-content: center; border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: var(--std-r); background: rgba(255, 255, 255, .06); color: #dce2e8; filter: none; }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv span { font-size: 12.5px; letter-spacing: .04em; }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv.ok { color: #34d07a; border-color: rgba(52, 208, 122, .65); background: rgba(52, 208, 122, .12); }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv.bad { color: #ff6b5e; border-color: rgba(255, 90, 78, .65); background: rgba(255, 90, 78, .1); }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv.amber { color: #ffb300; border-color: rgba(255, 179, 0, .6); background: rgba(255, 179, 0, .1); }
+body:not(.mobile):not(.touch) #hud #hud-dash #dv-beacon { cursor: default; }
+body.demo:not(.mobile):not(.touch) #hud #hud-dash .dv-btn { cursor: default; }
+/* demande 62, téléphone à l'horizontale : la Stabilité garde ses deux vues (dessus et côté), comme en Prévention */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.mobile.in-play:not(.demo) #hud #hud-bl { width: 380px !important; }
+  body.mobile.in-play:not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
+  body.mobile.in-play:not(.demo) #hud #hud-bl #g-meter { width: 100%; height: auto; aspect-ratio: 440 / 360; }
+  body.mobile.in-play:not(.demo) #hud #hud-bl #mast-view { display: block !important; width: 100%; height: auto; aspect-ratio: 300 / 360; border-radius: var(--std-r); background: #161c24; border: 1px solid rgba(255, 255, 255, .08); }
+}
+/* la hauteur des fourches est dans la vue de côté de la Stabilité : une information, une seule fois */
+@media (max-height: 500px) and (orientation: landscape) { body.mobile.in-play:not(.demo) #hud #fork-big { display: none !important; } }
+
+/* Demande 62 : hauteur, inclinaison et charge sont dans la vue de côté du panneau Stabilité ; jamais en chiffres au tableau de bord (Prévention et Conduire, tous les écrans) */
+#hud #hud-dash .dd-mast { display: none !important; }
+
+/* =====================================================================================================
+   Demandes 71, 74 et 75 (1.99.7)
+   ===================================================================================================== */
+/* 71 : plus de mot d'état ; Stabilité repliée : un petit triangle de la couleur du triangle de stabilité */
+#hud .gm-mini { display: none; }
+#hud #hud-bl.collapsed .gm-mini { display: inline-flex; align-items: center; order: 97; margin-left: auto; }
+#hud #hud-bl.collapsed > .ptitle .drawer-btn { order: 99; margin-left: 8px; }
+#hud .gm-mini svg { width: 20px; height: 18px; fill: rgba(52, 208, 122, .18); stroke: #34d07a; stroke-width: 2; stroke-linejoin: round; }
+#hud .gm-mini svg circle { fill: #34d07a; stroke: #16181b; stroke-width: 1.2; }
+#hud .gm-mini.z-near svg { fill: rgba(245, 184, 0, .2); stroke: #f5b800; }
+#hud .gm-mini.z-near svg circle { fill: #f5b800; stroke: #16181b; }
+#hud .gm-mini.z-risk svg { fill: rgba(255, 90, 78, .25); stroke: #ff5a4e; }
+#hud .gm-mini.z-risk svg circle { fill: #ff5a4e; stroke: #16181b; }
+#hud #hud-bl.collapsed .bl-gear { display: none; }
+
+/* 74 : « À faire maintenant » est une liste. En haut l'objectif, puis les actions faites et les messages passés
+   (du plus ancien au plus récent) ; elle défile à la molette, hauteur limitée. En bas, en évidence, l'action en cours. */
+#hud #hud-steps.comm { gap: 6px; }
+#hud #hud-steps #comm-log { list-style: none; margin: 0; padding: 0 4px 0 0; display: flex; flex-direction: column; gap: 3px;
+  flex: 0 1 auto; min-height: 0; max-height: 9.5em; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
+/* barre de défilement fine, bleu clair SAE, sans flèches (Classique et Claire ; le panneau est foncé dans les deux).
+   Chrome, Edge, Safari : ::-webkit-scrollbar (ignoré si scrollbar-width ou scrollbar-color est posé : « auto » ici,
+   aussi contre la règle générale de l'apparence Claire) ; Firefox : scrollbar-width et scrollbar-color. */
+body #hud #hud-steps #comm-log { scrollbar-width: auto; scrollbar-color: auto; }
+#hud #hud-steps #comm-log::-webkit-scrollbar { width: 6px; height: 6px; }
+#hud #hud-steps #comm-log::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+#hud #hud-steps #comm-log::-webkit-scrollbar-track { background: transparent; }
+#hud #hud-steps #comm-log::-webkit-scrollbar-thumb { background: rgba(120, 185, 217, .55); border-radius: 3px; }
+#hud #hud-steps #comm-log::-webkit-scrollbar-thumb:hover { background: var(--sae-bleu-clair, #78b9d9); }
+@supports not selector(::-webkit-scrollbar) {
+  body #hud #hud-steps #comm-log { scrollbar-width: thin; scrollbar-color: rgba(120, 185, 217, .55) transparent; }
+}
+#hud #hud-steps #comm-log li { flex: none; font-size: 13px; line-height: 1.3; color: #c3cdd7; padding: 2px 0 2px 8px; border-left: 3px solid #70767d; }
+#hud #hud-steps #comm-log li .i { width: 13px; height: 13px; vertical-align: -2px; color: #34d07a; }
+#hud #hud-steps #comm-log li.cl-done { border-left-color: #34d07a; }
+#hud #hud-steps #comm-log li.cl-warn { border-left-color: #ffb300; }
+#hud #hud-steps #comm-log li:is(.cl-bad, .cl-critical) { border-left-color: var(--sae-rouge, #da3a42); }
+#hud #hud-steps #comm-log li.cl-goal { color: #dce2e8; border-left-color: var(--sae-bleu-clair, #78b9d9); }
+#hud #hud-steps #comm-log li.cl-goal small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #9fb3c3; margin-bottom: 1px; }
+#hud #hud-steps #comm-log li.cl-goal small span { color: var(--sae-bleu-clair, #78b9d9); text-transform: none; letter-spacing: 0; font-size: 12px; }
+#hud #hud-steps #comm-log li.cl-goal:has(#ex-goal:empty) { display: none; }
+#hud #hud-steps #comm-log.cut { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.6em); mask-image: linear-gradient(to bottom, transparent 0, #000 1.6em); }
+#hud #hud-steps > #comm-live, #hud #hud-steps > .comm-now { flex: none; }
+#hud #hud-steps.comm.tight #comm-log { max-height: 4.2em; }
+@media (max-height: 500px) and (orientation: landscape) {
+  body.in-play #hud #hud-steps #comm-log { max-height: 3.4em; }
+  body.in-play #hud #hud-steps #comm-log li { font-size: 12.5px; }
+}
+
+/* Corrections 1.99.7 (contrôle) ------------------------------------------------------------------------------------ */
+/* demande 77 : pendant la visite, un seul bouton Son à l'écran : celui de la carte. À l'étape du score, celui du score
+   (éclairé, cliquable à travers le voile) et pas celui de la carte. */
+body.tour-on #hud #mute-btn { visibility: hidden; }
+/* téléphone à l'horizontale : titre de « À faire maintenant » et numéro de l'étape sur une ligne ; pied de la visite
+   sur une ligne */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.in-play #hud #hud-steps > .ptitle { flex-wrap: nowrap; white-space: nowrap; gap: 6px; }
+  body.in-play #hud #hud-steps > .ptitle > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  body.in-play #hud #hud-steps #step-count { flex: none; white-space: nowrap; }
+  body.in-play #hud #hud-steps #step-count .sc-w { display: none; }
+  #tour .tour-foot { flex-wrap: nowrap; gap: 8px; }
+  #tour .tour-foot :is(.tour-off, .tour-skip) { white-space: nowrap; font-size: 14px; }
+}
+/* aide à l'approche : cases lisibles sur le panneau foncé (Classique et Claire) */
+body #hud #approach .ap-chip { background: rgba(255, 255, 255, .07); border-left-color: #8a99a6; }
+body #hud #approach .ap-chip small { color: #a9bccb; }
+body #hud #approach .ap-chip b { color: #fff; }
+body #hud #approach .ap-chip.ok { border-left-color: #34d07a; }
+body #hud #approach .ap-chip.warn { border-left-color: #f5b800; }
+body #hud #approach .ap-chip.bad { border-left-color: #ff5a4e; background: rgba(255, 90, 78, .16); }
+body #hud #approach .ap-chip.info { border-left-color: #78b9d9; }
+
+/* visite : carte compacte quand la place manque (place(), src/tour.js) */
+#tour .tour-card.tight { padding: 10px 14px 8px; }
+#tour .tour-card.tight h3 { font-size: 19px; margin: 2px 0 4px; }
+#tour .tour-card.tight #tour-p { font-size: 16px; line-height: 1.35; margin-bottom: 8px; }
+#tour .tour-card.tight .tour-pad { display: none; }
+#tour .tour-card.tight .tour-acts button { min-width: 0; padding-left: 12px; padding-right: 12px; }
+#tour .tour-card.tight .tour-foot { margin-top: 6px; padding-top: 6px; }
+body.tour-on .tour-hid { visibility: hidden !important; }
+#tour .tour-card.tight .tour-acts { flex-wrap: wrap; }
+#tour .tour-card.tight .tour-acts button { flex: 1 1 auto; }
+#tour .tour-card.tight .tour-foot { gap: 6px; }
+#tour .tour-card.tight .tour-foot :is(.tour-off, .tour-skip) { white-space: nowrap; font-size: 14px; }
+#tour .tour-card.tight .tour-off { gap: 6px; }
+#tour .tour-card.tight .tour-off input { width: 18px; height: 18px; }
+#tour .tour-card.tight .tour-skip { padding: 6px 0; }
+#tour .tour-card.tight .tour-acts { gap: 6px; }
+#tour .tour-card.tight .tour-acts button { min-height: 38px; font-size: 15px; }
+#tour .tour-card.tight .tour-img { margin: 0 0 6px; }
+#tour .tour-card.tight .tour-img :is(div, span) { min-width: 0; }
+#tour .tour-card.tight .ti-row { gap: 6px; padding: 3px 6px; font-size: 14px; }
+#tour .tour-card.tight .tour-top .tour-voice { min-height: 32px; padding: 1px 6px; flex-direction: row; gap: 4px; }
+#tour .tour-card.tight .tour-top .tour-voice svg { width: 18px; height: 18px; }
+#tour .tour-card.tight .tour-img :is(svg, .fn-ic) { flex: none; }
+#tour .tour-foot :is(.tour-off, .tour-skip) { white-space: nowrap; }
