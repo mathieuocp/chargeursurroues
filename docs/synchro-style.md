@@ -1,284 +1,231 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `ac20bbe` — 2026-12-10
+Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `d2b71b7` — 2026-12-11
 
 Fichiers copiés tels quels :
 
 - `app/style.css` → `app/style-chariot.css`
 
-## Variables ajoutées (24)
+## Variables ajoutées (1)
 
-- `--g`
-- `--std-bg`
-- `--std-btn-h`
-- `--std-col-max`
-- `--std-edge`
-- `--std-font`
-- `--std-font-title`
-- `--std-fs-cue`
-- `--std-fs-num`
-- `--std-fs-text`
-- `--std-fs-title`
-- `--std-gap`
-- `--std-line`
-- `--std-line-c`
-- `--std-near`
-- `--std-ok`
-- `--std-pad`
-- `--std-page-max`
-- `--std-pill`
-- `--std-r`
-- `--std-risk`
-- `--std-sel`
-- `--t-big`
-- `--t-mid`
+- `--thumb-w`
 
 ## Variables retirées (0)
 
 _aucun_
 
-## Sélecteurs ajoutés (481)
+## Sélecteurs ajoutés (188)
 
-- `#approach)`
-- `#ctrl-body .crow .c-ic`
-- `#ctrl-body .crow .c-l`
-- `#ctrl-body .crow.g-dock`
-- `#ctrl-body .crow.g-first`
-- `#ctrl-body .crow.g-forks`
-- `#ctrl-body .crow.g-look`
-- `#ctrl-body .crow.g-roll`
-- `#ctrl-body .crow.g-start`
-- `#ctrl-body .fn-ic`
-- `#ctrl-body .fn-ic .f`
-- `#ctrl-body kbd`
-- `#ctrl-body svg.i`
-- `#ctrl-card)`
-- `#demo-go-wrap`
-- `#demo-side .ds-full`
-- `#demo-side .ds-line`
-- `#demo-side .ds-more`
-- `#demo-side .ds-now`
-- `#demo-side .ds-tag`
-- `#demo-side .ds-tag.bad`
-- `#demo-side .ds-tag.good`
-- `#demo-side .ds-tag.key`
-- `#demo-strip)`
-- `#dv-level)`
-- `#ex-defis`
-- `#hud #approach > .ptitle`
-- `#hud #approach > .ptitle .ap-name`
-- `#hud #approach > .ptitle .ap-t`
-- `#hud #g-dir`
-- `#hud #g-meter`
-- `#hud #hud-bl.collapsed .bl-gear`
-- `#hud #hud-bl.collapsed .gm-mini`
-- `#hud #hud-bl.collapsed > .ptitle .drawer-btn`
-- `#hud #hud-dash .dd-mast`
-- `#hud #hud-steps #comm-log li.cl-goal`
-- `#hud #hud-steps #comm-log li.cl-goal small`
-- `#hud #hud-steps #comm-log li.cl-goal small span`
-- `#hud #hud-steps #comm-log li.cl-goal:has(#ex-goal:empty)`
-- `#hud #hud-steps #comm-log li.cl-warn`
-- `#hud #hud-steps #comm-log.cut`
-- `#hud #hud-steps #comm-log::-webkit-scrollbar`
-- `#hud #hud-steps #comm-log::-webkit-scrollbar-button`
-- `#hud #hud-steps #comm-log::-webkit-scrollbar-thumb`
-- `#hud #hud-steps #comm-log::-webkit-scrollbar-thumb:hover`
-- `#hud #hud-steps #comm-log::-webkit-scrollbar-track`
-- `#hud #hud-steps > #comm-live`
-- `#hud #hud-steps > .comm-now`
-- `#hud #hud-steps.comm.tight #comm-log`
-- `#hud #map-fix`
-- `#hud #map-head`
-- `#hud #map-help`
-- `#hud #map-panel .legend`
-- `#hud #map-panel .legend[hidden]`
-- `#hud #map-panel .map-help`
-- `#hud #map-panel .map-next`
-- `#hud #map-panel .map-orient`
-- `#hud #map-panel > .ptitle`
-- `#hud #map-panel > .ptitle > span:first-child`
-- `#hud #map-panel.legend-open .map-help`
-- `#hud #step-count:empty`
-- `#hud .cam-tag`
-- `#hud .drawer-btn .db-v`
-- `#hud .drawer-btn:focus-visible`
-- `#hud .gl-dot`
-- `#hud .gm-legend`
-- `#hud .gm-legend > span`
-- `#hud .gm-mini`
-- `#hud .gm-mini svg`
-- `#hud .gm-mini svg circle`
-- `#hud .gm-mini.z-near svg`
-- `#hud .gm-mini.z-near svg circle`
-- `#hud .gm-mini.z-risk svg`
-- `#hud .gm-mini.z-risk svg circle`
-- `#hud .panel.collapsed .drawer-btn .db-v`
-- `#hud-bl)`
-- `#hud-bl).collapsed`
-- `#hud-dash .dd-btns`
-- `#hud-dash .dd-dir i`
-- `#hud-dash .dd-dir i + i`
-- `#hud-dash .dd-dir i.on`
-- `#hud-dash .dd-dir i.on[data-g="AR"]`
-- `#hud-dash .dd-dir i.on[data-g="AV"]`
-- `#hud-dash .dd-dir i[role="button"]`
-- `#hud-dash .dd-dir i[role="button"]:focus-visible`
-- `#hud-dash .dd-dir i[role="button"]:hover`
-- `#hud-dash .dd-inst`
-- `#hud-dash .dv[hidden]`
-- `#menu .sec-head`
-- `#menu .sec-head > div:not(.sec-tools):not(.sec-actions)`
-- `#menu .tab :is(.sec-text h3`
-- `#menu .tab :is(.tab-title`
-- `#pause .modal`
-- `#pause .modal .stack`
-- `#pause .modal .stack button`
-- `#pause .modal .stack button.primary`
-- `#pause .modal button`
-- `#pause .modal h2`
-- `#step-text .step-rows`
-- `#step-text .step-rows .crow`
-- `#step-text .step-rows .crow .c-ic`
-- `#step-text .step-rows .crow .c-k`
-- `#step-text .step-rows .crow .c-l`
-- `#step-text .step-rows .crow .pad`
-- `#step-text .step-rows .crow .step-chip`
-- `#step-text .step-rows .crow.g-dock`
-- `#step-text .step-rows .crow.g-forks`
-- `#step-text .step-rows .crow.g-look`
-- `#step-text .step-rows .crow.g-roll`
-- `#step-text .step-rows .crow.g-start`
-- `#step-text .step-rows .fn-ic`
-- `#step-text .step-rows .fn-ic .f`
-- `#step-text .step-rows kbd`
-- `#step-text .step-rows kbd.hl`
-- `#tour #tour-p`
-- `#tour .fn-ic`
-- `#tour .fn-ic .f`
-- `#tour .g-dock`
-- `#tour .g-forks`
-- `#tour .g-look`
-- `#tour .g-roll`
-- `#tour .g-start`
-- `#tour .kb-arrows`
+- `#cam-tags .fork-level`
+- `#cam-tags .fork-level b`
+- `#cam-tags .fork-level[hidden]`
+- `#demo-side .ds-risk`
+- `#demo-side .ds-risk b`
+- `#demo-side .ds-risk:empty`
+- `#demo-strip .ds-risk`
+- `#nav-tools #nc-inline .nci-toggle svg.i`
+- `#nav-tools #nc-inline .nci-toggle:hover`
+- `#side-nav .brand .brand-prog`
+- `#side-nav .brand-prog`
+- `#side-nav .brand-prog b`
+- `#side-nav .brand-prog[hidden]`
+- `#side-nav .foot-ver`
+- `#side-nav .nav-fold`
+- `#side-nav .tabs button[data-tab].narr-hl`
+- `#tab-synth #proc-list.cards`
+- `#tab-synth .rev-act`
+- `#tab-synth .rev-act .synth-h`
+- `#tab-synth .rev-acts`
+- `#tab-synth .rev-fold .gold-grid`
+- `#tab-synth .rev-go`
+- `#tab-synth .rev-note`
+- `#tab-synth .rev-quiz .review-card`
+- `#tab-synth .rev-quiz .review-card .vcard-pic`
+- `#tab-synth .rev-quiz .review-note`
+- `#tab-synth details.rev-fold`
+- `#tab-synth details.rev-fold > summary`
+- `#tab-synth details.rev-fold[open]`
+- `#tab-theory.sec-tight #theory .sec-foot`
+- `#tab-theory.sec-tight #theory .sec-strip .sec-thumb .th-mini`
+- `#tab-theory.sec-tight #theory .sf-btn`
+- `#tab-theory.sec-tight .sec-strip .sec-thumb .th-mini`
+- `#tab-theory.sec-tight2 #theory .sf-pos`
+- `#tab-theory.sec-tight2 #theory .sf-text`
+- `#theory .sec-foot`
+- `#theory .sec-foot.hidden`
+- `#theory .sec-slide .sec-text`
+- `#theory .sec-slide .sec-text > h3:first-child`
+- `#theory .sec-slide .th-fig`
+- `#theory .sec-slide .th-fig .th-svg`
+- `#theory .sec-slide:not(.wide)`
+- `#theory .sec-strip`
+- `#theory .sec-strip .sec-thumb`
+- `#theory .sec-strip .sec-thumb .seen`
+- `#theory .sec-strip .sec-thumb .th-mini`
+- `#theory .sec-strip .sec-thumb .th-word`
+- `#theory .sec-strip .sec-thumb.on`
+- `#theory .sec-strip-wrap`
+- `#theory .sec-strip-wrap.more-l .sec-strip`
+- `#theory .sec-strip-wrap.more-l .ss-l`
+- `#theory .sec-strip-wrap.more-l.more-r .sec-strip`
+- `#theory .sec-strip-wrap.more-r .sec-strip`
+- `#theory .sec-strip-wrap.more-r .ss-r`
+- `#theory .sec-strip::-webkit-scrollbar`
+- `#theory .sec-text [data-pt]`
+- `#theory .sec-text [data-pt].pt-on`
+- `#theory .sec-text ul > li`
+- `#theory .sec-text.more-b`
+- `#theory .sec-text.more-t`
+- `#theory .sec-text.more-t.more-b`
+- `#theory .sec-text.reading [data-pt]:not(.pt-on)`
+- `#theory .sec-text.reading [data-pt]:not(.pt-on):hover`
+- `#theory .sf-body`
+- `#theory .sf-btn`
+- `#theory .sf-btn svg`
+- `#theory .sf-btn:disabled`
+- `#theory .sf-pos`
+- `#theory .sf-pos span`
+- `#theory .sf-text`
+- `#theory .ss-arrow`
+- `#theory .ss-arrow svg`
+- `#theory .ss-l`
+- `#theory .ss-r`
+- `#theory .th-lead`
+- `#theory [data-pt]`
+- `#tour .kb-arrows kbd`
+- `#tour .kb-arrows kbd:nth-child(1)`
+- `#tour .kb-arrows kbd:nth-child(2)`
+- `#tour .kb-arrows kbd:nth-child(3)`
+- `#tour .kb-arrows kbd:nth-child(4)`
+- `.auto-cap.narrow`
+- `.auto-cap.narrow .auto-badge`
+- `.auto-cap.narrow .auto-cap-acts button`
+- `.auto-cap.narrow p`
+- `.defi-card .seen-mark`
+- `.defi-card .vcard-pic`
+- `.defi-card.seen .seen-mark`
+- `.defi-stars`
+- `.defi-stars i`
+- `.defi-stars i.off`
+- `.defi-stars i.on`
+- `.lvl-group.lvl-full .lvl-t span`
+- `.lvl-medal`
+- `.lvl-reward`
+- `.mode-set .chk > span`
+- `.mode-set .chk input[type="radio"]`
+- `.mode-set .chk:has(input[type="radio"])`
+- `.pad-icons .pd-tri`
+- `.rep-stars`
+- `.rep-stars i`
+- `.rep-stars i.off`
+- `.rep-stars i.on`
+- `.vcard-risk`
+- `.vcard-risk b`
+- `body.auto-demo #ctrl-body`
+- `body.auto-demo #ctx-acts`
+- `body.auto-demo #ctx-acts button`
+- `body.auto-demo #dd-dir`
+- `body.auto-demo #dd-dir i`
+- `body.auto-demo #hud-dash .dv-btn`
+- `body.auto-demo #hud-dash .dv-btn:focus-visible`
+- `body.auto-demo #hud-dash .dv-btn:hover`
+- `body.auto-demo #touch .tc`
+- `body.auto-demo #touch .tw`
+- `body.nav-rail #side-nav .nav-fold .nf-chev`
+- `body.nav-rail.ui-xl:not(.phone-ui):not(.mobile)`
+- `body.nav-rail:not(.phone-ui)`
+- `body.nav-rail:not(.phone-ui) #nav-tools`
+- `body.nav-rail:not(.phone-ui) #nav-tools #nc-inline > :not(.nci-toggle)`
+- `body.nav-rail:not(.phone-ui) #nav-tools #nc-inline:not(.hidden)`
+- `body.nav-rail:not(.phone-ui) #nav-tools .fs-btn`
+- `body.nav-rail:not(.phone-ui) #nav-tools .mode-badge`
+- `body.nav-rail:not(.phone-ui) #nav-tools .narr-text-btn`
+- `body.nav-rail:not(.phone-ui) #nav-tools .nt-grp`
+- `body.nav-rail:not(.phone-ui) #nav-tools .nt-narr`
+- `body.nav-rail:not(.phone-ui) #nav-tools .nt-row`
+- `body.nav-rail:not(.phone-ui) #nav-tools .nt-row-2`
+- `body.nav-rail:not(.phone-ui) #nav-tools .nt-sep`
+- `body.nav-rail:not(.phone-ui) #nav-tools .tt-a-down i`
+- `body.nav-rail:not(.phone-ui) #nav-tools .tt-a-up i`
+- `body.nav-rail:not(.phone-ui) #nav-tools .tt-font`
+- `body.nav-rail:not(.phone-ui) #nav-tools .tt-pct`
+- `body.nav-rail:not(.phone-ui) #nav-tools > *`
+- `body.nav-rail:not(.phone-ui) #nav-tools button`
+- `body.nav-rail:not(.phone-ui) #side-nav .brand`
+- `body.nav-rail:not(.phone-ui) #side-nav .foot-ver`
+- `body.nav-rail:not(.phone-ui) #side-nav .nav-foot`
+- `body.nav-rail:not(.phone-ui) #side-nav .nav-reset`
+- `body.nav-rail:not(.phone-ui) #side-nav .nav-ver`
+- `body.nav-rail:not(.phone-ui) #side-nav .nav-ver-menu`
+- `body.nav-rail:not(.phone-ui) #side-nav .nd-foot`
+- `body.nav-rail:not(.phone-ui) #side-nav .nd-grip`
+- `body.nav-rail:not(.phone-ui) #side-nav .nd-head`
+- `body.nav-rail:not(.phone-ui) #side-nav .nd-title`
+- `body.nav-rail:not(.phone-ui) #side-nav .tabs`
+- `body.nav-rail:not(.phone-ui) #side-nav .tabs .ico`
+- `body.nav-rail:not(.phone-ui) #side-nav .tabs .ico .sec-ico`
+- `body.nav-rail:not(.phone-ui) #side-nav .tabs .nav-sep`
+- `body.nav-rail:not(.phone-ui) #side-nav .tabs .step-n`
+- `body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab]`
+- `body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab] .ico`
+- `body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab]::after`
+- `body.nav-rail:not(.phone-ui) #side-nav.menu-nav`
+- `body.nav-tight3:not(.phone-ui) #side-nav .brand-sae`
+- `body.phone-ui #side-nav .foot-ver`
+- `body.phone-ui #theory .sec-foot`
+- `body.phone-ui #theory .sec-strip`
+- `body.phone-ui #theory .sec-strip .sec-thumb .th-word`
+- `body.phone-ui #theory .sf-btn`
+- `body.phone-ui #theory .sf-text`
+- `body.phone-ui #theory .ss-arrow`
+- `body.phone-ui .sec-deck`
+- `body.phone-ui .sec-slide`
+- `body.phone-ui .sec-strip .sec-thumb`
+- `body.phone-ui .sec-strip .sec-thumb .th-word`
+- `body.sec-stack #theory .sec-slide .th-fig`
+- `body.sec-stack #theory .sec-slide:not(.wide)`
+- `body.theme-cahier #theory .sec-text [data-pt].pt-on`
+- `body.theme-cahier #theory .sec-text ul > li.pt-on`
+- `body.theme-cahier:not(.theme-nuit) #side-nav .brand-prog`
+- `body.theme-cahier:not(.theme-nuit) #side-nav .brand-prog b`
+- `body.ui-xl #tab-synth #proc-list.cards`
+- `body:not(.phone-ui) #side-nav`
+- `body:not(.phone-ui) #side-nav .brand-sae`
+- `body:not(.phone-ui) #side-nav .nav-fold`
+- `body:not(.phone-ui) #side-nav .nav-fold svg`
+- `body:not(.phone-ui) #side-nav .nav-fold:focus-visible`
+- `body:not(.phone-ui) #side-nav .nav-fold:hover`
+- `body:not(.phone-ui) #theory .sec-foot`
+- `body:not(.phone-ui) #theory .sf-text`
+- `body:not(.phone-ui) .menu-main #theory .sf-text`
+- `body:not(.phone-ui) .menu-shell`
+- `body:not(.sec-stack) #theory .sec-slide .th-fig`
+- `body:not(.sec-stack) #theory .sec-slide .th-fig figcaption`
+- `body:not(.sec-stack) #theory .sec-slide.fit-fig:not(.wide)`
+- `media (max-width: 1700px)`
+- `media (min-width: 1001px)`
+
+## Sélecteurs retirés (17)
+
+- `#tab-synth .synth-cols .review-card`
+- `#tab-synth .synth-cols .review-card .meta`
+- `#tab-synth .synth-cols .review-card .vcard-pic`
+- `#tab-synth .synth-cols .review-card .vcard-pic .sec-ico`
+- `#tab-synth .synth-cols .review-card h3`
+- `#tab-synth .synth-cols .review-note`
+- `#tab-synth .synth-cols .review-row`
 - `#tour .kb-hand`
 - `#tour .kb-hand .kh-k`
 - `#tour .kb-hand button`
 - `#tour .kb-hand button[aria-pressed="true"]`
 - `#tour .kb-hand kbd`
 - `#tour .kb-hand span`
-- `#tour .kb-keys`
-- `#tour .kb-legend`
-- `#tour .kb-main`
-- `#tour .kb-map`
-- `#tour .kk`
-- `#tour .kk .kf`
-- `#tour .kk .kl-i`
-- `#tour .kk .kl-i .fn-ic`
-- `#tour .kk .kl-i .fn-ic .f`
-- `#tour .kk.alt`
-- `#tour .kk.gap`
-- `#tour .kk.off`
-- `#tour .kk.wide`
-- `#tour .kl`
-- `#tour .kl i`
-- `#tour .kr`
-- `#tour .ti-arrow`
-- `#tour .ti-arrow .ti-go`
-- `#tour .ti-cons`
-- `#tour .ti-cons .fn-ic`
-- `#tour .ti-cons.sm`
-- `#tour .ti-cons.sm .fn-ic`
-- `#tour .ti-dir`
-- `#tour .ti-dir i`
-- `#tour .ti-dir i.on`
-- `#tour .ti-dv`
-- `#tour .ti-dv.on`
-- `#tour .ti-i`
-- `#tour .ti-noimg`
-- `#tour .ti-onoff`
-- `#tour .ti-onoff .ti-i`
-- `#tour .ti-ped`
-- `#tour .ti-plan`
-- `#tour .ti-plan circle`
-- `#tour .ti-plan rect`
-- `#tour .ti-plan text`
-- `#tour .ti-plate`
-- `#tour .ti-plate > b`
-- `#tour .ti-plate span b`
-- `#tour .ti-row`
-- `#tour .ti-row .fn-ic`
-- `#tour .ti-row > span`
-- `#tour .ti-row.blink`
-- `#tour .ti-row.g-forks`
-- `#tour .ti-row.g-look`
-- `#tour .ti-row.g-roll`
-- `#tour .ti-row.g-start`
-- `#tour .ti-rows`
-- `#tour .ti-sc`
-- `#tour .ti-sc b`
-- `#tour .ti-score`
-- `#tour .ti-start`
-- `#tour .ti-start .ti-dv`
-- `#tour .ti-start .ti-dv .fn-ic`
-- `#tour .ti-start .ti-i`
-- `#tour .ti-tri`
-- `#tour .ti-views`
-- `#tour .ti-views figcaption`
-- `#tour .ti-views figure`
-- `#tour .ti-views img`
-- `#tour .tour-acts`
-- `#tour .tour-acts button`
-- `#tour .tour-acts button.primary`
-- `#tour .tour-acts button:disabled`
-- `#tour .tour-card`
-- `#tour .tour-card h3`
-- `#tour .tour-card.tight`
-- `#tour .tour-card.tight #tour-p`
-- `#tour .tour-card.tight .ti-row`
-- `#tour .tour-card.tight .tour-acts`
-- `#tour .tour-card.tight .tour-acts button`
-- … 281 de plus
+- `.review-row`
+- `.review-row .review-note`
+- `.synth-cols`
+- `body:not(.phone-ui) #proc-list.cards`
 
-## Sélecteurs retirés (35)
+## Classes disparues du chariot mais utilisées ici (2)
 
-- `#demo-cap #eng-btn.off`
-- `#demo-cap #eng-btn.off .eng-ico`
-- `#demo-cap #eng-btn.off::after`
-- `#demo-cap #eng-vol`
-- `#demo-cap .dc-audio`
-- `#demo-cap .dc-audio #eng-vol`
-- `#demo-cap .dc-audio .dc-eng`
-- `#demo-cap .dc-eng`
-- `#demo-cap .dtl.paused .dtl-time::before`
-- `#hud #hud-steps #comm-log li:is(.cl-warn)`
-- `#hud #hud-steps #comm-log li:nth-child(n+2)`
-- `#hud #hud-steps #comm-log li:nth-child(n+3)`
-- `#hud #hud-steps #comm-log li:nth-child(n+4)`
-- `#hud #hud-steps #comm-log li:nth-child(n+6)`
-- `#hud #hud-steps .comm-goal`
-- `#hud #hud-steps .comm-goal small`
-- `#hud #hud-steps .comm-goal small span`
-- `#hud #hud-steps .comm-hist`
-- `#hud #hud-steps .comm-hist:not(:has(li))`
-- `#hud #hud-tr #cam-menu`
-- `#hud #hud-tr #cam-menu button`
-- `#hud #hud-tr #cam-menu button.on`
-- `#hud #hud-tr #cam-menu button.on::before`
-- `#hud #hud-tr #cam-menu button:focus-visible`
-- `#hud #hud-tr #cam-menu button:hover`
-- `#hud #hud-tr #cam-menu[hidden]`
-- `#xp-anim`
-- `#xp-sheet #xp-anim`
-- `#xp-sheet .xs-sim`
-- `body.demo #demo-cap .dc-eng`
-- `body.demo #demo-cap .dc-eng #eng-vol`
-- `body.demo #demo-cap .dtl.paused .dtl-time::before`
-- `body.in-play #hud #hud-steps #comm-log li:nth-child(n+4)`
-- `body.ui-xxl:not(.phone-ui):not(.mobile)`
-- `body:not(.mobile):not(.touch):not(.demo) #hud-dash .dd-mast`
-
-## Classes disparues du chariot mais utilisées ici (1)
-
-- `.ui-xxl` : à remplacer ou à redéfinir dans `app/style.css`
+- `.review-row` : à remplacer ou à redéfinir dans `app/style.css`
+- `.synth-cols` : à remplacer ou à redéfinir dans `app/style.css`
