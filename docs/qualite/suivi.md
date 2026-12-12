@@ -6,7 +6,7 @@ Demande 152 du propriétaire. **Cible (demande 154) : 90 / 100, aucun critère d
 
 **Pour reprendre : lire ce fichier en entier, puis reprendre au lot marqué ▶** (sans refaire les lots cochés).
 
-**État : tour 1 critiqué (81,2). Corrections du tour 1 en cours : voir la section « Tour 1 — corrections » en fin de fichier.**
+**État : tour 1 critiqué (81,2) et corrigé (69 points : 68 faits, 1 refusé). Prochaine étape : critique du tour 2.**
 Avant : relire `CLAUDE.md` (dépôt), `processus.md`, `grille.md`, et la section « Écriture des textes » du `CLAUDE.md`
 du chariot (`/home/user/chariotelevateur/CLAUDE.md`).
 
@@ -26,15 +26,15 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 
 | Lot | Section | Fichiers et clés | État |
 |---|---|---|---|
-| 1 | Accueil, parcours, interface | `data.js` : STEPS (lead, voice), LEVELS, WELCOME_VOICE, QUIZ_INVITE ; `index.html` (accueil, mode, guide de séance, narration, rotation) ; `main.js` (infobulles, niveau, confirmations) ; `phone-ui.js` | réécrit |
-| 2 | 1. Sécurité | `data.js` : THEORY (d, p, img), QUIZ s:'theory' | réécrit |
-| 3 | 2. Le chargeur | `data.js` : PARTS (d, r), QUIZ s:'discover' ; `explore.js` : INTRO ; `index.html` #xp-* | réécrit |
-| 4 | 3. Techniques de travail | `data.js` : TECH, SIGNALS, QUIZ s:'tech' | réécrit |
-| 5 | 4. Stabilité et charge | `data.js` : STAB_NOTES, TOOL_RATIO.d, STAB_TEXT, WEIGHT_TEXT, STAB_VOICE, QUIZ s:'stab' ; `main.js` buildStab, weightHTML ; `illustrations.js` (étiquettes) | réécrit |
-| 6 | 5. Poste de conduite | `data.js` : SYMBOLS (d, act), QUIZ s:'dash' ; `main.js` buildDash | réécrit |
-| 7 | 6. Révision | `data.js` : GOLDEN_RULES, READY, NEXT_PATH ; `index.html` #ready-list, quiz de révision | réécrit |
-| 8 | Inspection avant usage | `data.js` : INSPECTION_CATS, INSPECTION ; `main.js` renderInspection, inspResultHtml | réécrit |
-| 9 | Conduite libre (simulateur) | `data.js` : DRIVE_RULES, DRIVE_TOUCH, DRIVE_MISSIONS ; `sim.js` (say, bilan, over) ; `sim-physics.js` (HIT_MSG, say) ; `sim-exercises.js` ; `main.js` buildDrive ; `index.html` aide de la conduite | réécrit |
+| 1 | Accueil, parcours, interface | `data.js` : STEPS (lead, voice), LEVELS, WELCOME_VOICE, QUIZ_INVITE ; `index.html` (accueil, mode, guide de séance, narration, rotation) ; `main.js` (infobulles, niveau, confirmations) ; `phone-ui.js` | critiqué (81,2), corrigé |
+| 2 | 1. Sécurité | `data.js` : THEORY (d, p, img), QUIZ s:'theory' | critiqué (81,2), corrigé |
+| 3 | 2. Le chargeur | `data.js` : PARTS (d, r), QUIZ s:'discover' ; `explore.js` : INTRO ; `index.html` #xp-* | critiqué (81,2), corrigé |
+| 4 | 3. Techniques de travail | `data.js` : TECH, SIGNALS, QUIZ s:'tech' | critiqué (81,2), corrigé |
+| 5 | 4. Stabilité et charge | `data.js` : STAB_NOTES, TOOL_RATIO.d, STAB_TEXT, WEIGHT_TEXT, STAB_VOICE, QUIZ s:'stab' ; `main.js` buildStab, weightHTML ; `illustrations.js` (étiquettes) | critiqué (81,2), corrigé |
+| 6 | 5. Poste de conduite | `data.js` : SYMBOLS (d, act), QUIZ s:'dash' ; `main.js` buildDash | critiqué (81,2), corrigé |
+| 7 | 6. Révision | `data.js` : GOLDEN_RULES, READY, NEXT_PATH ; `index.html` #ready-list, quiz de révision | critiqué (81,2), corrigé |
+| 8 | Inspection avant usage | `data.js` : INSPECTION_CATS, INSPECTION ; `main.js` renderInspection, inspResultHtml | critiqué (81,2), corrigé |
+| 9 | Conduite libre (simulateur) | `data.js` : DRIVE_RULES, DRIVE_TOUCH, DRIVE_MISSIONS ; `sim.js` (say, bilan, over) ; `sim-physics.js` (HIT_MSG, say) ; `sim-exercises.js` ; `main.js` buildDrive ; `index.html` aide de la conduite | critiqué (81,2), corrigé |
 
 États : `à faire` → `▶ en cours` → `réécrit` → `critiqué (note)` → `corrigé` → `validé`.
 
@@ -52,6 +52,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Lot 7 | 2026-12-12 | 831 | 1245 | 9,8 | 8,0 | 7,1 | 5,1 | 5,4 | 6,8 | 32,5 | — | — |
 | Lot 8 | 2026-12-12 | 831 | 1244 | 9,8 | 8,0 | 7,1 | 4,8 | 5,5 | 6,9 | 32,4 | — | — |
 | Lot 9 | 2026-12-12 | 831 | 1234 | 10,0 | 8,0 | 7,1 | 4,5 | 6,1 | 7,1 | 32,8 | — | — |
+| Tour 1 (critique) | 2026-12-12 | 831 | 1234 | 10,0 | 8,0 | 7,1 | 4,5 | 8,0 | 7,1 | 34,7 | 46,5 (B1 8, B2 8, B3 8,5, B4 7, B5 7, B6 8) | **81,2** |
+| Tour 1, corrections (A recalibré, D15) | 2026-12-12 | 831 | 1255 | 10,0 | 8,0 | 7,6 | 5,8 | 7,6 | 7,0 | **36,0** | à noter | — |
 | Critique initiale (direction, avant réécriture) | 2026-12-12 | | | | | | | | | 28,5 | 34 (B1 6, B2 6, B3 4, B4 6, B5 6, B6 6) | **62,5** |
 
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
@@ -93,8 +95,7 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 
 - **Camion placé « de côté »** (critique B6) : « Demandez au chauffeur de placer le camion de côté par rapport au tas. »
 - **Signaux** (critique B1) : chaque description a un sujet visible (« Le signaleur tend les deux bras… »).
-- **Étiquette de l'image du camion** (`illustrations.js`) : « Jamais au-dessus de la cabine » reste, car elle
-  accompagne le symbole ✗ du mauvais exemple dessiné ; le texte de la vignette donne le geste positif.
+- **Étiquette de l'image du camion** (`illustrations.js`) : devenue « Godet à côté de la cabine » avec le repère vert (tour 1, correction 68).
 
 - **Lot 9 (conduite)** : messages du simulateur en phrases complètes à sujet visible (« Le chargeur touche le camion. »,
   « Le godet est levé pendant le déplacement. ») ; « Bon travail » retiré des messages (gabarit « message neutre ») ;
@@ -174,63 +175,63 @@ Fichiers communs recopiés du chariot (version à jour) : `grille.md`, `decision
 | 10 | THEORY.3.p.2 | fait |
 | 11 | THEORY.5.p.1, PARTS.cabine.d | fait (THEORY.5.p.1 et PARTS.cabine.d) |
 | 12 | THEORY.11.p.3/p.4 | fait : p.4 « Si le site demande de laisser le moteur en marche, suivez sa consigne. » |
-| 13 | LEVELS.*.start « Débuter » | à faire |
-| 14 | « espace de survie » | à faire |
-| 15 | WELCOME_VOICE | à faire |
-| 16 | THEORY.9.p.5 | à faire |
-| 17 | DRIVE_RULES.5 | à faire |
-| 18 | index.html l366 (105 %) | à faire |
-| 19 | QUIZ.24.e | à faire |
-| 20 | « De plus » en boucle | à faire |
-| 21 | QUIZ.35.e | à faire |
-| 22 | QUIZ.27.e | à faire |
-| 23 | TECH.3.p.2 | à faire |
-| 24 | TECH.8.p.3 | à faire |
-| 25 | Titres du bilan (sim.js) | à faire |
-| 26 | QUIZ.36.a.0 | à faire |
-| 27 | QUIZ.47.a.0 | à faire |
-| 28 | QUIZ.33.a.3 | à faire |
-| 29 | QUIZ.18.e | à faire |
-| 30 | QUIZ.31.e | à faire |
-| 31 | QUIZ.36.e | à faire |
-| 32 | QUIZ.28.e | à faire |
-| 33 | PARTS.echappement.r | à faire |
-| 34 | PARTS.godet.r | à faire |
-| 35 | PARTS.timonerie.d | à faire |
-| 36 | TECH.6.p.2 (linguet) | à faire |
-| 37 | index.html l182 | à faire |
-| 38 | illustrations.js l427 | à faire |
-| 39 | main.js warn | à faire |
-| 40 | SYMBOLS.kickdown.d | à faire |
-| 41 | Nombres de zéro à neuf en lettres | à faire |
-| 42 | Épicène fluide | à faire |
-| 43 | « manuel de l'opérateur » | à faire |
-| 44 | CNESST expliquée | à faire |
-| 45 | « s'éclaire » → « s'allume » | à faire |
-| 46 | main.js l845 (texte de remplacement) | à faire |
-| 47 | index.html l370 | à faire |
-| 48 | STEPS.drive.lead | à faire |
-| 49 | sim.js l779 | à faire |
-| 50 | STAB_NOTES.side | à faire |
-| 51 | TOOL_RATIO.fourche(2).d | à faire |
-| 52 | QUIZ.29.e | à faire |
-| 53 | index.html l140 | à faire |
-| 54 | index.html l369 | à faire |
-| 55 | STAB_TEXT.0.d | à faire |
-| 56 | STAB_TEXT.1.d | à faire |
-| 57 | STAB_NOTES.rear | à faire |
-| 58 | PARTS.roues.d | à faire |
-| 59 | main.js l601 (lest) | à faire |
-| 60 | main.js l652 (en deçà) | à faire |
-| 61 | index.html l365 | à faire |
-| 62 | SYMBOLS.huileMoteur.act | à faire |
-| 63 | SYMBOLS.cle.act | à faire |
-| 64 | sim-exercises.js d@31 | à faire |
-| 65 | sim-exercises.js text@89 | à faire |
-| 66 | TECH.5.p.0, QUIZ.40.e (permet) | à faire |
-| 67 | Virgule devant « et » | à faire |
-| 68 | illustrations.js l303 | à faire |
-| 69 | DRIVE_KEYS.10 | à faire |
+| 13 | LEVELS.*.start « Débuter » | fait (data.js 4, main.js, index.html) |
+| 14 | « espace de survie » | fait |
+| 15 | WELCOME_VOICE | fait |
+| 16 | THEORY.9.p.5 | fait |
+| 17 | DRIVE_RULES.5 | fait |
+| 18 | index.html l366 (105 %) | fait : « Un godet de gravier rempli en dôme porte 105 % de la charge nominale. » (valeur inchangée) |
+| 19 | QUIZ.24.e | fait |
+| 20 | « De plus » en boucle | fait (4 textes, « aussi ») |
+| 21 | QUIZ.35.e | fait |
+| 22 | QUIZ.27.e | fait (« Cette eau abîmerait… ») |
+| 23 | TECH.3.p.2 | fait |
+| 24 | TECH.8.p.3 | fait |
+| 25 | Titres du bilan (sim.js) | fait : titres « Arrêtez-vous près des piétons », « Ralentissez avant le virage, godet bas », « Gardez la charge basse et près de la machine » ; le fait ouvre le texte du bilan |
+| 26 | QUIZ.36.a.0 | fait |
+| 27 | QUIZ.47.a.0 | fait |
+| 28 | QUIZ.33.a.3 | fait |
+| 29 | QUIZ.18.e | fait |
+| 30 | QUIZ.31.e | fait |
+| 31 | QUIZ.36.e | fait |
+| 32 | QUIZ.28.e | fait |
+| 33 | PARTS.echappement.r | fait |
+| 34 | PARTS.godet.r | fait |
+| 35 | PARTS.timonerie.d | fait |
+| 36 | TECH.6.p.2 (linguet) | fait |
+| 37 | index.html l182 | fait |
+| 38 | illustrations.js l427 | fait |
+| 39 | main.js warn | fait |
+| 40 | SYMBOLS.kickdown.d | fait |
+| 41 | Nombres de zéro à neuf en lettres | fait : 11 textes (« trois points d'appui », « deux mains et un pied… », « quatre roues », « deux sorties », « trois mouvements »). Le mot de vignette « 3 points » (étiquette courte) reste |
+| 42 | Épicène fluide | fait (4 textes) |
+| 43 | « manuel de l'opérateur » | refusé : D11 (décision commune) garde « manuel de l'opérateur », nom du document chez les fabricants |
+| 44 | CNESST expliquée | fait, en deux phrases : « Au Québec, la CNESST est l'organisme public de santé et de sécurité du travail. Elle fait respecter… » (une incise aurait donné une phrase de 30 mots) |
+| 45 | « s'éclaire » → « s'allume » | fait |
+| 46 | main.js l845 (texte de remplacement) | fait |
+| 47 | index.html l370 | fait |
+| 48 | STEPS.drive.lead | fait |
+| 49 | sim.js l779 | fait (avec la correction 25) |
+| 50 | STAB_NOTES.side | fait |
+| 51 | TOOL_RATIO.fourche(2).d | fait (fourche et fourche2) |
+| 52 | QUIZ.29.e | fait |
+| 53 | index.html l140 | fait (coupée en deux phrases) |
+| 54 | index.html l369 | fait |
+| 55 | STAB_TEXT.0.d | fait |
+| 56 | STAB_TEXT.1.d | fait |
+| 57 | STAB_NOTES.rear | fait |
+| 58 | PARTS.roues.d | fait |
+| 59 | main.js l601 (lest) | fait |
+| 60 | main.js l652 (en deçà) | fait |
+| 61 | index.html l365 | fait |
+| 62 | SYMBOLS.huileMoteur.act | fait |
+| 63 | SYMBOLS.cle.act | fait |
+| 64 | sim-exercises.js d@31 | fait : « Stationnez ensuite : godet au sol, frein serré, sélecteur au point mort. » (ce que vérifient les étapes PARK de l'exercice) |
+| 65 | sim-exercises.js text@89 | fait |
+| 66 | TECH.5.p.0, QUIZ.40.e (permet) | fait (« à la largeur de la charge » ; « tant que les freins répondent ») |
+| 67 | Virgule devant « et » | fait : 14 textes (les 13 cités et THEORY.6.p.4) ; virgule gardée quand le premier membre contient déjà une énumération |
+| 68 | illustrations.js l303 | fait : repère vert `ok()` et « Godet à côté de la cabine » (le dessin montre le cycle en V qui mène le godet à la benne, à côté de la cabine) |
+| 69 | DRIVE_KEYS.10 | fait selon D12 : « Vue : cinéma, arrière, cabine, godet, dessus » ; le bouton de vue dit « Cinéma » |
 | Hors liste | sim.js say.range « 7 km/h » contre Initiation 6 km/h | fait : le simulateur plafonne le rapport 1 à 6 km/h au niveau Initiation (sim-physics.js l195) et à 7 km/h au niveau Normal ; le message « range » dit 6 ou 7 selon le niveau ; infobulle du bouton 1 et aide (DRIVE_KEYS) : « 7 km/h au plus, 6 km/h au niveau Initiation ». Aucune valeur du simulateur changée. |
 
 ### Décisions du tour 1
@@ -243,3 +244,39 @@ Fichiers communs recopiés du chariot (version à jour) : `grille.md`, `decision
 
 4. **Touches dans une phrase** : le `CLAUDE.md` de ce dépôt dit « Pas de noms de touches dans une phrase » ; la direction
    applique la décision du propriétaire du chariot (demande 70 : la voix nomme la touche). À harmoniser dans le `CLAUDE.md`.
+
+### Autres retouches du tour 1 (hors liste, même règle)
+
+- Virgule devant « et » retirée aussi dans `SYMBOLS.freinStat.act` et `DRIVE_TOUCH.6` ; `DRIVE_RULES.2` finit sur le geste
+  (« Un godet trop à plat laisse déborder le matériau. Dans le tas, cavez donc le godet… »).
+- **Référence corrigée, avec source** : le cadenassage n'est plus aux articles 188.1 à 188.13 du RSST (« Remplacé »,
+  D. 1112-2023) ; il est à la sous-section « § 4. — Cadenassage et autres méthodes de contrôle des énergies », **art. 195 à 207**
+  (texte de LégisQuébec, `chariotelevateur/docs/sources/RSST-S-2.1-r13.txt`). `THEORY.12.p.0` et `QUIZ.18.e` disent
+  maintenant « (RSST, art. 195 à 207) ». À signaler aux autres formations qui citent 188.1 à 188.13.
+
+### Règles de sécurité touchées au tour 1 : sources (consigne de la direction)
+
+Sources : `/home/user/chariotelevateur/docs/sources/` (CNESST, « Fiche explicative des risques – chargeuse en cour d'usine »,
+ci-dessous **Fiche chargeuse** ; RSST et LSST de LégisQuébec).
+
+| Texte | Règle | Source |
+|---|---|---|
+| THEORY.3, QUIZ.4, GOLDEN_RULES.1 | Trois points d'appui pour monter et descendre | Fiche chargeuse, p. 21 (mesure 11) |
+| THEORY.4, bilans | Ceinture bouclée | Fiche chargeuse, p. 21 (mesure 16) |
+| QUIZ.31.e, DRIVE_RULES, titres « godet bas » | Godet le plus bas possible | Fiche chargeuse, p. 21 (mesure 6) |
+| PARTS.echappement.r | Laisser refroidir avant de toucher | Fiche chargeuse, p. 9 (mesure 2 : travailler quand les pièces ou les fluides ont atteint une température tempérée) |
+| THEORY.12.p.0, QUIZ.18.e | Cadenassage avant l'entretien | RSST, art. 195 à 207 ; Fiche chargeuse, p. 17 et 18 |
+| TECH.6.p.2 | Crochets munis d'un linguet de sécurité | RSST, art. 255, 8° ; *Gréage et levage – guide de sécurité* |
+| THEORY.0.p.0 | La CNESST fait respecter la LSST ; arrêt des travaux | LSST, art. 186 (texte vérifié) |
+| THEORY.1, QUIZ.2, QUIZ.3 | Définition des mots-indicateurs | ANSI Z535.4 (absente du dossier des sources ; libellé de la norme : *will / could result in death or serious injury*) |
+| THEORY.3.p.2 | Mains libres : objets passés une fois assis | aucune page trouvée ; correction de logique demandée par le critique (l'ancien texte disait « passez-le ») |
+| QUIZ.18.e | Godet levé retenu par le support du fabricant | aucune page trouvée dans les sources ; règle déjà présente (« un levier ne suffit pas »), dite en positif |
+| THEORY.11.p.4, TECH.8.p.3 | Arrêt du moteur sauf consigne du site ; commandes verrouillées | cohérence interne (THEORY.11, GOLDEN_RULES.9) ; aucune règle nouvelle |
+
+**Point de vigilance** : la Fiche chargeuse, p. 3 (mesure 3), demande d'« éviter de laisser le véhicule tourner au ralenti
+lorsqu'il est à l'arrêt » (émissions). `THEORY.11.p.3` dit « Laissez tourner le moteur au ralenti quelques minutes, puis
+arrêtez-le » (refroidissement du moteur, pratique des fabricants). Texte gardé (préexistant) : point ouvert 5.
+
+### Points ouverts ajoutés (suite)
+
+5. **Ralenti avant l'arrêt** : voir le point de vigilance ci-dessus ; à trancher par le formateur (manuel du fabricant).

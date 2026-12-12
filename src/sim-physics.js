@@ -44,12 +44,12 @@ export const BALANCE = makeBalance(Loader.bucketPoint, [ARM.px, ARM.py], LOAD_CG
 const HIT_MSG = {
   truck: 'Le chargeur touche le camion. Reculez {Q}, puis approchez lentement, en ligne droite.',
   block: 'Le chargeur touche les blocs de béton. Reculez {Q} et reprenez l\'approche.',
-  pile: 'Les roues avant montent sur le tas. Reculez {Q}, et gardez les roues au pied du tas.',
+  pile: 'Les roues avant montent sur le tas. Reculez {Q} et gardez les roues au pied du tas.',
   hopper: 'Le chargeur touche la trémie. Reculez {Q}, puis arrêtez les roues avant à la ligne jaune.',
-  trailer: 'Le chargeur touche la roulotte. Reculez {Q}, et gardez une distance avec les bâtiments.',
+  trailer: 'Le chargeur touche la roulotte. Reculez {Q} et gardez une distance avec les bâtiments.',
   barrier: 'Le chargeur touche la glissière de la zone piétonne. Reculez {Q} et reprenez l\'approche.',
   booth: 'Le chargeur touche l\'abri du signaleur. Reculez {Q}.',
-  sign: 'Le chargeur touche un panneau. Reculez {Q}, et regardez dans la direction de la marche.',
+  sign: 'Le chargeur touche un panneau. Reculez {Q} et regardez dans la direction de la marche.',
   ramp: 'Le chargeur touche le muret de la rampe. Entrez dans la rampe en ligne droite, par le bout.',
   berm: 'Le chargeur touche le merlon au fond de la cour. Reculez.',
   fence: 'Le chargeur touche la clôture du chantier. Reculez.',
@@ -309,7 +309,7 @@ export class LoaderSim {
         const a = Math.atan2(c.z - this.jz, c.x - this.jx);
         c.g.rotation.set(Math.sin(a) * 1.4, 0, -Math.cos(a) * 1.4);
         c.g.position.y = 0.18;
-        this.say('cone', 'Un cône est renversé. Gardez une distance avec les obstacles, et regardez dans la direction de la marche.', 'bad');
+        this.say('cone', 'Un cône est renversé. Gardez une distance avec les obstacles et regardez dans la direction de la marche.', 'bad');
       }
     }
   }

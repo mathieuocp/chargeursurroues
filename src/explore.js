@@ -62,7 +62,7 @@ const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--
 const INTRO = [
   "Le chargeur sur roues creuse, ramasse, transporte et charge des matériaux : gravier, sable, terre, neige, pierre concassée.",
   "Le modèle présenté est un **chargeur articulé d'environ 18 tonnes**, avec un godet de **3,1 mètres cubes**. Le **châssis avant** porte le bras et le godet. Le **châssis arrière** porte la cabine, le moteur et le contrepoids.",
-  "Le chargeur fait **3 mouvements de travail**. Le **levage** monte le bras, le **cavage** fait pivoter le godet et l'**articulation** fait tourner la machine.",
+  "Le chargeur fait **trois mouvements de travail**. Le **levage** monte le bras, le **cavage** fait pivoter le godet et l'**articulation** fait tourner la machine.",
   "Les boutons sous la vue font bouger le bras, le godet et l'articulation. Observez les vérins pendant le mouvement.",
 ];
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
@@ -581,7 +581,7 @@ export class Explorer {
     const nav = `<div class="xs-nav"><div class="xs-pn"><button data-act="xp-prev" aria-label="Pièce précédente">${icon('back')} Précédente</button><span>${esc($('#xp-count').textContent)}</span><button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ${icon('forward')}</button></div></div>`;
     if (!p) {
       sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chargeur sur roues articulé</h2>${INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
-      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du chargeur : elle s'éclaire.</p></div>${nav}</div>`;
+      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du chargeur : elle s'allume.</p></div>${nav}</div>`;
       this.placeSide();
       this.fitSheet();
       return;

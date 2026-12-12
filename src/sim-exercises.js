@@ -28,7 +28,7 @@ const delivered = (k, t) => (D) => (D.sim.delivered[k] || 0) - (D.base[k] || 0) 
 export const EXERCISES = [
   {
     id: 'depart', t: 'Départ et stationnement', dur: '3 min', level: 'Débutant',
-    d: 'Préparez le départ, roulez jusqu\'au point 1, puis reculez dans la case « P ». Arrêtez ensuite le chargeur selon la procédure.',
+    d: 'Préparez le départ, roulez jusqu\'au point 1, puis reculez dans la case « P ». Stationnez ensuite : godet au sol, frein serré, sélecteur au point mort.',
     steps: [
       READY,
       { gear: 'AV', text: 'Klaxonnez {H}, puis roulez jusqu\'au point 1 {W}, godet à environ 40 cm du sol {R}. Arrêtez-vous au point 1 {S}.', dest: at(12, 0, 1), check: (D) => near(D, 12, 0) && stopped(D) },
@@ -86,7 +86,7 @@ export const EXERCISES = [
       { gear: 'AV', text: 'Remplissez le godet au tas de pierre concassée : godet à plat au sol {F}, puis cavez {T}.', dest: at(26.2, 17, 1), check: filled('pierre', 1.5) },
       { text: 'Allez au bas de la rampe, godet bas, et entrez en ligne droite.', dest: at(-8.5, 20, 2), check: (D) => near(D, -8.5, 20, 2.6) },
       { gear: 'AV', text: 'Montez la rampe en marche avant, lentement, godet bas. Arrêtez-vous sur le palier {S}.', dest: () => ({ x: -25, z: 20, y: SITE.ramp.H, label: 3 }), check: (D) => near(D, -25, 20, 2.4) && stopped(D) },
-      { gear: 'AR', text: 'Descendez en marche arrière {Q}, lentement. Le godet chargé reste du côté haut de la pente.', dest: at(-8, 20, 4), check: (D) => near(D, -8, 20, 2.6) && D.yard.ground(D.sim.jx, D.sim.jz) < 0.05 },
+      { gear: 'AR', text: 'Descendez en marche arrière {Q}, lentement. Le godet chargé reste du côté du haut de la pente.', dest: at(-8, 20, 4), check: (D) => near(D, -8, 20, 2.6) && D.yard.ground(D.sim.jx, D.sim.jz) < 0.05 },
       { gear: 'AV', text: 'Videz le godet dans l\'aire de dépôt, entre les blocs de béton : levez-le {R}, puis déversez {G}.', dest: at(8, -11, 5), check: delivered('zone', 1.5) },
       ...PARK,
     ],

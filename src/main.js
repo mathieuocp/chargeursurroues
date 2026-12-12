@@ -598,7 +598,7 @@ class App {
   buildStab() {
     const E = STAB_EXAMPLE;
     const pic = (body, vb = '0 0 240 160') => `<svg class="th-svg" viewBox="${vb}" fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
-    const NOTE = "Pour votre machine, consultez sa fiche technique et son manuel : ils donnent la charge de basculement et la charge nominale réelles. Ces valeurs changent avec l'outil, les pneus, le lest et les options.";
+    const NOTE = "Pour votre machine, consultez sa fiche technique et son manuel : ils donnent la charge de basculement et la charge nominale réelles. Ces valeurs changent avec l'outil, les pneus, le poids ajouté et les options.";
     const SIDE_NOTE = STAB_NOTES.side, REAR_NOTE = STAB_NOTES.rear;
     const pages = [
       { w: 'Basculement', t: 'Charge de basculement et charge nominale', art: stabSide({ load: 3000, tip: 10000, rated: 5000 }),
@@ -636,7 +636,7 @@ class App {
       $('#st-load-t').textContent = kg(load);
       $('#st-side').innerHTML = stabSide({ load, tip, rated });
       const lvl = load > tip ? 'bad' : load > rated ? 'warn' : 'good';
-      const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ La charge dépasse la charge nominale : la marge de sécurité disparaît.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
+      const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ La charge dépasse la charge nominale : la marge de sécurité disparaît. Réduisez la charge.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
       $('#st-side-out').innerHTML = `<div class="calc-key"><span>Charge de basculement (${art === 'ligne' ? 'en ligne droite' : 'en braquage maximal'})</span><b>${kg(tip)}</b></div>
         <div class="calc-key"><span>Charge nominale : ${tool.pct} % (${esc(tool.n.toLowerCase())})</span><b>${kg(rated)}</b></div>
         <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p><p class="note">${esc(tool.d)}</p>`;
@@ -649,7 +649,7 @@ class App {
       $('#st-rear').innerHTML = r.svg;
       $('#st-rear-out').innerHTML = r.tips ? '<p class="bad"><b>✖ Le centre de gravité passe au-delà de la ligne de basculement : la machine se renverse.</b></p>'
         : r.margin < 0.35 ? '<p class="warn-t"><b>⚠ La marge est très faible : abaissez le godet et sortez de la pente.</b></p>'
-          : `<p class="good"><b>✔ Le centre de gravité reste en deçà de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet haut monte le centre de gravité : dans une pente, la marge diminue vite.' : ''}</p>`;
+          : `<p class="good"><b>✔ Le centre de gravité reste du bon côté de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet haut monte le centre de gravité : dans une pente, la marge diminue vite.' : ''}</p>`;
     };
     $('#stab').addEventListener('input', (e) => { if (e.target.closest('.stab-panel')) { side(); rear(); } });
     $('#stab').addEventListener('change', () => { side(); rear(); });
@@ -842,7 +842,7 @@ class App {
     const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
     $('#drive-body').innerHTML = `<div class="ex-top">
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
-        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur dans la cour du chantier : le tas de gravier et son panneau, le tas de pierre, le camion à benne à droite, le passage pour piétons" loading="lazy"></span>
+        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur est dans la cour du chantier. On voit le tas de gravier et son panneau, le tas de pierre, le camion à benne à droite et le passage pour piétons." loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
         <span class="free-d">La cour du chantier compte trois tas : gravier, sable et pierre. Elle a aussi un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas, puis videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button></div>
@@ -1128,7 +1128,7 @@ class App {
     const lv = this.settings.level, l = levelOf(lv);
     document.querySelectorAll('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     $('#level-path').textContent = l ? l.path : "Choisissez votre niveau : le parcours s'adapte à votre choix, et le contenu reste le même pour tous.";
-    $('#level-go').textContent = l ? l.start : 'Débuter la section 1';
+    $('#level-go').textContent = l ? l.start : 'Commencer la section 1';
   }
   levelGo() {
     if (!this.settings.level) this.setLevel('decouvre');
