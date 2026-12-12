@@ -300,7 +300,7 @@ export const ILLUS = {
       ${txt(188, 76, 'Benne', { size: 6 })}${txt(188, 112, 'Cabine', { size: 5.6 })}${txt(188, 119, 'du camion', { size: 5.6 })}
       ${lt}
       ${arrow(120, 78, 120, 44, { c: BLU, w: 1.5, dash: '4 2' })}${arrow(118, 82, 154, 76, { c: BLU, w: 1.5, dash: '4 2' })}${txt(60, 74, 'Cycle en V', { size: 7, fill: BLU, weight: 800 })}
-      ${no(214, 136)}${txt(232, 152, 'Jamais au-dessus de la cabine', { size: 5.8, fill: RED, anchor: 'end' })}`);
+      ${ok(214, 136)}${txt(232, 152, 'Godet à côté de la cabine', { size: 5.8, anchor: 'end' })}`);
   },
 
   surplomb: () => svg(`${ground(8, 232, 140)}<path d="M150 140 L140 80 Q150 40 190 38 L232 38 V140 Z" fill="${SOIL}" stroke="${INK}" stroke-width="1.2"/><path d="M150 140 Q176 112 150 82" fill="${CONC}" stroke="${INK}" stroke-dasharray="3 2"/>
@@ -424,7 +424,7 @@ export function stabRear({ height, slope }) {
   g += `<circle cx="${r2(pivot[0])}" cy="${r2(pivot[1])}" r="2.2" fill="${RED}" stroke="none"/><circle cx="${r2(low[0])}" cy="${r2(low[1])}" r="2.6" fill="${WHT}" stroke="${RED}" stroke-width="1.2"/>`;
   g += `<path d="M${r2(low[0])} ${r2(low[1])} V${gy + 10}" stroke="${RED}" stroke-width="1"/>`;
   return { margin, tips, svg: `<svg class="th-svg stab-svg" viewBox="0 0 240 178" fill="none" stroke-linejoin="round" stroke-linecap="round">${g}
-    ${txt(8, 14, 'Vue arrière · schéma de principe', { size: 6, fill: GRY })}${txt(8, 22, 'Tirets rouges : ligne de basculement (roue avant à axe de l\'essieu arrière)', { size: 5, fill: RED, upper: false })}${tips ? txt(120, 30, 'La machine bascule sur le côté', { size: 7, fill: RED, anchor: 'middle', weight: 800 }) : ''}</svg>` };
+    ${txt(8, 14, 'Vue arrière · schéma de principe', { size: 6, fill: GRY })}${txt(8, 22, 'Tirets rouges : ligne de basculement, de la roue avant à l\'axe de l\'essieu arrière', { size: 5, fill: RED, upper: false })}${tips ? txt(120, 30, 'La machine bascule sur le côté', { size: 7, fill: RED, anchor: 'middle', weight: 800 }) : ''}</svg>` };
 }
 
 // ------------------------------------------------------------------ catégories des pièces (vignettes de l'étape 2)

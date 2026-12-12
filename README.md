@@ -466,7 +466,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
   « Effacer la progression » remet aussi les vignettes lues et les pièces vues à zéro.
 - **Sécurité** : pentes, le côté lourd reste du côté du haut (godet chargé : godet en haut ; godet vide : arrière
   en haut, montée en marche arrière). Lignes électriques : 3 m seulement sous 125 000 V, mêmes distances hors
-  chantier, conduite complète après un contact (911 et Hydro-Québec, saut pieds joints, petits sauts sur 10 m).
+  chantier, conduite complète après un contact (911 et Hydro-Québec, saut pieds joints, petits pas sur 10 m).
   Stationnement : commandes hydrauliques verrouillées, cales en pente. Mots-indicateurs : ATTENTION corrigé,
   AVIS ajouté.
 - **Le chargeur** : pneus (pas de soudage ni de chauffage d'une jante avec le pneu monté, position pendant le

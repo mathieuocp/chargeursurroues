@@ -269,7 +269,7 @@ class App {
     const p = this.progress;
     const allRead = (k) => DECKS[k].slides.every((s) => this.read[k][s.t]);
     if (tab === 'theory') return { done: allRead('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
-    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces essentielles et réussir le quiz des pièces' };
+    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
     if (tab === 'tech') return { done: allRead('tech') && !!p.techQuiz, text: 'voir toutes les vignettes et réussir le quiz des techniques' };
     if (tab === 'stab') return { done: !!p.stabQuiz, text: 'réussir le quiz de stabilité' };
     if (tab === 'dash') return { done: !!p.dashQuiz, text: 'réussir le quiz du poste de conduite' };
@@ -598,7 +598,7 @@ class App {
   buildStab() {
     const E = STAB_EXAMPLE;
     const pic = (body, vb = '0 0 240 160') => `<svg class="th-svg" viewBox="${vb}" fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
-    const NOTE = "Les valeurs réelles de charge de basculement et de charge nominale sont sur la fiche technique et dans le manuel de votre machine. Elles changent avec l'outil, les pneus, le lest et les options.";
+    const NOTE = "Consultez la fiche technique et le manuel de votre machine. Ils donnent sa charge de basculement et sa charge nominale réelles. Ces valeurs changent avec l'outil, les pneus, le poids ajouté et les options.";
     const SIDE_NOTE = STAB_NOTES.side, REAR_NOTE = STAB_NOTES.rear;
     const pages = [
       { w: 'Basculement', t: 'Charge de basculement et charge nominale', art: stabSide({ load: 3000, tip: 10000, rated: 5000 }),
@@ -636,7 +636,7 @@ class App {
       $('#st-load-t').textContent = kg(load);
       $('#st-side').innerHTML = stabSide({ load, tip, rated });
       const lvl = load > tip ? 'bad' : load > rated ? 'warn' : 'good';
-      const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ Charge trop lourde : elle dépasse la charge nominale. La marge de sécurité est perdue.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
+      const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ La charge dépasse la charge nominale : la marge prévue pour les bosses, les freinages et les virages diminue. Réduisez la charge.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
       $('#st-side-out').innerHTML = `<div class="calc-key"><span>Charge de basculement (${art === 'ligne' ? 'en ligne droite' : 'en braquage maximal'})</span><b>${kg(tip)}</b></div>
         <div class="calc-key"><span>Charge nominale : ${tool.pct} % (${esc(tool.n.toLowerCase())})</span><b>${kg(rated)}</b></div>
         <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p><p class="note">${esc(tool.d)}</p>`;
@@ -648,8 +648,8 @@ class App {
       const r = stabRear({ height: h, slope: sl });
       $('#st-rear').innerHTML = r.svg;
       $('#st-rear-out').innerHTML = r.tips ? '<p class="bad"><b>✖ Le centre de gravité passe au-delà de la ligne de basculement : la machine se renverse.</b></p>'
-        : r.margin < 0.35 ? '<p class="warn-t"><b>⚠ Marge très faible : abaissez le godet et sortez de la pente.</b></p>'
-          : `<p class="good"><b>✔ Le centre de gravité reste en deçà de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet haut monte le centre de gravité : la marge diminue vite dans une pente.' : ''}</p>`;
+        : r.margin < 0.35 ? '<p class="warn-t"><b>⚠ La marge est très faible : abaissez le godet et sortez de la pente.</b></p>'
+          : `<p class="good"><b>✔ Le centre de gravité reste du bon côté de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet levé monte le centre de gravité. Dans une pente, ce point s\'approche alors vite de la ligne de basculement.' : ''}</p>`;
     };
     $('#stab').addEventListener('input', (e) => { if (e.target.closest('.stab-panel')) { side(); rear(); } });
     $('#stab').addEventListener('change', () => { side(); rear(); });
@@ -664,14 +664,14 @@ class App {
       return `<div class="calc-key"><span>${esc(m.n)} : ${vol} m³ × ${String(m.v).replace('.', ',')} t/m³</span><b class="${okW ? 'good' : 'bad'}">${kg(w)} ${okW ? '✔ permis' : '✖ trop lourd'}</b></div>`;
     }).join('');
     return `<div class="stab-panel stab-weight"><h3>Poids du godet plein</h3>${WEIGHT_TEXT.map((t) => `<p>${strong(t)}</p>`).join('')}
-      <p class="note">Exemple : godet de ${vol} m³. Charge nominale du godet, en braquage maximal : ${kg(rated)}. Densités moyennes : la densité réelle change avec l'humidité.</p>
+      <p class="note">Cet exemple utilise un godet de ${vol} m³. En braquage maximal, sa charge nominale est de ${kg(rated)}. Les densités sont des moyennes : la densité réelle change avec l'humidité.</p>
       <div class="stab-out">${rows}</div></div>`;
   }
 
   // ------------------------------------------------------------- étape 5 : poste de conduite
   buildDash() {
-    const legend = '<div class="dash-legend"><span class="lg rouge">Rouge : arrêtez la machine en lieu sûr</span><span class="lg jaune">Jaune : attention, corrigez bientôt</span><span class="lg vert">Vert ou bleu : fonction en marche</span></div>';
-    const NOTE = "Les symboles dessinés ici s'inspirent de la norme ISO 6405. Leur forme, leur couleur et leur place changent selon le fabricant : vérifiez dans le manuel de votre machine.";
+    const legend = '<div class="dash-legend"><span class="lg rouge">Rouge : arrêtez la machine en lieu sûr</span><span class="lg jaune">Jaune : corrigez le problème bientôt</span><span class="lg vert">Vert ou bleu : fonction en marche</span></div>';
+    const NOTE = "Ces dessins s'inspirent de la norme ISO 6405. La forme, la couleur et la place des symboles changent selon le fabricant : vérifiez-les dans le manuel de votre machine.";
     const pages = DASH_GROUPS.map((g, gi) => {
       const list = SYMBOLS.filter((x) => x.g === gi);
       return { w: g, art: `<span class="dash-art">${list.slice(0, 4).map((x) => `<span class="c-${x.c}">${symbolSVG(x.id)}</span>`).join('')}</span>`,
@@ -721,7 +721,7 @@ class App {
     if (I.page === 0) {
       html = `<div class="ex-intro insp-why">
         <figure class="th-fig ex-fig">${ILLUS.manuel()}</figure>
-        <div><p class="insp-lead">Avant chaque quart de travail, <b>inspectez le chargeur</b>. Un chargeur défectueux ne doit pas être utilisé.</p>
+        <div><p class="insp-lead">Avant chaque quart de travail, <b>inspectez le chargeur</b> : vous utilisez seulement un chargeur en bon état.</p>
         <ul>
           <li><b>Ordre de l'inspection :</b> faites d'abord le <b>tour visuel</b> du chargeur, moteur arrêté, godet au sol. Ensuite, vérifiez les <b>instruments et les commandes</b>, moteur en marche.</li>
           <li><b>Si un point est défectueux</b>, notez la défectuosité dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation.</li>
@@ -729,17 +729,17 @@ class App {
         </ul>
         <div class="insp-how"><b>Utilisation des cartes</b>
           <ol>
-            <li>Chaque carte montre <b>un dessin</b> d'un des ${INSPECTION.length} points à vérifier : ce que vous voyez pendant la vérification.</li>
-            <li>Regardez attentivement : <b>le dessin montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Défectueux</b>.</li>
-            <li>Si le dessin n'est pas clair, <b>cliquez sur la carte</b>. Le verso donne le constat écrit. Pour revenir au dessin, cliquez de nouveau.</li>
+            <li>Chaque carte montre <b>le dessin</b> d'un des ${INSPECTION.length} points à vérifier, tel que vous le voyez sur la machine.</li>
+            <li>Regardez le dessin de près : <b>il montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Défectueux</b>.</li>
+            <li>Si le dessin vous semble flou, <b>cliquez sur la carte</b> pour lire le constat écrit au verso. Cliquez de nouveau pour revenir au dessin.</li>
           </ol>
         </div>
-        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée dans un point, ou aucune. L'inspection faite ici est valable pour toute l'activité du simulateur.</p></div>
+        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée dans un point. Parfois, tous les points sont conformes. L'inspection faite ici vaut pour toute l'activité du simulateur.</p></div>
       </div>`;
     } else if (I.page < last) {
       const cat = INSPECTION_CATS[I.page - 1], items = INSPECTION.filter((p) => p.cat === cat.k);
       // cartes : dessin au recto (la défectuosité est dessinée, pas nommée), constat écrit au verso
-      html = `<p class="insp-lead">${esc(cat.lead)} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Défectueux</b>.</p>
+      html = `<p class="insp-lead">${esc(cat.lead)} Regardez chaque dessin, puis choisissez <b>Conforme</b> ou <b>Défectueux</b>.</p>
         <p class="flip-hint">${FLIP}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat écrit.</span></p>
         <div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${Math.ceil(items.length / 2)}">${items.map((p) => {
         const a = I.answers[p.k], bad = p.k === I.defect, n = `${INSPECTION.indexOf(p) + 1}. ${esc(p.t)}`;
@@ -819,10 +819,10 @@ class App {
     const I = this.insp, def = INSPECTION.find((p) => p.k === I.defect);
     let msg;
     if (def && !I.missed) msg = `<div class="insp-verdict good"><b>${icon('check')} Défectuosité détectée :</b> « ${esc(def.bad)} »<br>Notez-la dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation. Pour la conduite, vous utilisez un autre chargeur, conforme.</div>`;
-    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chargeur ne devait pas être utilisé. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
-    else msg = `<div class="insp-verdict good"><b>${icon('check')} Aucune défectuosité aujourd'hui.</b> Vous pouvez utiliser le chargeur.</div>`;
+    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chargeur devait rester arrêté. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
+    else msg = `<div class="insp-verdict good"><b>${icon('check')} Le chargeur est conforme aujourd'hui.</b> Vous pouvez l'utiliser.</div>`;
     const fp = I.falsePos.length;
-    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'points conformes signalés' : 'point conforme signalé'} à tort.</p>`;
+    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'points conformes signalés' : 'point conforme signalé'} comme défectueux.</p>`;
     if (I.skipped) msg += `<p class="note">${I.skipped} ${I.skipped > 1 ? 'points non vérifiés' : 'point non vérifié'}.</p>`;
     let recap = '';
     for (const cat of INSPECTION_CATS) {
@@ -842,16 +842,16 @@ class App {
     const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
     $('#drive-body').innerHTML = `<div class="ex-top">
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
-        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur dans la cour du chantier : le tas de gravier et son panneau, le tas de pierre, le camion à benne à droite, le passage pour piétons" loading="lazy"></span>
+        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur est devant le tas de gravier et son panneau. Le tas de pierre est au fond. Le camion à benne est à droite, et le passage pour piétons est en bas." loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
-        <span class="free-d">Dans la cour du chantier : trois tas (gravier, sable, pierre), un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas. Videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
+        <span class="free-d">La cour du chantier compte trois tas : gravier, sable et pierre. Elle a aussi un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas, puis videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button></div>
       <div class="ex-welcome"><h3>Avant de prendre les commandes</h3>
         <ul class="rules-list drive-rules">${DRIVE_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
-        <p class="note">Le simulateur montre les principes. Il ne remplace pas la pratique sur un vrai chargeur, avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
+        <p class="note">Le simulateur montre les principes. Ensuite, vous conduirez un vrai chargeur avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
     </div>
     <h3 class="sec-title">Exercices notés</h3>
-    <p class="note dr-ex-note">Chaque exercice donne des consignes, une étape à la fois. Les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piéton, angle mort, charge, inspection. Chaque faute retire des points : 70 points ou plus, l'exercice est réussi.</p>
+    <p class="note dr-ex-note">Chaque exercice donne ses consignes une étape à la fois. Les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piétons, angle mort, charge et inspection. Chaque écart retire des points. L'exercice est réussi à 70 points ou plus.</p>
     <div class="dr-ex-cards">${EXERCISES.map((ex, i) => {
       const best = (store.get('driveEx', {}) || {})[ex.id];
       return `<button class="card vcard" data-act="drive-ex" data-ex="${i}">
@@ -861,9 +861,9 @@ class App {
     }).join('')}</div>
     <details class="fold drive-fold"><summary>Commandes : clavier, manette et écran tactile</summary>
     <div class="drive-keys-wrap"><table class="keys drive-keys">${driveKeysHTML()}</table>
-    <p class="note">Manette : disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
+    <p class="note">La manette suit la disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
     <table class="keys drive-keys">${driveTouchHTML()}</table>
-    <p class="note">Téléphone et tablette : pouce gauche pour la direction, pouce droit pour les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div></details>`;
+    <p class="note">Sur téléphone et sur tablette, le pouce gauche commande la direction, et le pouce droit les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div></details>`;
   }
 
   buildSynth() {
@@ -926,7 +926,7 @@ class App {
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => this.setNarrSlides(e.target.checked);
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
-    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
+    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases sont préenregistrées en français du Québec. La voix de l'ordinateur lit les autres.` : "La voix de l'ordinateur lit les phrases. Les enregistrements en français du Québec s'ajoutent à chaque publication.";
     this.syncMode();
     $('#insp-cancel').onclick = () => this.backInspection();
     $('#insp-submit').onclick = () => this.submitInspection();
@@ -944,7 +944,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       m.innerHTML = `${ico}<span>${st ? 'Individuel' : 'En classe'}</span>`;
-      m.title = st ? "Mode individuel : l'élève ouvre les sections dans l'ordre. Cliquez pour passer en mode en classe." : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      m.title = st ? 'Mode individuel : le participant ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       m.classList.toggle('student', st);
     }
     this.syncSteps();
@@ -1127,8 +1127,8 @@ class App {
   syncLevel() {
     const lv = this.settings.level, l = levelOf(lv);
     document.querySelectorAll('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-    $('#level-path').textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste le même pour tous.";
-    $('#level-go').textContent = l ? l.start : 'Débuter la section 1';
+    $('#level-path').textContent = l ? l.path : "Choisissez votre niveau : le parcours s'adapte à votre choix, et le contenu reste le même pour tous.";
+    $('#level-go').textContent = l ? l.start : 'Commencer la section 1';
   }
   levelGo() {
     if (!this.settings.level) this.setLevel('decouvre');
@@ -1155,7 +1155,7 @@ class App {
   openNarrSheet() {
     const { title, sections } = this.narrSheet();
     $('#ns-sub').textContent = title;
-    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => `<p>${strong(x)}</p>`).join('')}</section>`).join('') : "<p>Cette page n'a pas de narration.</p>";
+    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => `<p>${strong(x)}</p>`).join('')}</section>`).join('') : "<p>Cette page est sans narration.</p>";
     const body = $('#ns-body'), len = html.replace(/<[^>]+>/g, '').length, wide = innerWidth > 800;
     body.className = 'ns-body';
     body.innerHTML = `<div class="ns-flow">${html}</div>`;
@@ -1197,7 +1197,7 @@ class App {
       }
       case 'reset-all':
         // bouton ↺ à côté d'Accueil : nouveau groupe, ou l'élève recommence la formation au début
-        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+        if (window.confirm('Recommencer la formation ?\n\nLa progression revient à zéro : sections consultées, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
           this.uiAct('reset-progress', el);
           store.set('ready', {});
           $$('#ready-list .ready').forEach((c) => { c.classList.remove('yes'); c.setAttribute('aria-pressed', 'false'); });
@@ -1244,7 +1244,7 @@ class App {
       if (ok) this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', signals: 'signalsQuiz' }[this.quizKind]);
       body.innerHTML = `<h2>Résultat</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? 'Objectif atteint.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
+        <p>${ok ? 'Objectif atteint.' : 'Revoyez ensemble les points manqués, puis refaites le quiz.'}</p>
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');

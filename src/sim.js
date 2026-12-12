@@ -186,7 +186,7 @@ export class Drive {
     const pi = this.preInsp;
     if (pi && pi.done) {
       if (pi.missed) this.faults['insp-missed'] = { n: 1, text: `Inspection avant usage : défectuosité non détectée (${pi.missed}).`, grave: true };
-      if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé à tort.', grave: false };
+      if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé comme défectueux.', grave: false };
     }
     this.step = 0; this.base = { ...this.sim.delivered }; this.done = false;
     if (this.ex && this.ex.setup) this.ex.setup(this);
@@ -211,7 +211,7 @@ export class Drive {
   // pour le départ et l'arrêt, et le rappel du frein, de la ceinture ou du sélecteur de marche s'il le faut.
   readyTodo(fwd) {
     const S = this.sim;
-    if (this.dev() === 'touch' && this.level === 'initiation') return 'Touchez « Prêt à rouler » : ceinture, frein de stationnement desserré, marche avant.';
+    if (this.dev() === 'touch' && this.level === 'initiation') return 'Touchez « Prêt à rouler » pour boucler la ceinture, desserrer le frein et choisir la marche avant.';
     return [!S.belt && 'Bouclez la ceinture {B}.', S.park && 'Desserrez le frein de stationnement {P}.', (fwd ? S.gear !== 'AV' : S.gear === 'N') && 'Choisissez la marche avant {E}.'].filter(Boolean).join(' ');
   }
   nowText() {
@@ -351,9 +351,9 @@ export class Drive {
       case 'gear-up': this.setGear(S.gear === 'AR' ? 'N' : 'AV'); break;
       case 'gear-down': this.setGear(S.gear === 'AV' ? 'N' : 'AR'); break;
       case 'range-1': case 'range-2':
-        if (this.level === 'initiation' && a === 'range-2') { this.say('range-ini', 'Niveau Initiation : rapport 1 seulement. Le niveau Normal se choisit dans la pause.', 'info', 4); break; }
-        S.range = +a.slice(6); this.say('range', `Rapport ${S.range} : ${S.range === 1 ? 7 : (S.maxKmh || 13)} km/h au plus.`, 'info', 1); break;
-      case 'park': S.park = !S.park; if (S.park && Math.abs(S.v) > 1) this.say('park-moving', 'Le frein de stationnement ne sert pas à freiner en marche. Utilisez le frein de service {S}.', 'bad'); break;
+        if (this.level === 'initiation' && a === 'range-2') { this.say('range-ini', 'Au niveau Initiation, seul le rapport 1 est permis. Choisissez le niveau Normal dans la pause.', 'info', 4); break; }
+        S.range = +a.slice(6); this.say('range', `Rapport ${S.range} : ${S.range === 1 ? (this.level === 'initiation' ? 6 : 7) : (S.maxKmh || 13)} km/h au plus.`, 'info', 1); break;
+      case 'park': S.park = !S.park; if (S.park && Math.abs(S.v) > 1) this.say('park-moving', 'En marche, freinez avec le frein de service {S}. Le frein de stationnement sert à l\'arrêt.', 'bad'); break;
       case 'belt': S.belt = !S.belt; break;
       case 'ready': S.belt = true; S.park = false; this.setGear('AV'); break;
       case 'camera': this.cams.next(); break;
@@ -383,7 +383,7 @@ export class Drive {
     const S = this.sim;
     if (g !== S.gear && g !== 'N' && S.gear !== 'N' && Math.abs(S.v) > 0.3) this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad');
     S.gear = g;
-    if (g === 'AR') this.say('reverse', 'Marche arrière : regardez derrière vous et dans les rétroviseurs.', 'info');
+    if (g === 'AR') this.say('reverse', 'En marche arrière, regardez derrière vous et dans les rétroviseurs.', 'info');
   }
   setLevel(lv) {
     if (lv === this.level) return;
@@ -424,8 +424,8 @@ export class Drive {
     const ex = this.ex ? `<p class="dr-score"><b>${this.score()}</b><span>points sur 100</span><span class="dr-score-t">${esc(this.ex.t)} · étape ${Math.min(this.step + 1, this.ex.steps.length)} sur ${this.ex.steps.length}</span></p>` : '';
     return `${ex}<p class="dr-sum">Temps ${mmss(this.time)} · Camion ${nf(D.truck)} t · Aire ${nf(D.zone)} t${D.hopper ? ` · Trémie ${nf(D.hopper)} t` : ''} · Échappé ${nf(D.spilt)} t${best ? ` · Meilleur temps pour remplir la benne : ${mmss(best)}` : ''}</p>
       ${this.ex ? '' : `<ol class="dr-mis dr-mis-sum">${mis}</ol>`}
-      ${grave.length ? `<h3>Fautes graves</h3><ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}
-      ${tips.length ? `<h3>Conseils</h3><ul class="dr-faults">${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p class="dr-sum">Aucune faute jusqu\'ici.</p>')}`;
+      ${grave.length ? `<h3>Écarts graves</h3><ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}
+      ${tips.length ? `<h3>Conseils</h3><ul class="dr-faults">${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p class="dr-sum">Aucun écart jusqu\'ici.</p>')}`;
   }
 
   // ------------------------------------------------------------- missions courtes
@@ -471,7 +471,7 @@ export class Drive {
     this.app.progressSet('drive');
     $('#dr-over').classList.toggle('win', sc >= 70);
     $('#dr-over-t').textContent = sc >= 70 ? 'Exercice réussi' : 'Exercice terminé';
-    $('#dr-over-p').textContent = sc >= 70 ? 'Bon travail. Lisez le bilan : chaque faute retire des points.' : 'Moins de 70 points : recommencez l\'exercice. Lisez le bilan pour voir les fautes.';
+    $('#dr-over-p').textContent = sc >= 70 ? 'Exercice réussi. Le bilan montre les points retirés pour chaque écart.' : 'La note est sous 70 points. Lisez le bilan pour voir les écarts, puis recommencez l\'exercice.';
     $('#dr-over-b').innerHTML = this.summaryHTML();
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';
@@ -620,14 +620,14 @@ export class Drive {
       const pct = Math.round(pcL * 100);
       if (kmh > 1) {
         this.overT = (this.overT || 0) + dt;
-        if (this.overT > 1) this.say('overload', `Godet surchargé (${pct} % de la charge nominale) pendant le déplacement. Arrêtez-vous {S} et déversez un peu de matériau {G}.`, 'bad');
+        if (this.overT > 1) this.say('overload', `Le godet porte ${pct} % de la charge nominale pendant le déplacement. Arrêtez-vous {S} et déversez un peu de matériau {G}.`, 'bad');
       } else {
         this.overT = 0;
-        this.say('overload-info', `Godet surchargé : ${pct} % de la charge nominale. Déversez un peu de matériau avant de rouler {G}.`, 'info', 10);
+        this.say('overload-info', `Le godet porte ${pct} % de la charge nominale. Déversez un peu de matériau avant de rouler {G}.`, 'info', 10);
       }
     } else this.overT = 0;
-    if (this.raisedT > 1.2) this.say('raised', 'Godet levé pendant le déplacement. Abaissez le godet à environ 40 cm du sol {F}.', 'warn');
-    if (S.stab.side > (ini ? 0.5 : 0.6) && Math.abs(S.aLat) > 0.6) this.say('turn-fast', 'Virage trop rapide : ralentissez avant de tourner {S}.', 'bad');
+    if (this.raisedT > 1.2) this.say('raised', 'Le godet est levé pendant le déplacement. Abaissez-le à environ 40 cm du sol {F}.', 'warn');
+    if (S.stab.side > (ini ? 0.5 : 0.6) && Math.abs(S.aLat) > 0.6) this.say('turn-fast', 'Le virage est trop rapide : ralentissez avant de tourner {S}.', 'bad');
     if (S.stab.front > (ini ? 0.7 : 0.75)) this.say('front', 'Le chargeur est près de basculer vers l\'avant. Abaissez le godet {F} et freinez doucement {S}.', 'bad');
     this.siteRules(dt);
   }
@@ -635,7 +635,7 @@ export class Drive {
   // règles du chantier : vitesse, piéton, passage pour piétons, angle mort, klaxon, pente
   siteRules(dt) {
     const S = this.sim, W = this.yard.walker, kmh = Math.abs(S.kmh()), moving = Math.abs(S.v) > 0.3;
-    if (kmh > 10.5) this.say('speed', 'Vitesse trop élevée : 10 km/h au plus sur le chantier. Ralentissez {S}.', 'bad');
+    if (kmh > 10.5) this.say('speed', 'La vitesse dépasse 10 km/h, la limite du chantier. Ralentissez {S}.', 'bad');
     // piéton : distance au contour de la machine
     let dmin = 99;
     for (const [x, z] of S.bodyPts()) dmin = Math.min(dmin, Math.hypot(x - W.x, z - W.z));
@@ -645,9 +645,9 @@ export class Drive {
     // en marche arrière : piéton derrière le chargeur (angle mort)
     const [rx, rz] = S.rearPt(-3.5, 0), c = Math.cos(S.psi), sn = Math.sin(S.psi);
     const du = (W.x - rx) * c - (W.z - rz) * sn, dw = (W.x - rx) * sn + (W.z - rz) * c;
-    if (S.v < -0.2 && du < 0 && du > -10 && Math.abs(dw) < 3) this.say('blind', 'Piéton derrière le chargeur, dans l\'angle mort. Arrêtez {S}. Attendez qu\'il soit loin.', 'bad', 4);
+    if (S.v < -0.2 && du < 0 && du > -10 && Math.abs(dw) < 3) this.say('blind', 'Un piéton est derrière le chargeur, dans l\'angle mort. Arrêtez-vous {S} et attendez qu\'il s\'éloigne.', 'bad', 4);
     else if (W.crossing() && moving && dmin < 6) this.say('ped-cross', 'Un piéton traverse : arrêtez-vous {S} et laissez-le passer.', 'bad', 4);
-    else if (moving && this.pedIn) this.say('pedestrian', 'Piéton dans la zone interdite (3,5 m autour du chargeur) : arrêtez le chargeur {S}. Attendez qu\'il sorte de la zone.', 'bad', 4);
+    else if (moving && this.pedIn) this.say('pedestrian', 'Un piéton est à moins de 3,5 m du chargeur. Arrêtez-vous {S} et attendez qu\'il sorte de la zone.', 'bad', 4);
     // départ : klaxonner avant de rouler (exercices) ; marche arrière : regarder derrière et klaxonner
     const startMove = Math.abs(this.lastV) < 0.05 && Math.abs(S.v) >= 0.05;
     if (startMove && this.ex && S.v < 0 && this.time - this.hornT > 8) this.say('reverse-horn', 'Avant de reculer, regardez derrière vous et klaxonnez {H}.', 'warn');
@@ -655,8 +655,8 @@ export class Drive {
     // pente : godet chargé du côté haut de la pente ; pas de virage dans la pente
     if (S.onSlope && moving) {
       const downhill = S.pitch * Math.sign(S.v) < 0;   // l'avant descend
-      if (S.load > 0.5 && downhill && S.v > 0) this.say('slope-load', 'Godet chargé : descendez la pente en marche arrière {Q}. Le godet reste du côté haut de la pente.', 'warn');
-      if (Math.abs(S.gamma) > 0.14) this.say('slope-turn', 'Ne tournez pas dans la pente : montez et descendez en ligne droite.', 'warn');
+      if (S.load > 0.5 && downhill && S.v > 0) this.say('slope-load', 'Le godet est chargé : descendez la pente en marche arrière {Q}, pour garder le godet du côté du haut.', 'warn');
+      if (Math.abs(S.gamma) > 0.14) this.say('slope-turn', 'Dans la pente, roulez en ligne droite et tournez seulement sur le plat.', 'warn');
     }
   }
 
@@ -775,10 +775,10 @@ export class Drive {
     $('#dr-over-b').innerHTML = '';
     $('#dr-over').classList.remove('win');
     const T = {
-      pedestrian: ['Le chargeur a heurté un piéton', "Le piéton était trop près de la machine. Ralentissez près des zones piétonnes. Arrêtez-vous au passage pour piétons. Si une personne approche, arrêtez le chargeur et attendez qu'elle soit loin. En marche arrière, regardez derrière vous."], side: ['Le chargeur se renverse sur le côté', "La vitesse en virage était trop grande pour la hauteur de la charge. Avec le godet levé et chargé, le centre de gravité monte : le chargeur se renverse plus facilement. Ralentissez avant le virage. Transportez la charge avec le godet bas. Si le chargeur se renverse, restez dans la cabine, ceinture bouclée."],
-      front: ['Le chargeur bascule vers l\'avant', "Les roues arrière quittent le sol. La charge était trop loin devant, ou le freinage trop brusque avec le godet levé. Gardez la charge près de la machine et basse. Freinez doucement."] }[kind];
+      pedestrian: ['Arrêtez-vous près des piétons', "Le chargeur a touché un piéton. Le piéton était dans la zone de travail du chargeur. Ralentissez près des zones piétonnes et arrêtez-vous au passage pour piétons. Si une personne approche, arrêtez le chargeur et attendez qu'elle s'éloigne. En marche arrière, regardez derrière vous."], side: ['Ralentissez avant le virage, godet bas', "Le chargeur s'est renversé sur le côté. La vitesse en virage était trop grande pour la hauteur de la charge. Avec le godet levé et chargé, le centre de gravité monte, et le chargeur se renverse plus facilement. Ralentissez avant le virage et transportez la charge avec le godet bas. Si le chargeur se renverse, restez dans la cabine, ceinture bouclée."],
+      front: ['Gardez la charge basse et près de la machine', "Le chargeur a basculé vers l'avant. Les roues arrière ont quitté le sol. La charge était trop loin devant, ou le freinage trop brusque avec le godet levé. Gardez la charge basse et près de la machine, et freinez en douceur."] }[kind];
     $('#dr-over-t').textContent = T[0];
-    $('#dr-over-p').textContent = T[1] + (this.sim.belt || kind === 'pedestrian' ? '' : ' Votre ceinture n\'était pas bouclée : l\'opérateur peut être éjecté et écrasé par la cabine.');
+    $('#dr-over-p').textContent = T[1] + (this.sim.belt || kind === 'pedestrian' ? '' : ' La ceinture n\'était pas bouclée. Bouclez-la avant de rouler : elle vous garde dans l\'espace protégé de la cabine.');
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';
   }

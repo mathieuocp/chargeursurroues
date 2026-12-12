@@ -6,9 +6,9 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues : règles de sécurité, pièces du chargeur en 3D, techniques de travail, stabilité et charge nominale, poste de conduite, quiz et vérification journalière. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.8.36">
-<link rel="stylesheet" href="app/style-tech.css?v=0.8.36">
-<link rel="stylesheet" href="app/style.css?v=0.8.36">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.8.37">
+<link rel="stylesheet" href="app/style-tech.css?v=0.8.37">
+<link rel="stylesheet" href="app/style.css?v=0.8.37">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -102,8 +102,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <!-- Outils de présentation (bureau, iPad, téléviseur) : bas du menu, juste avant les logos (comme le chariot).
        Toujours au même endroit, sur toutes les pages : mode, narration, plein écran ; taille du texte, texte de la narration, réglages. -->
   <div class="nav-tools" id="nav-tools" role="toolbar" aria-label="Outils de présentation">
-    <div class="nt-row nt-row-1"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="nt-grp"><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></span></div>
-    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
+    <div class="nt-row nt-row-1"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="nt-grp"><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les vignettes et les pages" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></span></div>
+    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Outils du formateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
     <div class="nt-narr"><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-prev" title="Partie précédente" aria-label="Partie précédente"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="nci-next" title="Partie suivante" aria-label="Partie suivante"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><label class="nci-vol" title="Volume de la narration"><svg class="nci-vol-ico i" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" class="nci-vol-in" min="0" max="100" step="5" value="100" aria-label="Volume de la narration"></label><button type="button" class="nci-stop" title="Couper la narration : elle reste coupée jusqu'à ce que vous la réactiviez" aria-label="Couper la narration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button></span></div>
   </div>
   <div class="nav-foot">
@@ -121,14 +121,14 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Conduite sécuritaire du chargeur sur roues</h2>
-          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève plusieurs tonnes. Cette formation présente les <b>règles de sécurité</b>, les <b>pièces du chargeur</b>, les <b>techniques de travail</b> et la <b>stabilité</b>. Au <b>simulateur</b>, vous remplissez le godet et chargez un camion. La formation vous prépare à conduire un vrai chargeur, avec votre formateur.</p>
+          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>, dont le godet lève plusieurs tonnes. Cette formation présente les <b>règles de sécurité</b>, les <b>pièces du chargeur</b>, les <b>techniques de travail</b> et la <b>stabilité</b>. Au <b>simulateur</b>, vous remplirez le godet et chargerez un camion. La formation vous prépare à conduire un vrai chargeur avec votre formateur.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
             <p class="level-path" id="level-path" aria-live="polite"></p>
           </div>
           <div class="home-actions">
-            <button class="primary big" id="level-go" data-act="level-go">Débuter la section 1</button>
+            <button class="primary big" id="level-go" data-act="level-go">Commencer la section 1</button>
           </div>
         </div>
         <figure class="home-fig" id="home-fig" title="Le chargeur sur roues de la formation, en 3D">
@@ -137,7 +137,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <span class="hf-wait" aria-hidden="true"></span>
         </figure>
       </div>
-      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation et la supervision que l'employeur doit donner (LSST, art. 51), ni le manuel de l'opérateur. Le contenu s'appuie sur la LSST, le RSST, le Code de sécurité pour les travaux de construction et les normes ISO citées. Les valeurs des exemples viennent de fiches techniques types : utilisez celles de votre machine. Validez ce contenu avec la politique de l'établissement. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle.</p>
+      <p class="disclaimer">Cet outil d'apprentissage complète la formation et la supervision que l'employeur doit donner (LSST, art. 51), ainsi que le manuel de l'opérateur. Le contenu s'appuie sur la LSST et le RSST. Il s'appuie aussi sur le Code de sécurité pour les travaux de construction et sur les normes ISO citées. Les valeurs des exemples viennent de fiches techniques types : utilisez celles de votre machine. Validez ce contenu avec la politique de l'établissement. Ce document de formation a été rédigé avec l'aide de l'intelligence artificielle.</p>
     </section>
     <section id="tab-theory" class="tab">
       <header class="sec-head"></header>
@@ -168,7 +168,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <div class="review-row">
           <button class="card vcard review-card" data-act="quiz-review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
             <h3>Quiz de révision</h3><span class="meta"><span class="tag">12 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
-          <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
+          <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord chacun de votre côté, puis discutez en groupe avant de regarder la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
         </div>
         </div>
         <div><h3 class="synth-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
@@ -176,11 +176,11 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </section>
     <section id="tab-help" class="tab">
       <button type="button" class="help-back" data-act="help-back" title="Revenir à la page précédente" aria-label="Revenir à la page précédente"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg> Retour</button>
-      <h2 class="tab-title">Outils de l'animateur</h2>
+      <h2 class="tab-title">Outils du formateur</h2>
       <div class="tools-top">
         <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : le formateur présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
-          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : toutes les sections sont ouvertes, et le formateur les présente dans l'ordre de son choix.</label>
+          <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : le participant progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
           <button data-act="reset-progress">Effacer la progression</button>
         </fieldset>
         <fieldset class="mode-set"><legend>Narration</legend>
@@ -191,13 +191,13 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <details class="fold"><summary>Guide de séance : durée et conseils pour chaque section</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant de lire le texte. Quand toutes les vignettes sont vues, faire le quiz de la section.</td></tr>
-          <tr><td>2. Le chargeur</td><td>Connaître ses pièces</td><td>30 min</td><td>Faire nommer la pièce allumée. Faire bouger le bras, le godet et l'articulation avec les boutons. Insister sur les pièces ★. Faire le quiz « nommer la pièce ».</td></tr>
-          <tr><td>3. Techniques</td><td>Travailler avec méthode</td><td>45 min</td><td>Relier chaque vignette au travail du milieu (gravier, neige, chargement de camions). Faire répéter les signaux debout.</td></tr>
-          <tr><td>4. Stabilité</td><td>Respecter la charge nominale</td><td>30 min</td><td>Faire prédire le résultat avant de déplacer un curseur. Utiliser les valeurs de la fiche technique de la machine du milieu.</td></tr>
-          <tr><td>5. Poste de conduite</td><td>Lire les voyants</td><td>30 min</td><td>Montrer un symbole, faire dire sa couleur et l'action. Comparer avec le manuel de la machine du milieu : les symboles et leur place changent selon le fabricant.</td></tr>
-          <tr><td>6. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %.</td></tr>
-          <tr><td>Pratique : conduite libre</td><td>Inspecter, puis pratiquer le cycle de chargement</td><td>45 min</td><td>Faire l'inspection avant usage en groupe, au début du simulateur. Ensuite, faire la vraie vérification autour d'un chargeur, avec la liste du fabricant. Un élève conduit, le groupe observe le tableau Équilibre. Faire remplir le godet au tas, puis charger le camion. Demander pourquoi le godet reste bas pendant le transport. Le simulateur ne remplace pas la pratique sur un vrai chargeur.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45 min</td><td>Présentez une vignette à la fois. Faites décrire l'image avant de lire le texte. Quand le groupe a vu toutes les vignettes, faites le quiz de la section.</td></tr>
+          <tr><td>2. Le chargeur</td><td>Connaître ses pièces</td><td>30 min</td><td>Faites nommer la pièce allumée. Faites bouger le bras, le godet et l'articulation avec les boutons. Insistez sur les pièces clés ★. Faites le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Techniques</td><td>Travailler avec méthode</td><td>45 min</td><td>Reliez chaque vignette au travail du milieu : gravier, neige, chargement de camions. Faites répéter les signaux debout.</td></tr>
+          <tr><td>4. Stabilité</td><td>Respecter la charge nominale</td><td>30 min</td><td>Faites prédire le résultat avant de déplacer un curseur. Utilisez les valeurs de la fiche technique de la machine du milieu.</td></tr>
+          <tr><td>5. Poste de conduite</td><td>Lire les voyants</td><td>30 min</td><td>Montrez un symbole et faites dire sa couleur et l'action. Comparez avec le manuel de la machine du milieu : les symboles et leur place changent selon le fabricant.</td></tr>
+          <tr><td>6. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Chaque personne répond seule, puis le groupe discute avant de voir la réponse. Visez 80 %.</td></tr>
+          <tr><td>Pratique : conduite libre</td><td>Inspecter, puis pratiquer le cycle de chargement</td><td>45 min</td><td>Faites l'inspection avant usage en groupe, au début du simulateur. Faites ensuite la vraie vérification autour d'un chargeur, avec la liste du fabricant. Un participant conduit pendant que le groupe observe le tableau Équilibre. Faites remplir le godet au tas, puis charger le camion. Demandez pourquoi le godet reste bas pendant le transport. Rappelez que la pratique se fait ensuite sur un vrai chargeur.</td></tr>
         </table>
       </details>
       <div class="help-grid">
@@ -266,7 +266,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ▶</button>
       </div>
       <div class="xp-quizzes">
-        <button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi 4 noms.">Quiz : nommer la pièce</button>
+        <button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi quatre noms.">Quiz : nommer la pièce</button>
       </div>
     </div>
   </div>
@@ -277,7 +277,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
   <div id="xp-view" class="xp-cat-only">
     <div class="xv-views" role="group" aria-label="Angle de vue">
-      <button data-act="xp-all" class="xv-all" title="Revenir à la vue d'ensemble du chargeur"><svg class="i" aria-hidden="true"><use href="#i-ensemble"/></svg> Ensemble</button><button data-view="proche">Gros plan</button><button data-view="iso">Isométrique</button><button data-view="gauche" title="Côté gauche de l'opérateur : porte de la cabine et marches">Côté gauche</button><button data-view="cote" title="Côté droit de l'opérateur">Côté droit</button><button data-view="face">Avant</button><button data-view="arriere">Arrière</button><button data-view="dessus">Dessus</button>
+      <button data-act="xp-all" class="xv-all" title="Revenir à la vue d'ensemble du chargeur"><svg class="i" aria-hidden="true"><use href="#i-ensemble"/></svg> Ensemble</button><button data-view="proche">Gros plan</button><button data-view="iso">Isométrique</button><button data-view="gauche" title="Côté gauche du chargeur : porte de la cabine et marches">Côté gauche</button><button data-view="cote" title="Côté droit du chargeur">Côté droit</button><button data-view="face">Avant</button><button data-view="arriere">Arrière</button><button data-view="dessus">Dessus</button>
     </div>
     <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
   </div>
@@ -285,9 +285,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <button data-act="xp-all" class="mv-all" aria-label="Vue d'ensemble" title="Revenir à la vue d'ensemble du chargeur"><svg class="i" aria-hidden="true"><use href="#i-ensemble"/></svg> <span class="mv-t">Ensemble</span></button>
     <span class="mv-g"><span class="mv-l">Bras</span><button data-mv="up" title="Lever le bras">▲ Lever</button><button data-mv="down" title="Abaisser le bras">▼ Abaisser</button></span>
     <span class="mv-g"><span class="mv-l">Godet</span><button data-mv="curlIn" title="Caver le godet (vers l'arrière)">↺ Caver</button><button data-mv="curlOut" title="Déverser le godet (vers l'avant)">↻ Déverser</button></span>
-    <span class="mv-g"><span class="mv-l">Articulation</span><button data-mv="left" title="Tourner vers la gauche de l'opérateur">◀ Gauche</button><button data-mv="right" title="Tourner vers la droite de l'opérateur">Droite ▶</button></span>
+    <span class="mv-g"><span class="mv-l">Articulation</span><button data-mv="left" title="Articuler vers la gauche">◀ Gauche</button><button data-mv="right" title="Articuler vers la droite">Droite ▶</button></span>
     <button data-act="xp-pose" class="mv-reset" title="Remettre en position de transport">Transport</button>
-    <span id="mv-warn" class="mv-warn hidden" role="note">⚠ Zone d'écrasement : l'espace entre les châssis se ferme. Personne entre les châssis quand le moteur tourne.</span>
+    <span id="mv-warn" class="mv-warn hidden" role="note">⚠ En virage, l'espace entre les châssis se ferme. Moteur en marche, restez hors de cet espace.</span>
   </div>
   <section id="xp-foot" class="xp-cat-only"></section>
   <div id="xp-label"></div>
@@ -358,16 +358,16 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <div id="dr-bed" class="dr-bed hidden" role="status"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Au-dessus de la benne</div>
   <div id="dr-help" class="panel dr-panel hidden"><div class="ptitle"><span>Commandes</span><button type="button" data-dact="help" aria-label="Fermer">✕</button></div>
     <table class="keys help-keys" id="dr-help-t"></table>
-    <p class="help-keys dr-help-tip">Conseil : main droite sur les flèches, main gauche sur R, F, T et G. Vous pouvez ainsi rouler et manœuvrer le godet en même temps.</p>
+    <p class="help-keys dr-help-tip">Conseil : gardez la main droite sur les flèches et la main gauche sur les touches R, F, T et G. Vous pourrez ainsi rouler et manœuvrer le godet en même temps.</p>
     <table class="keys help-touch" id="dr-help-touch"></table>
     <h3 class="dr-help-h">Tableau Équilibre</h3>
     <ul class="dr-help-eq">
-      <li><b>Godet</b> : le dessin montre le godet vu de côté, à sa hauteur au-dessus du sol. Le pointillé jaune prolonge le fond du godet : comparez-le avec le sol (cavé, à plat, lame vers le bas). Trait blanc : 40 cm (transport). Trait rouge : rebord de la benne. <b>Devant le godet</b>, à la même échelle : le tas, la benne, la trémie, un mur ou la clôture. La cote horizontale donne la distance entre la lame et cet obstacle. À l'écran, la profondeur est difficile à juger : lisez cette distance, surtout quand la caméra est derrière le chargeur.</li>
-      <li><b>Charge</b> : la jauge verticale monte quand le godet se remplit. La balance pèse le godet (volume × densité du matériau). Vert : vide ; jaune : à moitié ; rouge : plein, à 100 % de la charge nominale (5 841 kg, braquage maximal). Ne dépassez pas 100 % : un godet comble de gravier pèse 105 %. La marge prévue par le fabricant pour les bosses, les freinages et les virages diminue. Déversez un peu de matériau avant de rouler.</li>
-      <li><b>Équilibre</b> : vue de dessus. L'essieu arrière oscillant forme un triangle avec les deux roues avant. Le point est le centre de gravité. La charge, le bras loin devant, le freinage, l'articulation, la pente et le virage le déplacent. Si le point sort du triangle, le chargeur se renverse.</li>
-      <li><b>Pneus</b> : la part du poids total sur chaque roue, en pourcentage. À côté : la part et le poids sur chaque essieu. Les deux roues arrière portent toujours la même charge (essieu oscillant). En virage ou en articulant avec le godet plein, regardez la roue avant à l'extérieur : elle porte presque tout.</li>
-      <li><b>Console</b> (en bas, au centre) : voyants ronds de la ceinture, du moteur, du gyrophare et du frein de stationnement, vitesse, marche (AR, N, AV), rapport et angle d'articulation. Cliquez sur la ceinture, le frein P, la marche ou le rapport pour les changer. Au démarrage, les commandes à faire clignotent à tour de rôle.</li>
-      <li><b>Zone piétons</b> (bouton en haut) : la bande au sol montre la zone interdite aux piétons, 3,5 m autour du chargeur et du godet. Jaune : la zone est libre. Rouge : un piéton est dans la zone. Arrêtez le chargeur et attendez qu'il sorte de la zone. La zone suit l'articulation et le godet.</li>
+      <li><b>Godet</b> : le dessin montre le godet vu de côté, à sa hauteur au-dessus du sol. Le pointillé jaune prolonge le fond du godet. Comparez ce pointillé avec le sol : il montre si le godet est cavé, à plat ou lame vers le bas. Le trait blanc marque 40 cm, la hauteur de transport, et le trait rouge marque le rebord de la benne. <b>Devant le godet</b>, à la même échelle, le dessin montre le tas, la benne, la trémie, un mur ou la clôture. La cote horizontale donne la distance entre la lame et cet obstacle. À l'écran, la profondeur est difficile à juger : lisez donc cette distance, surtout quand la caméra est derrière le chargeur.</li>
+      <li><b>Charge</b> : la jauge verticale monte quand le godet se remplit. La balance pèse le godet : elle multiplie le volume par la densité du matériau. La jauge est verte quand le godet est vide, jaune à moitié et rouge quand il est plein. Le rouge correspond à 100 % de la charge nominale (5 841 kg, braquage maximal). Un godet comble de gravier porte 105 % de la charge nominale. La marge prévue par le fabricant pour les bosses, les freinages et les virages diminue alors. Restez à 100 % ou moins, et déversez un peu de matériau avant de rouler.</li>
+      <li><b>Équilibre</b> : cette vue de dessus montre un triangle formé par l'essieu arrière oscillant et les deux roues avant. Le point représente le centre de gravité. La charge, le bras loin devant, le freinage, l'articulation, la pente et le virage le déplacent. Si le point sort du triangle, le chargeur se renverse.</li>
+      <li><b>Pneus</b> : chaque roue affiche sa part du poids total, en pourcentage, et chaque essieu affiche sa part et son poids. Comme l'essieu arrière oscille, les deux roues arrière portent toujours la même charge. Godet plein, en virage, regardez la roue avant à l'extérieur. Elle porte presque tout le poids.</li>
+      <li><b>Console</b> (en bas, au centre) : elle affiche quatre voyants ronds. Ils montrent la ceinture, le moteur, le gyrophare et le frein de stationnement. Elle affiche aussi la vitesse, le sens de marche, le rapport et l'angle d'articulation. Cliquez sur la ceinture, le frein P, la marche ou le rapport pour les changer. Au démarrage, les commandes à faire clignotent à tour de rôle.</li>
+      <li><b>Zone piétons</b> (bouton en haut) : la bande au sol montre la zone interdite aux piétons. Elle s'étend à 3,5 m autour du chargeur et du godet. Elle suit l'articulation et le godet. En jaune, la zone est libre ; en rouge, un piéton s'y trouve. Arrêtez alors le chargeur et attendez qu'il sorte de la zone.</li>
     </ul>
   </div>
   <!-- Console du bas, au centre (comme la bande du bas du chariot) : voyants ronds (ceinture, moteur, gyrophare,
@@ -385,7 +385,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="dd-sep"></div>
       <div class="dd-speed" title="Vitesse"><div class="dd-v"><b id="dr-v">0</b><small>km/h</small></div></div>
       <span class="dd-seg dd-gear" role="group" aria-label="Sélecteur de marche"><button type="button" data-dact="gear-AR" title="Marche arrière">AR</button><button type="button" data-dact="gear-N" title="Point mort">N</button><button type="button" data-dact="gear-AV" title="Marche avant">AV</button></span>
-      <span class="dd-seg dd-range" role="group" aria-label="Rapport de vitesse"><button type="button" data-dact="range-1" title="Rapport 1 : 7 km/h au plus">1</button><button type="button" data-dact="range-2" title="Rapport 2 : 13 km/h au plus">2</button></span>
+      <span class="dd-seg dd-range" role="group" aria-label="Rapport de vitesse"><button type="button" data-dact="range-1" title="Rapport 1 : 7 km/h au plus, 6 km/h au niveau Initiation">1</button><button type="button" data-dact="range-2" title="Rapport 2 : 13 km/h au plus">2</button></span>
       <div class="dd-sep dd-art"></div>
       <div class="dd-wheel dd-art" title="Articulation, vue de dessus (l'avant du chargeur est en haut) : le châssis avant pivote sur l'articulation centrale, jusqu'à 40° de chaque côté. C'est l'équivalent du volant.">
         <svg viewBox="-16 -25 32 50" aria-hidden="true"><g class="a-rear"><rect x="-6.5" y="1" width="13" height="17" rx="2"/><rect class="a-w" x="-11" y="9" width="4" height="8" rx="1"/><rect class="a-w" x="7" y="9" width="4" height="8" rx="1"/></g><g id="dd-art-f"><rect x="-6" y="-14" width="12" height="14" rx="2"/><rect class="a-w" x="-11" y="-11" width="4" height="8" rx="1"/><rect class="a-w" x="7" y="-11" width="4" height="8" rx="1"/><path class="a-bk" d="M-9.5 -22h19v4h-19z"/></g><circle class="a-pin" r="1.8"/></svg>
@@ -420,7 +420,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div><h2 id="ns-title">Texte de la narration</h2><p class="ns-sub" id="ns-sub"></p></div>
       <button type="button" class="ns-close primary" data-act="narr-text-close">Fermer</button>
     </header>
-    <p class="ns-note">Cette page affiche tout le texte du narrateur pour la page à l'écran. Lisez ce texte à votre rythme si vous préférez la lecture à la narration.</p>
+    <p class="ns-note">Cette fenêtre affiche tout le texte que la narration lit pour la page à l'écran. Si vous préférez lire, suivez ce texte à votre rythme.</p>
     <div class="ns-body" id="ns-body"></div>
   </div>
 </div>
@@ -431,6 +431,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.8.36"></script>
+<script src="app/chargeur.js?v=0.8.37"></script>
 </body>
 </html>
