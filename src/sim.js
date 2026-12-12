@@ -186,7 +186,7 @@ export class Drive {
     const pi = this.preInsp;
     if (pi && pi.done) {
       if (pi.missed) this.faults['insp-missed'] = { n: 1, text: `Inspection avant usage : défectuosité non détectée (${pi.missed}).`, grave: true };
-      if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé à tort.', grave: false };
+      if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé comme défectueux.', grave: false };
     }
     this.step = 0; this.base = { ...this.sim.delivered }; this.done = false;
     if (this.ex && this.ex.setup) this.ex.setup(this);
@@ -424,8 +424,8 @@ export class Drive {
     const ex = this.ex ? `<p class="dr-score"><b>${this.score()}</b><span>points sur 100</span><span class="dr-score-t">${esc(this.ex.t)} · étape ${Math.min(this.step + 1, this.ex.steps.length)} sur ${this.ex.steps.length}</span></p>` : '';
     return `${ex}<p class="dr-sum">Temps ${mmss(this.time)} · Camion ${nf(D.truck)} t · Aire ${nf(D.zone)} t${D.hopper ? ` · Trémie ${nf(D.hopper)} t` : ''} · Échappé ${nf(D.spilt)} t${best ? ` · Meilleur temps pour remplir la benne : ${mmss(best)}` : ''}</p>
       ${this.ex ? '' : `<ol class="dr-mis dr-mis-sum">${mis}</ol>`}
-      ${grave.length ? `<h3>Fautes graves</h3><ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}
-      ${tips.length ? `<h3>Conseils</h3><ul class="dr-faults">${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p class="dr-sum">Aucune faute jusqu\'ici.</p>')}`;
+      ${grave.length ? `<h3>Écarts graves</h3><ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}
+      ${tips.length ? `<h3>Conseils</h3><ul class="dr-faults">${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p class="dr-sum">Aucun écart jusqu\'ici.</p>')}`;
   }
 
   // ------------------------------------------------------------- missions courtes
@@ -471,7 +471,7 @@ export class Drive {
     this.app.progressSet('drive');
     $('#dr-over').classList.toggle('win', sc >= 70);
     $('#dr-over-t').textContent = sc >= 70 ? 'Exercice réussi' : 'Exercice terminé';
-    $('#dr-over-p').textContent = sc >= 70 ? 'Exercice réussi. Le bilan montre les points retirés pour chaque faute.' : 'La note est sous 70 points. Lisez le bilan pour voir les fautes, puis recommencez l\'exercice.';
+    $('#dr-over-p').textContent = sc >= 70 ? 'Exercice réussi. Le bilan montre les points retirés pour chaque écart.' : 'La note est sous 70 points. Lisez le bilan pour voir les écarts, puis recommencez l\'exercice.';
     $('#dr-over-b').innerHTML = this.summaryHTML();
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';
@@ -775,7 +775,7 @@ export class Drive {
     $('#dr-over-b').innerHTML = '';
     $('#dr-over').classList.remove('win');
     const T = {
-      pedestrian: ['Arrêtez-vous près des piétons', "Le chargeur a touché un piéton. Le piéton était trop près de la machine. Ralentissez près des zones piétonnes et arrêtez-vous au passage pour piétons. Si une personne approche, arrêtez le chargeur et attendez qu'elle s'éloigne. En marche arrière, regardez derrière vous."], side: ['Ralentissez avant le virage, godet bas', "Le chargeur s'est renversé sur le côté. La vitesse en virage était trop grande pour la hauteur de la charge. Avec le godet levé et chargé, le centre de gravité monte, et le chargeur se renverse plus facilement. Ralentissez avant le virage et transportez la charge avec le godet bas. Si le chargeur se renverse, restez dans la cabine, ceinture bouclée."],
+      pedestrian: ['Arrêtez-vous près des piétons', "Le chargeur a touché un piéton. Le piéton était dans la zone de travail du chargeur. Ralentissez près des zones piétonnes et arrêtez-vous au passage pour piétons. Si une personne approche, arrêtez le chargeur et attendez qu'elle s'éloigne. En marche arrière, regardez derrière vous."], side: ['Ralentissez avant le virage, godet bas', "Le chargeur s'est renversé sur le côté. La vitesse en virage était trop grande pour la hauteur de la charge. Avec le godet levé et chargé, le centre de gravité monte, et le chargeur se renverse plus facilement. Ralentissez avant le virage et transportez la charge avec le godet bas. Si le chargeur se renverse, restez dans la cabine, ceinture bouclée."],
       front: ['Gardez la charge basse et près de la machine', "Le chargeur a basculé vers l'avant. Les roues arrière ont quitté le sol. La charge était trop loin devant, ou le freinage trop brusque avec le godet levé. Gardez la charge basse et près de la machine, et freinez en douceur."] }[kind];
     $('#dr-over-t').textContent = T[0];
     $('#dr-over-p').textContent = T[1] + (this.sim.belt || kind === 'pedestrian' ? '' : ' La ceinture n\'était pas bouclée. Bouclez-la avant de rouler : elle vous garde dans l\'espace protégé de la cabine.');

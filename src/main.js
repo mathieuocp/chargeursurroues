@@ -598,7 +598,7 @@ class App {
   buildStab() {
     const E = STAB_EXAMPLE;
     const pic = (body, vb = '0 0 240 160') => `<svg class="th-svg" viewBox="${vb}" fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
-    const NOTE = "Pour votre machine, consultez sa fiche technique et son manuel : ils donnent la charge de basculement et la charge nominale réelles. Ces valeurs changent avec l'outil, les pneus, le poids ajouté et les options.";
+    const NOTE = "Consultez la fiche technique et le manuel de votre machine. Ils donnent sa charge de basculement et sa charge nominale réelles. Ces valeurs changent avec l'outil, les pneus, le poids ajouté et les options.";
     const SIDE_NOTE = STAB_NOTES.side, REAR_NOTE = STAB_NOTES.rear;
     const pages = [
       { w: 'Basculement', t: 'Charge de basculement et charge nominale', art: stabSide({ load: 3000, tip: 10000, rated: 5000 }),
@@ -649,7 +649,7 @@ class App {
       $('#st-rear').innerHTML = r.svg;
       $('#st-rear-out').innerHTML = r.tips ? '<p class="bad"><b>✖ Le centre de gravité passe au-delà de la ligne de basculement : la machine se renverse.</b></p>'
         : r.margin < 0.35 ? '<p class="warn-t"><b>⚠ La marge est très faible : abaissez le godet et sortez de la pente.</b></p>'
-          : `<p class="good"><b>✔ Le centre de gravité reste du bon côté de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet haut monte le centre de gravité : dans une pente, la marge diminue vite.' : ''}</p>`;
+          : `<p class="good"><b>✔ Le centre de gravité reste du bon côté de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet levé monte le centre de gravité. Dans une pente, ce point s\'approche alors vite de la ligne de basculement.' : ''}</p>`;
     };
     $('#stab').addEventListener('input', (e) => { if (e.target.closest('.stab-panel')) { side(); rear(); } });
     $('#stab').addEventListener('change', () => { side(); rear(); });
@@ -734,7 +734,7 @@ class App {
             <li>Si le dessin vous semble flou, <b>cliquez sur la carte</b> pour lire le constat écrit au verso. Cliquez de nouveau pour revenir au dessin.</li>
           </ol>
         </div>
-        <p class="note">Dans ce simulateur, un point cache parfois une défectuosité, et parfois aucun. L'inspection faite ici vaut pour toute l'activité du simulateur.</p></div>
+        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée dans un point. Parfois, tous les points sont conformes. L'inspection faite ici vaut pour toute l'activité du simulateur.</p></div>
       </div>`;
     } else if (I.page < last) {
       const cat = INSPECTION_CATS[I.page - 1], items = INSPECTION.filter((p) => p.cat === cat.k);
@@ -822,7 +822,7 @@ class App {
     else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chargeur devait rester arrêté. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
     else msg = `<div class="insp-verdict good"><b>${icon('check')} Le chargeur est conforme aujourd'hui.</b> Vous pouvez l'utiliser.</div>`;
     const fp = I.falsePos.length;
-    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'points conformes signalés' : 'point conforme signalé'} à tort.</p>`;
+    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'points conformes signalés' : 'point conforme signalé'} comme défectueux.</p>`;
     if (I.skipped) msg += `<p class="note">${I.skipped} ${I.skipped > 1 ? 'points non vérifiés' : 'point non vérifié'}.</p>`;
     let recap = '';
     for (const cat of INSPECTION_CATS) {
@@ -842,16 +842,16 @@ class App {
     const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
     $('#drive-body').innerHTML = `<div class="ex-top">
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
-        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur est dans la cour du chantier. On voit le tas de gravier et son panneau, le tas de pierre, le camion à benne à droite et le passage pour piétons." loading="lazy"></span>
+        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur est devant le tas de gravier et son panneau. Le tas de pierre est au fond. Le camion à benne est à droite, et le passage pour piétons est en bas." loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
         <span class="free-d">La cour du chantier compte trois tas : gravier, sable et pierre. Elle a aussi un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas, puis videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button></div>
       <div class="ex-welcome"><h3>Avant de prendre les commandes</h3>
         <ul class="rules-list drive-rules">${DRIVE_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
-        <p class="note">Le simulateur montre les principes ; la pratique se fait ensuite sur un vrai chargeur, avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
+        <p class="note">Le simulateur montre les principes. Ensuite, vous conduirez un vrai chargeur avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
     </div>
     <h3 class="sec-title">Exercices notés</h3>
-    <p class="note dr-ex-note">Chaque exercice donne ses consignes une étape à la fois, et les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piétons, angle mort, charge et inspection. Chaque faute retire des points, et l'exercice est réussi à 70 points ou plus.</p>
+    <p class="note dr-ex-note">Chaque exercice donne ses consignes une étape à la fois. Les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piétons, angle mort, charge et inspection. Chaque écart retire des points. L'exercice est réussi à 70 points ou plus.</p>
     <div class="dr-ex-cards">${EXERCISES.map((ex, i) => {
       const best = (store.get('driveEx', {}) || {})[ex.id];
       return `<button class="card vcard" data-act="drive-ex" data-ex="${i}">

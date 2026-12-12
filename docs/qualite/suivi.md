@@ -6,8 +6,8 @@ Demande 152 du propriétaire. **Cible (demande 154) : 90 / 100, aucun critère d
 
 **Pour reprendre : lire ce fichier en entier, puis reprendre au lot marqué ▶** (sans refaire les lots cochés).
 
-**État : tour 2 critiqué (86,0, refusé : B5 = 7). Corrections du tour 2 en cours : reprendre au premier point « à faire »
-de la section « Tour 2 — corrections » (en fin de fichier).**
+**État : tour 2 critiqué (86,0, refusé : B5 = 7) et corrigé (68 points : 61 faits, 2 faits en partie, 5 refusés faute
+de source ; H1 à H6 faits). Prochaine étape : critique du tour 3.**
 Avant : relire `CLAUDE.md` (dépôt), `processus.md`, `grille.md`, et la section « Écriture des textes » du `CLAUDE.md`
 du chariot (`/home/user/chariotelevateur/CLAUDE.md`).
 
@@ -59,6 +59,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Lot 9 | 2026-12-12 | 831 | 1234 | 10,0 | 8,0 | 7,1 | 4,5 | 6,1 | 7,1 | 32,8 | — | — |
 | Tour 1 (critique) | 2026-12-12 | 831 | 1234 | 10,0 | 8,0 | 7,1 | 4,5 | 8,0 | 7,1 | 34,7 | 46,5 (B1 8, B2 8, B3 8,5, B4 7, B5 7, B6 8) | **81,2** |
 | Tour 1, corrections (A recalibré, D15) | 2026-12-12 | 831 | 1255 | 10,0 | 8,0 | 7,6 | 5,8 | 7,6 | 7,0 | **36,0** | à noter | — |
+| Tour 2 (critique) | 2026-12-12 | 831 | 1255 | 10,0 | 8,0 | 7,6 | 5,8 | 7,6 | 7,0 | 36,0 | 50 (B1 9, B2 8, B3 9, B4 9, B5 7, B6 8) | **86,0** |
+| Tour 2, corrections (extraction complète) | 2026-12-12 | 863 | 1359 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | **36,3** | à noter | — |
 | Critique initiale (direction, avant réécriture) | 2026-12-12 | | | | | | | | | 28,5 | 34 (B1 6, B2 6, B3 4, B4 6, B5 6, B6 6) | **62,5** |
 
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
@@ -247,8 +249,7 @@ Fichiers communs recopiés du chariot (version à jour) : `grille.md`, `decision
 
 ### Points ouverts ajoutés au tour 1
 
-4. **Touches dans une phrase** : le `CLAUDE.md` de ce dépôt dit « Pas de noms de touches dans une phrase » ; la direction
-   applique la décision du propriétaire du chariot (demande 70 : la voix nomme la touche). À harmoniser dans le `CLAUDE.md`.
+4. ~~**Touches dans une phrase**~~ : **fermé au tour 2** (D19) : le `CLAUDE.md` du dépôt est corrigé.
 
 ### Autres retouches du tour 1 (hors liste, même règle)
 
@@ -300,82 +301,106 @@ de fabricant déjà cité, ou d'un fait déjà présent dans la formation ; la s
 
 | Point | Objet | État |
 |---|---|---|
-| H1 | Balayage : extraction complète (`extraire.mjs`, dont `sim.js` l189 et l428) | à faire |
-| H2 | D19 : `CLAUDE.md` du dépôt (touches nommées dans une phrase, demande 70) ; point ouvert 4 | à faire |
-| H3 | D20 : « faute » → « écart » (sim.js l474, l428, l189 et ailleurs) ; piéton (sim.js l778) | à faire |
-| H4 | `forVoice` : LSST épelé ; vérifier RSST, CSTC, CNESST, ROPS, FOPS, ANSI, ISO | à faire |
-| H5 | Les trois défauts nés du tour 1 (n° 34, 46, 55) | à faire |
-| H6 | Textes nouvellement couverts par l'extraction : relus selon la grille | à faire |
+| H1 | Balayage : extraction complète (`extraire.mjs`, dont `sim.js` l189 et l428) | fait — `extraire.mjs` lit tous les fichiers de `src/` avec un lecteur de littéraux (commentaires et expressions régulières sautés), les gabarits imbriqués, les attributs `title`, `aria-label`, `alt`, les fragments en minuscule (libellés) et les phrases courtes (« Aucun écart jusqu'ici. ») ; `DRIVE_KEYS` et `DRIVE_TOUCH` en entier. Balayage (`balayage.py` commun, sur `--tout`) : **155 → 1**. Exclusion justifiée : `voice-text.js:17` (expression régulière de `forVoice`, du code, jamais affichée). Textes mesurés : 831 → 863 |
+| H2 | D19 : `CLAUDE.md` du dépôt (touches nommées dans une phrase, demande 70) ; point ouvert 4 | fait — `CLAUDE.md` (section Images d'abord) : la voix et l'aide nomment la touche dans une phrase (D19, demande 70) ; point ouvert 4 fermé |
+| H3 | D20 : « faute » → « écart » (sim.js l474, l428, l189 et ailleurs) ; piéton (sim.js l778) | fait — sim.js l474 (×2), l428, l427 (« Écarts graves »), l189 ; main.js l825 et l854 (« Chaque écart retire des points ») ; sim.js l778 (piéton). Les identifiants de code (`faults`, `dr-faults`) ne changent pas |
+| H4 | `forVoice` : LSST épelé ; vérifier RSST, CSTC, CNESST, ROPS, FOPS, ANSI, ISO | fait — `forVoice` garde LSST, CSTC, ANSI et SAE en majuscules (épelés) ; RSST, CNESST, ROPS, FOPS, CSA, SIMDUT déjà gardés. ISO reste dit « iso » (usage courant en français). Les références entre parenthèses (RSST, LSST, ISO, ANSI, EN, art.) restent retirées de la voix |
+| H5 | Les trois défauts nés du tour 1 (n° 34, 46, 55) | fait — n° 34 (PARTS.godet.r), n° 46 (texte de l'image de la conduite), n° 55 (STAB_TEXT.0.d) |
+| H6 | Textes nouvellement couverts par l'extraction : relus selon la grille | fait — textes nouvellement couverts relus : main.js l652 (« la marge diminue » → « ce point s'approche alors vite de la ligne de basculement »), l722 (inspection : « une défectuosité est parfois cachée dans un point. Parfois, tous les points sont conformes. »), l843 (phrases coupées, « Ensuite, vous conduirez un vrai chargeur… »), index.html (infobulles « de l'opérateur » → « du chargeur », « Articuler vers la gauche », « Outils du formateur », « quatre noms »), explore.js l151 (« quatre noms ») |
 
 ### Corrections P1 à P3 (numéros de la critique)
 
 | N° | Priorité | id | État |
 |---|---|---|---|
-| 1 | P1 | `THEORY.0.p.3` | à faire |
-| 2 | P1 | `THEORY.1.p.4` | à faire |
-| 3 | P1 | `THEORY.2.p.1` | à faire |
-| 4 | P1 | `THEORY.3.p.3` | à faire |
-| 5 | P1 | `THEORY.3.p.4` | à faire |
-| 6 | P1 | `THEORY.4.p.2` | à faire |
-| 7 | P1 | `THEORY.4.p.3` | à faire |
-| 8 | P1 | `THEORY.4.p.4` | à faire |
-| 9 | P1 | `THEORY.6.p.1` | à faire |
-| 10 | P1 | `THEORY.6.p.3` | à faire |
-| 11 | P1 | `THEORY.6.p.4` | à faire |
-| 12 | P1 | `THEORY.8.p.2` | à faire |
-| 13 | P1 | `THEORY.8.p.5` | à faire |
-| 14 | P1 | `THEORY.9.p.4` | à faire |
-| 15 | P1 | `THEORY.10.p.3` | à faire |
-| 16 | P1 | `THEORY.11.p.3` | à faire |
-| 17 | P1 | `THEORY.12.p.2` | à faire |
-| 18 | P1 | `TECH.0.p.2` | à faire |
-| 19 | P1 | `TECH.1.p.0` | à faire |
-| 20 | P1 | `TECH.2.p.3` | à faire |
-| 21 | P1 | `TECH.3.p.3` | à faire |
-| 22 | P1 | `TECH.3.p.4` | à faire |
-| 23 | P1 | `TECH.4.p.2` | à faire |
-| 24 | P1 | `TECH.5.p.1` | à faire |
-| 25 | P1 | `TECH.5.p.4` | à faire |
-| 26 | P1 | `TECH.6.p.0` | à faire |
-| 27 | P1 | `TECH.6.p.3` | à faire |
-| 28 | P1 | `TECH.6.p.4` | à faire |
-| 29 | P1 | `TECH.7.p.0` | à faire |
-| 30 | P1 | `TECH.8.p.1` | à faire |
-| 31 | P1 | `TECH.8.p.2` | à faire |
-| 32 | P1 | `PARTS.attache.r` | à faire |
-| 33 | P1 | `SYMBOLS.freinStat.act` | à faire |
-| 34 | P1 | `SYMBOLS.phareRoute.act` | à faire |
-| 35 | P1 | `SYMBOLS.pharesTravail.act` | à faire |
-| 36 | P1 | `SYMBOLS.suspension.act` | à faire |
-| 37 | P1 | `SYMBOLS.kickdown.act` | à faire |
-| 38 | P1 | `SYMBOLS.avar.act` | à faire |
-| 39 | P1 | `SYMBOLS.tempMoteur.act` | à faire |
-| 40 | P1 | `SYMBOLS.filtreAir.act` | à faire |
-| 41 | P1 | `DRIVE_RULES.4` | à faire |
-| 42 | P1 | `DRIVE_RULES.6` | à faire |
-| 43 | P2 | `THEORY.8.p.0` | à faire |
-| 44 | P2 | `PARTS.godet.r` | à faire |
-| 45 | P2 | `SYMBOLS.levage.act` | à faire |
-| 46 | P2 | `SYMBOLS.retourCreusage.d` | à faire |
-| 47 | P2 | `SYMBOLS.avar.d` | à faire |
-| 48 | P2 | `TECH.6.d` | à faire |
-| 49 | P2 | `STAB_TEXT.0.d` | à faire |
-| 50 | P2 | `STAB_VOICE` | à faire |
-| 51 | P2 | `STAB_NOTES.rear` | à faire |
-| 52 | P2 | `PARTS.cabine.d` | à faire |
-| 53 | P2 | `STEPS.drive.voice (« que »)` | à faire |
-| 54 | P2 | `THEORY.5.p.3` | à faire |
-| 55 | P2 | `THEORY.9.d` | à faire |
-| 56 | P2 | `sim.js:l778 (piéton)` | à faire |
-| 57 | P2 | `sim.js:l474 (×2, « faute »)` | à faire |
-| 58 | P2 | `sim.js:l428, l189` | à faire |
-| 59 | P2 | `THEORY.5.p.0 / p.1 (ROPS, FOPS développés)` | à faire |
-| 60 | P3 | `main.js:l845 (« On voit »)` | à faire |
-| 61 | P3 | `THEORY.12.p.3` | à faire |
-| 62 | P3 | `QUIZ.3(theory).a.2/a.3` | à faire |
-| 63 | P3 | `STEPS.drive.voice (phrase longue)` | à faire |
-| 64 | P3 | `THEORY.11.p.1` | à faire |
-| 65 | P3 | `QUIZ.31(stab).e` | à faire |
-| 66 | P3 | `main.js:l601` | à faire |
-| 67 | P3 | `index.html:l368` | à faire |
-| 68 | P3 | `STEPS.discover.voice` | à faire |
+| 1 | P1 | `THEORY.0.p.3` | fait — raison : fait de la formation (THEORY.0.d, « Chaque modèle a ses commandes ») |
+| 2 | P1 | `THEORY.1.p.4` | fait — raison : fait de la formation (THEORY.1.d, les autocollants signalent les dangers) |
+| 3 | P1 | `THEORY.2.p.1` | fait — « protègent les yeux, les mains et l'ouïe contre les poussières, les produits et le bruit du moteur » : Fiche chargeuse p. 3-4 (produits, poussières ; mesure 13 : gants, protection oculaire), p. 10 (bruit des moteurs ; mesure 7 : protecteurs auditifs) |
+| 4 | P1 | `THEORY.3.p.3` | fait — Fiche chargeuse p. 19-21 (sol mouillé, gelé ; mesure 9 : marchepieds antidérapants) |
+| 5 | P1 | `THEORY.3.p.4` | fait — « Le volant tourne sous la main, et un levier peut faire bouger le bras » : fait de la formation (PARTS.verinsDir.r, SYMBOLS.levage) |
+| 6 | P1 | `THEORY.4.p.2` | fait — CSTC art. 3.10.12 1° (avertisseur sonore) ; fait de la formation (SYMBOLS.klaxon.d, THEORY.6.d zones cachées) |
+| 7 | P1 | `THEORY.4.p.3` | fait — fait de la formation (THEORY.4.d : la machine peut avancer) |
+| 8 | P1 | `THEORY.4.p.4` | refusé — aucune source pour « l'huile froide rend le bras plus lent » (ni CNESST, ni RSST, ni CSTC, ni manuel cité) : point ouvert 6 |
+| 9 | P1 | `THEORY.6.p.1` | fait — CSTC art. 3.10.12 2° et 3° (alarme de recul, pointée vers l'arrière, plus forte que le bruit) |
+| 10 | P1 | `THEORY.6.p.3` | fait — « vous voyez mieux les piétons » : CSTC art. 3.10.10 2° a) (meilleure visibilité possible) ; THEORY.6.d |
+| 11 | P1 | `THEORY.6.p.4` | fait — RSST art. 282 (un siège et une ceinture par personne) ; Fiche chargeuse p. 20-21 (chute ; mesure 3 : pas de levage de personnes) |
+| 12 | P1 | `THEORY.8.p.2` | fait — CSTC art. 3.15.1 (canalisations souterraines à localiser avant le creusement) |
+| 13 | P1 | `THEORY.8.p.5` | fait — fait de la formation (QUIZ.10.e : deux points de tension différente) |
+| 14 | P1 | `THEORY.9.p.4` | fait — fait de la formation (THEORY.9.d : en travers d'une pente, le chargeur peut se renverser) ; Fiche chargeuse p. 21 (mesure 6 : godet bas) |
+| 15 | P1 | `THEORY.10.p.3` | fait — RSST art. 51 (vapeurs inflammables, interdiction de fumer) et art. 336 (arrêt des moteurs au plein) ; Fiche chargeuse p. 22 (mesure 11 : extincteurs) |
+| 16 | P1 | `THEORY.11.p.3` | fait en partie — clé : « la machine reste arrêtée jusqu'à votre retour » (THEORY.11.d) ; ralenti : aucune raison ajoutée (aucune source ; Fiche chargeuse p. 3, mesure 3, dit d'éviter le ralenti) : point ouvert 5 |
+| 17 | P1 | `THEORY.12.p.2` | fait — fait de la formation (PARTS.verinsDir.r, THEORY.7.d) ; Fiche chargeuse p. 18 (mesure 2 : dispositifs qui limitent les mouvements intempestifs) |
+| 18 | P1 | `TECH.0.p.2` | fait — fait de la formation (DRIVE_RULES.5) ; Fiche chargeuse p. 20 (changement de direction) |
+| 19 | P1 | `TECH.1.p.0` | fait — fait de la formation (QUIZ.20.e) |
+| 20 | P1 | `TECH.2.p.3` | fait — « fatigue le bras et le godet » : fait de la formation (TECH.2.d : « Ce choc fatigue la machine ») ; consigne dite en positif |
+| 21 | P1 | `TECH.3.p.3` | fait — fait du simulateur (mission « Charger le camion », contact avec le camion, « Déversez seulement dans la benne ») |
+| 22 | P1 | `TECH.3.p.4` | fait, en positif (« Ainsi, le godet dégage le rebord de la benne ») — même source que 21 |
+| 23 | P1 | `TECH.4.p.2` | fait — fait de la formation (TECH.4.p.1 : abattre à partir du haut, godet levé) |
+| 24 | P1 | `TECH.5.p.1` | fait — fait de la formation (TECH.5.d : charge loin du talon ou levée haut = moins stable) |
+| 25 | P1 | `TECH.5.p.4` | fait — CNESST, *Sécurité des chariots élévateurs*, p. 8 (pièce réparée : sécurité équivalente) et p. 13 (soudure sans l'accord du fabricant) ; TECH.5.d (une fourche peut casser) |
+| 26 | P1 | `TECH.6.p.0` | fait — CSTC art. 3.10.3.2 a) (équipement conçu par le fabricant) et 3.10.3.3 (tableau de charges) ; TECH.6.d |
+| 27 | P1 | `TECH.6.p.3` | fait — RSST art. 255 4° (câbles de guidage contre le déplacement et la rotation) ; TECH.6.img |
+| 28 | P1 | `TECH.6.p.4` | fait — RSST art. 255 2° (levée verticale) ; TECH.6.d (une charge suspendue balance) |
+| 29 | P1 | `TECH.7.p.0` | fait — « des signaux clairs, sans contradiction » : RSST art. 253 2° (code de signaux bien établi et uniforme) |
+| 30 | P1 | `TECH.8.p.1` | fait — Fiche chargeuse p. 21 (mesures 7 et 9 : marchepieds, éclairage) ; CSTC art. 3.10.10 2° a) |
+| 31 | P1 | `TECH.8.p.2` | fait — Fiche chargeuse p. 3 et p. 16 (« rapporter les défectuosités détectées ») |
+| 32 | P1 | `PARTS.attache.r` | fait — Fiche chargeuse p. 17 (basculement d'un accessoire) et p. 19 (chute d'un équipement) |
+| 33 | P1 | `SYMBOLS.freinStat.act` | refusé — aucune source pour « un frein serré chauffe et s'use » : point ouvert 6 |
+| 34 | P1 | `SYMBOLS.phareRoute.act` | refusé — aucune source pour l'éblouissement (le Code de la sécurité routière n'est pas dans les sources) : point ouvert 6 |
+| 35 | P1 | `SYMBOLS.pharesTravail.act` | refusé — même raison que 34 : point ouvert 6 |
+| 36 | P1 | `SYMBOLS.suspension.act` | fait — fait de la formation (SYMBOLS.suspension.d : elle amortit les mouvements du bras) |
+| 37 | P1 | `SYMBOLS.kickdown.act` | fait en partie — raison tirée de SYMBOLS.kickdown.d (« plus de force dans le tas ») ; « à basse vitesse » reste sans raison (aucune source) : point ouvert 6 |
+| 38 | P1 | `SYMBOLS.avar.act` | fait — Fiche chargeuse p. 20 (chute d'une charge : freinage brusque, changement de direction) |
+| 39 | P1 | `SYMBOLS.tempMoteur.act` | fait — Fiche chargeuse p. 8 (liquides chauds, brûlures) et p. 9 (mesure 2) |
+| 40 | P1 | `SYMBOLS.filtreAir.act` | refusé — aucune source pour « un filtre bouché fait perdre de la puissance » : point ouvert 6 |
+| 41 | P1 | `DRIVE_RULES.4` | fait — fait du simulateur (« Le chargeur est près de basculer vers l'avant… freinez doucement ») ; Fiche chargeuse p. 20 (freinage brusque) |
+| 42 | P1 | `DRIVE_RULES.6` | fait — Fiche chargeuse p. 20 ; phrase coupée (« Sinon, la charge peut tomber du godet. ») |
+| 43 | P2 | `THEORY.8.p.0` | fait — quatre seuils dans le même moule, bornes du CSTC art. 5.2.1 (« De 125 000 à 250 000 volts… Au-delà de 550 000 volts ») ; valeurs inchangées |
+| 44 | P2 | `PARTS.godet.r` | fait (défaut n° 34 du tour 1 corrigé) |
+| 45 | P2 | `SYMBOLS.levage.act` | fait |
+| 46 | P2 | `SYMBOLS.retourCreusage.d` | fait |
+| 47 | P2 | `SYMBOLS.avar.d` | fait |
+| 48 | P2 | `TECH.6.d` | fait (« Le bras porte la charge loin devant les roues » : légende TECH.6.img) |
+| 49 | P2 | `STAB_TEXT.0.d` | fait (défaut n° 55 du tour 1) : ligne de basculement et braquage maximal définis une seule fois ici ; « braquage maximal » dit deux fois (terme puis définition) au lieu de trois ; phrase de 22 mots coupée |
+| 50 | P2 | `STAB_VOICE` | fait (« machine pliée au maximum ») |
+| 51 | P2 | `STAB_NOTES.rear` | fait : « Sur le côté, la ligne de basculement est donc oblique. Elle va de la roue avant du côté bas jusqu'à l'axe de l'essieu arrière. » |
+| 52 | P2 | `PARTS.cabine.d` | fait (« Elle protège aussi… » ; troisième phrase gardée « La cabine a deux sorties » : « permettent » relevé par l'outil) |
+| 53 | P2 | `STEPS.drive.voice (« que »)` | fait |
+| 54 | P2 | `THEORY.5.p.3` | fait |
+| 55 | P2 | `THEORY.9.d` | fait |
+| 56 | P2 | `sim.js:l778 (piéton)` | fait selon D20 : « Le piéton était dans la zone de travail du chargeur. » |
+| 57 | P2 | `sim.js:l474 (×2, « faute »)` | fait (D20 : « écart ») |
+| 58 | P2 | `sim.js:l428, l189` | fait (« Aucun écart jusqu'ici. », « point conforme signalé comme défectueux » ; aussi main.js l825 et le titre « Écarts graves ») |
+| 59 | P2 | `THEORY.5.p.0 / p.1 (ROPS, FOPS développés)` | fait (ROPS et FOPS nommés par leur fonction à la première mention) |
+| 60 | P3 | `main.js:l845 (« On voit »)` | fait (défaut n° 46 du tour 1) : positions vérifiées sur `assets/conduite.jpg` |
+| 61 | P3 | `THEORY.12.p.3` | fait |
+| 62 | P3 | `QUIZ.3(theory).a.2/a.3` | fait (« blessure grave » ×2 de plus : terme de la norme, justifié) |
+| 63 | P3 | `STEPS.drive.voice (phrase longue)` | fait |
+| 64 | P3 | `THEORY.11.p.1` | fait (deux phrases) |
+| 65 | P3 | `QUIZ.31(stab).e` | fait (16 mots : « …se renverse facilement en pente ou en virage ») |
+| 66 | P3 | `main.js:l601` | fait (« Ils donnent sa charge de basculement et sa charge nominale réelles ») |
+| 67 | P3 | `index.html:l368` | fait |
+| 68 | P3 | `STEPS.discover.voice` | fait |
+
+### Points ouverts ajoutés au tour 2
+
+6. **Raisons sans source** (demande 157) : six consignes gardent leur forme sans raison technique, car aucune source du dossier
+   ni aucun fait de la formation ne la donne. À fournir par le formateur (manuel du fabricant) :
+   `THEORY.4.p.4` (réchauffer l'huile par temps froid), `SYMBOLS.freinStat.act` (rouler frein desserré),
+   `SYMBOLS.phareRoute.act` et `SYMBOLS.pharesTravail.act` (éblouissement), `SYMBOLS.filtreAir.act` (filtre colmaté),
+   `SYMBOLS.kickdown.act` (« à basse vitesse », fait en partie). Raisons proposées par le critique, à confirmer : « l'huile froide rend le bras
+   et la direction plus lents » ; « un frein serré chauffe et s'use » ; « les feux de route éblouissent l'autre conducteur » ;
+   « un filtre bouché fait perdre de la puissance au moteur » ; « à vitesse élevée, le passage au premier rapport secoue la machine ».
+
+### Décisions du tour 2
+
+- **Balayage** : fait sur l'extraction `--tout` (les libellés sont extraits et relus, mais restent hors de la mesure A).
+  `balayage.py` est la version commune du chariot (copiée telle quelle).
+- **Raisons techniques** : une phrase courte après la consigne, au sujet visible ; quand la phrase dépassait 20 mots,
+  la raison suit un deux-points ou commence une phrase (« Ainsi, … », « Sinon, … »). Aucune règle nouvelle.
+- **« Blessure grave »** : 5 occurrences (critère de la norme ANSI Z535.4, et QUIZ.3 aligné sur la fiche, n° 62).
+
+### Mesure après les corrections du tour 2
+
+| Textes | Phrases | Moyenne | A1 | A2 | A3 | A4 | A5 | A /40 |
+|---|---|---|---|---|---|---|---|---|
+| 863 | 1359 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | **36,3** |
