@@ -1,231 +1,112 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `d2b71b7` — 2026-12-11
+Source : [mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur) — commit `762c6d5` — 2026-12-12
 
 Fichiers copiés tels quels :
 
 - `app/style.css` → `app/style-chariot.css`
 
-## Variables ajoutées (1)
+## Variables ajoutées (2)
 
-- `--thumb-w`
+- `--seal-in`
+- `--tb-bg`
 
 ## Variables retirées (0)
 
 _aucun_
 
-## Sélecteurs ajoutés (188)
+## Sélecteurs ajoutés (85)
 
-- `#cam-tags .fork-level`
-- `#cam-tags .fork-level b`
-- `#cam-tags .fork-level[hidden]`
-- `#demo-side .ds-risk`
-- `#demo-side .ds-risk b`
-- `#demo-side .ds-risk:empty`
-- `#demo-strip .ds-risk`
-- `#nav-tools #nc-inline .nci-toggle svg.i`
-- `#nav-tools #nc-inline .nci-toggle:hover`
-- `#side-nav .brand .brand-prog`
-- `#side-nav .brand-prog`
-- `#side-nav .brand-prog b`
-- `#side-nav .brand-prog[hidden]`
-- `#side-nav .foot-ver`
-- `#side-nav .nav-fold`
-- `#side-nav .tabs button[data-tab].narr-hl`
-- `#tab-synth #proc-list.cards`
-- `#tab-synth .rev-act`
-- `#tab-synth .rev-act .synth-h`
-- `#tab-synth .rev-acts`
-- `#tab-synth .rev-fold .gold-grid`
-- `#tab-synth .rev-go`
-- `#tab-synth .rev-note`
-- `#tab-synth .rev-quiz .review-card`
-- `#tab-synth .rev-quiz .review-card .vcard-pic`
-- `#tab-synth .rev-quiz .review-note`
-- `#tab-synth details.rev-fold`
-- `#tab-synth details.rev-fold > summary`
-- `#tab-synth details.rev-fold[open]`
-- `#tab-theory.sec-tight #theory .sec-foot`
-- `#tab-theory.sec-tight #theory .sec-strip .sec-thumb .th-mini`
-- `#tab-theory.sec-tight #theory .sf-btn`
-- `#tab-theory.sec-tight .sec-strip .sec-thumb .th-mini`
-- `#tab-theory.sec-tight2 #theory .sf-pos`
-- `#tab-theory.sec-tight2 #theory .sf-text`
-- `#theory .sec-foot`
-- `#theory .sec-foot.hidden`
-- `#theory .sec-slide .sec-text`
-- `#theory .sec-slide .sec-text > h3:first-child`
-- `#theory .sec-slide .th-fig`
-- `#theory .sec-slide .th-fig .th-svg`
-- `#theory .sec-slide:not(.wide)`
-- `#theory .sec-strip`
-- `#theory .sec-strip .sec-thumb`
-- `#theory .sec-strip .sec-thumb .seen`
-- `#theory .sec-strip .sec-thumb .th-mini`
-- `#theory .sec-strip .sec-thumb .th-word`
-- `#theory .sec-strip .sec-thumb.on`
-- `#theory .sec-strip-wrap`
-- `#theory .sec-strip-wrap.more-l .sec-strip`
-- `#theory .sec-strip-wrap.more-l .ss-l`
-- `#theory .sec-strip-wrap.more-l.more-r .sec-strip`
-- `#theory .sec-strip-wrap.more-r .sec-strip`
-- `#theory .sec-strip-wrap.more-r .ss-r`
-- `#theory .sec-strip::-webkit-scrollbar`
-- `#theory .sec-text [data-pt]`
-- `#theory .sec-text [data-pt].pt-on`
-- `#theory .sec-text ul > li`
-- `#theory .sec-text.more-b`
-- `#theory .sec-text.more-t`
-- `#theory .sec-text.more-t.more-b`
-- `#theory .sec-text.reading [data-pt]:not(.pt-on)`
-- `#theory .sec-text.reading [data-pt]:not(.pt-on):hover`
-- `#theory .sf-body`
-- `#theory .sf-btn`
-- `#theory .sf-btn svg`
-- `#theory .sf-btn:disabled`
-- `#theory .sf-pos`
-- `#theory .sf-pos span`
-- `#theory .sf-text`
-- `#theory .ss-arrow`
-- `#theory .ss-arrow svg`
-- `#theory .ss-l`
-- `#theory .ss-r`
-- `#theory .th-lead`
-- `#theory [data-pt]`
-- `#tour .kb-arrows kbd`
-- `#tour .kb-arrows kbd:nth-child(1)`
-- `#tour .kb-arrows kbd:nth-child(2)`
-- `#tour .kb-arrows kbd:nth-child(3)`
-- `#tour .kb-arrows kbd:nth-child(4)`
-- `.auto-cap.narrow`
-- `.auto-cap.narrow .auto-badge`
-- `.auto-cap.narrow .auto-cap-acts button`
-- `.auto-cap.narrow p`
-- `.defi-card .seen-mark`
-- `.defi-card .vcard-pic`
-- `.defi-card.seen .seen-mark`
-- `.defi-stars`
-- `.defi-stars i`
-- `.defi-stars i.off`
-- `.defi-stars i.on`
-- `.lvl-group.lvl-full .lvl-t span`
-- `.lvl-medal`
-- `.lvl-reward`
-- `.mode-set .chk > span`
-- `.mode-set .chk input[type="radio"]`
-- `.mode-set .chk:has(input[type="radio"])`
-- `.pad-icons .pd-tri`
-- `.rep-stars`
-- `.rep-stars i`
-- `.rep-stars i.off`
-- `.rep-stars i.on`
-- `.vcard-risk`
-- `.vcard-risk b`
-- `body.auto-demo #ctrl-body`
-- `body.auto-demo #ctx-acts`
-- `body.auto-demo #ctx-acts button`
-- `body.auto-demo #dd-dir`
-- `body.auto-demo #dd-dir i`
-- `body.auto-demo #hud-dash .dv-btn`
-- `body.auto-demo #hud-dash .dv-btn:focus-visible`
-- `body.auto-demo #hud-dash .dv-btn:hover`
-- `body.auto-demo #touch .tc`
-- `body.auto-demo #touch .tw`
-- `body.nav-rail #side-nav .nav-fold .nf-chev`
-- `body.nav-rail.ui-xl:not(.phone-ui):not(.mobile)`
-- `body.nav-rail:not(.phone-ui)`
-- `body.nav-rail:not(.phone-ui) #nav-tools`
-- `body.nav-rail:not(.phone-ui) #nav-tools #nc-inline > :not(.nci-toggle)`
-- `body.nav-rail:not(.phone-ui) #nav-tools #nc-inline:not(.hidden)`
-- `body.nav-rail:not(.phone-ui) #nav-tools .fs-btn`
-- `body.nav-rail:not(.phone-ui) #nav-tools .mode-badge`
-- `body.nav-rail:not(.phone-ui) #nav-tools .narr-text-btn`
-- `body.nav-rail:not(.phone-ui) #nav-tools .nt-grp`
-- `body.nav-rail:not(.phone-ui) #nav-tools .nt-narr`
-- `body.nav-rail:not(.phone-ui) #nav-tools .nt-row`
-- `body.nav-rail:not(.phone-ui) #nav-tools .nt-row-2`
-- `body.nav-rail:not(.phone-ui) #nav-tools .nt-sep`
-- `body.nav-rail:not(.phone-ui) #nav-tools .tt-a-down i`
-- `body.nav-rail:not(.phone-ui) #nav-tools .tt-a-up i`
-- `body.nav-rail:not(.phone-ui) #nav-tools .tt-font`
-- `body.nav-rail:not(.phone-ui) #nav-tools .tt-pct`
-- `body.nav-rail:not(.phone-ui) #nav-tools > *`
-- `body.nav-rail:not(.phone-ui) #nav-tools button`
-- `body.nav-rail:not(.phone-ui) #side-nav .brand`
-- `body.nav-rail:not(.phone-ui) #side-nav .foot-ver`
-- `body.nav-rail:not(.phone-ui) #side-nav .nav-foot`
-- `body.nav-rail:not(.phone-ui) #side-nav .nav-reset`
-- `body.nav-rail:not(.phone-ui) #side-nav .nav-ver`
-- `body.nav-rail:not(.phone-ui) #side-nav .nav-ver-menu`
-- `body.nav-rail:not(.phone-ui) #side-nav .nd-foot`
-- `body.nav-rail:not(.phone-ui) #side-nav .nd-grip`
-- `body.nav-rail:not(.phone-ui) #side-nav .nd-head`
-- `body.nav-rail:not(.phone-ui) #side-nav .nd-title`
-- `body.nav-rail:not(.phone-ui) #side-nav .tabs`
-- `body.nav-rail:not(.phone-ui) #side-nav .tabs .ico`
-- `body.nav-rail:not(.phone-ui) #side-nav .tabs .ico .sec-ico`
-- `body.nav-rail:not(.phone-ui) #side-nav .tabs .nav-sep`
-- `body.nav-rail:not(.phone-ui) #side-nav .tabs .step-n`
-- `body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab]`
-- `body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab] .ico`
-- `body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab]::after`
-- `body.nav-rail:not(.phone-ui) #side-nav.menu-nav`
-- `body.nav-tight3:not(.phone-ui) #side-nav .brand-sae`
-- `body.phone-ui #side-nav .foot-ver`
-- `body.phone-ui #theory .sec-foot`
-- `body.phone-ui #theory .sec-strip`
-- `body.phone-ui #theory .sec-strip .sec-thumb .th-word`
-- `body.phone-ui #theory .sf-btn`
-- `body.phone-ui #theory .sf-text`
-- `body.phone-ui #theory .ss-arrow`
-- `body.phone-ui .sec-deck`
-- `body.phone-ui .sec-slide`
-- `body.phone-ui .sec-strip .sec-thumb`
-- `body.phone-ui .sec-strip .sec-thumb .th-word`
-- `body.sec-stack #theory .sec-slide .th-fig`
-- `body.sec-stack #theory .sec-slide:not(.wide)`
-- `body.theme-cahier #theory .sec-text [data-pt].pt-on`
-- `body.theme-cahier #theory .sec-text ul > li.pt-on`
-- `body.theme-cahier:not(.theme-nuit) #side-nav .brand-prog`
-- `body.theme-cahier:not(.theme-nuit) #side-nav .brand-prog b`
-- `body.ui-xl #tab-synth #proc-list.cards`
-- `body:not(.phone-ui) #side-nav`
-- `body:not(.phone-ui) #side-nav .brand-sae`
-- `body:not(.phone-ui) #side-nav .nav-fold`
-- `body:not(.phone-ui) #side-nav .nav-fold svg`
-- `body:not(.phone-ui) #side-nav .nav-fold:focus-visible`
-- `body:not(.phone-ui) #side-nav .nav-fold:hover`
-- `body:not(.phone-ui) #theory .sec-foot`
-- `body:not(.phone-ui) #theory .sf-text`
-- `body:not(.phone-ui) .menu-main #theory .sf-text`
-- `body:not(.phone-ui) .menu-shell`
-- `body:not(.sec-stack) #theory .sec-slide .th-fig`
-- `body:not(.sec-stack) #theory .sec-slide .th-fig figcaption`
-- `body:not(.sec-stack) #theory .sec-slide.fit-fig:not(.wide)`
-- `media (max-width: 1700px)`
-- `media (min-width: 1001px)`
+- `#m-sheet .ms-voice`
+- `#tab-help .set-adv > summary`
+- `#tab-help .set-body`
+- `#tab-help .set-body > .chk`
+- `#tab-help .set-body > .fold`
+- `#tab-help .set-body > .mode-set`
+- `#tab-help .set-body > label`
+- `#tab-help .set-body fieldset`
+- `#tab-help .set-body select`
+- `#tab-help .set-sec`
+- `#tab-help .set-sec > summary`
+- `#tab-help .set-sec:not([open]) + .set-sec`
+- `#tab-home .disclaimer > p`
+- `#tab-home.active`
+- `#tab-home.active > .disclaimer`
+- `.disclaimer .ai-badge`
+- `.disclaimer .aib-human`
+- `.disclaimer .aib-part`
+- `.disclaimer .aib-part svg`
+- `.disclaimer .src-link`
+- `.m-tabbar .tb-voice`
+- `.m-tabbar .tb-voice.off .talk-w1`
+- `.m-tabbar .tb-voice.off .talk-w2`
+- `.m-tabbar .tb-voice.speaking .talk-w1`
+- `.m-tabbar .tb-voice.speaking .talk-w2`
+- `.m-tabbar .tb-voice:not(.off)`
+- `.m-tabbar button.open`
+- `.th-fig[data-pt="1"] .th-stab .th-tri-line`
+- `.th-fig[data-pt="2"] .th-stab .th-cg circle`
+- `.th-fig[data-pt="4"] .th-stab .th-steer path:first-child`
+- `.th-fig[data-pt="4"] .th-stab .th-wheel circle:first-child`
+- `.th-stab .th-cg`
+- `.th-stab .th-cg circle`
+- `.th-stab .th-cgin`
+- `.th-stab .th-hard`
+- `.th-stab .th-soft`
+- `.th-stab .th-steer`
+- `.th-stab .th-tri-line`
+- `.th-stab .th-tri-pts`
+- `.th-stab .th-turn`
+- `.th-stab .th-wheel`
+- `31.75%`
+- `37.75%`
+- `38.5%`
+- `44.5%`
+- `45.25%`
+- `51.25%`
+- `56.5%`
+- `57.25%`
+- `62.5%`
+- `65.5%`
+- `68.5%`
+- `71.5%`
+- `74.5%`
+- `86.5%`
+- `89.5%`
+- `92.5%`
+- `95.5%`
+- `body.phone-ui #tab-help .set-body`
+- `body.phone-ui #tab-help .set-body label:has(> select)`
+- `body.phone-ui #tab-help .set-body label:has(> select) > select`
+- `body.phone-ui #tab-help .set-sec > summary`
+- `body.phone-ui #tab-home .disclaimer`
+- `body.phone-ui .disclaimer .ai-badge`
+- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))) #nav-toggle`
+- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))) #side-nav .ab-actions > .ab-btn`
+- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden)))`
+- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav .ab-actions`
+- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav .ab-title`
+- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav::before`
+- `body.theme-nuit .disclaimer .aib-human`
+- `body.theme-nuit .disclaimer .aib-part`
+- `body.theme-nuit .m-tabbar`
+- `body.theme-nuit .th-fig[data-pt="1"] .th-stab .th-tri-line`
+- `dd):not(.sec-head *):not(.disclaimer):not(.disclaimer *):not(.kicker):not(.level-h):not(.home-kicker)`
+- `keyframes s-cg`
+- `keyframes s-cgc`
+- `keyframes s-cgin`
+- `keyframes s-hard`
+- `keyframes s-pts`
+- `keyframes s-soft`
+- `keyframes s-steer`
+- `keyframes s-tri`
+- `keyframes s-turn`
+- `keyframes s-wheel`
 
-## Sélecteurs retirés (17)
+## Sélecteurs retirés (1)
 
-- `#tab-synth .synth-cols .review-card`
-- `#tab-synth .synth-cols .review-card .meta`
-- `#tab-synth .synth-cols .review-card .vcard-pic`
-- `#tab-synth .synth-cols .review-card .vcard-pic .sec-ico`
-- `#tab-synth .synth-cols .review-card h3`
-- `#tab-synth .synth-cols .review-note`
-- `#tab-synth .synth-cols .review-row`
-- `#tour .kb-hand`
-- `#tour .kb-hand .kh-k`
-- `#tour .kb-hand button`
-- `#tour .kb-hand button[aria-pressed="true"]`
-- `#tour .kb-hand kbd`
-- `#tour .kb-hand span`
-- `.review-row`
-- `.review-row .review-note`
-- `.synth-cols`
-- `body:not(.phone-ui) #proc-list.cards`
+- `dd):not(.sec-head *):not(.disclaimer):not(.kicker):not(.level-h):not(.home-kicker)`
 
-## Classes disparues du chariot mais utilisées ici (2)
+## Classes disparues du chariot mais utilisées ici (0)
 
-- `.review-row` : à remplacer ou à redéfinir dans `app/style.css`
-- `.synth-cols` : à remplacer ou à redéfinir dans `app/style.css`
+_aucune : rien à adapter_

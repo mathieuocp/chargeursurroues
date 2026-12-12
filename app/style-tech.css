@@ -130,6 +130,7 @@ body:not(.phone-ui) #tech .sec-foot {position: sticky; bottom: 0; z-index: 3;}
 }
 #tech .sec-text ul > li {margin-block: .5em; padding-block: .35em;}
 #tech .th-lead {margin-bottom: 14px;}
+#tech .sec-text [data-pt].pt-on, body.theme-cahier #tech .sec-text [data-pt].pt-on {box-shadow: inset 0 0 0 3px var(--sae-bleu-clair, #78b9d9);}
 #stab h3 {margin: 16px 0 6px; color: var(--accent-ink);}
 #stab ul {margin: 0; padding-left: 20px;}
 #stab li {margin: 3px 0;}
@@ -259,6 +260,7 @@ body:not(.phone-ui) #stab .sec-foot {position: sticky; bottom: 0; z-index: 3;}
 }
 #stab .sec-text ul > li {margin-block: .5em; padding-block: .35em;}
 #stab .th-lead {margin-bottom: 14px;}
+#stab .sec-text [data-pt].pt-on, body.theme-cahier #stab .sec-text [data-pt].pt-on {box-shadow: inset 0 0 0 3px var(--sae-bleu-clair, #78b9d9);}
 #dash h3 {margin: 16px 0 6px; color: var(--accent-ink);}
 #dash ul {margin: 0; padding-left: 20px;}
 #dash li {margin: 3px 0;}
@@ -388,3 +390,4 @@ body:not(.phone-ui) #dash .sec-foot {position: sticky; bottom: 0; z-index: 3;}
 }
 #dash .sec-text ul > li {margin-block: .5em; padding-block: .35em;}
 #dash .th-lead {margin-bottom: 14px;}
+#dash .sec-text [data-pt].pt-on, body.theme-cahier #dash .sec-text [data-pt].pt-on {box-shadow: inset 0 0 0 3px var(--sae-bleu-clair, #78b9d9);}
