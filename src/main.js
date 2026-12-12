@@ -20,7 +20,7 @@ import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } f
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
   WELCOME_VOICE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
-  LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES,
+  LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
 } from './data.js';
 
 // icône « retourner la carte » (cartes de l'inspection, comme le chariot)
@@ -55,7 +55,9 @@ const DECKS = {
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, maxKmh: 13, inspection: true }, store.get('settings', {}));
+    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, maxKmh: 13, inspection: true, sound: true, look: 'nuit' }, store.get('settings', {}));
+    // apparence : Nuit par défaut ; seule une apparence choisie dans les Réglages (lookChosen) est gardée (comme le chariot)
+    if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
     this.mode = 'menu';
     this.progress = store.get('progress', {}) || {};
@@ -178,7 +180,7 @@ class App {
       const el = $('#xp-view').getBoundingClientRect();
       const H = innerHeight;
       r.setScissorTest(false); r.setViewport(0, 0, innerWidth, H);
-      r.setClearColor(0xf6f5f1, 1); r.clear();   // marges du catalogue : papier, comme les autres pages
+      r.setClearColor(document.body.classList.contains('theme-nuit') ? 0x12161c : 0xf6f5f1, 1); r.clear();   // marges du catalogue : couleur de la page
       this.camera.aspect = el.width / el.height; this.camera.updateProjectionMatrix();
       r.setViewport(el.left, H - el.bottom, el.width, el.height); r.setScissor(el.left, H - el.bottom, el.width, el.height); r.setScissorTest(true);
       r.render(this.scene, this.camera);
@@ -254,6 +256,7 @@ class App {
     const st = stepOf(t);
     this.stepsSeen = this.stepsSeen || store.get('stepsSeen', {});
     if (st && st.n) { this.stepsSeen[t] = true; store.set('stepsSeen', this.stepsSeen); }
+    if (t === 'discover') this.todoClear('discover');
     this.syncSteps();
     this.narrator.stop();
     if (st) this.speakPage(pageVoice(t));
@@ -268,6 +271,8 @@ class App {
   stepReq(tab) {
     const p = this.progress;
     const allRead = (k) => DECKS[k].slides.every((s) => this.read[k][s.t]);
+    // J'utilise déjà : le test de classement fait remplace la lecture complète des sections
+    if (this.usesAlready() && p.placement && tab !== 'drive') return { done: true, text: '' };
     if (tab === 'theory') return { done: allRead('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
     if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
     if (tab === 'tech') return { done: allRead('tech') && !!p.techQuiz, text: 'voir toutes les vignettes et réussir le quiz des techniques' };
@@ -279,12 +284,16 @@ class App {
   }
   unlocked(tab) {
     if (!this.settings.student) return true;
+    // J'utilise déjà : les sections sont ouvertes ; le simulateur s'ouvre après le test, quand les notions à revoir sont revues
+    if (this.usesAlready()) return tab !== 'drive' || (!!this.progress.placement && !this.todoList().length);
     const i = STEPS.findIndex((s) => s.tab === tab);
     if (i < 0) return true;
     return STEPS.slice(1, i).every((s) => this.stepReq(s.tab).done);
   }
   progressSet(k) { if (!k) return; this.progress[k] = true; store.set('progress', this.progress); this.syncSteps(); }
+  usesAlready() { return ['experimente', 'connais'].includes(this.settings.level); }
   syncSteps() {
+    this.syncTodo();   // fiches « À revoir »
     for (const st of STEPS) {
       const b = $(`.tabs button[data-tab="${st.tab}"]`);
       if (!b) continue;
@@ -296,6 +305,7 @@ class App {
       if (li) { li.classList.toggle('done', !!done); li.classList.toggle('visited', !!done); li.classList.toggle('locked', !this.unlocked(st.tab)); }
     }
     document.body.classList.toggle('student', !!this.settings.student);
+    if ($('#level-go')) this.syncLevel();   // bouton de l'accueil : « Reprendre la section… »
   }
 
   flash(t) {
@@ -317,7 +327,7 @@ class App {
   // ce que la voix lit pour la page affichée (bouton lecture quand rien n'est dit)
   speakCurrent() {
     const t = this.mode === 'explore' ? 'discover' : this.currentTab || 'home';
-    if (DECKS[t] && this.mode === 'menu') { this.speakPage(...slideVoiceParts(DECKS[t].slides[this.deckIdx[t]])); return; }
+    if (DECKS[t] && this.mode === 'menu') { this.speakPage(...this.slideVoice(t, this.deckIdx[t])); return; }
     this.speakPage(pageVoice(t));
   }
   setNarrSlides(on) {
@@ -383,6 +393,8 @@ class App {
   setNarrRate(r) {
     this.settings.narrRate = r; store.set('settings', this.settings);
     this.narrator.setRate(r);
+    const sel = $('#opt-narr-rate');
+    if (sel) { if (![...sel.options].some((o) => +o.value === r)) sel.add(new Option(`${String(r).replace('.', ',')}×`, String(r))); sel.value = String(r); }
     const txt = `${String(r).replace('.', ',')}×`;
     $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt}. Cliquez pour changer la vitesse.`; });
   }
@@ -401,7 +413,7 @@ class App {
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
-    $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     document.querySelectorAll('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     // accueil : image fixe seulement si la 3D est impossible ou trop lente (comme le chariot)
@@ -410,10 +422,10 @@ class App {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button type="button" class="sec-prev" data-act="slide-prev" title="Vignette précédente (flèche gauche)">${icon('back')} Précédent</button><button type="button" class="sec-next primary" data-act="slide-next" title="Vignette suivante (flèche droite)">Suivant ${icon('forward')}</button><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       head.classList.toggle('slim', !!st.practice);
-      head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
+      head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
     }
     $$('[data-reset]').forEach((b) => b.addEventListener('click', () => this.resetDeck(b.dataset.reset)));
     for (const k of Object.keys(DECKS)) this.buildDeck(k);
@@ -458,7 +470,14 @@ class App {
     if (sig) this.bindSignals(box);
     if (!silent) this.markRead(k, s);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.deckUser && !silent) this.speakPage(...slideVoiceParts(s));
+    $$(`#tab-${k} .sec-prev`).forEach((b) => { b.disabled = i === 0; });
+    $$(`#tab-${k} .sec-next`).forEach((b) => { b.disabled = i === n - 1; });
+    if (this.deckUser && !silent) this.speakPage(...this.slideVoice(k, i));
+  }
+  // narration d'une fiche : titre et risque, chaque alinéa, puis « Appuyez sur Suivant… » (sauf la dernière fiche)
+  slideVoice(k, i) {
+    const slides = DECKS[k].slides;
+    return [...slideVoiceParts(slides[i]), ...(i < slides.length - 1 ? [SLIDE_NEXT] : [])];
   }
   // Texte des fiches aussi gros que possible sans défiler (comme le chariot) : image dans le tiers de gauche,
   // texte dans les deux tiers de droite ; toutes les fiches d'une série ont la même taille de texte, celle de
@@ -522,6 +541,7 @@ class App {
     const th = $(`#${k} .sec-thumb[data-slide="${D.slides.indexOf(s)}"]`);
     if (th) th.classList.add('read');
     if (this.settings.student) this.syncSteps();
+    this.todoClear(`${k}:${s.t}`);
     if (!before && D.slides.every((x) => R[x.t])) this.inviteQuiz($(`#${k} .sec-slide .th-fig`) || $(`#${k} .sec-slide`), D.quiz, k);
   }
   inviteQuiz(host, act, from) {
@@ -589,6 +609,8 @@ class App {
       store.set('pagesSeen-' + k, seen);
       const th = $(`#${k} .sec-thumb[data-page="${i}"]`);
       if (th) { th.classList.add('read'); th.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+      this.todoClear(`${k}:${pages[i].w}`);
+      if (k === 'dash') this.todoClear('dash');
       if (pages[i].voice) this.speakPage(...[].concat(pages[i].voice));
     }
     requestAnimationFrame(() => this.fitPage());
@@ -919,13 +941,20 @@ class App {
     $$('.nci-vol-in').forEach((r) => r.addEventListener('input', () => this.setNarrVol(+r.value / 100)));
     this.syncNarrVol();
     const S = this.settings, save = () => store.set('settings', S);
+    $('#opt-look').value = S.look;
+    $('#opt-look').onchange = (e) => { S.look = e.target.value; S.lookChosen = true; save(); this.applyLook(); };
+    $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
+    this.setNavRail(!!store.get('navRail', false), false);
+    $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
+    $('#opt-sound').checked = S.sound !== false;
+    $('#opt-sound').onchange = (e) => { S.sound = e.target.checked; if (this.drive) this.drive.muted = !S.sound; save(); };
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
     // vitesse maximale du rapport 2 (le rapport 1 reste à 7 km/h ; niveau Initiation : 6 km/h)
     $('#opt-maxkmh').value = String(S.maxKmh || 13);
     $('#opt-maxkmh').onchange = (e) => { S.maxKmh = +e.target.value; if (this.drive) this.drive.sim.maxKmh = S.maxKmh; save(); };
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => this.setNarrSlides(e.target.checked);
-    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
+    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
     $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases sont préenregistrées en français du Québec. La voix de l'ordinateur lit les autres.` : "La voix de l'ordinateur lit les phrases. Les enregistrements en français du Québec s'ajoutent à chaque publication.";
     this.syncMode();
     $('#insp-cancel').onclick = () => this.backInspection();
@@ -1003,8 +1032,14 @@ class App {
   // plus petite réduction du texte d'une fiche : jamais sous la taille du menu (sinon, la fiche défile)
   slideZMin() { return Math.max(0.62, this.navTextPx() / (18 * (this.uiScale || 1))); }
 
+  // Apparence : Nuit (par défaut), Classique ou Claire (app/theme-nuit.css, app/theme-clair.css), comme le chariot.
+  // La vue 3D et le simulateur ne changent pas.
   applyLook() {
+    const look = this.settings.look;
     document.body.classList.add('theme-cahier', 'theme-sae');
+    document.body.classList.toggle('theme-clair', look === 'clair');
+    document.body.classList.toggle('theme-nuit', look === 'nuit');
+    document.documentElement.style.colorScheme = look === 'nuit' ? 'dark' : '';
     let k = parseFloat(this.settings.scale);
     if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré
     const coarse = matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -1049,6 +1084,23 @@ class App {
     inn.style.setProperty('--pg-h', `${Math.max(180, Math.floor(room))}px`);
   }
 
+  // Menu de gauche escamotable : rentré, il reste un rail étroit avec les dessins des sections (infobulle = nom).
+  // Le même bouton, au même endroit (coin haut gauche), le ressort. Choix mémorisé sur le poste.
+  setNavRail(on, save = true) {
+    document.body.classList.toggle('nav-rail', on);
+    const btn = $('#nav-fold'), lbl = on ? 'Ouvrir le menu' : 'Rentrer le menu';
+    btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', lbl); btn.title = lbl;
+    $$('#side-nav .tabs button[data-tab]').forEach((t) => {
+      const name = [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      if (on) t.title = name; else t.removeAttribute('title');
+    });
+    requestAnimationFrame(() => this.fitNav());
+    if (!save) return;
+    store.set('navRail', on);
+    clearTimeout(this.railT);
+    this.railT = setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+  }
+
   // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
   fitNav() {
     const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3', 'nav-tight4'];
@@ -1066,7 +1118,8 @@ class App {
   fitNavLabels() {
     const L = $$('#side-nav .tabs button[data-tab]').filter((b) => b.offsetParent !== null);
     L.forEach((b) => { b.style.fontSize = ''; });
-    if (!L.length || document.body.classList.contains('phone-ui')) return;
+    // téléphone, menu rentré en rail (noms cachés) : rien à ajuster
+    if (!L.length || document.body.classList.contains('phone-ui') || document.body.classList.contains('nav-rail')) return;
     let fs = parseFloat(getComputedStyle(L[0]).fontSize);
     const over = () => L.some((b) => {
       const t = [...b.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
@@ -1113,28 +1166,49 @@ class App {
   }
 
   // ------------------------------------------------------------- niveaux d'expérience (accueil)
-  // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, quiz d'abord).
+  // Deux choix, comme le chariot : Je découvre (sections dans l'ordre) et J'utilise déjà (test de classement, puis
+  // seulement les notions à revoir). Le choix du formateur (« enseignant ») se fait dans les Réglages (mode En classe).
   setLevel(id) {
-    const l = levelOf(id);
-    if (!l) return;
+    if (!levelOf(id)) return;
     this.settings.level = id;
-    this.settings.student = !!l.student;
+    this.settings.student = id !== 'enseignant';
     store.set('settings', this.settings);
-    document.querySelectorAll('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; });
+    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; });
     this.syncMode();
     this.syncLevel();
   }
+  // bouton « En classe / Individuel » et choix des Réglages : garde le niveau cohérent
+  setStudent(on) {
+    const lv = this.settings.level;
+    if (!on) this.setLevel('enseignant');
+    else this.setLevel(lv && lv !== 'enseignant' ? lv : 'decouvre');
+  }
   syncLevel() {
-    const lv = this.settings.level, l = levelOf(lv);
-    document.querySelectorAll('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-    $('#level-path').textContent = l ? l.path : "Choisissez votre niveau : le parcours s'adapte à votre choix, et le contenu reste le même pour tous.";
-    $('#level-go').textContent = l ? l.start : 'Commencer la section 1';
+    const lv = this.settings.level || (this.settings.student ? '' : 'enseignant'), l = levelOf(lv);
+    const pick = lv === 'connais' ? 'experimente' : lv;
+    $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === pick; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    this.placeN = this.placeN || this.quizBase('placement').length;
+    const p = $('#level-path'), go = $('#level-go');
+    if (p) p.textContent = l ? l.path.replace('{n}', this.placeN) : "Choisissez votre parcours. Le contenu reste le même pour tous.";
+    // reprise (progression mémorisée sur le poste) : première section pas encore terminée
+    const r = this.resumeStep();
+    if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
+    document.body.dataset.level = lv || '';
+  }
+  resumeStep() {
+    if (!this.settings.student) return null;
+    const p = this.progress || {};
+    if (this.usesAlready() && !p.placement) return null;   // J'utilise déjà : le test d'abord
+    // la première fiche s'affiche à l'ouverture : la reprise commence après une deuxième fiche ou un quiz
+    const started = Object.keys(p).some((k) => k !== 'todo') || Object.keys(this.read.theory || {}).length > 1;
+    if (!started) return null;
+    return STEPS.find((st) => st.n && !st.practice && !this.stepReq(st.tab).done) || null;
   }
   levelGo() {
-    if (!this.settings.level) this.setLevel('decouvre');
-    const lv = this.settings.level;
-    if (lv === 'connais') this.startQuiz('theory', 'theory');
-    else if (lv === 'experimente') this.startQuiz('review', 'synth');
+    if (!this.settings.level || this.settings.level === 'enseignant') { if (!this.settings.level) this.setLevel('decouvre'); }
+    const r = this.resumeStep();
+    if (r) { this.selectTab(r.tab); return; }
+    if (this.usesAlready()) this.startQuiz('placement', 'home');
     else this.selectTab('theory');
   }
 
@@ -1188,7 +1262,12 @@ class App {
       case 'narr-text-close': this.closeNarrSheet(); break;
       case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
       case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); break;
-      case 'mode-toggle': this.settings.student = !this.settings.student; store.set('settings', this.settings); $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === this.settings.student; }); this.syncMode(); break;
+      case 'mode-toggle': this.setStudent(!this.settings.student); break;
+      case 'slide-next': case 'slide-prev': {
+        const k = this.currentTab;
+        if (DECKS[k]) { this.deckUser = true; this.showSlide(k, Math.max(0, Math.min(DECKS[k].slides.length - 1, this.deckIdx[k] + (act === 'slide-next' ? 1 : -1)))); }
+        break;
+      }
       case 'help-back': {
         const f = this.helpFrom || { tab: 'home' };
         this.selectTab(f.tab === 'help' ? 'home' : f.tab);
@@ -1204,16 +1283,22 @@ class App {
           this.setNavOpen(false); this.selectTab('home');
         }
         break;
-      case 'reset-progress': this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); for (const k of Object.keys(DECKS)) this.resetDeck(k); store.set('partsSeen', []); if (this.explorer) this.explorer.seen = new Set(); this.syncSteps(); this.flash('Progression effacée.'); break;
+      case 'reset-progress': this.placeParts = false; this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); for (const k of Object.keys(DECKS)) this.resetDeck(k); store.set('partsSeen', []); if (this.explorer) this.explorer.seen = new Set(); this.syncSteps(); this.flash('Progression effacée.'); break;
       default: break;
     }
   }
 
   // ------------------------------------------------------------- quiz en classe
   quizBase(kind) {
-    const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
-    const symQ = () => SYMBOLS.filter((s) => s.c !== 'cmd').map((s) => ({ q: 'Que signale ce symbole ?', svg: symbolSVG(s.id, 'quiz-sym c-' + s.c), a: [s.n, ...shuffle(SYMBOLS.filter((x) => x !== s && x.c !== 'cmd')).slice(0, 3).map((x) => x.n)], c: 0, e: `${s.d} ${s.act}` }));
+    const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', r: 'tech:' + TECH.find((x) => x.ill === 'signaux').t, svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
+    const symQ = () => SYMBOLS.filter((s) => s.c !== 'cmd').map((s) => ({ q: 'Que signale ce symbole ?', r: 'dash', svg: symbolSVG(s.id, 'quiz-sym c-' + s.c), a: [s.n, ...shuffle(SYMBOLS.filter((x) => x !== s && x.c !== 'cmd')).slice(0, 3).map((x) => x.n)], c: 0, e: `${s.d} ${s.act}` }));
     const of = (s) => QUIZ.filter((q) => q.s === s);
+    if (kind === 'placement') {
+      // test de classement (J'utilise déjà) : toute la matière. 2 questions par fiche de sécurité, 1 par fiche des
+      // techniques et par page de la stabilité, 2 sur le poste de conduite, 1 signal et 1 symbole ; les pièces suivent (quiz 3D)
+      const per = (s, n) => { const by = {}; of(s).forEach((q) => { (by[q.r] = by[q.r] || []).push(q); }); return Object.values(by).flatMap((qs) => shuffle(qs).slice(0, n)); };
+      return [...per('theory', 2), ...per('tech', 1), ...per('stab', 1), ...shuffle(of('dash')).slice(0, 2), ...shuffle(sigQ()).slice(0, 1), ...shuffle(symQ()).slice(0, 1)];
+    }
     if (kind === 'theory') return shuffle(of('theory')).slice(0, 10);
     if (kind === 'tech') return [...shuffle(of('tech')), ...shuffle(sigQ()).slice(0, 3)];
     if (kind === 'signals') return sigQ();
@@ -1229,8 +1314,9 @@ class App {
     this.narrator.stop();   // un quiz commence : la narration de la page se tait
     this.closeQuizInvite();
     this.quizFrom = from || this.currentTab; this.quizKind = kind;
-    const qs = shuffle(this.quizBase(kind)).slice(0, 12).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
-    this.quiz = { qs, i: 0, good: 0 };
+    const base = this.quizBase(kind);
+    const qs = shuffle(base).slice(0, kind === 'placement' ? base.length : 12).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
+    this.quiz = { qs, i: 0, good: 0, missed: [] };
     if (this.mode === 'explore') this.explorer.exit(null);
     this.mode = 'quiz';
     this.showScreen('#quiz');
@@ -1240,14 +1326,19 @@ class App {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
-      const from = this.quizFrom || 'synth', nextSt = from === 'synth' ? null : this.nextSection(from);
-      if (ok) this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', signals: 'signalsQuiz' }[this.quizKind]);
-      body.innerHTML = `<h2>Résultat</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+      const from = this.quizFrom || 'synth', nextSt = from === 'synth' || from === 'home' ? null : this.nextSection(from);
+      // un quiz ne bloque jamais (A4) : fait = étape franchie ; une question manquée ajoute la notion « À revoir »
+      this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
+      const keys = [...new Set(Q.missed.map((m) => m.r).filter(Boolean))];
+      this.todoAdd(keys);
+      if (this.quizKind === 'placement') { this.placementResult(Q, keys); return; }
+      body.innerHTML = `<h2>${this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? 'Objectif atteint.' : 'Revoyez ensemble les points manqués, puis refaites le quiz.'}</p>
-        <div class="modal-actions"><button id="qz-again">Recommencer</button>${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
+        <p>${ok ? 'Objectif atteint.' : 'Les notions manquées sont marquées « À revoir » dans les sections. Revoyez-les avec le groupe, puis refaites le quiz.'}</p>
+        ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q === 'Que signale ce symbole ?' ? 'Symbole : ' + m.a[m.c] : m.q)}</b><br>${strong(m.e || '')}</li>`).join('')}</ul>` : ''}
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
-      $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');
+      $('#qz-close').onclick = () => this.backToMenu(this.quizFrom === 'home' ? 'home' : this.quizFrom || 'synth');
       if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => this.backToMenu(nextSt.tab);
       return;
     }
@@ -1256,12 +1347,12 @@ class App {
       <div class="quiz-a">${q.order.map((k) => `<button data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>
       <div id="qz-e"></div>
       <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ▶</button></div>`;
-    $('#qz-quit').onclick = () => this.backToMenu(this.quizFrom || 'synth');
+    $('#qz-quit').onclick = () => this.backToMenu(this.quizFrom === 'home' ? 'home' : this.quizFrom || 'synth');
     body.querySelectorAll('.quiz-a button').forEach((b) => b.addEventListener('click', () => {
       if (Q.answered === Q.i) return;
       Q.answered = Q.i;
       const k = +b.dataset.k, ok = k === q.c;
-      if (ok) Q.good++;
+      if (ok) Q.good++; else Q.missed.push(q);
       body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       body.querySelector('.quiz-a').classList.add('answered');
@@ -1269,6 +1360,83 @@ class App {
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
+  }
+  // Résultat du test de classement : pas d'échec ; la liste des notions à revoir, puis la partie 2 (les pièces)
+  placementResult(Q, keys) {
+    const body = $('#quiz-body');
+    body.innerHTML = `<h2>Résultat du test</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+      <p>${keys.length ? `Notions à revoir : ${keys.length}. Elles sont marquées « À revoir » dans les sections.` : 'Toutes vos réponses sont bonnes.'}</p>
+      ${this.todoHTML(keys)}
+      <div class="modal-actions"><button id="qz-close">Accueil</button><button id="qz-parts" class="primary">Partie 2 : les pièces ${icon('forward')}</button></div>`;
+    this.bindTodo(body);
+    $('#qz-close').onclick = () => this.backToMenu('home');
+    $('#qz-parts').onclick = () => { this.placeParts = true; this.backToMenu('discover'); requestAnimationFrame(() => this.explorer.startQuiz()); };
+    this.speakPage(keys.length ? `${Q.good} sur ${Q.qs.length}. Notions à revoir : ${keys.length}.` : `${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+  }
+  // ------------------------------------------------------------- notions à revoir (questions manquées)
+  // clés : « theory:<titre> », « tech:<titre> » (fiches), « stab:<vignette> », « dash », « discover », « part:<id> » (pièces)
+  todoList(prefix) {
+    const T = (this.progress && this.progress.todo) || {};
+    return Object.keys(T).filter((k) => T[k] && (!prefix || k.startsWith(prefix)));
+  }
+  todoAdd(keys) {
+    if (!keys || !keys.length) return;
+    this.progress.todo = this.progress.todo || {};
+    keys.forEach((k) => { this.progress.todo[k] = true; });
+    store.set('progress', this.progress);
+    this.syncSteps();
+  }
+  todoClear(key) {
+    const T = this.progress && this.progress.todo;
+    if (!T || !T[key]) return;
+    delete T[key];
+    store.set('progress', this.progress);
+    if (this.usesAlready() && this.progress.placement && !this.todoList().length) this.flash('Vous avez revu toutes les notions : le simulateur est maintenant ouvert.');
+    this.syncSteps();
+  }
+  todoName(k) {
+    const [sec, rest] = [k.split(':')[0], k.slice(k.indexOf(':') + 1)];
+    if (sec === 'part') return (PARTS.find((x) => x.id === rest) || {}).n || rest;
+    if (sec === 'stab') return `Stabilité : ${rest}`;
+    if (sec === 'dash') return 'Poste de conduite';
+    if (sec === 'discover') return 'Pièces du chargeur';
+    return rest;
+  }
+  todoHTML(keys) {
+    return keys.length ? `<div class="quiz-todo"><b>À revoir</b><div class="qt-row">${keys.map((k) => `<button type="button" data-todo="${esc(k)}">${esc(this.todoName(k))}</button>`).join('')}</div></div>` : '';
+  }
+  bindTodo(root) { root.querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => this.openTodo(b.dataset.todo))); }
+  // ouvre la fiche, la page ou la pièce d'une notion à revoir
+  openTodo(k) {
+    const sec = k.split(':')[0], rest = k.slice(k.indexOf(':') + 1);
+    const xp = this.mode === 'explore' && this.explorer;
+    if (xp && this.explorer.quiz) this.explorer.endQuiz();
+    if (sec === 'part' && xp) {
+      const i = PARTS.findIndex((x) => x.id === rest);
+      this.explorer.overview();
+      if (i >= 0) requestAnimationFrame(() => this.explorer.select(i));
+      return;
+    }
+    if (xp) this.explorer.exit(null);
+    if (DECKS[sec]) {
+      const i = DECKS[sec].slides.findIndex((x) => x.t === rest);
+      this.backToMenu(sec); this.deckUser = true; if (i >= 0) this.showSlide(sec, i);
+    } else if (sec === 'stab') {
+      this.backToMenu('stab');
+      const i = (this.pages.stab || []).findIndex((x) => x.w === rest);
+      if (i >= 0) this.showPage('stab', i, true);
+    } else if (sec === 'dash') { this.backToMenu('dash'); this.showPage('dash', this.pageIdx && this.pageIdx.dash || 0, true); }
+    else if (sec === 'part') {
+      this.backToMenu('discover');
+      const i = PARTS.findIndex((x) => x.id === rest);
+      if (i >= 0) requestAnimationFrame(() => this.explorer.select(i));
+    } else this.backToMenu('discover');
+  }
+  syncTodo() {
+    const T = (this.progress && this.progress.todo) || {};
+    for (const k of Object.keys(DECKS)) $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const sl = DECKS[k].slides[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T[`${k}:${sl.t}`])); });
+    $$('#stab .sec-thumb[data-page]').forEach((b) => { const pg = (this.pages && this.pages.stab || [])[+b.dataset.page]; b.classList.toggle('todo', !!(pg && T['stab:' + pg.w])); });
+    $$('#dash .sec-thumb.sec-quiz').forEach((b) => b.classList.toggle('todo', !!T.dash));
   }
   backToMenu(tab) {
     this.mode = 'menu';

@@ -26,10 +26,10 @@ fs.writeFileSync(f('package.json'), JSON.stringify(pkg, null, 2) + '\n');
 const rep = (file, re, by, expect) => {
   const s = fs.readFileSync(f(file), 'utf8');
   const n = (s.match(re) || []).length;
-  if (n !== expect) { console.error(`${file} : ${n} occurrence(s) de la version au lieu de ${expect}`); process.exit(1); }
+  if (expect ? n !== expect : n < 1) { console.error(`${file} : ${n} occurrence(s) de la version au lieu de ${expect}`); process.exit(1); }
   fs.writeFileSync(f(file), s.replace(re, by));
 };
 const esc = old.replace(/\./g, '\\.');
 rep('src/version.js', new RegExp(`'${esc}'`, 'g'), `'${next}'`, 1);
-rep('index.html', new RegExp(`\\?v=${esc}`, 'g'), `?v=${next}`, 4);
+rep('index.html', new RegExp(`\\?v=${esc}`, 'g'), `?v=${next}`, 0);   // 0 : au moins une (feuilles de style et script)
 console.log(`Version ${old} → ${next}`);

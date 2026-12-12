@@ -41,9 +41,17 @@ function rules(list, swap) {
   return res;
 }
 const out = TARGETS.flatMap((k) => rules(blocks(css), swapTo(k)));
+// apparences Claire et Nuit (copies du chariot) : mêmes règles reprises pour les sections du chargeur,
+// dans app/style-tech-themes.css, chargé après app/theme-nuit.css
+const themes = ['app/theme-clair.css', 'app/theme-nuit.css'].map((f) => readFileSync(join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+const outT = themes.flatMap((t) => TARGETS.flatMap((k) => rules(blocks(t), swapTo(k))));
+writeFileSync(join(ROOT, 'app/style-tech-themes.css'), `/* FICHIER GÉNÉRÉ par tools/style-tech.mjs à partir de app/theme-clair.css et app/theme-nuit.css : ne pas modifier à la main.
+   Règles des apparences Claire et Nuit pour la section Sécurité du chariot, reprises pour Techniques, Stabilité et Le poste. */
+${outT.join('\n')}
+`);
 writeFileSync(join(ROOT, 'app/style-tech.css'), `/* FICHIER GÉNÉRÉ par tools/style-tech.mjs à partir de app/style-chariot.css : ne pas modifier à la main.
    Règles de la section Sécurité du chariot reprises pour les sections Techniques, Stabilité et Le poste
    (#tab-tech, #tab-stab, #tab-dash). */
 ${out.join('\n')}
 `);
-console.log(`app/style-tech.css : ${out.length} règles`);
+console.log(`app/style-tech.css : ${out.length} règles ; app/style-tech-themes.css : ${outT.length} règles`);

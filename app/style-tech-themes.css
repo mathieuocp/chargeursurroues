@@ -1,0 +1,26 @@
+/* FICHIER GÉNÉRÉ par tools/style-tech.mjs à partir de app/theme-clair.css et app/theme-nuit.css : ne pas modifier à la main.
+   Règles des apparences Claire et Nuit pour la section Sécurité du chariot, reprises pour Techniques, Stabilité et Le poste. */
+@media (min-width: 1001px) {
+  body.theme-clair:not(.phone-ui) .menu-main:has(#tab-tech.active) {display: block; padding: 48px 56px 64px;}
+  body.theme-clair:not(.phone-ui) #tab-tech.active {display: block; height: auto;}
+  body.theme-clair:not(.phone-ui) #tab-tech > #tech, body.theme-clair:not(.phone-ui) #tab-tech .sec-deck {flex: none; display: flex; flex-direction: column; gap: 20px;}
+  body.theme-clair:not(.phone-ui) #tech .sec-strip {grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); overflow: visible; gap: 10px; padding-bottom: 0; -webkit-mask-image: none; mask-image: none;}
+  body.theme-clair:not(.phone-ui) #tech .ss-arrow {display: none;}
+}
+@media (min-width: 1001px) {
+  body.theme-clair:not(.phone-ui) .menu-main:has(#tab-stab.active) {display: block; padding: 48px 56px 64px;}
+  body.theme-clair:not(.phone-ui) #tab-stab.active {display: block; height: auto;}
+  body.theme-clair:not(.phone-ui) #tab-stab > #stab, body.theme-clair:not(.phone-ui) #tab-stab .sec-deck {flex: none; display: flex; flex-direction: column; gap: 20px;}
+  body.theme-clair:not(.phone-ui) #stab .sec-strip {grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); overflow: visible; gap: 10px; padding-bottom: 0; -webkit-mask-image: none; mask-image: none;}
+  body.theme-clair:not(.phone-ui) #stab .ss-arrow {display: none;}
+}
+@media (min-width: 1001px) {
+  body.theme-clair:not(.phone-ui) .menu-main:has(#tab-dash.active) {display: block; padding: 48px 56px 64px;}
+  body.theme-clair:not(.phone-ui) #tab-dash.active {display: block; height: auto;}
+  body.theme-clair:not(.phone-ui) #tab-dash > #dash, body.theme-clair:not(.phone-ui) #tab-dash .sec-deck {flex: none; display: flex; flex-direction: column; gap: 20px;}
+  body.theme-clair:not(.phone-ui) #dash .sec-strip {grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); overflow: visible; gap: 10px; padding-bottom: 0; -webkit-mask-image: none; mask-image: none;}
+  body.theme-clair:not(.phone-ui) #dash .ss-arrow {display: none;}
+}
+:where(body.theme-nuit) #tech .sec-text .th-danger.reading {box-shadow: inset 4px 0 0 var(--sae-bleu, #2B7399);}
+:where(body.theme-nuit) #stab .sec-text .th-danger.reading {box-shadow: inset 4px 0 0 var(--sae-bleu, #2B7399);}
+:where(body.theme-nuit) #dash .sec-text .th-danger.reading {box-shadow: inset 4px 0 0 var(--sae-bleu, #2B7399);}

@@ -1,0 +1,99 @@
+/* =====================================================================================
+   Apparence « Nuit » : styles propres au chargeur (app/style.css), chargé après app/theme-nuit.css.
+   app/theme-nuit.css est la copie exacte de celle du chariot (npm run style:sync) ; ce fichier-ci complète
+   les règles du chargeur. Le simulateur (#drive, panneaux #dr-…) et la vue 3D ne changent pas.
+   ===================================================================================== */
+
+/* ===== Partie automatique (node tools/theme-nuit.cjs) : ne pas modifier à la main ===== */
+body:where(.theme-nuit).theme-cahier.theme-sae .th-danger { border-left-color: var(--sae-rouge); background-image: initial; background-color: hsl(214 22% 16%); }
+body:where(.theme-nuit).theme-sae #narr-ctl #nc-toggle { background-image: ; background-color: ; color: hsl(202 59% 87%); }
+:where(body.theme-nuit) .sig-grid .gold.on { outline-color: ; }
+:where(body.theme-nuit) .sig-grid .sig-quiz,
+body:where(.theme-nuit).theme-cahier .sig-grid .gold.sig-quiz { border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; }
+:where(body.theme-nuit) .sig-grid .sig-quiz .gold-pic,
+body:where(.theme-nuit).theme-cahier .sig-grid .sig-quiz .gold-pic { background-image: initial; background-color: rgb(232, 243, 250); }
+:where(body.theme-nuit) .sig-quiz .gold-pic .sec-ico { color: rgb(30, 81, 109); }
+:where(body.theme-nuit) .sig-quiz .gold-r { color: hsl(201 57% 82.5%); }
+:where(body.theme-nuit) .quiz-sig .sym-svg { background-image: initial; background-color: rgb(29, 35, 40); }
+:where(body.theme-nuit) #xp-moves { background-image: initial; background-color: hsl(214 22% 14% / 0.94); border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; box-shadow: rgba(0, 0, 0, 0.12) 0px 4px 14px; }
+:where(body.theme-nuit) #xp-moves .mv-l { color: var(--muted); }
+:where(body.theme-nuit) #xp-moves button { background-image: initial; background-color: hsl(214 22% 14%); border-top-color: rgb(154, 163, 171); border-right-color: rgb(154, 163, 171); border-bottom-color: rgb(154, 163, 171); border-left-color: rgb(154, 163, 171); color: var(--text); }
+:where(body.theme-nuit) #xp-moves button.on { background-image: ; background-color: ; border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; color: hsl(202 59% 87%); }
+:where(body.theme-nuit) #xp-moves .mv-reset { background-image: ; background-color: ; }
+:where(body.theme-nuit) #xp-moves .mv-warn { color: var(--sae-rouge, hsl(356 60% 80%)); }
+body:where(.theme-nuit).theme-cahier #xp-view .xv-views button.xv-all { color: hsl(201 57% 82.5%); border-right-color: ; }
+:where(body.theme-nuit) #xp-moves .mv-all { background-image: ; background-color: ; border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; color: rgb(255, 255, 255); }
+:where(body.theme-nuit) .stab-card { background-image: initial; background-color: hsl(214 22% 14%); border-right-color: ; border-bottom-color: ; border-left-color: ; border-top-color: ; }
+:where(body.theme-nuit) .stab-panel { background-image: initial; background-color: hsl(214 22% 14%); border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; }
+:where(body.theme-nuit) .warn-t { color: hsl(39 60% 82.5%); }
+:where(body.theme-nuit) .dash-legend .lg { border-left-color: currentcolor; background-image: initial; background-color: hsl(214 22% 14%); }
+:where(body.theme-nuit) .dash-legend .rouge { border-top-color: rgb(211, 47, 47); border-right-color: rgb(211, 47, 47); border-bottom-color: rgb(211, 47, 47); border-left-color: rgb(211, 47, 47); }
+:where(body.theme-nuit) .dash-legend .jaune { border-top-color: rgb(242, 169, 0); border-right-color: rgb(242, 169, 0); border-bottom-color: rgb(242, 169, 0); border-left-color: rgb(242, 169, 0); }
+:where(body.theme-nuit) .dash-legend .vert { border-top-color: rgb(46, 139, 87); border-right-color: rgb(46, 139, 87); border-bottom-color: rgb(46, 139, 87); border-left-color: rgb(46, 139, 87); }
+:where(body.theme-nuit) .sym-btn .sym-svg { background-image: initial; background-color: rgb(29, 35, 40); }
+:where(body.theme-nuit) .sym-btn.on { outline-color: ; }
+:where(body.theme-nuit) .dash-detail { background-image: initial; background-color: hsl(214 22% 14%); border-right-color: ; border-bottom-color: ; border-left-color: ; border-top-color: ; }
+:where(body.theme-nuit) .dash-detail .dd-pic .sym-svg { background-image: initial; background-color: rgb(29, 35, 40); }
+:where(body.theme-nuit) .dd-col.c-rouge { background-image: initial; background-color: hsl(0 38% 16.6%); color: hsl(0 60% 80%); }
+:where(body.theme-nuit) .dd-col.c-jaune { background-image: initial; background-color: hsl(45 38% 18.9%); color: hsl(42 60% 83.6%); }
+:where(body.theme-nuit) .dd-col.c-vert { background-image: initial; background-color: hsl(144 38% 17.9%); color: hsl(147 59% 82.7%); }
+:where(body.theme-nuit) .dd-col.c-bleu { background-image: initial; background-color: hsl(210 38% 17%); color: hsl(210 60% 80%); }
+:where(body.theme-nuit) .bk-tube s { border-top-color: rgb(207, 232, 245); }
+:where(body.theme-nuit) .bk-tube span { color: rgb(223, 231, 238); }
+:where(body.theme-nuit) .bk-tube s span { color: rgb(207, 232, 245); }
+:where(body.theme-nuit) #drive .ind.on { background-image: initial; background-color: rgba(52, 208, 122, 0.22); color: rgb(191, 240, 211); border-top-color: rgba(52, 208, 122, 0.5); border-right-color: rgba(52, 208, 122, 0.5); border-bottom-color: rgba(52, 208, 122, 0.5); border-left-color: rgba(52, 208, 122, 0.5); }
+:where(body.theme-nuit) #drive .ind.bad { background-image: initial; background-color: rgba(218, 58, 66, 0.28); color: rgb(255, 211, 213); border-top-color: rgba(218, 58, 66, 0.6); border-right-color: rgba(218, 58, 66, 0.6); border-bottom-color: rgba(218, 58, 66, 0.6); border-left-color: rgba(218, 58, 66, 0.6); }
+:where(body.theme-nuit) #drive table.keys td,
+:where(body.theme-nuit) #drive table.keys th { border-bottom-color: rgba(255, 255, 255, 0.1); }
+:where(body.theme-nuit) #drive table.keys th { color: rgb(159, 201, 224); }
+:where(body.theme-nuit) #drive kbd { background-image: initial; background-color: rgb(43, 53, 66); color: rgb(255, 255, 255); border-top-color: rgba(255, 255, 255, 0.25); border-right-color: rgba(255, 255, 255, 0.25); border-bottom-color: rgba(255, 255, 255, 0.25); border-left-color: rgba(255, 255, 255, 0.25); }
+:where(body.theme-nuit) .dr-over-box h2 { color: rgb(196, 49, 58); }
+:where(body.theme-nuit) #dr-over.win .dr-over-box { border-top-color: rgb(30, 81, 109); }
+:where(body.theme-nuit) #dr-over.win .dr-over-box h2 { color: rgb(30, 81, 109); }
+:where(body.theme-nuit) .dr-score .dr-score-t { color: rgb(43, 115, 153); }
+:where(body.theme-nuit) #dr-map .map-ori.on { background-image: initial; background-color: rgba(120, 185, 217, 0.28); border-top-color: rgb(120, 185, 217); border-right-color: rgb(120, 185, 217); border-bottom-color: rgb(120, 185, 217); border-left-color: rgb(120, 185, 217); }
+:where(body.theme-nuit) #drive-body .dr-ex-cards .vcard-pic { background-image: initial; background-color: hsl(214 22% 18.8%); }
+:where(body.theme-nuit) #drive-body .dr-ex-cards .ex-plan { border-top-color: hsl(214 22% 26%); border-right-color: hsl(214 22% 26%); border-bottom-color: hsl(214 22% 26%); border-left-color: hsl(214 22% 26%); box-shadow: rgba(0, 0, 0, 0.45) 0px 1px 5px; }
+:where(body.theme-nuit) #drive-body .dr-ex-cards .ex-d { color: var(--text-2); }
+:where(body.theme-nuit) #drive-body .dr-ex-cards .tag.best { background-image: initial; background-color: rgb(30, 81, 109); color: rgb(255, 255, 255); }
+:where(body.theme-nuit) .dr-pause-box { border-top-color: var(--sae-marine, #1e516d); }
+:where(body.theme-nuit) .dr-pause-box h2 { color: var(--sae-marine, #1e516d); }
+:where(body.theme-nuit) .dr-level button span { color: rgb(74, 90, 104); }
+:where(body.theme-nuit) .dr-level button.on { border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; background-image: initial; background-color: rgb(234, 243, 248); }
+:where(body.theme-nuit) .dr-pause-actions button:focus-visible,
+:where(body.theme-nuit) .dr-level button:focus-visible { outline-color: rgb(43, 115, 153); }
+:where(body.theme-nuit) .dr-mis-sum li.ok { background-image: initial; background-color: rgb(227, 245, 234); color: rgb(31, 107, 62); border-top-color: rgb(159, 212, 180); border-right-color: rgb(159, 212, 180); border-bottom-color: rgb(159, 212, 180); border-left-color: rgb(159, 212, 180); }
+:where(body.theme-nuit) .drive-keys-wrap { background-image: initial; background-color: hsl(214 22% 14%); border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; }
+:where(body.theme-nuit) #rotate-hint .rh-quit { border-top-color: hsl(214 22% 26% / 0.5); border-right-color: hsl(214 22% 26% / 0.5); border-bottom-color: hsl(214 22% 26% / 0.5); border-left-color: hsl(214 22% 26% / 0.5); background-image: ; background-color: ; color: rgb(255, 255, 255); }
+:where(body.theme-nuit) .pg-in .stab-panel { border-top-color: currentcolor; border-right-color: currentcolor; border-bottom-color: currentcolor; border-left-color: currentcolor; background-image: initial; background-color: transparent; box-shadow: none; }
+:where(body.theme-nuit) #drive #dr-apr { background-image: none; background-color: initial; border-top-color: currentcolor; border-right-color: currentcolor; border-bottom-color: currentcolor; border-left-color: currentcolor; box-shadow: none; }
+:where(body.theme-nuit) #dr-apr .ap-chip.ok { border-left-color: rgb(52, 208, 122); }
+:where(body.theme-nuit) #dr-apr .ap-chip.ok b { color: rgb(141, 240, 181); }
+:where(body.theme-nuit) #dr-apr .ap-chip.bad { border-left-color: rgb(255, 90, 78); }
+:where(body.theme-nuit) #dr-apr .ap-chip.bad b { color: rgb(255, 138, 128); }
+:where(body.theme-nuit) #drive .step-key { background-image: ; background-color: ; color: rgb(17, 17, 17); border-top-color: rgb(43, 115, 153); border-right-color: rgb(43, 115, 153); border-bottom-color: rgb(43, 115, 153); border-left-color: rgb(43, 115, 153); }
+:where(body.theme-nuit) #drive .step-say { color: rgb(169, 214, 238); }
+:where(body.theme-nuit) #dr-cmd .crow kbd.hl,
+:where(body.theme-nuit) #dr-cmd .crow .pb.hl { outline-color: rgb(169, 214, 238); }
+:where(body.theme-nuit) #dr-cmd .crow kbd.hl { background-image: ; background-color: ; color: rgb(17, 17, 17); border-top-color: rgb(43, 115, 153); border-right-color: rgb(43, 115, 153); border-bottom-color: rgb(43, 115, 153); border-left-color: rgb(43, 115, 153); }
+:where(body.theme-nuit) #dr-cmd .cr-pad small { color: rgb(184, 198, 210); }
+:where(body.theme-nuit) #hud-dash .dv.ok { color: rgb(52, 208, 122); }
+:where(body.theme-nuit) #hud-dash .dv.bad { color: rgb(255, 90, 78); }
+:where(body.theme-nuit) #hud-dash .dd-seg button.on { color: rgb(255, 255, 255); background-image: ; background-color: ; border-top-color: rgb(120, 185, 217); border-right-color: rgb(120, 185, 217); border-bottom-color: rgb(120, 185, 217); border-left-color: rgb(120, 185, 217); }
+:where(body.theme-nuit) #hud-dash .dd-gear button.on.g-AV { background-image: initial; background-color: rgba(52, 208, 122, 0.3); border-top-color: rgba(52, 208, 122, 0.8); border-right-color: rgba(52, 208, 122, 0.8); border-bottom-color: rgba(52, 208, 122, 0.8); border-left-color: rgba(52, 208, 122, 0.8); color: rgb(191, 240, 211); }
+:where(body.theme-nuit) #hud-dash .dd-gear button.on.g-AR { background-image: initial; background-color: rgba(120, 185, 217, 0.35); border-top-color: rgb(120, 185, 217); border-right-color: rgb(120, 185, 217); border-bottom-color: rgb(120, 185, 217); border-left-color: rgb(120, 185, 217); color: rgb(223, 241, 251); }
+:where(body.theme-nuit) #hud-dash .dd-gear button.on.g-N { background-image: initial; background-color: rgb(80, 96, 110); }
+:where(body.theme-nuit) #dr-pad .dp-g button.on { background-image: ; background-color: ; border-top-color: rgb(120, 185, 217); border-right-color: rgb(120, 185, 217); border-bottom-color: rgb(120, 185, 217); border-left-color: rgb(120, 185, 217); }
+:where(body.theme-nuit) #dr-pad .dp-thr.on { background-image: initial; background-color: rgb(52, 208, 122); color: rgb(17, 17, 17); }
+:where(body.theme-nuit) #dr-pad .dp-brake { background-image: initial; background-color: rgb(107, 46, 51); }
+:where(body.theme-nuit) #dr-pad .dp-brake.on { background-image: initial; background-color: rgb(255, 90, 78); }
+:where(body.theme-nuit) #dr-pad .dp-l { color: rgb(169, 184, 196); }
+:where(body.theme-nuit) #dr-pad .dp-ready { color: rgb(15, 42, 58); background-image: initial; background-color: rgb(120, 185, 217); border-top-color: rgb(185, 220, 238); border-right-color: rgb(185, 220, 238); border-bottom-color: rgb(185, 220, 238); border-left-color: rgb(185, 220, 238); box-shadow: rgba(120, 185, 217, 0.35) 0px 0px 0px 4px; }
+:where(body.theme-nuit) #dr-pad .dp-stick { background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0px, rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0.04) 31%, rgba(255, 255, 255, 0.04) 100%); background-color: initial; border-top-color: rgba(255, 255, 255, 0.25); border-right-color: rgba(255, 255, 255, 0.25); border-bottom-color: rgba(255, 255, 255, 0.25); border-left-color: rgba(255, 255, 255, 0.25); }
+:where(body.theme-nuit) #dr-pad .dp-stick.on { border-top-color: rgb(120, 185, 217); border-right-color: rgb(120, 185, 217); border-bottom-color: rgb(120, 185, 217); border-left-color: rgb(120, 185, 217); }
+:where(body.theme-nuit) #dr-pad .dp-knob { background-image: initial; background-color: rgb(196, 49, 58); box-shadow: rgba(0, 0, 0, 0.45) 0px 3px 10px, rgba(0, 0, 0, 0.2) 0px -4px 0px inset; }
+:where(body.theme-nuit) #dr-pad .dp-sl { color: rgb(207, 219, 228); }
+body:where(.theme-nuit).touch #dr-pad { background-image: none; background-color: initial; border-top-color: currentcolor; border-right-color: currentcolor; border-bottom-color: currentcolor; border-left-color: currentcolor; box-shadow: none; }
+body:where(.theme-nuit).touch #dr-pad .dp-g { background-image: initial; background-color: rgba(16, 24, 32, 0.7); border-top-color: rgba(255, 255, 255, 0.12); border-right-color: rgba(255, 255, 255, 0.12); border-bottom-color: rgba(255, 255, 255, 0.12); border-left-color: rgba(255, 255, 255, 0.12); }
+body:where(.theme-nuit).touch #hud-dash { background-image: initial; background-color: rgba(16, 24, 32, 0.84); border-right-color: rgba(255, 255, 255, 0.12); border-bottom-color: rgba(255, 255, 255, 0.12); border-left-color: rgba(255, 255, 255, 0.12); border-top-color: rgb(120, 185, 217); }
+/* ===== Fin de la partie automatique ===== */

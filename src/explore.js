@@ -322,7 +322,7 @@ export class Explorer {
     $('#xp-label').textContent = p.n;
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
-    if (!document.body.classList.contains('xp-quiz')) this.markSeen(p);
+    if (!document.body.classList.contains('xp-quiz')) { this.markSeen(p); if (this.app.todoClear) this.app.todoClear('part:' + p.id); }
     const act = $('.xp-item.active');
     if (this.catalog()) {
       this.syncProgress();
@@ -602,23 +602,36 @@ export class Explorer {
     document.body.classList.remove('xp-catalog');
     this.layoutKey = null;
     const pool = shuffle(PARTS.filter((p) => p.s && p.id !== 'chargeur')).slice(0, 10);
-    this.quiz = { pool, k: 0, good: 0 };
+    this.quiz = { pool, k: 0, good: 0, missed: [] };
     this.askQuiz();
   }
+  // fin du quiz (bouton Terminer, ou une notion à revoir ouverte depuis le résultat)
+  endQuiz() { this.quiz = null; document.body.classList.remove('xp-quiz'); this.layoutKey = null; }
   askQuiz() {
     const Q = this.quiz;
     if (Q.k >= Q.pool.length) {
-      const pct = Math.round((Q.good / Q.pool.length) * 100);
-      if (pct >= 80) this.app.progressSet('partsQuiz');
-      // quiz réussi : la section suivante est proposée (comme les autres quiz)
-      const nx = pct >= 80 && this.app.nextSection ? this.app.nextSection('discover') : null;
-      $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Identification des pièces</div>
-        <h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
-        <p class="quiz-verdict ${pct >= 80 ? 'good' : 'bad'}">${pct >= 80 ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <div class="modal-actions"><button id="xq-again">Recommencer</button><button id="xq-end"${nx ? '' : ' class="primary"'}>Terminer</button>${nx ? `<button id="xq-next-sec" class="primary">Section suivante : ${esc(nx.title)} ▶</button>` : ''}</div>`;
-      $('#xq-again').onclick = () => this.startQuiz();
-      if (nx) $('#xq-next-sec').onclick = () => { this.quiz = null; document.body.classList.remove('xp-quiz'); this.layoutKey = null; this.exit(nx.tab); };
-      $('#xq-end').onclick = () => { this.quiz = null; document.body.classList.remove('xp-quiz'); this.layoutKey = null; this.overview(); };
+      const app = this.app, pct = Math.round((Q.good / Q.pool.length) * 100), ok = pct >= 80;
+      // un quiz ne bloque jamais (A4) : l'étape est franchie ; une pièce manquée va dans « À revoir »
+      app.progressSet('partsQuiz');
+      const keys = Q.missed.map((x) => 'part:' + x.id);
+      app.todoAdd(keys);
+      const place = !!app.placeParts;
+      app.placeParts = false;
+      // test de classement (J'utilise déjà) : ensuite, seulement les notions à revoir
+      const todo = place ? app.todoList() : keys;
+      const nx = !place && app.nextSection ? app.nextSection('discover') : null;
+      const sim = place && !todo.length;
+      $('#xq-body').innerHTML = `<div class="xq-head">${place ? 'Test de classement · Partie 2 : les pièces' : 'Quiz en classe · Identification des pièces'}</div>
+        <h2>${place || app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
+        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
+        ${place ? `<p>${todo.length ? `Notions à revoir : ${todo.length}. Ouvrez-les une à une : le simulateur s'ouvre quand elles sont revues.` : 'Toutes vos réponses sont bonnes. Le simulateur est ouvert.'}</p>` : ''}
+        ${app.todoHTML(todo)}
+        <div class="modal-actions">${place ? '' : '<button id="xq-again">Recommencer</button>'}<button id="xq-end"${nx || sim ? '' : ' class="primary"'}>Terminer</button>${nx ? `<button id="xq-next-sec" class="primary">Section suivante : ${esc(nx.title)} ▶</button>` : ''}${sim ? '<button id="xq-sim" class="primary">Simulateur ▶</button>' : ''}</div>`;
+      app.bindTodo($('#xq-body'));
+      if ($('#xq-again')) $('#xq-again').onclick = () => this.startQuiz();
+      if (nx) $('#xq-next-sec').onclick = () => { this.endQuiz(); this.exit(nx.tab); };
+      if (sim) $('#xq-sim').onclick = () => { this.endQuiz(); this.exit('drive'); };
+      $('#xq-end').onclick = () => { this.endQuiz(); this.overview(); };
       return;
     }
     const p = Q.pool[Q.k];
@@ -633,7 +646,7 @@ export class Explorer {
       if (Q.answered === Q.k) return;
       Q.answered = Q.k;
       const ok = +b.dataset.xq === PARTS.indexOf(p);
-      if (ok) Q.good++;
+      if (ok) Q.good++; else Q.missed.push(p);
       $$('#xq-body [data-xq]').forEach((x) => { if (+x.dataset.xq === PARTS.indexOf(p)) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       $('#xq-body .xq-opts').classList.add('answered');
