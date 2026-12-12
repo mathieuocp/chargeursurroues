@@ -18,7 +18,7 @@ import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
+  STEPS, THEORY_STEPS, stepOf, THEME_OF, themeOfCard, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
   WELCOME_VOICE, WELCOME_CHOICES, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
 } from './data.js';
@@ -45,7 +45,16 @@ const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 %
 const NARR_RATES = [0.8, 1, 1.15, 1.3, 1.5];        // vitesses de la narration (bouton 1×)
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // texte d'une fiche (Sécurité, Techniques) : titre, danger, alinéas
-const slideTextHtml = (s) => `<h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>`;
+// data-pt = numéro du point (0 = le risque, puis chaque alinéa) ; th-risk = risque d'une fiche regroupée dans le thème (⚠, sans lettre)
+const isRisk = (s, i) => !!(s.risk && s.risk.includes(i));
+const slideTextHtml = (s) => `<h3>${esc(s.t)}</h3><p class="th-danger" data-pt="0"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p, i) => (isRisk(s, i) ? `<li class="th-risk" data-pt="${i + 1}"><span class="th-warn" aria-label="Important">⚠</span> ${strong(p)}</li>` : `<li data-pt="${i + 1}">${strong(p)}</li>`)).join('')}</ul>`;
+// point k d'un thème : fiche d'origine (part) et rang du point dans cette fiche (0 = son risque)
+const pointPart = (s, k) => {
+  if (!s.parts || !k) return { part: 0, local: k | 0 };
+  const part = s.g[k - 1];
+  const start = part ? s.risk[part - 1] + 1 : 0;
+  return { part, local: k - start };
+};
 const COLOR_NAME = { rouge: 'Rouge', jaune: 'Jaune', vert: 'Vert', bleu: 'Bleu', cmd: 'Commande' };
 
 // fiches de la section 1 (Sécurité) : règles de sécurité, stabilité et techniques de travail (comme le chariot)
@@ -65,6 +74,10 @@ class App {
     this.read = { theory: Object.assign({}, store.get('techRead', {}) || {}, store.get('theoryRead', {}) || {}) };
     if (Object.keys(store.get('techRead', {}) || {}).length) { store.set('theoryRead', this.read.theory); store.set('techRead', {}); }   // une seule série
     this.deckIdx = { theory: 0 };
+    // fiches regroupées en thèmes : un thème est lu quand toutes ses anciennes fiches l'étaient
+    { const R = this.read.theory; let ch = false;
+      for (const th of SAFETY) if (!R[th.t] && th.src.length && th.src.every((x) => R[x])) { R[th.t] = true; ch = true; }
+      if (ch) store.set('theoryRead', R); }
     this.migrateTodo();
     this.clock = new THREE.Clock();
     this.narrator = new Narrator();
@@ -448,6 +461,14 @@ class App {
       <div class="sec-slide" id="${k === 'theory' ? 'sec-slide' : 'sec-slide-' + k}"></div>
     </div>`;
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, +b.dataset.slide); }));
+    // toucher un point : il est mis en évidence, le dessin montre sa scène ; la narration lit à partir de ce point
+    $(`#${k} .sec-slide`).addEventListener('click', (e) => {
+      const p = e.target.closest('.sec-text [data-pt]');
+      if (!p) return;
+      const n = +p.dataset.pt;
+      this.setPoint(k, n, { mark: true });
+      if (this.settings.narrSlides) this.speakPage(...this.slideVoice(k, this.deckIdx[k]).slice(n));
+    });
     this.showSlide(k, 0, true);
   }
   resetDeck(k) {
@@ -460,21 +481,108 @@ class App {
     i = (i + n) % n;
     this.deckIdx[k] = i;
     const s = slides[i], box = $(`#${k} .sec-slide`);
-    const sig = s.ill === 'signaux';
-    box.classList.toggle('sig-slide', sig);
-    box.classList.toggle('lab-slide', !!s.fig);
-    box.innerHTML = `${sig ? this.signalsHTML() : s.fig ? `<figure class="th-fig lab-fig">${this.stabFig(s.fig)}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : `<figure class="th-fig">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`}
-      <div class="sec-text">${slideTextHtml(s)}</div>`;
-    if (s.fig) this.bindStab(box);
+    box.innerHTML = `<figure class="th-fig"></figure><div class="sec-text">${slideTextHtml(s)}</div>`;
+    this.figPart = null;
+    this.setPoint(k, 0, { open: true });
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     const th = $(`#${k} .sec-thumb[data-slide="${i}"]`);
     if (th && !silent) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    if (sig) this.bindSignals(box);
     if (!silent) this.markRead(k, s);
     requestAnimationFrame(() => this.fitSlideText());
     $$(`#tab-${k} .sec-prev`).forEach((b) => { b.disabled = i === 0; });
     $$(`#tab-${k} .sec-next`).forEach((b) => { b.disabled = i === n - 1; });
     if (this.deckUser && !silent) this.speakPage(...this.slideVoice(k, i));
+  }
+  // ouvre le thème d'une ancienne fiche (titre d'origine), au premier point de cette fiche (tests, liens)
+  openCard(t) {
+    const r = themeOfCard(t), k = 'theory';
+    if (!r) return false;
+    const i = DECKS[k].slides.indexOf(r.s);
+    this.showSlide(k, i, true);
+    this.setPoint(k, r.part ? r.s.risk[r.part - 1] + 1 : 0, { mark: !!r.part });
+    return true;
+  }
+  // Dessin d'une fiche d'origine du thème : dessin animé (ill), schéma à régler (fig) ou grille des signaux, et sa légende
+  partHTML(P, j) {
+    const cap = P.img ? `<figcaption>${esc(P.img)}</figcaption>` : '';
+    if (P.ill === 'signaux') return this.signalsHTML().replace('<div class="th-fig sig-fig">', `<div class="th-fig sig-fig" data-part="${j}">`);
+    if (P.fig) return `<figure class="th-fig lab-fig" data-part="${j}">${this.stabFig(P.fig)}${cap}</figure>`;
+    return `<figure class="th-fig" data-part="${j}" data-ill="${esc(P.ill || '')}">${ILLUS[P.ill] ? ILLUS[P.ill]() : ''}${cap}</figure>`;
+  }
+  // Point k de la fiche affichée (0 = le risque) : mis en évidence ; le dessin montre la fiche d'origine de ce point
+  // (dessin, schéma ou signaux) et la scène de ce point (data-pt = rang du point dans la fiche d'origine).
+  setPoint(k, n, { open = false, mark = false } = {}) {
+    const s = DECKS[k] && DECKS[k].slides[this.deckIdx[k]], box = $(`#${k} .sec-slide`);
+    if (!s || !box) return;
+    n = clamp(n | 0, 0, s.p.length);
+    this.slidePt = n;
+    box.querySelectorAll('.sec-text [data-pt]').forEach((e) => {
+      const on = mark && +e.dataset.pt === n;
+      e.classList.toggle('pt-on', on);
+      if (on) requestAnimationFrame(() => requestAnimationFrame(() => { const t = box.querySelector('.sec-text'), eb = e.getBoundingClientRect(), tb = t.getBoundingClientRect(); if (eb.top < tb.top || eb.bottom > tb.bottom) e.scrollIntoView({ block: 'nearest' }); }));
+    });
+    const { part, local } = pointPart(s, n), P = s.parts ? s.parts[part] : s;
+    let fig = box.querySelector(':scope > .th-fig'), fresh = false;
+    if (this.figPart !== part || !fig || fig.dataset.part === undefined) {
+      const was = this.figPart;
+      this.figPart = part;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = this.partHTML(P, part);
+      const nf = tmp.firstElementChild;
+      if (fig) fig.replaceWith(nf); else box.prepend(nf);
+      fig = nf; fresh = was !== null || open;
+      box.classList.toggle('sig-slide', P.ill === 'signaux');
+      box.classList.toggle('lab-slide', !!P.fig);
+      if (P.fig) this.bindStab(box);
+      if (P.ill === 'signaux') this.bindSignals(box);
+      if (!open) requestAnimationFrame(() => this.fitSlideText());
+    }
+    if (fig.dataset.pt !== String(local) || fresh) {
+      fig.dataset.pt = String(local);
+      if (!fig.dataset.tap && fig.querySelector('.th-svg') && !P.fig && P.ill !== 'signaux') {
+        fig.dataset.tap = '1'; fig.title = 'Toucher l\'image pour revoir l\'animation';
+        fig.addEventListener('click', () => this.runIllus(fig, true));
+      }
+      this.runIllus(fig, false, open);
+    }
+  }
+  // Animations des illustrations (comme le chariot, demandes 162 et 168) : dessin immobile d'abord (3 s à l'ouverture
+  // de la fiche, 0,8 s à un nouveau point), puis l'animation du point lu joue une fois (deux au plus), finit son cycle
+  // et s'arrête. Toucher l'image la rejoue (force). « Figer les animations » (body.still-illus) : aucune animation.
+  runIllus(fig, force = false, open = false) {
+    if (!fig || !fig.getAnimations) return;
+    const known = this.illusIt || (this.illusIt = new WeakMap());
+    requestAnimationFrame(() => {
+      const mine = fig.illusAnims || (fig.illusAnims = new Set());
+      const all = fig.getAnimations({ subtree: true });
+      const an = force ? [...new Set([...all, ...[...mine].filter((a) => a.playState !== 'idle' && a.effect && fig.contains(a.effect.target))])] : all.filter((a) => !known.has(a));
+      all.forEach((a) => mine.add(a));
+      for (const a of this.illusPend || []) if (a.playState === 'paused' && a.effect && fig.contains(a.effect.target) && !an.includes(a)) an.push(a);
+      if (!an.length) return;
+      this.illusPend = an;
+      clearTimeout(this.illusT); clearTimeout(this.illusGo);
+      const wait = force ? 0 : open ? 3000 : 800;
+      let T = 0;
+      for (const a of an) {
+        if (!known.has(a)) known.set(a, a.effect.getTiming().iterations);
+        const it = known.get(a), t = a.effect.getTiming();
+        a.effect.updateTiming({ iterations: it });
+        a.currentTime = 0;
+        if (wait) a.pause(); else a.play();
+        T = Math.max(T, (t.delay || 0) + (+t.duration || 0) * (it === Infinity ? 1 : it));
+      }
+      const go = () => {
+        if (wait) an.forEach((a) => { if (a.playState === 'paused') a.play(); });
+        // boucles : après le temps prévu, chacune termine le cycle en cours et s'arrête (fin de cycle = dessin au repos)
+        this.illusT = setTimeout(() => {
+          for (const a of fig.getAnimations({ subtree: true })) {
+            if (known.get(a) !== Infinity || a.playState !== 'running') continue;
+            a.effect.updateTiming({ iterations: (a.effect.getComputedTiming().currentIteration || 0) + 1 });
+          }
+        }, Math.max(T, 5000));
+      };
+      if (wait) this.illusGo = setTimeout(go, wait); else go();
+    });
   }
   // narration d'une fiche : titre et risque, chaque alinéa, puis « Appuyez sur Suivant… » (sauf la dernière fiche)
   slideVoice(k, i) {
@@ -490,12 +598,13 @@ class App {
       if (!t || t.offsetParent === null) continue;
       const tab = $('#tab-' + k);
       const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.classList.remove('fit-fig', 'sec-hug'); const c = sl.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = sl.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; };
-      if (innerWidth <= 1000 || sl.classList.contains('sig-slide')) { document.body.classList.remove('sec-stack'); unfit(); if (sl.classList.contains('sig-slide')) this.fitSignals(sl); continue; }
+      if (sl.classList.contains('sig-slide')) requestAnimationFrame(() => this.fitSignals(sl));
+      if (innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); continue; }
       const z0 = this.uiScale || 1;
       document.body.classList.remove('sec-stack');
       sl.classList.remove('sec-hug');
       if (innerWidth / z0 <= 700) { document.body.classList.add('sec-stack'); unfit(); continue; }
-      const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption'), svg = fig && fig.querySelector('.th-svg');
+      const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption'), svg = fig && !fig.classList.contains('sig-fig') && fig.querySelector('.th-svg');
       sl.classList.add('fit-fig');
       const room = () => { const cs = getComputedStyle(sl); return sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
       const fitFig = () => {
@@ -664,8 +773,7 @@ class App {
           : '<p class="good"><b>✔ Le centre de gravité reste du bon côté de la ligne de basculement.</b></p>';
     };
     const up = () => { side(); rear(); };
-    box.addEventListener('input', up);
-    box.addEventListener('change', up);
+    if (!box.dataset.stab) { box.dataset.stab = '1'; box.addEventListener('input', up); box.addEventListener('change', up); }
     up();
   }
 
@@ -940,6 +1048,9 @@ class App {
     $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
     this.setNavRail(!!store.get('navRail', false), false);
     $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
+    $('#opt-still').checked = !!S.stillIllus;
+    document.body.classList.toggle('still-illus', !!S.stillIllus);
+    $('#opt-still').onchange = (e) => { S.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', S.stillIllus); save(); };
     $('#opt-sound').checked = S.sound !== false;
     $('#opt-sound').onchange = (e) => { S.sound = e.target.checked; if (this.drive) this.drive.muted = !S.sound; save(); };
     $('#opt-scale').value = S.scale; $('#opt-scale').onchange = (e) => { S.scale = e.target.value; this.applyLook(); save(); };
@@ -994,6 +1105,7 @@ class App {
       const parts = slideVoiceParts(D.slides[this.deckIdx[k]]).map((x) => this.narrator.clean(x));
       const i = parts.indexOf(N.list[N.idx]);
       if (i > 0) el = box.querySelectorAll('ul > li')[i - 1] || null;
+      if (i >= 0 && i !== this.slidePt) this.setPoint(k, i);
     }
     $$('.sec-text .reading').forEach((e) => { if (e !== el) e.classList.remove('reading'); });
     if (el && !el.classList.contains('reading')) {
@@ -1295,13 +1407,13 @@ class App {
 
   // ------------------------------------------------------------- quiz en classe
   quizBase(kind) {
-    const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', r: 'theory:' + TECH.find((x) => x.ill === 'signaux').t, svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
+    const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', r: 'theory:' + THEME_OF['Suivre un seul signaleur'], ro: 'theory:Suivre un seul signaleur', svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     const symQ = () => SYMBOLS.filter((s) => s.c !== 'cmd').map((s) => ({ q: 'Que signale ce symbole ?', r: 'dash', svg: symbolSVG(s.id, 'quiz-sym c-' + s.c), a: [s.n, ...shuffle(SYMBOLS.filter((x) => x !== s && x.c !== 'cmd')).slice(0, 3).map((x) => x.n)], c: 0, e: `${s.d} ${s.act}` }));
     const of = (s) => QUIZ.filter((q) => q.s === s);
     if (kind === 'placement') {
       // test de classement (J'utilise déjà) : toute la matière. 2 questions par fiche de sécurité, 1 par fiche des
       // techniques et par page de la stabilité, 2 sur le poste de conduite, 1 signal et 1 symbole ; les pièces suivent (quiz 3D)
-      const per = (s, n) => { const by = {}; of(s).forEach((q) => { (by[q.r] = by[q.r] || []).push(q); }); return Object.values(by).flatMap((qs) => shuffle(qs).slice(0, n)); };
+      const per = (s, n) => { const by = {}; of(s).forEach((q) => { const r = q.ro || q.r; (by[r] = by[r] || []).push(q); }); return Object.values(by).flatMap((qs) => shuffle(qs).slice(0, n)); };
       return [...per('theory', 2), ...per('tech', 1), ...per('stab', 1), ...shuffle(of('dash')).slice(0, 2), ...shuffle(sigQ()).slice(0, 1), ...shuffle(symQ()).slice(0, 1)];
     }
     if (kind === 'theory') return [...shuffle(of('theory')).slice(0, 7), ...shuffle(of('stab')).slice(0, 3), ...shuffle(of('tech')).slice(0, 3), ...shuffle(sigQ()).slice(0, 1)];
@@ -1459,8 +1571,10 @@ class App {
     const STAB = { Basculement: 'Connaître la charge de basculement', 'Vue de côté': 'Respecter la charge nominale', 'Vue arrière': 'Garder le godet bas dans les virages et les pentes', 'Poids du godet': 'Calculer le poids du godet plein' };
     let ch = false;
     for (const k of Object.keys(T)) {
-      const n = k.startsWith('tech:') ? 'theory:' + k.slice(5) : k.startsWith('stab:') ? 'theory:' + (STAB[k.slice(5)] || k.slice(5)) : null;
-      if (n) { if (T[k]) T[n] = true; delete T[k]; ch = true; }
+      let n = k.startsWith('tech:') ? 'theory:' + k.slice(5) : k.startsWith('stab:') ? 'theory:' + (STAB[k.slice(5)] || k.slice(5)) : k;
+      // fiches regroupées en thèmes : la notion à revoir devient le thème
+      if (n.startsWith('theory:') && THEME_OF[n.slice(7)] && THEME_OF[n.slice(7)] !== n.slice(7)) n = 'theory:' + THEME_OF[n.slice(7)];
+      if (n !== k) { if (T[k]) T[n] = true; delete T[k]; ch = true; }
     }
     if (ch) store.set('progress', this.progress);
   }

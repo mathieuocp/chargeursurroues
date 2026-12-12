@@ -139,6 +139,18 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.1
+
+- **Sécurité regroupée comme le chariot** : les 26 fiches (cadre légal, stabilité, règles, techniques, signaux) deviennent
+  11 thèmes, chacun avec ses points a, b, c… ; aucun texte n'est retiré. Le titre du thème nomme le bon geste. Le risque de
+  chaque fiche regroupée reste marqué ⚠ dans la liste. Quiz, « À revoir », test de classement (33 questions) et fiches
+  déjà lues suivent les thèmes.
+- **Le dessin suit le point lu** : chaque point montre le dessin de sa fiche d'origine (dessin, schéma à régler ou
+  signaux) et sa petite scène animée (bras qui lève, godet qui cave, machine qui recule, charge qui balance…). Le dessin
+  reste immobile 3 s à l'ouverture (0,8 s à un nouveau point), l'animation joue une fois, puis s'arrête ; toucher l'image
+  la rejoue. Toucher un point le met en évidence. Réglages, Affichage : « Figer les animations des illustrations ».
+- Accueil : le badge dit « Révisé et approuvé par un formateur ».
+
 ### Version 0.9.0 (pour le formateur)
 
 - **Comme le chariot (contrôle 2)** : pièces du chargeur avec remise à zéro et « Quiz 3D : trouver la pièce » ;
