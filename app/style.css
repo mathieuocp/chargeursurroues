@@ -841,13 +841,13 @@ body:not(.sec-stack) #theory #sec-slide.fit-fig.sig-slide { grid-template-column
 @keyframes il-roll { 0%, 25% { transform: rotate(72deg); } 85%, 100% { transform: rotate(0); } }
 @keyframes il-fall { 0% { transform: translate(0, 0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(0, 42px); opacity: 0; } }
 @keyframes il-cab { 0%, 100% { stroke-width: 2.4; } 50% { stroke-width: 6; } }
-.th-fig[data-pt="0"] .th-svg .ro-roll, .th-fig[data-pt="4"] .th-svg .ro-roll { animation: il-roll 5s ease-in both; }
-.th-fig[data-pt="1"] .th-svg .ro-cab, .th-fig[data-pt="5"] .th-svg .ro-cab { animation: il-cab 1.4s ease-in-out 2; }
+.th-fig[data-pt="0"] .th-svg .ro-roll, .th-fig[data-pt="3"] .th-svg .ro-roll { animation: il-roll 5s ease-in both; }
+.th-fig[data-pt="1"] .th-svg .ro-cab, .th-fig[data-pt="4"] .th-svg .ro-cab { animation: il-cab 1.4s ease-in-out 2; }
 .th-fig[data-pt="2"] .th-svg .ro-rock rect { animation: il-fall 1.6s ease-in 2; }
 .th-fig[data-pt="2"] .th-svg .ro-rock rect:nth-child(2) { animation-delay: .3s; }
 .th-fig[data-pt="2"] .th-svg .ro-rock rect:nth-child(3) { animation-delay: .6s; }
 .th-fig[data-pt="2"] .th-svg .ro-rock rect:nth-child(4) { animation-delay: .15s; }
-.th-fig[data-pt="3"] .th-svg .ro-belt { animation: il-thick 1.2s ease-in-out 2; }
+.th-fig[data-pt="1"] .th-svg .ro-belt { animation: il-thick 1.2s ease-in-out 2; }
 /* Piétons : les zones cachées apparaissent ; le piéton entre dans la zone ; la machine recule */
 @keyframes il-walk { from { transform: translate(-24px, 0); } to { transform: translate(0, 0); } }
 @keyframes il-rev { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-16px, 0); } }

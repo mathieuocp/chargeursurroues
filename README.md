@@ -139,6 +139,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.3
+
+- **Sécurité en 9 thèmes** (au lieu de 11) : « Monter face à la machine et rester attaché » réunit l'équipement de
+  protection, la montée, le démarrage et la ceinture ; « Stationner godet au sol et cadenasser avant l'entretien » réunit
+  le stationnement, le plein, le cadenassage et la recherche de fuite. Aucune consigne ni référence n'est retirée ;
+  seules les répétitions disparaissent (ceinture, plein sans fumer, rappel du stationnement, descente à trois points).
+  Les notions « À revoir » et les fiches lues des anciens thèmes passent aux nouveaux.
+
 ### 0.9.1
 
 - **Sécurité regroupée comme le chariot** : les 26 fiches (cadre légal, stabilité, règles, techniques, signaux) deviennent

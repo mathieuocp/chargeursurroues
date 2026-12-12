@@ -18,7 +18,7 @@ import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEME_OF, themeOfCard, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
+  STEPS, THEORY_STEPS, stepOf, THEME_OF, THEME_MERGED, themeOfCard, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
   WELCOME_VOICE, WELCOME_CHOICES, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
 } from './data.js';
@@ -77,6 +77,7 @@ class App {
     // fiches regroupées en thèmes : un thème est lu quand toutes ses anciennes fiches l'étaient
     { const R = this.read.theory; let ch = false;
       for (const th of SAFETY) if (!R[th.t] && th.src.length && th.src.every((x) => R[x])) { R[th.t] = true; ch = true; }
+      for (const [t, old] of Object.entries(THEME_MERGED)) if (!R[t] && old.every((x) => R[x])) { R[t] = true; ch = true; }
       if (ch) store.set('theoryRead', R); }
     this.migrateTodo();
     this.clock = new THREE.Clock();
