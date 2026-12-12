@@ -509,10 +509,10 @@ export const QUIZ_INVITE = 'Vous avez vu toutes les vignettes de la section. Fai
 // art : illustration déjà vue (illustrations.js)
 export const GOLDEN_RULES = [
   { r: 'Faites la vérification journalière avant chaque quart', art: 'manuel' },
-  { r: "Montez et descendez avec 3 points d'appui, sans sauter", art: 'troisPoints' },
+  { r: "Montez et descendez face à la machine, avec 3 points d'appui", art: 'troisPoints' },
   { r: 'Bouclez la ceinture avant de démarrer', art: 'ceinture' },
   { r: "Gardez les piétons hors du rayon d'action", art: 'angleMort' },
-  { r: "Ne vous tenez jamais dans l'articulation centrale", art: 'articulation' },
+  { r: "Moteur en marche, restez hors de l'articulation centrale", art: 'articulation' },
   { r: 'Roulez avec le godet bas', art: 'transport' },
   { r: 'En pente, roulez en ligne droite, le côté lourd du côté du haut', art: 'pente' },
   { r: "Respectez la charge nominale de l'outil", art: 'fourches' },
@@ -521,22 +521,22 @@ export const GOLDEN_RULES = [
 ].map((g, i) => ({ ...g, v: `Règle ${i + 1}. ${g.r}.` }));
 
 export const READY = [
-  { s: 'Je reconnais les risques du chargeur et les règles de prévention.', tab: 'theory' },
-  { s: 'Je nomme les pièces principales du chargeur et leur fonction.', tab: 'discover' },
+  { s: "Je reconnais les risques du chargeur et j'applique les règles de prévention.", tab: 'theory' },
+  { s: "Je nomme les pièces principales du chargeur et j'explique leur rôle.", tab: 'discover' },
   { s: 'Je connais les méthodes de travail avec le godet, les fourches et le bras.', tab: 'tech' },
   { s: "J'explique la charge de basculement et la charge nominale.", tab: 'stab' },
   { s: "Je sais quoi faire quand un voyant rouge ou jaune s'allume.", tab: 'dash' },
-  { s: 'Je fais la vérification journalière sans oublier de point.', tab: 'drive' },
+  { s: 'Je fais la vérification journalière au complet.', tab: 'drive' },
   { s: 'Je transporte la charge avec le godet bas et je vide le godet au-dessus de la benne.', tab: 'drive' },
 ];
 
 export const NEXT_PATH = [
-  { t: 'Vérification journalière', d: "L'inspection avant usage, au début de chaque activité du simulateur, puis sur un vrai chargeur." },
-  { t: 'Conduite libre', d: 'Au simulateur : le cycle de chargement, du tas au camion.' },
-  { t: 'Pratique supervisée', d: 'Sur un vrai chargeur, avec votre formateur, dans une zone dégagée.' },
+  { t: 'Vérification journalière', d: "Vous faites l'inspection avant usage au début de chaque activité du simulateur, puis sur un vrai chargeur." },
+  { t: 'Conduite libre', d: 'Au simulateur, vous pratiquez le cycle de chargement, du tas au camion.' },
+  { t: 'Pratique supervisée', d: 'Vous conduisez un vrai chargeur avec votre formateur, dans une zone dégagée.' },
   { t: 'Évaluation', d: "Le formateur évalue l'inspection, les manœuvres et le stationnement." },
-  { t: "Autorisation de l'employeur", d: "L'employeur autorise l'opérateur pour les machines de son milieu." },
-  { t: 'Mise à jour', d: "Formation de rappel selon la politique de l'employeur et les changements de machine." },
+  { t: "Autorisation de l'employeur", d: "L'employeur vous autorise à conduire les machines de son milieu." },
+  { t: 'Mise à jour', d: "Vous suivez une formation de rappel selon la politique de l'employeur, et quand la machine change." },
 ];
 
 // ------------------------------------------------------------------ Vérification journalière (inspection avant usage)
