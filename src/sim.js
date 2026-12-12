@@ -62,6 +62,7 @@ export class Drive {
     this.sim.maxKmh = +(app.settings && app.settings.maxKmh) || 13;   // vitesse maximale du rapport 2 (Outils)
     this.input = new SimInput();
     this.engine = new EngineSound();   // son du moteur et de la pompe hydraulique
+    this.muted = !!(app.settings && app.settings.sound === false);   // Réglages : bruits du simulateur
     this.cams = new SimCamera(this);
     this.ex = null;
     this.msgT = {};

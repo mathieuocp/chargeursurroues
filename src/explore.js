@@ -1,12 +1,13 @@
 // Étape 2 : le chargeur sur roues en 3D, pièce par pièce. Liste des pièces regroupées par partie, filtre
 // « ★ Pièces clés / Toutes », pièce mise en évidence (teinte lumineuse) et nommée, caméra qui s'y place,
 // fiche (à quoi elle sert + règle de sécurité). Sur grand écran : catalogue (index | fiche | vue encadrée).
-// Quiz en classe : « nommer la pièce » (4 choix).
+// Quiz (Individuel) ou Quiz en classe (En classe) : « nommer la pièce » (4 choix).
 import * as THREE from 'three';
-import { PARTS, PART_GROUPS, stepOf } from './data.js';
-import { CAT_ILLUS as CAT_ART } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
+import { PARTS, PART_GROUPS, stepOf, DASH_GROUPS, SYMBOLS, DASH_VOICE } from './data.js';
+import { CAT_ILLUS as CAT_ART, symbolSVG } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
 import { direction, zoneVisible, decaler, distanceCadre, masquage, pointsDe } from './cadrage.js';
 
+const DASH_ART = () => `<span class="dash-art">${SYMBOLS.filter((x) => x.g === 0).slice(0, 4).map((x) => `<span class="c-${x.c}">${symbolSVG(x.id)}</span>`).join('')}</span>`;
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -23,6 +24,7 @@ const PREF_YAW = { chassisAv: 1.0, chassisAr: -2.0, essieuAr: 0.35, barreArt: 3.
 // vues fixes du catalogue : [yaw, pitch]
 // grands ensembles couverts par leurs propres pièces : angle prévu seulement, les pièces devant deviennent transparentes
 const XP_BG = 0xf6f5f1;   // papier : le chargeur est présenté comme sur une page de manuel (comme le chariot)
+const XP_BG_NUIT = 0x1a2029;   // apparence Nuit : fond foncé, comme le chariot (app/theme-nuit.css)
 const FIXE = new Set(['chassisAv', 'chassisAr']);
 const VIEWS = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face: [Math.PI / 2, 0.1], arriere: [-Math.PI / 2, 0.15], dessus: [0.0001, 1.3] };
 // Vue de chaque pièce (le « caméraman » fait le tour du chargeur) : pose de la machine qui dégage la pièce
@@ -31,7 +33,7 @@ const VIEWS = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face:
 // La pièce est au centre ; un peu de la machine autour donne le contexte. Vérifié par tests/cadrage-pieces.js.
 const TRANSPORT = { lift: 0.08, curl: 0.25, steer: 0 };
 const SHOW = {
-  chassisAv: { pose: { lift: 0.3, curl: 0.25, steer: 0.3 }, yaw: 2.15, pitch: 0.32, fill: 0.62 },
+  chassisAv: { pose: { lift: 0.3, curl: 0.25, steer: 0.3 }, yaw: 2.0, pitch: 0.32, fill: 0.62 },
   chassisAr: { pose: TRANSPORT, yaw: -2.25, pitch: 0.3, fill: 0.5 },
   articulation: { pose: { lift: 0.55, curl: 0.25, steer: -0.45 }, yaw: 2.75, pitch: 0.42, fill: 0.4, min: 3.0 },
   verinsDir: { pose: { lift: 0.55, curl: 0.25, steer: -0.45 }, yaw: 2.85, pitch: 0.3, fill: 0.42, min: 3.0 },
@@ -66,6 +68,7 @@ const INTRO = [
   "Les boutons sous la vue font bouger le bras, le godet et l'articulation. Observez les vérins pendant le mouvement.",
 ];
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
+export const touchVoice = (p) => `Touchez la pièce : ${p.n}.`;
 
 export { SHOW };
 // sommets de la pièce (repère du monde), au plus environ 60 par maillage : contour réel de la silhouette
@@ -96,6 +99,8 @@ export class Explorer {
       if (a.dataset.act === 'xp-prev') this.step(-1);
       if (a.dataset.act === 'xp-next') this.step(1);
       if (a.dataset.act === 'xq-start') this.startQuiz();
+      if (a.dataset.act === 'xq-touch') this.startQuiz(true);
+      if (a.dataset.act === 'xp-reset') { this.resetSeen(); if (this.app.flash) this.app.flash('Pièces remises à « non vue ».'); }
     });
     $('#xp-foot').addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]');
@@ -131,10 +136,13 @@ export class Explorer {
       for (const [p, i] of items) html += `<button class="xp-item${p.s ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.s ? '<span class="star" title="Pièce clé">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.n)}</span><span class="xp-ck" aria-label="vue">✔</span></button>`;
       html += '</section>';
     });
+    html += `<section class="xp-dash-sec"><div class="xp-cat"><span>Poste de conduite</span></div>${DASH_GROUPS.map((g, gi) => `<button class="xp-item xp-dash-item" data-dash="${gi}"><span class="xp-star"></span><span class="xp-nm">${esc(g)}</span></button>`).join('')}</section>`;
     $('#xp-list').innerHTML = html;
     $('#xp-list').addEventListener('click', (e) => {
       const f = e.target.closest('[data-filter]');
       if (f) { this.setFilter(f.dataset.filter); return; }
+      const dsh = e.target.closest('[data-dash]');
+      if (dsh) { this.openDash(+dsh.dataset.dash); return; }
       const b = e.target.closest('[data-part]');
       if (b) { this.select(+b.dataset.part); this.hush(); }
     });
@@ -148,15 +156,20 @@ export class Explorer {
     if (!top) return;
     const nKey = PARTS.filter((p) => p.s).length;
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
-      + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi quatre noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
+      + `<button class="xt-cat xt-dash" role="tab" data-dash-cat="1"><span class="xt-pic">${DASH_ART()}</span><span class="xt-word">Poste de conduite</span><span class="xt-n"></span></button>`
+      + `<button class="xt-cat xt-qz" data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi quatre noms."><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz : nommer la pièce</span></button>`
+      + `<button class="xt-cat xt-qz" data-act="xq-touch" title="Le nom de la pièce s'affiche. Touchez la pièce sur le chargeur."><span class="xt-pic"><svg class="sec-ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><use href="#i-target"/></svg></span><span class="xt-word">Quiz 3D : trouver la pièce</span></button>`;
     const side = document.createElement('div');
     side.className = 'xt-side';
     side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} pièces clés)</small></label>`;
     side.querySelector('input').addEventListener('change', (e) => this.setFilter(e.target.checked ? 'all' : 'key'));
     this.sideEl = side;
     top.addEventListener('click', (e) => {
-      const q = e.target.closest('[data-act="xq-start"]');
-      if (q) { this.startQuiz(); return; }
+      const q = e.target.closest('[data-act="xq-start"], [data-act="xq-touch"]');
+      if (q) { this.startQuiz(q.dataset.act === 'xq-touch'); return; }
+      if (e.target.closest('[data-dash-cat]')) { this.openDash(); return; }
+      const dp = e.target.closest('[data-dash]');
+      if (dp) { this.openDash(+dp.dataset.dash); return; }
       const c = e.target.closest('[data-cat]');
       if (c) { const o = this.order().filter((i) => PARTS[i].g === +c.dataset.cat); if (o.length) { this.select(o[0]); this.hush(); } return; }
       const b = e.target.closest('[data-part]');
@@ -168,7 +181,7 @@ export class Explorer {
   syncTop() {
     const top = $('#xp-top');
     if (!top) return;
-    const cur = this.idx >= 0 ? PARTS[this.idx].g : 0;   // vue d'ensemble : 1re catégorie soulignée
+    const cur = this.dashOn ? -1 : this.idx >= 0 ? PARTS[this.idx].g : 0;   // vue d'ensemble : 1re catégorie soulignée
     top.querySelectorAll('.xt-cat[data-cat]').forEach((b) => {
       const k = +b.dataset.cat, items = PARTS.filter((p) => p.g === k && (this.filter !== 'key' || p.s));
       const n = items.filter((p) => this.seen.has(p.id)).length;
@@ -178,6 +191,17 @@ export class Explorer {
       b.classList.toggle('done', n === items.length && n > 0);
       b.querySelector('.xt-n').textContent = `${n} / ${items.length}`;
     });
+    const dc = top.querySelector('.xt-dash');
+    if (dc) {
+      const seen = this.app.store.get('pagesSeen-dash', {}) || {}, n = DASH_GROUPS.filter((g, i) => seen[i]).length;
+      dc.classList.toggle('on', !!this.dashOn); dc.setAttribute('aria-selected', String(!!this.dashOn));
+      dc.classList.toggle('done', n === DASH_GROUPS.length);
+      dc.querySelector('.xt-n').textContent = `${n} / ${DASH_GROUPS.length}`;
+    }
+    if (this.dashOn) {
+      top.querySelector('.xt-parts').innerHTML = '';   // les vignettes du poste sont dans le panneau
+      return;
+    }
     const list = PARTS.map((p, i) => [p, i]).filter(([p]) => p.g === cur && (this.filter !== 'key' || p.s));
     top.querySelector('.xt-parts').innerHTML = list.map(([p, i]) => `<button class="xt-part${i === this.idx ? ' on' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}" aria-pressed="${i === this.idx}">${p.s ? '<span class="star" title="Pièce clé">★</span>' : ''}<span class="xp-ref">${this.ref.get(i)}</span>${esc(p.n)}<span class="xp-ck" aria-hidden="true">${icon('check')}</span></button>`).join('');
   }
@@ -241,6 +265,7 @@ export class Explorer {
   }
   exit(tab) {
     const app = this.app;
+    this.closeDash();
     app.closeQuizInvite();
     $('#explore').classList.add('hidden');
     document.body.classList.remove('xp-catalog', 'xp-quiz');
@@ -261,7 +286,7 @@ export class Explorer {
     const app = this.app, sc = app.scene;
     if (on) {
       if (!this.savedBg) this.savedBg = { bg: sc.background, fog: sc.fog };
-      sc.background = new THREE.Color(XP_BG);
+      sc.background = new THREE.Color(document.body.classList.contains('theme-nuit') ? XP_BG_NUIT : XP_BG);
       sc.fog = null;
       if (!this.hiddenWorld) this.hiddenWorld = [app.site, app.drive && app.drive.yard && app.drive.yard.g].filter((g) => g && g.visible);
       for (const g of this.hiddenWorld) g.visible = false;
@@ -283,9 +308,39 @@ export class Explorer {
     this.hiddenWorld = null;
     if (this.stage) this.stage.visible = false;
   }
+  // Poste de conduite (voyants, témoins et interrupteurs, commandes) : panneau de la section 2, à la place de la vue 3D
+  openDash(gi) {
+    if (this.quiz) this.endQuiz();
+    const app = this.app, first = !this.dashOn;
+    this.dashOn = true;
+    this.idx = -1;
+    app.machine.highlight(null);
+    $('#xp-label').style.display = 'none';
+    $$('.xp-detail').forEach((d) => d.remove());
+    $$('.xp-item').forEach((b) => b.classList.toggle('active', b.dataset.dash !== undefined && +b.dataset.dash === (gi ?? 0)));
+    document.body.classList.add('xp-dash');
+    const host = $('#tab-dash');
+    host.hidden = false; host.classList.add('active');
+    this.layoutKey = null;
+    this.layoutCatalog();
+    if (app.narrator.current) app.narrator.stop();
+    app.showPage('dash', gi ?? ((app.pageIdx && app.pageIdx.dash) || 0), true);
+    if (first && gi === undefined) app.speakPage(DASH_VOICE);
+    this.syncTop();
+  }
+  closeDash() {
+    if (!this.dashOn) return;
+    this.dashOn = false;
+    document.body.classList.remove('xp-dash');
+    const host = $('#tab-dash');
+    host.hidden = true; host.classList.remove('active'); host.removeAttribute('style');
+    $$('.xp-dash-item').forEach((b) => b.classList.remove('active'));
+    this.layoutKey = null;
+  }
   catalog() { return !document.body.classList.contains('xp-quiz') && !document.body.classList.contains('mobile') && window.innerWidth > 1000; }
 
   overview() {
+    this.closeDash();
     this.idx = -1;
     this.userZoom = false;
     this.app.machine.highlight(null);
@@ -300,6 +355,7 @@ export class Explorer {
   }
 
   select(i) {
+    this.closeDash();
     this.hideLabel = false;
     this.userZoom = false;
     const n = PARTS.length;
@@ -322,7 +378,7 @@ export class Explorer {
     $('#xp-label').textContent = p.n;
     $$('.xp-detail').forEach((d) => d.remove());
     $$('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
-    if (!document.body.classList.contains('xp-quiz')) this.markSeen(p);
+    if (!document.body.classList.contains('xp-quiz')) { this.markSeen(p); if (this.app.todoClear) this.app.todoClear('part:' + p.id); }
     const act = $('.xp-item.active');
     if (this.catalog()) {
       this.syncProgress();
@@ -511,6 +567,43 @@ export class Explorer {
     return d;
   }
 
+  // Hors catalogue (ordinateur étroit, texte agrandi) : la barre des mouvements se place en bas de la zone 3D,
+  // entre le menu et le panneau de droite. Sans la place, elle se cache : le panneau de droite reste lisible.
+  fitMoves() {
+    const m = $('#xp-moves');
+    if (!m) return;
+    const B = document.body.classList;
+    if (this.app.mode !== 'explore' || B.contains('xp-catalog') || B.contains('phone-ui') || B.contains('mobile')) {
+      if (this.movesKey) { m.classList.remove('mv-off'); ['left', 'maxWidth'].forEach((k) => { m.style[k] = ''; }); this.movesKey = null; }
+      return;
+    }
+    const nav = $('#side-nav'), side = $('#xp-right');
+    const x0 = nav && nav.offsetParent !== null ? Math.round(nav.getBoundingClientRect().right) : 0;
+    const x1 = side && side.offsetParent !== null ? Math.round(side.getBoundingClientRect().left) : innerWidth;
+    const key = `${x0}x${x1}x${innerHeight}x${B.contains('xp-quiz')}`;
+    if (key === this.movesKey) return;
+    this.movesKey = key;
+    m.classList.remove('mv-off');
+    m.style.left = `${x0 + 10}px`;
+    m.style.maxWidth = `${Math.max(0, x1 - x0 - 20)}px`;
+    const r = m.getBoundingClientRect();
+    if (x1 - x0 < 260 || r.height > innerHeight * 0.4) m.classList.add('mv-off');
+  }
+  // Ligne d'aide du bas (glisser = tourner…) : masquée si elle n'a pas la place entre le menu et le panneau de
+  // droite, ou si elle touche la barre des mouvements (comme le chariot)
+  fitHelp() {
+    const h = $('#xp-help');
+    if (!h) return;
+    const key = `${innerWidth}x${innerHeight}x${this.app.uiScale}x${this.movesKey}x${document.body.className}`;
+    if (key === this.helpKey) return;
+    this.helpKey = key;
+    h.style.visibility = '';
+    const r = h.getBoundingClientRect();
+    if (!r.width) return;
+    const hit = (sel) => [...document.querySelectorAll(sel)].some((e) => { if (e.offsetParent === null && getComputedStyle(e).position !== 'fixed') return false; const q = e.getBoundingClientRect(); return q.width > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; });
+    if (r.left < 0 || r.right > innerWidth || hit('#side-nav, #xp-right, #xp-sheet, #xp-foot, #xp-moves:not(.mv-off), #narr-ctl')) h.style.visibility = 'hidden';
+  }
+
   // Catalogue (comme le chariot) : barre des catégories en haut ; fiche | chargeur encadré ; sécurité en bas,
   // sur toute la largeur. Mêmes marges que les autres pages (48 px à gauche et à droite, 22 px en haut).
   layoutCatalog() {
@@ -540,6 +633,7 @@ export class Explorer {
     put('#xp-sheet', x1, y1, sheetW, upH);
     put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
     put('#xp-foot', x1, y1 + upH + g, rest, avail - upH - g);
+    if (this.dashOn) Object.assign($('#tab-dash').style, { left: `${x1 / k}px`, top: `${y1 / k}px`, width: `${rest / k}px`, height: `${avail / k}px` });
     Object.assign($('#xp-moves').style, { left: `${x1 + sheetW + g + viewW / 2}px`, top: `${y1 + upH - Math.round(30 * k)}px`, bottom: 'auto', transform: 'translate(-50%, -100%)', maxWidth: `${viewW - 20}px` });
     requestAnimationFrame(() => this.fitSheet());
     if (document.fonts) document.fonts.ready.then(() => this.fitSheet());
@@ -593,47 +687,84 @@ export class Explorer {
     this.fitSheet();
   }
 
-  // ---------------------------------------------------------- quiz « nommer la pièce »
-  startQuiz() {
+  // remise à zéro pour un nouveau groupe : toutes les pièces redeviennent « non vue » (comme le chariot)
+  resetSeen() {
+    this.seen.clear();
+    this.app.store.set('partsSeen', []);
+    $$('.xp-item.seen, .xt-part.seen').forEach((b) => b.classList.remove('seen'));
+    this.syncProgress();
+    this.syncTop();
+  }
+
+  // ---------------------------------------------------------- quiz « nommer la pièce » ; touch : « Quiz 3D :
+  // trouver la pièce » (le nom s'affiche, on touche la pièce sur le chargeur), comme le chariot
+  startQuiz(touch = false) {
     const app = this.app;
+    this.closeDash();
     app.narrator.stop();   // un quiz commence : la narration se tait
     app.closeQuizInvite();
     document.body.classList.add('xp-quiz');
     document.body.classList.remove('xp-catalog');
     this.layoutKey = null;
     const pool = shuffle(PARTS.filter((p) => p.s && p.id !== 'chargeur')).slice(0, 10);
-    this.quiz = { pool, k: 0, good: 0 };
+    this.quiz = { pool, k: 0, good: 0, missed: [], touch: !!touch };
     this.askQuiz();
   }
+  // fin du quiz (bouton Terminer, ou une notion à revoir ouverte depuis le résultat)
+  endQuiz() { this.quiz = null; document.body.classList.remove('xp-quiz'); this.layoutKey = null; }
   askQuiz() {
     const Q = this.quiz;
     if (Q.k >= Q.pool.length) {
-      const pct = Math.round((Q.good / Q.pool.length) * 100);
-      if (pct >= 80) this.app.progressSet('partsQuiz');
-      // quiz réussi : la section suivante est proposée (comme les autres quiz)
-      const nx = pct >= 80 && this.app.nextSection ? this.app.nextSection('discover') : null;
-      $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Identification des pièces</div>
-        <h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
-        <p class="quiz-verdict ${pct >= 80 ? 'good' : 'bad'}">${pct >= 80 ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <div class="modal-actions"><button id="xq-again">Recommencer</button><button id="xq-end"${nx ? '' : ' class="primary"'}>Terminer</button>${nx ? `<button id="xq-next-sec" class="primary">Section suivante : ${esc(nx.title)} ▶</button>` : ''}</div>`;
-      $('#xq-again').onclick = () => this.startQuiz();
-      if (nx) $('#xq-next-sec').onclick = () => { this.quiz = null; document.body.classList.remove('xp-quiz'); this.layoutKey = null; this.exit(nx.tab); };
-      $('#xq-end').onclick = () => { this.quiz = null; document.body.classList.remove('xp-quiz'); this.layoutKey = null; this.overview(); };
+      const app = this.app, pct = Math.round((Q.good / Q.pool.length) * 100), ok = pct >= 80;
+      // un quiz ne bloque jamais (A4) : l'étape est franchie ; une pièce manquée va dans « À revoir »
+      app.progressSet('partsQuiz');
+      const keys = Q.missed.map((x) => 'part:' + x.id);
+      app.todoAdd(keys);
+      const place = !!app.placeParts;
+      app.placeParts = false;
+      // test de classement (J'utilise déjà) : ensuite, seulement les notions à revoir
+      const todo = place ? app.todoList() : keys;
+      const nx = !place && app.nextSection ? app.nextSection('discover') : null;
+      const sim = place && !todo.length;
+      $('#xq-body').innerHTML = `<div class="xq-head">${place ? 'Test de classement · Partie 2 : les pièces' : (app.settings.student ? 'Quiz' : 'Quiz en classe') + ' · Identification des pièces'}</div>
+        <h2>${place || app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
+        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
+        ${place ? `<p>${todo.length ? `Notions à revoir : ${todo.length}. Ouvrez-les une à une : le simulateur s'ouvre quand elles sont revues.` : 'Toutes vos réponses sont bonnes. Le simulateur est ouvert.'}</p>` : ''}
+        ${app.todoHTML(todo)}
+        <div class="modal-actions">${place ? '' : '<button id="xq-again">Recommencer</button>'}<button id="xq-end"${nx || sim ? '' : ' class="primary"'}>Terminer</button>${nx ? `<button id="xq-next-sec" class="primary">Section suivante : ${esc(nx.title)} ▶</button>` : ''}${sim ? '<button id="xq-sim" class="primary">Simulateur ▶</button>' : ''}</div>`;
+      app.bindTodo($('#xq-body'));
+      if ($('#xq-again')) $('#xq-again').onclick = () => this.startQuiz(Q.touch);
+      if (nx) $('#xq-next-sec').onclick = () => { this.endQuiz(); this.exit(nx.tab); };
+      if (sim) $('#xq-sim').onclick = () => { this.endQuiz(); this.exit('drive'); };
+      $('#xq-end').onclick = () => { this.endQuiz(); this.overview(); };
       return;
     }
     const p = Q.pool[Q.k];
+    if (Q.touch) {
+      // vue d'ensemble, rien d'allumé : la personne trouve la pièce sur le chargeur
+      this.overview();
+      $('#xp-label').style.display = 'none';
+      this.hideLabel = true;
+      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+        <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(p.n)}</span></h2>
+        <p class="note">Touchez-la directement sur le chargeur. Glissez pour tourner autour du chargeur, et utilisez la molette pour zoomer.</p>
+        <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div><div id="xq-fb"></div>`;
+      $('#xq-skip').onclick = () => this.touchAnswer(-1);
+      this.app.speakPage(touchVoice(p));
+      return;
+    }
     this.select(PARTS.indexOf(p));
     $('#xp-label').style.display = 'none';
     this.hideLabel = true;
     const opts = shuffle([p, ...shuffle(PARTS.filter((x) => x !== p && x.id !== 'chargeur')).slice(0, 3)]);
-    $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.placeParts ? 'Test de classement' : this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
       <p class="xq-q">Quelle est la pièce allumée en bleu&nbsp;?</p>
       <div class="xq-opts quiz-a">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.n)}</button>`).join('')}</div><div id="xq-fb"></div>`;
     $$('#xq-body [data-xq]').forEach((b) => b.addEventListener('click', () => {
       if (Q.answered === Q.k) return;
       Q.answered = Q.k;
       const ok = +b.dataset.xq === PARTS.indexOf(p);
-      if (ok) Q.good++;
+      if (ok) Q.good++; else Q.missed.push(p);
       $$('#xq-body [data-xq]').forEach((x) => { if (+x.dataset.xq === PARTS.indexOf(p)) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       $('#xq-body .xq-opts').classList.add('answered');
@@ -642,6 +773,22 @@ export class Explorer {
         <div class="modal-actions"><button class="primary" id="xq-next">Suivante ▶</button></div>`;
       $('#xq-next').onclick = () => { Q.k++; this.askQuiz(); };
     }));
+  }
+
+  // Quiz 3D : réponse (pièce touchée, ou -1 pour « Je ne sais pas ») ; la bonne pièce s'allume ensuite
+  touchAnswer(j) {
+    const Q = this.quiz;
+    if (!Q || Q.answered === Q.k) return;
+    Q.answered = Q.k;
+    const p = Q.pool[Q.k], i = PARTS.indexOf(p), ok = j === i;
+    if (ok) Q.good++; else Q.missed.push(p);
+    this.select(i);
+    this.hideLabel = false;
+    const sk = $('#xq-skip'); if (sk) sk.parentElement.remove();
+    const miss = (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].n)}. ` : '') + "Elle s'allume maintenant sur le chargeur.";
+    $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b>' : `<b class="bad">${miss}</b>`} ${md(p.d)}</div>
+      <div class="modal-actions"><button class="primary" id="xq-next">Suivante ▶</button></div>`;
+    $('#xq-next').onclick = () => { Q.k++; this.askQuiz(); };
   }
 
   // ---------------------------------------------------------- caméra en orbite, sélection à la souris
@@ -677,7 +824,8 @@ export class Explorer {
     });
     const up = (e) => {
       pts.delete(e.pointerId);
-      if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz && e.type === 'pointerup') this.pick(e);
+      const touchQ = this.quiz && this.quiz.touch && this.quiz.answered !== this.quiz.k;
+      if (drag && drag.moved < 6 && this.app.mode === 'explore' && (!this.quiz || touchQ) && e.type === 'pointerup') this.pick(e);
       drag = null;
     };
     window.addEventListener('pointerup', up);
@@ -697,6 +845,7 @@ export class Explorer {
     if (!hit) return;
     const id = owner.get(hit.object);
     const i = PARTS.findIndex((p) => p.id === id);
+    if (this.quiz && this.quiz.touch) { if (i >= 0) this.touchAnswer(i); return; }
     if (i >= 0) { if (this.filter === 'key' && !PARTS[i].s) this.setFilter('all'); this.select(i); this.say(); }
   }
 
@@ -733,6 +882,8 @@ export class Explorer {
     this.animate(dt);
     const c = this.cam, o = this.orbit, cam = this.app.camera;
     this.layoutCatalog();
+    this.fitMoves();
+    this.fitHelp();
     // zone visible (panneaux, cadre) : la vue est recalculée si sa taille change
     const Z = this.zone();
     const key = `${Math.round(Z.w)}x${Math.round(Z.h)}x${Math.round(Z.W)}x${Math.round(Z.H)}`;

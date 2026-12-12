@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname;
 const css = readFileSync(join(ROOT, 'app/style-chariot.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const RX = /#tab-theory(?![\w-])|#theory(?![\w-])|#sec-slide(?![\w-])/;
-const TARGETS = ['tech', 'stab', 'dash'];
+const TARGETS = ['dash'];
 const swapTo = (k) => (sel) => sel.replace(/#tab-theory(?![\w-])/g, `#tab-${k}`).replace(/#theory(?![\w-])/g, `#${k}`).replace(/#sec-slide(?![\w-])/g, `#sec-slide-${k}`);
 
 // découpe simple : règles de premier niveau et blocs @media / @supports (un niveau d'imbrication)
@@ -41,9 +41,16 @@ function rules(list, swap) {
   return res;
 }
 const out = TARGETS.flatMap((k) => rules(blocks(css), swapTo(k)));
+// apparences Claire et Nuit (copies du chariot) : mêmes règles reprises pour les sections du chargeur,
+// dans app/style-tech-themes.css, chargé après app/theme-nuit.css
+const themes = ['app/theme-clair.css', 'app/theme-nuit.css'].map((f) => readFileSync(join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+const outT = themes.flatMap((t) => TARGETS.flatMap((k) => rules(blocks(t), swapTo(k))));
+writeFileSync(join(ROOT, 'app/style-tech-themes.css'), `/* FICHIER GÉNÉRÉ par tools/style-tech.mjs à partir de app/theme-clair.css et app/theme-nuit.css : ne pas modifier à la main.
+   Règles des apparences Claire et Nuit pour la section Sécurité du chariot, reprises pour Techniques, Stabilité et Le poste. */
+${outT.join('\n')}
+`);
 writeFileSync(join(ROOT, 'app/style-tech.css'), `/* FICHIER GÉNÉRÉ par tools/style-tech.mjs à partir de app/style-chariot.css : ne pas modifier à la main.
-   Règles de la section Sécurité du chariot reprises pour les sections Techniques, Stabilité et Le poste
-   (#tab-tech, #tab-stab, #tab-dash). */
+   Règles de la section Sécurité du chariot reprises pour le poste de conduite (#tab-dash, panneau de la section 2). */
 ${out.join('\n')}
 `);
-console.log(`app/style-tech.css : ${out.length} règles`);
+console.log(`app/style-tech.css : ${out.length} règles ; app/style-tech-themes.css : ${outT.length} règles`);

@@ -56,7 +56,7 @@ const MEASURE = () => {
     await p.waitForFunction(() => window.app && window.app.ready3D, null, { timeout: 180000, polling: 250 });
     await p.evaluate(() => { const a = window.app; a.renderer.shadowMap.enabled = false; a.settings.student = false; a.inviteQuiz = () => {}; a.selectTab('discover'); a.explorer.setFilter('all'); });
     await p.waitForTimeout(800);
-    const list = await p.evaluate(() => [...document.querySelectorAll('.xp-item')].map((e) => +e.dataset.part));
+    const list = await p.evaluate(() => [...document.querySelectorAll('.xp-item[data-part]')].map((e) => +e.dataset.part));
     let k = 0;
     for (const i of list) {
       k++;

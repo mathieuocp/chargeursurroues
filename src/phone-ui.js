@@ -22,18 +22,20 @@ const SPRITE = {
   mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
   text: '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h7M8.5 9h3"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  overview: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="m12 7.5 4 2.2v4.6L12 16.5l-4-2.2V9.7z"/><path d="M8 9.7l4 2.3 4-2.3M12 12v4.5"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   back: '<path d="m15 5-7 7 7 7"/>',
   forward: '<path d="m9 5 7 7-7 7"/>',
   camera: '<rect x="2.5" y="7" width="13" height="10" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5z"/>',
-  fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   ensemble: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="9" width="8" height="6" rx="1"/>',
+  fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   x: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>',
   replay: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
   gamepad: '<path d="M7 7h10a5 5 0 0 1 4.8 6.3l-.9 3.5a2.2 2.2 0 0 1-3.8.9L15.5 16h-7l-1.6 1.7a2.2 2.2 0 0 1-3.8-.9l-.9-3.5A5 5 0 0 1 7 7z"/><path d="M7.5 10v4M5.5 12h4"/><path d="M15.5 11h.01M17.5 13h.01"/>',
   warning: '<path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17h.01"/>',
@@ -44,21 +46,25 @@ const SPRITE = {
   size: '<path d="M3 19 8 5l5 14M4.8 14.5h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/>',
 };
 const VOICE = '<svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg>';   // porte-voix (même dessin que le bouton du menu)
+// porte-voix au trait de la barre du bas (comme le chariot : trait clair, sans remplissage)
+const TB_VOICE = '<svg class="sec-ico talk-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></g></svg>';
 
 function injectSprite() {
-  if ($('#i-play')) return;
+  // la page a déjà les icônes du chariot : on ajoute seulement celles qui manquent
+  const miss = Object.entries(SPRITE).filter(([k]) => !document.getElementById('i-' + k));
+  if (!miss.length) return;
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
   svg.style.position = 'absolute';
-  svg.innerHTML = Object.entries(SPRITE).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('');
+  svg.innerHTML = miss.map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('');
   document.body.prepend(svg);
 }
 
 // Barre d'outils du menu (ordinateur) : mêmes icônes au trait que le chariot
 function restyleToolbar() {
   const set = (sel, n) => $$(sel).forEach((b) => { const s = b.querySelector('svg'); if (s) s.outerHTML = icon(n); });
-  $$('svg.talk-ico:not(.i)').forEach((s) => { s.outerHTML = VOICE; });
+  $$('svg.talk-ico:not(.i)').forEach((s) => { if (!s.closest('#m-tabbar')) s.outerHTML = VOICE; });
   set('.nci-prev, #nc-prev', 'prev'); set('.nci-next, #nc-next', 'next'); set('.nci-stop, #nc-stop', 'stop');
   set('.narr-text-btn', 'text'); set('.gear-btn', 'gear');
   $$('.nci-toggle, #nc-toggle').forEach((b) => { $$('svg', b).forEach((s) => s.remove()); b.insertAdjacentHTML('afterbegin', icon('pause', 'i-pause') + icon('play', 'i-play')); });
@@ -114,11 +120,9 @@ export function installPhoneUI(app, o) {
   // feuille « Parcours de formation »
   tabs.setAttribute('aria-label', 'Sections de la formation');
   tabs.insertAdjacentHTML('afterbegin', `<div class="nd-grip" aria-hidden="true"></div><div class="nd-head"><h2 class="nd-h">Parcours de formation</h2><button type="button" class="nd-close" data-nav-close aria-label="Fermer le parcours">${icon('close')}</button></div><p class="nd-title">${o.title || ''}</p>`);
-  tabs.insertAdjacentHTML('beforeend', '<div class="nd-foot"><small>Formation offerte par</small><img src="assets/logo-sae.webp" width="540" height="106" decoding="async" loading="lazy" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></div>');
+  tabs.insertAdjacentHTML('beforeend', '<div class="nd-foot"><small>Formation offerte par</small><img src="assets/logo-sae.webp" width="540" height="106" loading="lazy" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></div>');
   // feuille d'options, fond, barre d'onglets, coin de la narration
-  const machineIco = (() => { const b = $(`.tabs button[data-tab="${o.machine}"] .ico`); return b ? b.innerHTML : icon('gear'); })();
   const practiceIco = (() => { const b = $(`.tabs button[data-tab="${o.practice}"] .ico`); return b ? b.innerHTML : icon('gamepad'); })();
-  const homeIco = (() => { const b = $('.tabs button[data-tab="home"] .ico'); return b ? b.innerHTML : ''; })();
   const tbIco = (n) => `<svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SPRITE[n]}</svg>`;
   body.insertAdjacentHTML('beforeend', `<div id="narr-dock" class="narr-dock" role="toolbar" aria-label="Narration"></div>
 <div id="m-scrim" class="m-scrim" aria-hidden="true"></div>
@@ -134,16 +138,15 @@ export function installPhoneUI(app, o) {
     <button type="button" class="ms-row ms-mode" data-act="mode-toggle"><span class="ms-ico">${icon('group')}</span><span class="ms-lab">Mode d'utilisation<small class="ms-mode-sub"></small></span><b class="ms-val"></b></button>
   </div>
   <div class="ms-group">
-    <button type="button" class="ms-row" data-goto="help" data-sheet-close><span class="ms-ico">${icon('gear')}</span><span class="ms-lab">Réglages et aide<small>Narration, son, manette, progression, aide.</small></span>${icon('forward', 'ms-chev')}</button>
+    <button type="button" class="ms-row" data-goto="help" data-sheet-close><span class="ms-ico">${icon('gear')}</span><span class="ms-lab">Réglages<small>Séance, narration et son, affichage, aides, commandes.</small></span>${icon('forward', 'ms-chev')}</button>
   </div>
   <p class="ms-ver">Version <span class="app-version">${($('.app-version') || {}).textContent || ''}</span></p>
 </div>
 <nav id="m-tabbar" class="m-tabbar" aria-label="Navigation principale">
-  <button type="button" data-tb="home">${homeIco}<span>Accueil</span></button>
   <button type="button" data-tb="cours" aria-haspopup="dialog" aria-controls="nav-tabs">${tbIco('book')}<span>Cours</span></button>
-  <button type="button" data-tb="${o.machine}">${machineIco}<span>${o.machineLabel}</span></button>
-  <button type="button" data-tb="${o.practice}">${practiceIco}<span>Pratique</span></button>
-  <button type="button" data-tb="help">${tbIco('grid')}<span>Plus</span></button>
+  <button type="button" data-tb="${o.practice}">${practiceIco}<span>Simulateur</span></button>
+  <button type="button" data-tb="voice" class="tb-voice off" aria-pressed="false">${TB_VOICE}<span>Narration</span></button>
+  <button type="button" data-tb="more" aria-haspopup="dialog" aria-controls="m-sheet" aria-expanded="false"><svg class="sec-ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 9h22M5 16h22M5 23h22"/><circle cx="11" cy="9" r="2.6" fill="var(--tb-bg, #fafbfc)"/><circle cx="21" cy="16" r="2.6" fill="var(--tb-bg, #fafbfc)"/><circle cx="14" cy="23" r="2.6" fill="var(--tb-bg, #fafbfc)"/></g></svg><span>Options</span></button>
 </nav>`);
   const sheet = $('#m-sheet'), more = $('#ab-more'), dock = $('#narr-dock'), inl = $('#nc-inline');
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -159,6 +162,7 @@ export function installPhoneUI(app, o) {
     body.classList.toggle('sheet-open', on);
     sheet.hidden = !on;
     more.setAttribute('aria-expanded', String(on));
+    const tbm = $('#m-tabbar [data-tb="more"]'); if (tbm) { tbm.setAttribute('aria-expanded', String(on)); tbm.classList.toggle('open', on); }
     if (on) { sync(); sheet.tabIndex = -1; sheet.focus({ preventScroll: true }); } else if (was && sheet.contains(document.activeElement)) more.focus({ preventScroll: true });
   };
   if (app.setNavOpen) { const orig = app.setNavOpen.bind(app); app.setNavOpen = (on) => { orig(on); setNav(on); }; }
@@ -176,17 +180,18 @@ export function installPhoneUI(app, o) {
       if (sec.textContent !== name) sec.textContent = name;
       const k = n ? `Section ${n} sur ${total}` : o.kicker;
       if (kick.textContent !== k) kick.textContent = k;
-    } else if (app.currentTab === 'help' && sec.textContent !== 'Outils et réglages') { sec.textContent = 'Outils et réglages'; kick.textContent = o.kicker; }
+    } else if (app.currentTab === 'help' && sec.textContent !== 'Réglages') { sec.textContent = 'Réglages'; kick.textContent = o.kicker; }
     const all = $$('.tabs button[data-tab]').filter((b) => b.dataset.tab !== 'home');
     const pct = all.length ? Math.round(100 * all.filter((b) => b.classList.contains('visited')).length / all.length) : 0;
     const pg = $('.ab-prog', nav);
     if (pg.getAttribute('aria-valuenow') !== String(pct)) { pg.setAttribute('aria-valuenow', String(pct)); pg.firstElementChild.style.width = `${pct}%`; }
     const t = act ? act.dataset.tab : app.currentTab;
-    const tb = t === 'home' || t === o.machine || t === 'help' ? t : o.practiceTabs.includes(t) ? o.practice : 'cours';
+    const tb = t === 'help' ? 'more' : o.practiceTabs.includes(t) ? o.practice : 'cours';
     $$('#m-tabbar [data-tb]').forEach((b) => { const on = b.dataset.tb === tb; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } });
     // narrateur
     const vb = $('#voice-btn'), von = vb ? !vb.classList.contains('off') : false;
     $$('.ab-voice').forEach((b) => { if (b.classList.contains('off') === von) { b.classList.toggle('off', !von); b.setAttribute('aria-pressed', String(von)); } });
+    $$('#m-tabbar .tb-voice').forEach((b) => { if (b.classList.contains('off') === von) { b.classList.toggle('off', !von); b.setAttribute('aria-pressed', String(von)); } });
     $$('.ms-voice').forEach((b) => { if (b.getAttribute('aria-checked') !== String(von)) b.setAttribute('aria-checked', String(von)); });
     const mb = $('#mode-badge'), student = mb ? /Individuel/.test(mb.textContent) : false;
     const mv = student ? 'Individuel' : 'En classe', ms = student ? 'Le participant ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.';
@@ -209,15 +214,15 @@ export function installPhoneUI(app, o) {
   }
   function placeNarr(phone) {
     if (!inl) return;
-    // téléphone : barre d'application ; menu de gauche affiché : bloc d'outils en bas du menu ; sinon (conduite) :
-    // coin supérieur droit (#narr-dock)
+    // téléphone : barre d'application ; menu de gauche affiché : bloc d'outils en bas du menu (ou coin supérieur
+    // droit quand le menu est rentré en rail) ; sinon (conduite) : coin supérieur droit (#narr-dock)
     const nt = $('#nav-tools .nt-narr');
-    const host = phone ? $('.ab-actions', nav) : body.classList.contains('with-nav') && nt ? nt : dock;
+    const host = phone ? $('.ab-actions', nav) : body.classList.contains('with-nav') && !body.classList.contains('nav-rail') && nt ? nt : dock;
     const on = !inl.classList.contains('hidden');
     if (dock.classList.contains('on') !== (host === dock && on)) dock.classList.toggle('on', host === dock && on);
     if (inl.parentNode !== host) host.insertBefore(inl, host.firstChild);
     const pl = inl.classList.contains('paused');
-    $$('.voice-btn, .ab-voice').forEach((b) => { const sp = on && !pl; if (b.classList.contains('speaking') !== sp) b.classList.toggle('speaking', sp); });
+    $$('.voice-btn, .ab-voice, #m-tabbar .tb-voice').forEach((b) => { const sp = on && !pl; if (b.classList.contains('speaking') !== sp) b.classList.toggle('speaking', sp); });
     if (host === dock && on) {
       let right = '';
       const xp = $('#xp-right');
@@ -247,8 +252,10 @@ export function installPhoneUI(app, o) {
   $('.ab-title', nav).addEventListener('click', toTop);
   $$('#m-tabbar [data-tb]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
-    setSheet(false);
     const t = b.dataset.tb;
+    if (t === 'voice') { const v = $('#voice-btn'); if (v) v.click(); return; }
+    if (t === 'more') { if (app.setNavOpen) app.setNavOpen(false); else setNav(false); setSheet(!body.classList.contains('sheet-open')); return; }
+    setSheet(false);
     if (t === 'cours') { const on = !body.classList.contains('nav-open'); if (app.setNavOpen) app.setNavOpen(on); else setNav(on); return; }
     if (app.setNavOpen) app.setNavOpen(false); else setNav(false);
     if (t === app.currentTab && app.mode === 'menu') { toTop(); return; }

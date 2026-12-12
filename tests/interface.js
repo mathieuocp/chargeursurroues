@@ -63,17 +63,25 @@ async function wide(p) {
     await p.evaluate(() => { app.renderer.shadowMap.enabled = false; const r = app.render.bind(app); app.render = () => { if (app.mode === 'explore' || app.mode === 'drive') r(); }; app.renderer.setPixelRatio(1); });
     p.setDefaultTimeout(120000);
     const tag = `${W}×${H}`;
-    for (const t of ['home', 'theory', 'tech', 'stab', 'dash', 'synth', 'drive', 'help']) {
+    for (const t of ['home', 'theory', 'synth', 'drive', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(250);
       await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
       const wd = await wide(p);
       if (wd.length) fail(`${tag} ${t} : dépasse de l'écran : ${wd.join(', ')}`);
     }
-    // vignette des signaux
-    await p.evaluate(() => { app.selectTab('tech'); const i = [...document.querySelectorAll('#tech .sec-thumb[data-slide]')].findIndex((b) => /^Signaux/.test(b.title)); app.showSlide('tech', i); });
+    // fiches de la section Sécurité : signaux, puis les fiches de stabilité (schémas à régler)
+    await p.evaluate(() => { app.selectTab('theory'); const i = [...document.querySelectorAll('#theory .sec-thumb[data-slide]')].findIndex((b) => /^Suivre un seul signaleur/.test(b.title)); app.showSlide('theory', i); });
     await p.waitForTimeout(200);
     await p.screenshot({ path: path.join(OUT, `${tag}-signaux.png`) });
+    for (const w of ['Respecter la charge nominale', 'Garder le godet bas dans les virages et les pentes', 'Calculer le poids du godet plein']) {
+      const ok2 = await p.evaluate((w) => { const i = [...document.querySelectorAll('#theory .sec-thumb[data-slide]')].findIndex((b) => b.title === w); if (i < 0) return false; app.showSlide('theory', i); return !!document.querySelector('#theory .lab-fig'); }, w);
+      if (!ok2) fail(`${tag} : fiche de stabilité absente ou sans schéma : ${w}`);
+      await p.waitForTimeout(200);
+      const wd = await wide(p);
+      if (wd.length) fail(`${tag} fiche « ${w} » : dépasse de l'écran : ${wd.join(', ')}`);
+    }
+    await p.screenshot({ path: path.join(OUT, `${tag}-stabilite.png`) });
     ok(`${tag} : sections affichées`);
     // vue 3D : catalogue ou plein écran ; les panneaux ne se chevauchent pas
     await p.evaluate(() => app.selectTab('discover'));
@@ -90,6 +98,15 @@ async function wide(p) {
       }
     }
     await p.screenshot({ path: path.join(OUT, `${tag}-chargeur.png`) });
+    // poste de conduite (section 2) : panneau à la place de la vue 3D, dans l'écran
+    await p.evaluate(() => app.explorer.openDash(0));
+    await p.waitForTimeout(400);
+    const dsh = await p.evaluate(() => { const r = document.querySelector('#tab-dash').getBoundingClientRect(); return { vis: !document.querySelector('#tab-dash').hidden && r.width > 200 && r.height > 150, n: document.querySelectorAll('#dash .sym-btn').length }; });
+    if (!dsh.vis || dsh.n < 3) fail(`${tag} : poste de conduite mal affiché : ${JSON.stringify(dsh)}`);
+    const wdd = await wide(p);
+    if (wdd.length) fail(`${tag} poste de conduite : dépasse de l'écran : ${wdd.join(', ')}`);
+    await p.screenshot({ path: path.join(OUT, `${tag}-dash.png`) });
+    await p.evaluate(() => app.explorer.overview());
     // mouvements : maintenir « Lever » fait monter le bras
     const lift = await p.evaluate(() => {
       const E = app.explorer; E.anim = null; E.pose.lift = 0.1; E.hold = 'up';

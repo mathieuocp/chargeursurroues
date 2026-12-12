@@ -5,7 +5,7 @@ Service aux entreprises Kamouraska–Rivière-du-Loup) : vignettes de sécurité
 nommées, levage, cavage, articulation), techniques de travail et signaux, stabilité et charge nominale, poste
 de conduite (voyants et commandes), quiz, vérification journalière. Site statique publié par GitHub Pages
 depuis `main`. Elle reprend la structure et le style du **simulateur de chariot élévateur**
-(`mathieuocp/simulateur-chariot-elevateur`) : en cas de doute sur une interface, faire comme le chariot.
+(`mathieuocp/chariotelevateur`) : en cas de doute sur une interface, faire comme le chariot.
 Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
 
 ## Structure
@@ -15,11 +15,22 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `npm run style:sync` l'écrase. Les ajouts propres au chargeur et les couleurs SAE vont dans `app/style.css`
   (chargé après ; variables `--sae-marine`, `--sae-bleu`, `--sae-bleu-clair`, etc. ; classe `theme-sae`).
 - `app/style-tech.css` : **généré** par `tools/style-tech.mjs` (lancé par `npm run build` et `npm run style:sync`) :
-  les règles de la section Sécurité du chariot (`#tab-theory`, `#theory`, `#sec-slide`) recopiées pour les
-  sections à vignettes du chargeur (Techniques `#tab-tech`, Stabilité `#tab-stab`, Le poste `#tab-dash`).
-  Ne pas le modifier à la main.
-- Pages à vignettes (sections 4 et 5) : `buildPages(k, pages, quiz)` dans `src/main.js` (rangée de vignettes,
-  vignette Quiz, page choisie réduite par `fitPage` pour tenir sans ascenseur).
+  les règles de la section Sécurité du chariot (`#tab-theory`, `#theory`, `#sec-slide`) recopiées pour le
+  panneau du poste de conduite (`#tab-dash`, dans la vue des pièces). Ne pas le modifier à la main.
+- **Sections, comme le chariot** (décision du propriétaire, lot 2) : 1 Sécurité, 2 Le chargeur, 3 Révision, puis le
+  Simulateur. Une section Prévention (films) viendra en 3 ; ne pas créer de section vide.
+  - **Sécurité** = `SAFETY` (`src/data.js`) : cadre légal (`THEORY[0]`), fiches de stabilité (`STAB_SLIDES`, après le
+    cadre légal comme Stabilité et Centre de gravité au chariot), règles (`THEORY`), techniques de travail (`TECH`, signaux
+    compris). Une fiche avec `fig` (vue de côté, vue arrière, poids du godet) montre un schéma à régler à la place du dessin
+    (`stabFig`, `bindStab` dans `src/main.js`). Clés « À revoir » : `theory:<titre>` ; les anciennes `tech:` et `stab:`
+    sont converties au chargement (`migrateTodo`). Quiz de la section : règles, stabilité, techniques et un signal.
+  - **Le chargeur** : pièces 3D, puis la catégorie **Poste de conduite** (`#tab-dash` dans `#explore`, `openDash()` dans
+    `src/explore.js` et `src/main.js` ; `buildPages('dash', …)`), à la place de la vue 3D ; quiz du poste dans le panneau.
+    Comme le chariot : bouton de remise à zéro des pièces (`resetSeen`), « Quiz : nommer la pièce » et « Quiz 3D :
+    trouver la pièce » (`startQuiz(true)`, `touchAnswer`). Hors catalogue (ordinateur étroit), la barre des mouvements
+    se place en bas de la zone 3D et se cache s'il manque de place (`fitMoves`) ; l'aide du bas aussi (`fitHelp`).
+  - **Révision** (comme le chariot) : le quiz de révision en haut, puis les dépliants « Suis-je prêt ? », « Les 10 règles
+    d'or » (lues à l'ouverture), « Et après ? ».
 - `app/chargeur.js` : paquet **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier à
   la main, mais le valider).
 - `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,
@@ -31,7 +42,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   d'après la boîte, lancer de rayons contre le masquage ; la cible d'orbite = centre de la pièce), `src/home3d.js` (accueil : visite guidée lente
   sur le calque 7, copiée dans `#home-3d` : orbite de 50 s, plans rapprochés `CLOSE`, caméra suivie par ressort amorti,
   10°/s au plus ; l'image `assets/chargeur.webp`, refaite par `tools/capture-chargeur.js`, reste dessous en secours), `src/main.js` (application), `src/narrator.js`, `src/voice-text.js`, `src/typo.js`.
-- Conduite libre (simulateur) : `src/sim.js` (boucle à pas fixe 1/120 s, caméras, tableau de bord, Équilibre,
+- Simulateur (conduite) : `src/sim.js` (boucle à pas fixe 1/120 s, caméras, tableau de bord, Équilibre,
   messages), `src/sim-physics.js` (direction articulée, traction, hydraulique, remplissage, stabilité), `src/sim-balance.js` (masses, centres de gravité, triangle de stabilité ; schéma `src/sim-balance-view.js`),
   `src/sim-yard.js` (cour, tas et aire de dépôt en grilles de hauteurs, camion), `src/sim-input.js` (clavier,
   manette, commandes à l'écran, manche tactile du godet), `src/gamepad.js` (repris du chariot). Messages : un seul
@@ -62,6 +73,24 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   les travaux de construction (art. 5.2.1, lignes électriques), ISO 3471 (ROPS), ISO 3449 (FOPS),
   ISO 14397-1 (charge nominale des chargeuses), ISO 6405 (symboles). Ne pas citer un article sans l'avoir vérifié.
 - Valeurs numériques de stabilité : fiche technique type (`STAB_EXAMPLE`), à présenter comme exemple.
+
+## Parité avec le chariot (lot 1, décembre 2026)
+
+- **Apparences** Nuit (par défaut), Classique, Claire : `settings.look`, `settings.lookChosen`, `applyLook()` (classes
+  `theme-nuit` / `theme-clair` sur `body`). Fichiers : `app/theme-clair.css` et `app/theme-nuit.css` (copies du chariot,
+  `npm run style:sync`), `app/style-tech-themes.css` (généré par `tools/style-tech.mjs`), `app/theme-nuit-chargeur.css`
+  (première partie générée par `npm run theme:nuit` = `tools/theme-nuit.cjs` à partir de `app/style.css` ; retouches à la
+  main en fin de fichier). La 3D et la conduite (HUD) ne changent pas. Toute modification de style se vérifie dans les trois.
+- **Accueil** : `LEVELS` (`src/data.js`) : « Je découvre », « J'utilise déjà » (test de classement `quizBase('placement')`,
+  puis quiz des pièces ; `placementResult()`), formateur dans Réglages (`setStudent`). `resumeStep()` : « Reprendre la section… ».
+- **À revoir** : `progress.todo` ; clés `theory:<titre>`, `tech:<titre>`, `stab:<page>`, `dash`, `discover`, `part:<id>`
+  (champ `r` des questions de `QUIZ`). Quiz non bloquants (`renderQuiz`, quiz des pièces dans `src/explore.js`).
+- **Rail** : `#nav-fold`, `body.nav-rail`, `setNavRail()` (mémorisé sous `navRail`). **Téléphone** : `src/phone-ui.js`
+  (barre du bas Cours, Simulateur, Narration, Options). **Réglages** : six `details.set-sec` dans `#tab-help`.
+- Fiches : `SLIDE_NEXT` dit à la fin de chaque fiche sauf la dernière (listé dans `tools/narration-texts.mjs`).
+- Captures de contrôle : `npm run test:parite` (`tests/captures-parite.js`, 4 écrans × 3 apparences, dans
+  `tests/captures/parite/`).
+- Sections regroupées comme le chariot (demande 13, décision du propriétaire) : voir « Sections, comme le chariot ».
 
 ## Style partagé avec le chariot
 

@@ -100,8 +100,8 @@ const HELPERS = () => {
   check(V.dessus.camY > 8 && V.dessus.g.x > V.dessus.cw.x && V.dessus.st.y > V.dessus.all.y, 'vue Dessus : vue d\'en haut, godet à droite, côté gauche en haut', V.dessus);
   check(V.iso.g.d < V.iso.cw.d && V.iso.st.d > V.iso.all.d, 'vue Isométrique : trois quarts avant droit', V.iso);
   const close = await p.evaluate(() => {
-    const E = app.explorer, i = window.__parts ? 0 : [...document.querySelectorAll('.xp-item')].findIndex((b) => /Godet/.test(b.textContent));
-    E.select(+document.querySelectorAll('.xp-item')[i].dataset.part);
+    const E = app.explorer, i = window.__parts ? 0 : [...document.querySelectorAll('.xp-item[data-part]')].findIndex((b) => /Godet/.test(b.textContent));
+    E.select(+document.querySelectorAll('.xp-item[data-part]')[i].dataset.part);
     E.setView('proche'); for (let k = 0; k < 120; k++) E.update(1 / 30);
     return __p('godet');
   });
@@ -126,13 +126,13 @@ const HELPERS = () => {
     const r = await page.evaluate(() => {
       const E = app.explorer, out = [];
       E.setFilter('all');
-      for (const b of document.querySelectorAll('.xp-item')) {
+      for (const b of document.querySelectorAll('.xp-item[data-part]')) {
         E.select(+b.dataset.part); E.snap = true; for (let k = 0; k < 4; k++) E.update(1 / 30);
         const f = E.framing(), Z = f.zone;
         out.push({ id: f.id, inX: (f.x - Z.x) / Z.w, inY: (f.y - Z.y) / Z.h, vis: +f.vis.toFixed(2) });
       }
       // rotation et zoom sur le godet
-      E.select([...document.querySelectorAll('.xp-item')].findIndex((b) => /Godet/.test(b.textContent)));
+      E.select([...document.querySelectorAll('.xp-item[data-part]')].findIndex((b) => /Godet/.test(b.textContent)));
       E.snap = true; E.update(1 / 30);
       E.orbit.yaw += 0.7; E.orbit.pitch += 0.2; E.orbit.dist *= 0.7; E.userZoom = true;
       for (let k = 0; k < 60; k++) E.update(1 / 30);

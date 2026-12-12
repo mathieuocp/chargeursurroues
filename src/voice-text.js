@@ -8,6 +8,8 @@ export function clean(t) {
     .replace(/≈/g, 'environ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+const LETTRE = { A: 'a', B: 'bé', C: 'cé', D: 'dé', E: 'e', F: 'èffe', G: 'jé', H: 'ache', I: 'i', J: 'ji', K: 'ka', L: 'èle', M: 'ème', N: 'ène', O: 'o', P: 'pé', Q: 'ku', R: 'èrre', S: 'èsse', T: 'té', U: 'u', V: 'vé', W: 'double vé', X: 'ixe', Y: 'i grec', Z: 'zède' };
+
 // Pour la synthèse : unités en toutes lettres, MAJUSCULES d'insistance en minuscules
 export function forVoice(t) {
   return t
@@ -15,10 +17,22 @@ export function forVoice(t) {
     .replace(/\s*\((?:RSST|LSST|CSA|ISO|ANSI|EN \d|Code de sécurité|art\.|article)[^)]*\)/gi, '')
     // « plus » de comparaison (plus votre charge…, plus le chariot…, plus haut) se dit « plu » : la voix disait « pluss »
     .replace(/\b([Pp])lus (?=(?:votre|vos|le|la|les|l'|on|vous|il|elle|ils|elles|haut|bas|lourd|lourde|vite|loin|longue|long|grande|grand|forte|fort|stable|instable)\b)/g, '$1lu ')
-    .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
+    // « retenu(e) » : la voix avalait le e (« rtenu ») ; « reu » garde la syllabe (repris du chariot)
+    .replace(/\b([Rr])etenu(e?s?)\b/g, '$1eutenu$2')
+    .replace(/\bdans le bon ordre\b/g, 'dans l\'ordre')
+    // km/h se lit « kilomètres à l'heure » (et non « kilomètres-heure », comme le chariot)
+    .replace(/(\d)\s*km\/h/g, '$1 kilomètres à l\'heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
+    // « 3,0 m » se dit « 3 mètres », pas « trois virgule zéro mètres »
+    .replace(/(\d),0(?=\s*(?:kg|cm|mm|m)(?![\wÀ-ÿ]))/g, '$1')
+    // accueil : une pause après le nom du choix, pour l'entendre comme un nom (l'affichage ne change pas)
+    .replace(/(« (?:Je découvre|J'utilise déjà) »)(?= [a-zà-ÿ])/g, '$1,')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
-    .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|LSST|CSTC|CSA|ANSI|ÉPI|SIMDUT|CNESST|ROPS|FOPS|SAE)$/.test(w) ? w : w.toLowerCase()))
+    // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES »)
+    .replace(/\bCNESST\b/g, 'cé-ène-é-esse-esse-té')
+    // lettres des touches (« touche M », « touches R, F, T et G ») : dites par leur nom (la voix lisait « M. » « monsieur »)
+    .replace(/\b(touches?) ([A-Z](?:(?:, | et | ou )[A-Z])*)(?![\wÀ-ÿ])/g, (x, w, ls) => `${w} ${ls.replace(/[A-Z]/g, (c) => LETTRE[c])}`)
+    .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|LSST|CSTC|CSA|ANSI|ÉPI|SIMDUT|ROPS|FOPS|SAE)$/.test(w) ? w : w.toLowerCase()))
     .replace(/…/g, '.');
 }
 

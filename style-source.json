@@ -1,13 +1,13 @@
 {
-  "repo": "mathieuocp/simulateur-chariot-elevateur",
+  "repo": "mathieuocp/chariotelevateur",
   "branch": "main",
-  "commit": "d2b71b762b5a55a29a62efcbcee4f129d53ff504",
-  "checkedAt": "2026-12-11T03:30:14.541Z",
+  "commit": "6b0bd8464c8218b4b9e505c5871a99fcf3cd6b5f",
+  "checkedAt": "2026-12-12T16:51:22.816Z",
   "files": [
     {
       "src": "app/style.css",
       "dest": "app/style-chariot.css",
-      "sha256": "16f0bfa1c33df5a54c391a5d0381fffb2aee084cfae34d86d2157ba925e4bb37"
+      "sha256": "30ccd931edb2b992ba8eb74d85a8c462f6a50c8b5931bdf1b5a06068403295f4"
     },
     {
       "src": "assets/logo-pavillon-avenir.png",
@@ -20,6 +20,16 @@
     {
       "src": "assets/logo-css-kamouraska-riviere-du-loup.png",
       "dest": "assets/logo-css-kamouraska-riviere-du-loup.png"
+    },
+    {
+      "src": "app/theme-clair.css",
+      "dest": "app/theme-clair.css",
+      "sha256": "4becc61848bb4dab2e77e61889e6b5b64d1d586ef2394db321e917b9bd23a942"
+    },
+    {
+      "src": "app/theme-nuit.css",
+      "dest": "app/theme-nuit.css",
+      "sha256": "f78428dcf1f6398e63a5645bfe3bdafa5236307f92a708e51543103d56a0eb1b"
     }
   ]
 }

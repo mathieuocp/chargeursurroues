@@ -698,3 +698,64 @@ body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) 
 
 /* logo du SAE : ramène à la page des formations */
 a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
+
+/* Réglages : la section « Avancé » a le même contraste que les autres (elle n'est pas désactivée) */
+#tab-help .set-adv > summary { color: inherit; }
+
+/* Section 2 (Le chargeur) : poste de conduite (voyants, témoins et interrupteurs, commandes), à la place de la vue 3D */
+#tab-dash.xp-dash-host { position: fixed; z-index: 6; zoom: var(--ui-scale); overflow: auto; display: flex; flex-direction: column; background: var(--xd-bg, #f6f5f1); }
+#tab-dash.xp-dash-host[hidden] { display: none; }
+body.xp-dash.xp-catalog :is(#xp-sheet, #xp-view, #xp-foot, #xp-moves, #xp-help, #xp-label) { display: none !important; }
+body.xp-dash:not(.xp-catalog) :is(#xp-right, #xp-moves, #xp-help, #xp-label) { display: none !important; }
+body.xp-dash:not(.xp-catalog) #tab-dash.xp-dash-host { left: calc(var(--nav-w) / var(--ui-scale)); top: 0; right: 0; bottom: 0; padding: 16px 18px 24px; }
+body.phone-ui.xp-dash #tab-dash.xp-dash-host { left: 0; padding: 12px max(14px, env(safe-area-inset-left, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-right, 0px)); }
+#tab-dash .xd-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+#tab-dash .xd-bar h2 { margin: 0; font-family: 'Barlow Condensed', 'Barlow', sans-serif; text-transform: uppercase; font-size: 1.5em; }
+body.xp-catalog #tab-dash .xd-bar { display: none; }
+#tab-dash > #dash { flex: 1 1 auto; min-height: 0; }
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#xp-top .xt-dash .dash-art { height: 100%; }
+.xp-dash-sec .xp-item .xp-nm { padding-left: 4px; }
+
+/* Fiches de stabilité (section Sécurité) : le schéma à régler remplace le dessin */
+.sec-slide.lab-slide .lab-fig { overflow: auto; }
+.lab-fig .lab-panel { background: transparent; border: 0; padding: 0; }
+.lab-fig .stab-ctl { grid-template-columns: 1fr 1fr; margin-top: 0; }
+.lab-fig .stab-fig .stab-svg { max-height: 30vh; }
+.lab-fig .stab-out { font-size: .92em; }
+.lab-fig .calc-head { font-weight: 700; }
+body:not(.sec-stack) #theory #sec-slide.fit-fig.lab-slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+body:not(.sec-stack) #sec-slide.lab-slide .lab-fig { max-height: 100%; }
+/* poste de conduite : quatre petites vignettes alignées à gauche, comme les vignettes des fiches */
+#tab-dash .sec-strip { grid-auto-columns: minmax(110px, 180px); justify-content: start; }
+.lab-fig .calc-key b { font-size: 1.05em; }
+.sec-slide .th-fig.lab-fig { font-size: 17px; }
+.lab-fig .calc-key { align-items: baseline; }
+
+/* ===== Lot 3 (contrôle 2) ===== */
+/* Le chargeur, hors catalogue (ordinateur étroit) : barre des mouvements en bas de la zone 3D, entre le menu
+   et le panneau de droite (fitMoves) ; cachée s'il manque de place */
+body:not(.xp-catalog):not(.phone-ui):not(.mobile) #xp-moves { top: auto; bottom: 14px; transform: none; justify-content: flex-start; }
+#xp-moves.mv-off { display: none !important; }
+/* icône du chargeur : même cadre élargi que le chariot (menu, rail, barre du téléphone) */
+svg.sec-ico:has(use[href="#ic-chargeur"]) { aspect-ratio: 40 / 32; width: auto !important; }
+/* catalogue : deux tuiles de quiz (nommer la pièce, Quiz 3D) */
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* résultat d'un quiz des pièces (test de classement compris) : la carte défile dans la fenêtre et ses boutons
+   restent visibles en bas, sans défiler */
+body.xp-quiz #xp-card { max-height: 100%; min-height: 0; overflow: auto; }
+body.xp-quiz #xq-body > .modal-actions { position: sticky; bottom: -16px; z-index: 1; margin-bottom: -16px; padding: 10px 0 16px; background: inherit; background-color: var(--xq-bg, #26313e); }
+body.theme-cahier.xp-quiz #xq-body > .modal-actions { --xq-bg: #fff; }
+/* Accueil, texte agrandi, colonne étroite (portable à 150 %) : la phrase d'état passe au-dessus du bouton,
+   sur toute la largeur, au lieu d'être écrasée à côté */
+body.big-ui:not(.phone-ui) #tab-home .home-intro > div:first-child { container: home-col / inline-size; }
+@container home-col (max-width: 620px) {
+  body.big-ui:not(.phone-ui) #tab-home .level-pick > .level-path { grid-column: 1 / -1; min-height: 0; }
+  body.big-ui:not(.phone-ui) #tab-home .home-actions { grid-column: 1 / -1; justify-self: start; }
+}
+body:not(.xp-catalog):not(.phone-ui):not(.mobile) #xp-moves { gap: 4px; padding: 5px 6px; }
+body:not(.xp-catalog):not(.phone-ui):not(.mobile) #xp-moves button { font-size: 12px; padding: 5px 7px; white-space: nowrap; }
+body:not(.xp-catalog):not(.phone-ui):not(.mobile) #xp-moves .mv-l { display: none; }
+/* Révision (comme le chariot) : une seule activité, le quiz ; sa carte garde la taille des cartes du chariot */
+#tab-synth .rev-acts { grid-template-columns: minmax(0, 1fr); }
+#tab-synth .rev-quiz .review-card { max-width: 360px; }
