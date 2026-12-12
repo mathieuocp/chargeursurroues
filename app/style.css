@@ -731,3 +731,31 @@ body:not(.sec-stack) #sec-slide.lab-slide .lab-fig { max-height: 100%; }
 .lab-fig .calc-key b { font-size: 1.05em; }
 .sec-slide .th-fig.lab-fig { font-size: 17px; }
 .lab-fig .calc-key { align-items: baseline; }
+
+/* ===== Lot 3 (contrôle 2) ===== */
+/* Le chargeur, hors catalogue (ordinateur étroit) : barre des mouvements en bas de la zone 3D, entre le menu
+   et le panneau de droite (fitMoves) ; cachée s'il manque de place */
+body:not(.xp-catalog):not(.phone-ui):not(.mobile) #xp-moves { top: auto; bottom: 14px; transform: none; justify-content: flex-start; }
+#xp-moves.mv-off { display: none !important; }
+/* icône du chargeur : même cadre élargi que le chariot (menu, rail, barre du téléphone) */
+svg.sec-ico:has(use[href="#ic-chargeur"]) { aspect-ratio: 40 / 32; width: auto !important; }
+/* catalogue : deux tuiles de quiz (nommer la pièce, Quiz 3D) */
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* résultat d'un quiz des pièces (test de classement compris) : la carte défile dans la fenêtre et ses boutons
+   restent visibles en bas, sans défiler */
+body.xp-quiz #xp-card { max-height: 100%; min-height: 0; overflow: auto; }
+body.xp-quiz #xq-body > .modal-actions { position: sticky; bottom: -16px; z-index: 1; margin-bottom: -16px; padding: 10px 0 16px; background: inherit; background-color: var(--xq-bg, #26313e); }
+body.theme-cahier.xp-quiz #xq-body > .modal-actions { --xq-bg: #fff; }
+/* Accueil, texte agrandi, colonne étroite (portable à 150 %) : la phrase d'état passe au-dessus du bouton,
+   sur toute la largeur, au lieu d'être écrasée à côté */
+body.big-ui:not(.phone-ui) #tab-home .home-intro > div:first-child { container: home-col / inline-size; }
+@container home-col (max-width: 620px) {
+  body.big-ui:not(.phone-ui) #tab-home .level-pick > .level-path { grid-column: 1 / -1; min-height: 0; }
+  body.big-ui:not(.phone-ui) #tab-home .home-actions { grid-column: 1 / -1; justify-self: start; }
+}
+body:not(.xp-catalog):not(.phone-ui):not(.mobile) #xp-moves { gap: 4px; padding: 5px 6px; }
+body:not(.xp-catalog):not(.phone-ui):not(.mobile) #xp-moves button { font-size: 12px; padding: 5px 7px; white-space: nowrap; }
+body:not(.xp-catalog):not(.phone-ui):not(.mobile) #xp-moves .mv-l { display: none; }
+/* Révision (comme le chariot) : une seule activité, le quiz ; sa carte garde la taille des cartes du chariot */
+#tab-synth .rev-acts { grid-template-columns: minmax(0, 1fr); }
+#tab-synth .rev-quiz .review-card { max-width: 360px; }

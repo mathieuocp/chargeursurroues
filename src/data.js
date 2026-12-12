@@ -32,10 +32,10 @@ export const STEPS = [
 // seuls le chemin et l'ordre changent. « connais » (ancien choix) suit « J'utilise déjà » ; « enseignant » (formateur)
 // se choisit dans les Réglages (mode En classe). {n} : nombre de questions du test de classement (main.js).
 export const LEVELS = [
-  { id: 'decouvre', t: 'Je découvre', d: 'Je découvre le chargeur sur roues, une section à la fois.',
+  { id: 'decouvre', t: 'Je découvre', d: 'Je découvre le chargeur sur roues, une section à la fois.', badge: '1',
     path: "Les sections se suivent dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
     start: 'Débuter la section 1' },
-  { id: 'experimente', t: "J'utilise déjà", d: 'Je conduis déjà un chargeur sur roues.',
+  { id: 'experimente', t: "J'utilise déjà", d: 'Je conduis déjà un chargeur sur roues.', badge: '✓',
     path: 'Un test couvre toute la matière : {n} questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   { id: 'connais', hidden: true, t: "J'utilise déjà", d: '', path: 'Un test couvre toute la matière : {n} questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.', start: 'Débuter le test' },
@@ -52,7 +52,7 @@ export const SLIDE_NEXT = 'Appuyez sur Suivant pour continuer.';
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
 // voix d'accueil = le titre, puis le texte affiché sur la page d'accueil (index.html), comme le chariot
-export const WELCOME_VOICE = "Conduite sécuritaire du chargeur sur roues. Le chargeur sur roues est une machine lourde et articulée. Son godet lève plusieurs tonnes. Cette formation présente les lois et les règlements, puis les pièces du chargeur. Elle présente ensuite les techniques de travail, la stabilité et le poste de conduite. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions au simulateur : vous remplirez le godet au tas, puis vous chargerez un camion.";
+export const WELCOME_VOICE = "Conduite sécuritaire du chargeur sur roues. Le chargeur sur roues est une machine lourde et articulée. Son godet lève plusieurs tonnes. Cette formation présente les lois et les règlements, la stabilité et les techniques de travail. Elle présente ensuite les pièces du chargeur et le poste de conduite. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions au simulateur : vous remplirez le godet au tas, puis vous chargerez un camion.";
 // seconde partie de la voix d'accueil : les deux choix (comme le chariot). 33 = quizBase('placement').length ;
 // 10 = pièces du test (explore.js) : changer ces nombres si le test change.
 export const WELCOME_CHOICES = "La formation s'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J'utilise déjà » commence par un test de classement : 33 questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.";

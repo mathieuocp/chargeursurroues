@@ -347,7 +347,7 @@ class App {
     const n = this.narrator, k = this.currentTab;
     if (d < 0) { n.go(-1); return; }
     if (n.hasNext) { n.go(1); return; }
-    // fin du texte de la fiche : fiche suivante (Sécurité, Techniques)
+    // fin du texte de la fiche : fiche suivante (Sécurité)
     if (this.mode === 'menu' && DECKS[k] && this.deckIdx[k] < DECKS[k].slides.length - 1) { this.deckUser = true; this.showSlide(k, this.deckIdx[k] + 1); }
   }
   setNarrVol(v) {
@@ -414,7 +414,7 @@ class App {
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
-    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><span class="lv-pic" aria-hidden="true"><svg class="sec-ico"><use href="#ic-chargeur"/></svg><i class="lv-badge">${l.badge}</i></span><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     document.querySelectorAll('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     // accueil : image fixe seulement si la 3D est impossible ou trop lente (comme le chariot)
@@ -581,7 +581,7 @@ class App {
     }));
   }
 
-  // ------------------------------------------------------------- vignettes des sections 4 et 5
+  // ------------------------------------------------------------- vignettes du poste de conduite
   // Comme la section Sécurité : une rangée de vignettes (dessin + mot), la vignette Quiz à la fin, puis la
   // page choisie qui remplit le reste de l'écran (sans ascenseur : elle se réduit juste assez).
   // pages : [{ w : mot de la vignette, art : dessin SVG, html : contenu, voice : texte lu }]
@@ -884,6 +884,10 @@ class App {
       $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === b));
       this.speakPage(GOLDEN_RULES[+b.dataset.gold].v);
     }));
+    // volet des règles d'or (comme le chariot) : à l'ouverture, la narration les lit
+    $('#fold-gold').addEventListener('toggle', (e) => {
+      if (e.target.open && this.currentTab === 'synth') this.speakPage(...GOLDEN_RULES.map((g) => g.v));
+    });
     const ready = store.get('ready', {}) || {};
     $('#ready-list').innerHTML = READY.map((r, i) => `<li><button class="ready${ready[i] ? ' yes' : ''}" data-ready="${i}" aria-pressed="${!!ready[i]}"><span class="box"></span>${esc(r.s)}</button><button class="ready-back" data-goto-step="${r.tab}">Revoir</button></li>`).join('');
     $$('#ready-list .ready').forEach((b) => b.addEventListener('click', () => {
@@ -1057,7 +1061,7 @@ class App {
     }
   }
 
-  // Pages à vignettes (sections 4 et 5) : le texte garde toujours sa taille de lecture (aucune réduction) ;
+  // Pages à vignettes (poste de conduite) : le texte garde toujours sa taille de lecture (aucune réduction) ;
   // seuls les schémas se limitent à la hauteur du cadre (--pg-h). Si une page dépasse quand même, son cadre
   // défile. Les autres pages (Conduite, Outils) gardent leur taille et défilent au besoin.
   fitPage() {
@@ -1093,7 +1097,7 @@ class App {
 
   // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent par paliers
   fitNav() {
-    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3', 'nav-tight4'];
+    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3'];
     tiers.forEach((c) => B.toggle(c, false));
     if (!nav || nav.offsetParent === null) return;
     B.toggle('nav-tags', false);
@@ -1179,9 +1183,9 @@ class App {
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === pick; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     this.placeN = this.placeN || this.quizBase('placement').length;
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path.replace('{n}', this.placeN) : "Choisissez votre parcours. Le contenu reste le même pour tous.";
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
     const r = this.resumeStep(), a = this.afterPlacement();
+    if (p) p.textContent = a ? a.sum : l ? l.path.replace('{n}', this.placeN) : 'Choisissez votre parcours.';
     if (go) go.textContent = a ? a.text : r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
   }
@@ -1198,10 +1202,11 @@ class App {
   afterPlacement() {
     const p = this.progress || {};
     if (!this.settings.student || !this.usesAlready() || !p.placement) return null;
-    if (!p.partsQuiz) return { text: 'Partie 2 : les pièces', go: () => { this.placeParts = true; this.ensure3D(); this.backToMenu('discover'); requestAnimationFrame(() => this.explorer.startQuiz()); } };
+    if (!p.partsQuiz) return { sum: 'Questions terminées. Il reste 10 pièces du chargeur à nommer.', text: 'Partie 2 : les pièces', go: () => { this.placeParts = true; this.ensure3D(); this.backToMenu('discover'); requestAnimationFrame(() => this.explorer.startQuiz()); } };
     const t = this.todoList();
-    if (t.length) return { text: `Revoir les notions manquées (${t.length})`, go: () => this.openTodo(t[0]) };
-    return { text: 'Ouvrir le Simulateur', go: () => this.selectTab('drive') };
+    const n = t.length, sum = n ? `Test terminé : ${n} notion${n > 1 ? 's' : ''} à revoir.` : 'Test terminé : aucune notion à revoir.';
+    if (n) return { sum, text: `Revoir les notions manquées (${n})`, go: () => this.openTodo(t[0]) };
+    return { sum, text: 'Ouvrir le Simulateur', go: () => this.selectTab('drive') };
   }
   levelGo() {
     if (!this.settings.level || this.settings.level === 'enseignant') { if (!this.settings.level) this.setLevel('decouvre'); }

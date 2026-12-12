@@ -24,6 +24,7 @@ const PREF_YAW = { chassisAv: 1.0, chassisAr: -2.0, essieuAr: 0.35, barreArt: 3.
 // vues fixes du catalogue : [yaw, pitch]
 // grands ensembles couverts par leurs propres pièces : angle prévu seulement, les pièces devant deviennent transparentes
 const XP_BG = 0xf6f5f1;   // papier : le chargeur est présenté comme sur une page de manuel (comme le chariot)
+const XP_BG_NUIT = 0x1a2029;   // apparence Nuit : fond foncé, comme le chariot (app/theme-nuit.css)
 const FIXE = new Set(['chassisAv', 'chassisAr']);
 const VIEWS = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face: [Math.PI / 2, 0.1], arriere: [-Math.PI / 2, 0.15], dessus: [0.0001, 1.3] };
 // Vue de chaque pièce (le « caméraman » fait le tour du chargeur) : pose de la machine qui dégage la pièce
@@ -67,6 +68,7 @@ const INTRO = [
   "Les boutons sous la vue font bouger le bras, le godet et l'articulation. Observez les vérins pendant le mouvement.",
 ];
 export const partVoice = (p) => `${p.n}. ${p.d} ${p.r}`;
+export const touchVoice = (p) => `Touchez la pièce : ${p.n}.`;
 
 export { SHOW };
 // sommets de la pièce (repère du monde), au plus environ 60 par maillage : contour réel de la silhouette
@@ -97,6 +99,8 @@ export class Explorer {
       if (a.dataset.act === 'xp-prev') this.step(-1);
       if (a.dataset.act === 'xp-next') this.step(1);
       if (a.dataset.act === 'xq-start') this.startQuiz();
+      if (a.dataset.act === 'xq-touch') this.startQuiz(true);
+      if (a.dataset.act === 'xp-reset') { this.resetSeen(); if (this.app.flash) this.app.flash('Pièces remises à « non vue ».'); }
     });
     $('#xp-foot').addEventListener('click', (e) => {
       const a = e.target.closest('[data-act]');
@@ -153,15 +157,16 @@ export class Explorer {
     const nKey = PARTS.filter((p) => p.s).length;
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
       + `<button class="xt-cat xt-dash" role="tab" data-dash-cat="1"><span class="xt-pic">${DASH_ART()}</span><span class="xt-word">Poste de conduite</span><span class="xt-n"></span></button>`
-      + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi quatre noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
+      + `<button class="xt-cat xt-qz" data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi quatre noms."><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz : nommer la pièce</span></button>`
+      + `<button class="xt-cat xt-qz" data-act="xq-touch" title="Le nom de la pièce s'affiche. Touchez la pièce sur le chargeur."><span class="xt-pic"><svg class="sec-ico" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><use href="#i-target"/></svg></span><span class="xt-word">Quiz 3D : trouver la pièce</span></button>`;
     const side = document.createElement('div');
     side.className = 'xt-side';
     side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} pièces clés)</small></label>`;
     side.querySelector('input').addEventListener('change', (e) => this.setFilter(e.target.checked ? 'all' : 'key'));
     this.sideEl = side;
     top.addEventListener('click', (e) => {
-      const q = e.target.closest('[data-act="xq-start"]');
-      if (q) { this.startQuiz(); return; }
+      const q = e.target.closest('[data-act="xq-start"], [data-act="xq-touch"]');
+      if (q) { this.startQuiz(q.dataset.act === 'xq-touch'); return; }
       if (e.target.closest('[data-dash-cat]')) { this.openDash(); return; }
       const dp = e.target.closest('[data-dash]');
       if (dp) { this.openDash(+dp.dataset.dash); return; }
@@ -281,7 +286,7 @@ export class Explorer {
     const app = this.app, sc = app.scene;
     if (on) {
       if (!this.savedBg) this.savedBg = { bg: sc.background, fog: sc.fog };
-      sc.background = new THREE.Color(XP_BG);
+      sc.background = new THREE.Color(document.body.classList.contains('theme-nuit') ? XP_BG_NUIT : XP_BG);
       sc.fog = null;
       if (!this.hiddenWorld) this.hiddenWorld = [app.site, app.drive && app.drive.yard && app.drive.yard.g].filter((g) => g && g.visible);
       for (const g of this.hiddenWorld) g.visible = false;
@@ -562,6 +567,43 @@ export class Explorer {
     return d;
   }
 
+  // Hors catalogue (ordinateur étroit, texte agrandi) : la barre des mouvements se place en bas de la zone 3D,
+  // entre le menu et le panneau de droite. Sans la place, elle se cache : le panneau de droite reste lisible.
+  fitMoves() {
+    const m = $('#xp-moves');
+    if (!m) return;
+    const B = document.body.classList;
+    if (this.app.mode !== 'explore' || B.contains('xp-catalog') || B.contains('phone-ui') || B.contains('mobile')) {
+      if (this.movesKey) { m.classList.remove('mv-off'); ['left', 'maxWidth'].forEach((k) => { m.style[k] = ''; }); this.movesKey = null; }
+      return;
+    }
+    const nav = $('#side-nav'), side = $('#xp-right');
+    const x0 = nav && nav.offsetParent !== null ? Math.round(nav.getBoundingClientRect().right) : 0;
+    const x1 = side && side.offsetParent !== null ? Math.round(side.getBoundingClientRect().left) : innerWidth;
+    const key = `${x0}x${x1}x${innerHeight}x${B.contains('xp-quiz')}`;
+    if (key === this.movesKey) return;
+    this.movesKey = key;
+    m.classList.remove('mv-off');
+    m.style.left = `${x0 + 10}px`;
+    m.style.maxWidth = `${Math.max(0, x1 - x0 - 20)}px`;
+    const r = m.getBoundingClientRect();
+    if (x1 - x0 < 260 || r.height > innerHeight * 0.4) m.classList.add('mv-off');
+  }
+  // Ligne d'aide du bas (glisser = tourner…) : masquée si elle n'a pas la place entre le menu et le panneau de
+  // droite, ou si elle touche la barre des mouvements (comme le chariot)
+  fitHelp() {
+    const h = $('#xp-help');
+    if (!h) return;
+    const key = `${innerWidth}x${innerHeight}x${this.app.uiScale}x${this.movesKey}x${document.body.className}`;
+    if (key === this.helpKey) return;
+    this.helpKey = key;
+    h.style.visibility = '';
+    const r = h.getBoundingClientRect();
+    if (!r.width) return;
+    const hit = (sel) => [...document.querySelectorAll(sel)].some((e) => { if (e.offsetParent === null && getComputedStyle(e).position !== 'fixed') return false; const q = e.getBoundingClientRect(); return q.width > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; });
+    if (r.left < 0 || r.right > innerWidth || hit('#side-nav, #xp-right, #xp-sheet, #xp-foot, #xp-moves:not(.mv-off), #narr-ctl')) h.style.visibility = 'hidden';
+  }
+
   // Catalogue (comme le chariot) : barre des catégories en haut ; fiche | chargeur encadré ; sécurité en bas,
   // sur toute la largeur. Mêmes marges que les autres pages (48 px à gauche et à droite, 22 px en haut).
   layoutCatalog() {
@@ -645,8 +687,18 @@ export class Explorer {
     this.fitSheet();
   }
 
-  // ---------------------------------------------------------- quiz « nommer la pièce »
-  startQuiz() {
+  // remise à zéro pour un nouveau groupe : toutes les pièces redeviennent « non vue » (comme le chariot)
+  resetSeen() {
+    this.seen.clear();
+    this.app.store.set('partsSeen', []);
+    $$('.xp-item.seen, .xt-part.seen').forEach((b) => b.classList.remove('seen'));
+    this.syncProgress();
+    this.syncTop();
+  }
+
+  // ---------------------------------------------------------- quiz « nommer la pièce » ; touch : « Quiz 3D :
+  // trouver la pièce » (le nom s'affiche, on touche la pièce sur le chargeur), comme le chariot
+  startQuiz(touch = false) {
     const app = this.app;
     this.closeDash();
     app.narrator.stop();   // un quiz commence : la narration se tait
@@ -655,7 +707,7 @@ export class Explorer {
     document.body.classList.remove('xp-catalog');
     this.layoutKey = null;
     const pool = shuffle(PARTS.filter((p) => p.s && p.id !== 'chargeur')).slice(0, 10);
-    this.quiz = { pool, k: 0, good: 0, missed: [] };
+    this.quiz = { pool, k: 0, good: 0, missed: [], touch: !!touch };
     this.askQuiz();
   }
   // fin du quiz (bouton Terminer, ou une notion à revoir ouverte depuis le résultat)
@@ -681,13 +733,26 @@ export class Explorer {
         ${app.todoHTML(todo)}
         <div class="modal-actions">${place ? '' : '<button id="xq-again">Recommencer</button>'}<button id="xq-end"${nx || sim ? '' : ' class="primary"'}>Terminer</button>${nx ? `<button id="xq-next-sec" class="primary">Section suivante : ${esc(nx.title)} ▶</button>` : ''}${sim ? '<button id="xq-sim" class="primary">Simulateur ▶</button>' : ''}</div>`;
       app.bindTodo($('#xq-body'));
-      if ($('#xq-again')) $('#xq-again').onclick = () => this.startQuiz();
+      if ($('#xq-again')) $('#xq-again').onclick = () => this.startQuiz(Q.touch);
       if (nx) $('#xq-next-sec').onclick = () => { this.endQuiz(); this.exit(nx.tab); };
       if (sim) $('#xq-sim').onclick = () => { this.endQuiz(); this.exit('drive'); };
       $('#xq-end').onclick = () => { this.endQuiz(); this.overview(); };
       return;
     }
     const p = Q.pool[Q.k];
+    if (Q.touch) {
+      // vue d'ensemble, rien d'allumé : la personne trouve la pièce sur le chargeur
+      this.overview();
+      $('#xp-label').style.display = 'none';
+      this.hideLabel = true;
+      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+        <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(p.n)}</span></h2>
+        <p class="note">Touchez-la directement sur le chargeur. Glissez pour tourner autour du chargeur, et utilisez la molette pour zoomer.</p>
+        <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div><div id="xq-fb"></div>`;
+      $('#xq-skip').onclick = () => this.touchAnswer(-1);
+      this.app.speakPage(touchVoice(p));
+      return;
+    }
     this.select(PARTS.indexOf(p));
     $('#xp-label').style.display = 'none';
     this.hideLabel = true;
@@ -708,6 +773,22 @@ export class Explorer {
         <div class="modal-actions"><button class="primary" id="xq-next">Suivante ▶</button></div>`;
       $('#xq-next').onclick = () => { Q.k++; this.askQuiz(); };
     }));
+  }
+
+  // Quiz 3D : réponse (pièce touchée, ou -1 pour « Je ne sais pas ») ; la bonne pièce s'allume ensuite
+  touchAnswer(j) {
+    const Q = this.quiz;
+    if (!Q || Q.answered === Q.k) return;
+    Q.answered = Q.k;
+    const p = Q.pool[Q.k], i = PARTS.indexOf(p), ok = j === i;
+    if (ok) Q.good++; else Q.missed.push(p);
+    this.select(i);
+    this.hideLabel = false;
+    const sk = $('#xq-skip'); if (sk) sk.parentElement.remove();
+    const miss = (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].n)}. ` : '') + "Elle s'allume maintenant sur le chargeur.";
+    $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b>' : `<b class="bad">${miss}</b>`} ${md(p.d)}</div>
+      <div class="modal-actions"><button class="primary" id="xq-next">Suivante ▶</button></div>`;
+    $('#xq-next').onclick = () => { Q.k++; this.askQuiz(); };
   }
 
   // ---------------------------------------------------------- caméra en orbite, sélection à la souris
@@ -743,7 +824,8 @@ export class Explorer {
     });
     const up = (e) => {
       pts.delete(e.pointerId);
-      if (drag && drag.moved < 6 && this.app.mode === 'explore' && !this.quiz && e.type === 'pointerup') this.pick(e);
+      const touchQ = this.quiz && this.quiz.touch && this.quiz.answered !== this.quiz.k;
+      if (drag && drag.moved < 6 && this.app.mode === 'explore' && (!this.quiz || touchQ) && e.type === 'pointerup') this.pick(e);
       drag = null;
     };
     window.addEventListener('pointerup', up);
@@ -763,6 +845,7 @@ export class Explorer {
     if (!hit) return;
     const id = owner.get(hit.object);
     const i = PARTS.findIndex((p) => p.id === id);
+    if (this.quiz && this.quiz.touch) { if (i >= 0) this.touchAnswer(i); return; }
     if (i >= 0) { if (this.filter === 'key' && !PARTS[i].s) this.setFilter('all'); this.select(i); this.say(); }
   }
 
@@ -799,6 +882,8 @@ export class Explorer {
     this.animate(dt);
     const c = this.cam, o = this.orbit, cam = this.app.camera;
     this.layoutCatalog();
+    this.fitMoves();
+    this.fitHelp();
     // zone visible (panneaux, cadre) : la vue est recalculée si sa taille change
     const Z = this.zone();
     const key = `${Math.round(Z.w)}x${Math.round(Z.h)}x${Math.round(Z.W)}x${Math.round(Z.H)}`;

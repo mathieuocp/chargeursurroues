@@ -125,3 +125,5 @@ body.theme-nuit #tab-dash.xp-dash-host { --xd-bg: #12161c; }
 body.theme-nuit .lab-fig .stab-fig .stab-svg { filter: brightness(.84); }
 body.theme-nuit .sec-slide .th-fig.lab-fig { background: #1d242e; border-color: rgba(227, 232, 238, .18); filter: none; }
 body.theme-nuit .sec-slide .th-fig.lab-fig figcaption { color: #c5ced8; }
+/* résultat d'un quiz des pièces : barre des boutons du même fond que la carte */
+body.theme-nuit.theme-cahier.xp-quiz #xq-body > .modal-actions { --xq-bg: hsl(214 22% 14%); }

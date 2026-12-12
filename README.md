@@ -141,6 +141,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ### Prochaine version (pour le formateur)
 
+- **Comme le chariot (contrôle 2)** : pièces du chargeur avec remise à zéro et « Quiz 3D : trouver la pièce » ;
+  Révision en dépliants ; accueil : cartes « Je découvre » et « J'utilise déjà » avec le dessin du chargeur, et après
+  le test, « Test terminé : n notions à revoir. » ; icônes du menu à la taille du chariot (Simulateur : le chargeur en
+  mouvement) ; version au-dessus des logos ; Guide de séance selon les trois sections ; fond foncé de la vue 3D en Nuit.
 - **Accueil : deux parcours.** « Je découvre » suit les sections dans l'ordre. « J'utilise déjà » ouvre un test de
   classement (33 questions, puis 10 pièces du chargeur) : le participant revoit ensuite seulement les notions manquées
   (liste « À revoir »). Le choix « formateur » passe dans les Réglages (Séance).

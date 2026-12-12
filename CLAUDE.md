@@ -26,6 +26,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
     sont converties au chargement (`migrateTodo`). Quiz de la section : règles, stabilité, techniques et un signal.
   - **Le chargeur** : pièces 3D, puis la catégorie **Poste de conduite** (`#tab-dash` dans `#explore`, `openDash()` dans
     `src/explore.js` et `src/main.js` ; `buildPages('dash', …)`), à la place de la vue 3D ; quiz du poste dans le panneau.
+    Comme le chariot : bouton de remise à zéro des pièces (`resetSeen`), « Quiz : nommer la pièce » et « Quiz 3D :
+    trouver la pièce » (`startQuiz(true)`, `touchAnswer`). Hors catalogue (ordinateur étroit), la barre des mouvements
+    se place en bas de la zone 3D et se cache s'il manque de place (`fitMoves`) ; l'aide du bas aussi (`fitHelp`).
+  - **Révision** (comme le chariot) : le quiz de révision en haut, puis les dépliants « Suis-je prêt ? », « Les 10 règles
+    d'or » (lues à l'ouverture), « Et après ? ».
 - `app/chargeur.js` : paquet **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier à
   la main, mais le valider).
 - `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,
