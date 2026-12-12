@@ -126,6 +126,7 @@ Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après c
 
 Règles de création : `/formation-ecran`. Pour tout texte destiné à l'apprenant, appliquer `/ste100-writer`
 (`.claude/skills/ste100-writer/`, `references/francais-quebec.md`).
+- **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
 - Professionnel, bref ; vouvoiement ; s'adresse à l'apprenant (« Abaissez le godet au sol »).
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
 - Un terme pour une chose (liste en tête de `src/data.js`) : caver, déverser, godet, bras de levage…

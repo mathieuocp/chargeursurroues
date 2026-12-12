@@ -1,113 +1,226 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `e9224c6` — 2026-12-12
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `fad3aa0` — 2026-12-12
 
 Fichiers copiés tels quels :
 
 - `app/style.css` → `app/style-chariot.css`
-- `app/theme-clair.css` → `app/theme-clair.css`
-- `app/theme-nuit.css` → `app/theme-nuit.css`
 
-## Variables ajoutées (2)
+## Variables ajoutées (0)
 
-- `--seal-in`
-- `--tb-bg`
+_aucun_
 
 ## Variables retirées (0)
 
 _aucun_
 
-## Sélecteurs ajoutés (85)
+## Sélecteurs ajoutés (204)
 
-- `#m-sheet .ms-voice`
-- `#tab-help .set-adv > summary`
-- `#tab-help .set-body`
-- `#tab-help .set-body > .chk`
-- `#tab-help .set-body > .fold`
-- `#tab-help .set-body > .mode-set`
-- `#tab-help .set-body > label`
-- `#tab-help .set-body fieldset`
-- `#tab-help .set-body select`
-- `#tab-help .set-sec`
-- `#tab-help .set-sec > summary`
-- `#tab-help .set-sec:not([open]) + .set-sec`
-- `#tab-home .disclaimer > p`
-- `#tab-home.active`
-- `#tab-home.active > .disclaimer`
-- `.disclaimer .ai-badge`
-- `.disclaimer .aib-human`
-- `.disclaimer .aib-part`
-- `.disclaimer .aib-part svg`
-- `.disclaimer .src-link`
-- `.m-tabbar .tb-voice`
-- `.m-tabbar .tb-voice.off .talk-w1`
-- `.m-tabbar .tb-voice.off .talk-w2`
-- `.m-tabbar .tb-voice.speaking .talk-w1`
-- `.m-tabbar .tb-voice.speaking .talk-w2`
-- `.m-tabbar .tb-voice:not(.off)`
-- `.m-tabbar button.open`
-- `.th-fig[data-pt="1"] .th-stab .th-tri-line`
-- `.th-fig[data-pt="2"] .th-stab .th-cg circle`
-- `.th-fig[data-pt="4"] .th-stab .th-steer path:first-child`
-- `.th-fig[data-pt="4"] .th-stab .th-wheel circle:first-child`
-- `.th-stab .th-cg`
-- `.th-stab .th-cg circle`
-- `.th-stab .th-cgin`
-- `.th-stab .th-hard`
-- `.th-stab .th-soft`
-- `.th-stab .th-steer`
-- `.th-stab .th-tri-line`
-- `.th-stab .th-tri-pts`
-- `.th-stab .th-turn`
-- `.th-stab .th-wheel`
-- `31.75%`
-- `37.75%`
-- `38.5%`
-- `44.5%`
-- `45.25%`
-- `51.25%`
-- `56.5%`
-- `57.25%`
-- `62.5%`
-- `65.5%`
-- `68.5%`
-- `71.5%`
-- `74.5%`
-- `86.5%`
-- `89.5%`
-- `92.5%`
-- `95.5%`
-- `body.phone-ui #tab-help .set-body`
-- `body.phone-ui #tab-help .set-body label:has(> select)`
-- `body.phone-ui #tab-help .set-body label:has(> select) > select`
-- `body.phone-ui #tab-help .set-sec > summary`
-- `body.phone-ui #tab-home .disclaimer`
-- `body.phone-ui .disclaimer .ai-badge`
-- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))) #nav-toggle`
-- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))) #side-nav .ab-actions > .ab-btn`
-- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden)))`
-- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav .ab-actions`
-- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav .ab-title`
-- `body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav::before`
-- `body.theme-nuit .disclaimer .aib-human`
-- `body.theme-nuit .disclaimer .aib-part`
-- `body.theme-nuit .m-tabbar`
-- `body.theme-nuit .th-fig[data-pt="1"] .th-stab .th-tri-line`
-- `dd):not(.sec-head *):not(.disclaimer):not(.disclaimer *):not(.kicker):not(.level-h):not(.home-kicker)`
-- `keyframes s-cg`
-- `keyframes s-cgc`
-- `keyframes s-cgin`
-- `keyframes s-hard`
-- `keyframes s-pts`
-- `keyframes s-soft`
-- `keyframes s-steer`
-- `keyframes s-tri`
-- `keyframes s-turn`
-- `keyframes s-wheel`
+- `#tab-help .lic-set p`
+- `#tab-help .note-auteur`
+- `#tab-help .note-auteur .sig`
+- `#tab-help .note-auteur p`
+- `#tab-help .note-auteur summary`
+- `#tab-help .src-list`
+- `#tab-help .src-list li`
+- `#tab-help .src-set h4`
+- `.disclaimer .lic-line`
+- `.disclaimer .lic-src`
+- `.th-fig:is([data-pt="1"]`
+- `.th-fig:is([data-pt="4"]`
+- `.th-fig:not([data-pt="2"]):not([data-pt="3"]):not([data-pt="4"]):not([data-pt="5"]) .th-svg .th-cgt0`
+- `.th-fig[data-pt="0"] .th-stab .th-cgin`
+- `.th-fig[data-pt="0"] .th-stab .th-hard`
+- `.th-fig[data-pt="0"] .th-stab .th-soft`
+- `.th-fig[data-pt="0"] .th-stab .th-steer`
+- `.th-fig[data-pt="0"] .th-stab .th-steer path:first-child`
+- `.th-fig[data-pt="0"] .th-stab .th-tri`
+- `.th-fig[data-pt="0"] .th-stab .th-turn`
+- `.th-fig[data-pt="0"] .th-stab .th-wheel`
+- `.th-fig[data-pt="0"] .th-stab .th-wheel circle:first-child`
+- `.th-fig[data-pt="1"] .th-stab .th-cgin`
+- `.th-fig[data-pt="1"] .th-stab .th-hard`
+- `.th-fig[data-pt="1"] .th-stab .th-hl-fw`
+- `.th-fig[data-pt="1"] .th-stab .th-hl-pv`
+- `.th-fig[data-pt="1"] .th-stab .th-soft`
+- `.th-fig[data-pt="1"] .th-stab .th-steer`
+- `.th-fig[data-pt="1"] .th-stab .th-tri-pts`
+- `.th-fig[data-pt="1"] .th-stab .th-turn`
+- `.th-fig[data-pt="1"] .th-stab .th-wheel`
+- `.th-fig[data-pt="1"] .th-svg .th-cgup`
+- `.th-fig[data-pt="1"] .th-svg .th-climb`
+- `.th-fig[data-pt="1"] .th-svg .th-dock-green`
+- `.th-fig[data-pt="1"] .th-svg .th-dock-red`
+- `.th-fig[data-pt="1"] .th-svg .th-down`
+- `.th-fig[data-pt="1"] .th-svg .th-hit`
+- `.th-fig[data-pt="1"] .th-svg .th-lift`
+- `.th-fig[data-pt="1"] .th-svg .th-lp-no`
+- `.th-fig[data-pt="1"] .th-svg .th-pb-valve`
+- `.th-fig[data-pt="1"] .th-svg .th-q-cale`
+- `.th-fig[data-pt="1"] .th-svg .th-q-ret`
+- `.th-fig[data-pt="1"] .th-svg .th-road`
+- `.th-fig[data-pt="1"] .th-svg .th-swing`
+- `.th-fig[data-pt="1"] .th-svg .th-up`
+- `.th-fig[data-pt="2"] .th-stab .th-cg`
+- `.th-fig[data-pt="2"] .th-stab .th-cgin`
+- `.th-fig[data-pt="2"] .th-stab .th-hard`
+- `.th-fig[data-pt="2"] .th-stab .th-soft`
+- `.th-fig[data-pt="2"] .th-stab .th-steer`
+- `.th-fig[data-pt="2"] .th-stab .th-tri-line`
+- `.th-fig[data-pt="2"] .th-stab .th-turn`
+- `.th-fig[data-pt="2"] .th-stab .th-wheel`
+- `.th-fig[data-pt="2"] .th-svg .th-cgt2`
+- `.th-fig[data-pt="2"] .th-svg .th-cgv2`
+- `.th-fig[data-pt="2"] .th-svg .th-climb-e`
+- `.th-fig[data-pt="2"] .th-svg .th-cs-bad`
+- `.th-fig[data-pt="2"] .th-svg .th-cs-film`
+- `.th-fig[data-pt="2"] .th-svg .th-cs-good`
+- `.th-fig[data-pt="2"] .th-svg .th-draw`
+- `.th-fig[data-pt="2"] .th-svg .th-edown`
+- `.th-fig[data-pt="2"] .th-svg .th-eup`
+- `.th-fig[data-pt="2"] .th-svg .th-horn`
+- `.th-fig[data-pt="2"] .th-svg .th-leveler`
+- `.th-fig[data-pt="2"] .th-svg .th-lp-lock`
+- `.th-fig[data-pt="2"] .th-svg .th-road`
+- `.th-fig[data-pt="2"] .th-svg .th-sl-empty`
+- `.th-fig[data-pt="2"] .th-svg .th-sl-load`
+- `.th-fig[data-pt="2"] .th-svg .th-wobble`
+- `.th-fig[data-pt="3"] .th-stab .th-cg`
+- `.th-fig[data-pt="3"] .th-stab .th-cg circle`
+- `.th-fig[data-pt="3"] .th-stab .th-cgin`
+- `.th-fig[data-pt="3"] .th-stab .th-hard`
+- `.th-fig[data-pt="3"] .th-stab .th-soft`
+- `.th-fig[data-pt="3"] .th-stab .th-steer`
+- `.th-fig[data-pt="3"] .th-stab .th-turn`
+- `.th-fig[data-pt="3"] .th-stab .th-wheel`
+- `.th-fig[data-pt="3"] .th-svg .th-cg-tip`
+- `.th-fig[data-pt="3"] .th-svg .th-cgt3`
+- `.th-fig[data-pt="3"] .th-svg .th-cp-dim`
+- `.th-fig[data-pt="3"] .th-svg .th-cp-man`
+- `.th-fig[data-pt="3"] .th-svg .th-lp-longe`
+- `.th-fig[data-pt="3"] .th-svg .th-q-fl`
+- `.th-fig[data-pt="3"] .th-svg .th-road`
+- `.th-fig[data-pt="4"] .th-stab .th-cg`
+- `.th-fig[data-pt="4"] .th-stab .th-cg circle`
+- `.th-fig[data-pt="4"] .th-stab .th-cgin`
+- `.th-fig[data-pt="4"] .th-stab .th-hard`
+- `.th-fig[data-pt="4"] .th-stab .th-soft`
+- `.th-fig[data-pt="4"] .th-stab .th-steer`
+- `.th-fig[data-pt="4"] .th-stab .th-turn`
+- `.th-fig[data-pt="4"] .th-stab .th-turn-r`
+- `.th-fig[data-pt="4"] .th-stab .th-wheel`
+- `.th-fig[data-pt="4"] .th-svg .th-bubble`
+- `.th-fig[data-pt="4"] .th-svg .th-bubble.b2`
+- `.th-fig[data-pt="4"] .th-svg .th-buckle`
+- `.th-fig[data-pt="4"] .th-svg .th-cgt4`
+- `.th-fig[data-pt="4"] .th-svg .th-cgup`
+- `.th-fig[data-pt="4"] .th-svg .th-cs-t1`
+- `.th-fig[data-pt="4"] .th-svg .th-cs-t2`
+- `.th-fig[data-pt="4"] .th-svg .th-lift`
+- `.th-fig[data-pt="4"] .th-svg .th-q-jack`
+- `.th-fig[data-pt="4"] .th-svg .th-sl-chock`
+- `.th-fig[data-pt="4"] .th-svg .th-sl-fork`
+- `.th-fig[data-pt="5"] .th-svg .th-cg-man`
+- `.th-fig[data-pt="5"] .th-svg .th-cg-x`
+- `.th-fig[data-pt="5"] .th-svg .th-cgt5`
+- `.th-fig[data-pt="5"] .th-svg .th-cgup`
+- `.th-fig[data-pt="5"] .th-svg .th-leveler`
+- `.th-fig[data-pt="5"] .th-svg .th-lift`
+- `.th-fig[data-pt="5"] .th-svg .th-pb-chg`
+- `.th-fig[data-pt="5"] .th-svg .th-pb-on`
+- `.th-fig[data-pt="5"] .th-svg .th-pb-plug`
+- `.th-fig[data-pt="5"] .th-svg .th-pb-spark`
+- `.th-fig[data-pt="5"] .th-svg .th-q-edge`
+- `.th-fig[data-pt="5"] .th-svg .th-q-trl`
+- `.th-fig[data-pt="6"] .th-svg .th-cp-l`
+- `.th-fig[data-pt] .th-stab .th-tri-line`
+- `.th-fig[data-tap] .th-svg`
+- `.th-stab .th-hl-fw`
+- `.th-stab .th-hl-pv`
+- `.th-stab .th-turn-r`
+- `.th-svg .th-cg-man`
+- `.th-svg .th-cg-tip`
+- `.th-svg .th-cgt`
+- `.th-svg .th-cp-l`
+- `.th-svg .th-cp-man`
+- `.th-svg .th-cs-film`
+- `.th-svg .th-cs-good`
+- `.th-svg .th-lp-lock`
+- `.th-svg .th-pb-chg`
+- `.th-svg .th-pb-l`
+- `.th-svg .th-pb-r`
+- `.th-svg .th-pb-valve`
+- `.th-svg .th-q-edge`
+- `.th-svg .th-q-fl`
+- `.th-svg .th-q-jack`
+- `.th-svg .th-sl-chock`
+- `.th-svg .th-sl-empty`
+- `.th-svg g.th-down`
+- `.th-svg g.th-edown`
+- `[data-pt="2"]`
+- `[data-pt="3"]) .th-svg .th-pb-r`
+- `[data-pt="5"]) .th-svg .th-pb-l`
+- `body.demo #demo-cap #dtl-range::-moz-range-thumb`
+- `body.demo #demo-cap #dtl-range::-moz-range-track`
+- `body.demo #demo-cap #dtl-range::-webkit-slider-runnable-track`
+- `body.demo #demo-cap #dtl-range::-webkit-slider-thumb`
+- `body.demo #demo-cap .dtl-seg`
+- `body.demo #demo-cap .dtl-seg.on i`
+- `body.still-illus .th-fig[data-pt="4"] .th-svg .th-sl-fork`
+- `body.theme-nuit .th-stab .th-hl-fw`
+- `body.theme-nuit .th-stab .th-hl-pv`
+- `body.theme-nuit.demo #demo-cap #dtl-range::-moz-range-thumb`
+- `body.theme-nuit.demo #demo-cap #dtl-range::-webkit-slider-thumb`
+- `body.theme-nuit.demo #demo-cap .dtl-seg.replay i`
+- `body.theme-nuit.demo #demo-cap .dtl-stop`
+- `keyframes s0-steer`
+- `keyframes s0-wheel`
+- `keyframes s1-fw`
+- `keyframes s1-pv`
+- `keyframes s1-tri`
+- `keyframes s2-in`
+- `keyframes s2-pulse`
+- `keyframes s3-cg`
+- `keyframes s3-cgc`
+- `keyframes s4-cg`
+- `keyframes s4-cgc`
+- `keyframes s4-hard`
+- `keyframes s4-soft`
+- `keyframes s4-steer`
+- `keyframes s4-tl`
+- `keyframes s4-tr`
+- `keyframes s4-wheel`
+- `keyframes th-blinkin`
+- `keyframes th-cg-man`
+- `keyframes th-cg-tip`
+- `keyframes th-cg-x`
+- `keyframes th-cgback`
+- `keyframes th-cgup5`
+- `keyframes th-cp-man`
+- `keyframes th-cs-t1`
+- `keyframes th-cs-t2`
+- `keyframes th-fadein`
+- `keyframes th-fadeout`
+- `keyframes th-lift5`
+- `keyframes th-lp-longe`
+- `keyframes th-lp-pulse`
+- `keyframes th-pb-on`
+- `keyframes th-pb-plug`
+- `keyframes th-pb-spark`
+- `keyframes th-pb-valve`
+- `keyframes th-q-cale`
+- `keyframes th-q-fl`
+- `keyframes th-q-green`
+- `keyframes th-q-jack`
+- `keyframes th-q-lev`
+- `keyframes th-q-levdown`
+- `keyframes th-q-red`
+- `keyframes th-q-ret`
+- … 4 de plus
 
-## Sélecteurs retirés (1)
+## Sélecteurs retirés (0)
 
-- `dd):not(.sec-head *):not(.disclaimer):not(.kicker):not(.level-h):not(.home-kicker)`
+_aucun_
 
 ## Classes disparues du chariot mais utilisées ici (0)
 

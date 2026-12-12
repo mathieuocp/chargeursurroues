@@ -150,7 +150,7 @@ async function wide(p) {
       await shot(n);
     }
     const res = await p.evaluate(() => { document.querySelector('#insp-submit').click(); return { t: document.querySelector('#insp-list .insp-verdict')?.textContent || '', n: document.querySelectorAll('#insp-list .insp-recap li').length, bad: document.querySelectorAll('#insp-list .insp-recap li.ko').length }; });
-    if (!res.t || res.n !== 16 || res.bad) fail(`${tag} : résultat de l'inspection : ${JSON.stringify(res)}`);
+    if (!res.t || res.n !== 10 || res.bad) fail(`${tag} : résultat de l'inspection : ${JSON.stringify(res)}`);
     await p.waitForTimeout(200);
     await shot(4);
     const go = await p.evaluate(() => { document.querySelector('#insp-submit').click(); const r = { mode: app.mode, insp: !!(app.drive.preInsp && app.drive.preInsp.done) }; app.drive.exit(); return r; });

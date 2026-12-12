@@ -228,6 +228,10 @@ class App {
     document.body.classList.toggle('in-play', drv);
     document.body.classList.toggle('driving', drv);
     document.body.classList.remove('demo');
+    // accessibilité (demande 196) : on peut agrandir les pages avec deux doigts, sauf pendant la conduite
+    // (le geste gênerait les commandes tactiles)
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.content = `width=device-width, initial-scale=1${drv ? ', maximum-scale=1, user-scalable=no' : ''}, viewport-fit=cover`;
   }
   navWidth() {
     if (!document.body.classList.contains('with-nav') || document.body.classList.contains('phone-ui')) return 0;
@@ -830,7 +834,10 @@ class App {
     this.showScreen('#inspection');
     // une défectuosité cachée dans un point, ou aucune
     const defect = Math.random() < 0.75 ? INSPECTION[Math.floor(Math.random() * INSPECTION.length)].k : null;
-    this.insp = { defect, answers: {}, page: 0, done: false };
+    // chaque carte montre un de ses dessins, tiré au hasard (conforme, ou la défectuosité cachée)
+    const v = {};
+    for (const p of INSPECTION) v[p.k] = Math.floor(Math.random() * p.art.length);
+    this.insp = { defect, v, answers: {}, page: 0, done: false };
     this.renderInspection();
   }
   inspPages() { return ['Pourquoi inspecter ?', ...INSPECTION_CATS.map((c) => c.t), 'Résultat']; }
@@ -866,8 +873,8 @@ class App {
         const a = I.answers[p.k], bad = p.k === I.defect, n = `${INSPECTION.indexOf(p) + 1}. ${esc(p.t)}`;
         return `<div class="ic${a ? ' answered' : ''}" data-k="${p.k}">
           <div class="ic-flip" role="button" tabindex="0" title="Cliquer pour retourner la carte" aria-label="${esc(p.t)} : retourner la carte"><div class="ic-in">
-            <div class="ic-face ic-front">${inspectionArt(p.k, bad)}<b>${n}</b><span class="ic-turn">${FLIP}Retourner</span></div>
-            <div class="ic-face ic-back"><b>${n}</b><p>${esc(bad ? p.bad : p.ok)}</p><span class="ic-turn">${FLIP}Voir le dessin</span></div>
+            <div class="ic-face ic-front">${inspectionArt(p.art[I.v[p.k]], bad)}<b>${n}</b><span class="ic-turn">${FLIP}Retourner</span></div>
+            <div class="ic-face ic-back"><b>${n}</b><p>${esc(bad ? p.bad[I.v[p.k]] : p.ok)}</p><span class="ic-turn">${FLIP}Voir le dessin</span></div>
           </div></div>
           <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Défectueux</button></div></div>`;
       }).join('')}</div>`;
@@ -937,10 +944,10 @@ class App {
     return I && I.done ? { done: true, missed: I.missed ? I.missed.t : null, falsePos: I.falsePos.length } : null;
   }
   inspResultHtml() {
-    const I = this.insp, def = INSPECTION.find((p) => p.k === I.defect);
+    const I = this.insp, def = INSPECTION.find((p) => p.k === I.defect), defBad = def ? def.bad[I.v[def.k]] : '';
     let msg;
-    if (def && !I.missed) msg = `<div class="insp-verdict good"><b>${icon('check')} Défectuosité détectée :</b> « ${esc(def.bad)} »<br>Notez-la dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation. Pour la conduite, vous utilisez un autre chargeur, conforme.</div>`;
-    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chargeur devait rester arrêté. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
+    if (def && !I.missed) msg = `<div class="insp-verdict good"><b>${icon('check')} Défectuosité détectée :</b> « ${esc(defBad)} »<br>Notez-la dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation. Pour la conduite, vous utilisez un autre chargeur, conforme.</div>`;
+    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(defBad)} »<br>Ce chargeur devait rester arrêté. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
     else msg = `<div class="insp-verdict good"><b>${icon('check')} Le chargeur est conforme aujourd'hui.</b> Vous pouvez l'utiliser.</div>`;
     const fp = I.falsePos.length;
     if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'points conformes signalés' : 'point conforme signalé'} comme défectueux.</p>`;
