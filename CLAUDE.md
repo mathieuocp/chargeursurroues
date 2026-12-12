@@ -114,6 +114,8 @@ Le flux `.github/workflows/style-chariot.yml` fait cette vérification chaque jo
 Utiliser la commande `/publier` (`.claude/skills/publier/SKILL.md`) : version (`npm run version:bump`), tests,
 commit, push, pull request vers `main`, **fusion**, puis vérification du déploiement GitHub Pages.
 
+**Homogénéité des quatre formations** (demandes 198 et 199 du chariot) : regrouper les petites corrections et publier une seule fois par série. À la fin de chaque série, faire le tour des demandes marquées « les quatre » ou « toutes » dans le registre du chariot (mathieuocp/chariotelevateur, messagerie/demandes.md ; copie locale /home/user/chariotelevateur) et appliquer ici celles qui ne le sont pas encore.
+
 ## Narration
 
 Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après chaque fusion dans `main`.
@@ -128,6 +130,7 @@ Règles de création : `/formation-ecran`. Pour tout texte destiné à l'apprena
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
 - Un terme pour une chose (liste en tête de `src/data.js`) : caver, déverser, godet, bras de levage…
 - **Loi 101** : noms de touches et de commandes en français.
+- **Chaque fait vient d'une source consultée** (demande 187 du chariot, les quatre formations) : une exigence, une valeur, une fréquence ou un article se vérifie dans docs/sources/ (titre et page) ou dans le texte officiel. Sans source, on ne l'écrit pas comme une exigence : on dit qui décide (l'employeur, le fabricant) ou on le retire. Les textes suivent aussi les consignes du formateur, transmises par le propriétaire.
 
 ## Contraintes de l'environnement cloud
 
