@@ -15,19 +15,15 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 
 ## Contenu (environ 4 h 10 en classe)
 
-| Étape | Section | Contenu |
+| Section | Titre | Contenu |
 |---|---|---|
-| 1 | **Sécurité** | 13 vignettes illustrées : formation et manuel, messages de sécurité, ÉPI, 3 points d'appui, ceinture, renversement (ROPS et FOPS), piétons et angles morts, articulation centrale, lignes électriques, pentes, circuit hydraulique, stationnement, entretien et cadenassage. Quiz de l'étape. |
-| 2 | **Le chargeur** | Modèle 3D d'un chargeur articulé d'environ 18 t : 25 pièces (17 essentielles) avec leur rôle et leur règle de sécurité. Boutons pour lever et abaisser le bras, caver et déverser le godet, tourner l'articulation. Quiz « nommer la pièce ». |
-| 3 | **Techniques de travail** | 9 vignettes : transport, travail au tas, nivellement, chargement d'un camion, surplomb, fourches, bras de manutention, signaux du signaleur (8 signaux), plein de carburant. Quiz de l'étape et quiz des signaux. |
-| 4 | **Stabilité et charge** | Charge de basculement et charge nominale (ISO 14397-1 : 50 % godet ; fourches 80 % ou 60 %, ISO 14397-1 et EN 474-3 selon la fiche technique). Schéma de côté interactif (outil, articulation, charge), schéma arrière (hauteur du godet, pente, ligne de basculement de l'essieu oscillant) et poids du godet plein (volume × densité, godet de 3,1 m³). Quiz. |
-| 5 | **Poste de conduite** | 28 symboles : voyants d'alerte, témoins et interrupteurs, commandes. Couleur, fonction et quoi faire. Quiz (symbole → fonction). |
-| 6 | **Révision** | Quiz de révision (12 questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
-| Pratique | **Conduite libre** | Inspection avant usage d'abord (16 cartes : dessin au recto, constat au verso ; une défectuosité est parfois cachée et dessinée), puis le simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
+| 1 | **Sécurité** | 26 fiches illustrées, comme le chariot : cadre légal (formation et manuel) ; **stabilité** (charge de basculement, charge nominale avec le schéma de côté à régler, godet bas dans les virages et les pentes avec le schéma arrière, poids du godet plein : volume × densité) ; règles de sécurité (messages de sécurité, ÉPI, 3 points d'appui, ceinture, ROPS et FOPS, piétons, articulation, lignes électriques, pentes, hydraulique, stationnement, cadenassage) ; **techniques de travail** (transport, tas, nivellement, camion, surplomb, fourches, bras de manutention, signaux du signaleur avec leur quiz, plein de carburant). Quiz de la section. |
+| 2 | **Le chargeur** | Modèle 3D d'un chargeur articulé d'environ 18 t : 25 pièces (17 essentielles) avec leur rôle et leur règle de sécurité. Boutons pour lever et abaisser le bras, caver et déverser le godet, tourner l'articulation. Catégorie **Poste de conduite** : 28 symboles (voyants d'alerte, témoins et interrupteurs, commandes), couleur, fonction et quoi faire, avec son quiz. Quiz « nommer la pièce ». |
+| 3 | **Révision** | Quiz de révision (questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
+| Pratique | **Simulateur** | Inspection avant usage d'abord (16 cartes : dessin au recto, constat au verso ; une défectuosité est parfois cachée et dessinée), puis le simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
 
-À l'accueil, **Votre expérience** adapte le parcours : *Je découvre* (étapes dans l'ordre), *Je connais déjà*
-(tout est ouvert ; commencer par le quiz de chaque étape), *Je suis expérimenté* (quiz de révision d'abord), *Je suis formateur*
-(tout est ouvert). La barre du haut règle la **taille du texte** (A− / A+) et affiche le **texte de la
+À l'accueil, **Votre expérience** adapte le parcours : *Je découvre* (sections dans l'ordre) ou *J'utilise déjà*
+(test de classement, puis seulement les notions à revoir). Le mode formateur (tout est ouvert) se choisit dans les Réglages. La barre du haut règle la **taille du texte** (A− / A+) et affiche le **texte de la
 narration** de la page.
 
 ### Conduite au simulateur : commandes
@@ -81,7 +77,7 @@ d'accent. `app/style.css` n'ajoute que les numéros d'étape en bleu SAE et les 
 
 La feuille de style du chariot est copiée **telle quelle** dans `app/style-chariot.css`. Les ajouts propres au
 chargeur sont dans `app/style.css`, chargé après. `app/style-tech.css` est généré (`tools/style-tech.mjs`) : il
-reprend les règles de la section Sécurité du chariot pour les sections Techniques, Stabilité et Le poste.
+reprend les règles de la section Sécurité du chariot pour le panneau du poste de conduite (section 2).
 **Ne modifiez pas `app/style-chariot.css`** : chaque
 synchronisation l'écrase. Le flux `.github/workflows/style-chariot.yml` vérifie chaque jour si le style du
 chariot a changé (`npm run style:check`, `npm run style:sync`, rapport `docs/synchro-style.md`).
@@ -156,6 +152,9 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - **Réglages** en six sections repliables : Séance, Narration et son, Affichage, Aides au simulateur, Commandes, Avancé.
 - **Fiches** : boutons Précédent / Suivant dans l'en-tête ; la voix finit par « Appuyez sur Suivant pour continuer. »
 - Mention des dessins faits avec l'IA et lien vers le code source à l'accueil.
+- **Sections regroupées comme le chariot** : 1 Sécurité, 2 Le chargeur, 3 Révision, puis le Simulateur. La stabilité
+  et les techniques de travail deviennent des fiches de Sécurité (les schémas à régler restent) ; les voyants et les
+  commandes du poste de conduite deviennent une catégorie de la section Le chargeur. La progression déjà faite est gardée.
 
 ### 0.8.33
 

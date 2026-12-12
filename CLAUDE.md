@@ -15,11 +15,17 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `npm run style:sync` l'écrase. Les ajouts propres au chargeur et les couleurs SAE vont dans `app/style.css`
   (chargé après ; variables `--sae-marine`, `--sae-bleu`, `--sae-bleu-clair`, etc. ; classe `theme-sae`).
 - `app/style-tech.css` : **généré** par `tools/style-tech.mjs` (lancé par `npm run build` et `npm run style:sync`) :
-  les règles de la section Sécurité du chariot (`#tab-theory`, `#theory`, `#sec-slide`) recopiées pour les
-  sections à vignettes du chargeur (Techniques `#tab-tech`, Stabilité `#tab-stab`, Le poste `#tab-dash`).
-  Ne pas le modifier à la main.
-- Pages à vignettes (sections 4 et 5) : `buildPages(k, pages, quiz)` dans `src/main.js` (rangée de vignettes,
-  vignette Quiz, page choisie réduite par `fitPage` pour tenir sans ascenseur).
+  les règles de la section Sécurité du chariot (`#tab-theory`, `#theory`, `#sec-slide`) recopiées pour le
+  panneau du poste de conduite (`#tab-dash`, dans la vue des pièces). Ne pas le modifier à la main.
+- **Sections, comme le chariot** (décision du propriétaire, lot 2) : 1 Sécurité, 2 Le chargeur, 3 Révision, puis le
+  Simulateur. Une section Prévention (films) viendra en 3 ; ne pas créer de section vide.
+  - **Sécurité** = `SAFETY` (`src/data.js`) : cadre légal (`THEORY[0]`), fiches de stabilité (`STAB_SLIDES`, après le
+    cadre légal comme Stabilité et Centre de gravité au chariot), règles (`THEORY`), techniques de travail (`TECH`, signaux
+    compris). Une fiche avec `fig` (vue de côté, vue arrière, poids du godet) montre un schéma à régler à la place du dessin
+    (`stabFig`, `bindStab` dans `src/main.js`). Clés « À revoir » : `theory:<titre>` ; les anciennes `tech:` et `stab:`
+    sont converties au chargement (`migrateTodo`). Quiz de la section : règles, stabilité, techniques et un signal.
+  - **Le chargeur** : pièces 3D, puis la catégorie **Poste de conduite** (`#tab-dash` dans `#explore`, `openDash()` dans
+    `src/explore.js` et `src/main.js` ; `buildPages('dash', …)`), à la place de la vue 3D ; quiz du poste dans le panneau.
 - `app/chargeur.js` : paquet **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier à
   la main, mais le valider).
 - `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,
@@ -79,7 +85,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Fiches : `SLIDE_NEXT` dit à la fin de chaque fiche sauf la dernière (listé dans `tools/narration-texts.mjs`).
 - Captures de contrôle : `npm run test:parite` (`tests/captures-parite.js`, 4 écrans × 3 apparences, dans
   `tests/captures/parite/`).
-- Question ouverte au propriétaire : garder ou non les sections « Techniques », « Stabilité », « Le poste » telles quelles.
+- Sections regroupées comme le chariot (demande 13, décision du propriétaire) : voir « Sections, comme le chariot ».
 
 ## Style partagé avec le chariot
 

@@ -63,6 +63,7 @@ class App {
     this.mode = 'menu';
     this.progress = store.get('progress', {}) || {};
     this.read = { theory: Object.assign({}, store.get('techRead', {}) || {}, store.get('theoryRead', {}) || {}) };
+    if (Object.keys(store.get('techRead', {}) || {}).length) { store.set('theoryRead', this.read.theory); store.set('techRead', {}); }   // une seule série
     this.deckIdx = { theory: 0 };
     this.migrateTodo();
     this.clock = new THREE.Clock();

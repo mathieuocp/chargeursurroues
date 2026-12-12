@@ -726,3 +726,8 @@ body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(6, minmax(0, 1f
 .lab-fig .calc-head { font-weight: 700; }
 body:not(.sec-stack) #theory #sec-slide.fit-fig.lab-slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 body:not(.sec-stack) #sec-slide.lab-slide .lab-fig { max-height: 100%; }
+/* poste de conduite : quatre petites vignettes alignées à gauche, comme les vignettes des fiches */
+#tab-dash .sec-strip { grid-auto-columns: minmax(110px, 180px); justify-content: start; }
+.lab-fig .calc-key b { font-size: 1.05em; }
+.sec-slide .th-fig.lab-fig { font-size: 17px; }
+.lab-fig .calc-key { align-items: baseline; }

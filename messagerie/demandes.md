@@ -28,4 +28,6 @@ Lot 1 de parité avec le chariot : `docs/qualite/parite-2026-12-12.md` et `docs/
 | 10 | 12 déc. | Note sur les dessins faits avec l'IA et lien Code source à l'accueil (B6) | chargeur | prête | — |
 | 11 | 12 déc. | Fin de fiche : « Appuyez sur Suivant » ; règles de prononciation reprises du chariot (D4, D8) | chargeur | prête | — |
 | 12 | 12 déc. | Créer ce registre (G3) | chargeur | prête | — |
-| 13 | 12 déc. | Sections « Techniques », « Stabilité », « Le poste » : les garder telles quelles ou les regrouper comme au chariot ? | chargeur | en attente (décision du propriétaire) | — |
+| 13 | 12 déc. | Sections « Techniques », « Stabilité », « Le poste » : les garder telles quelles ou les regrouper comme au chariot ? | chargeur | réglée : regroupement choisi (demande 14) | — |
+| 14 | 12 déc. | Regrouper comme le chariot : 1 Sécurité (avec la stabilité et les techniques en fiches), 2 Le chargeur (avec le poste de conduite), Révision, Simulateur ; Prévention viendra avec les films | chargeur | prête | — |
+| 15 | 12 déc. | Parcourir tout le site (100 % et 150 %, trois écrans, trois apparences, menu ouvert et en rail) ; la taille du menu ne change jamais d'une page à l'autre | chargeur | prête | — |
