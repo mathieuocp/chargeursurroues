@@ -598,7 +598,7 @@ class App {
   buildStab() {
     const E = STAB_EXAMPLE;
     const pic = (body, vb = '0 0 240 160') => `<svg class="th-svg" viewBox="${vb}" fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
-    const NOTE = "Les valeurs réelles de charge de basculement et de charge nominale sont sur la fiche technique et dans le manuel de votre machine. Elles changent avec l'outil, les pneus, le lest et les options.";
+    const NOTE = "Pour votre machine, consultez sa fiche technique et son manuel : ils donnent la charge de basculement et la charge nominale réelles. Ces valeurs changent avec l'outil, les pneus, le lest et les options.";
     const SIDE_NOTE = STAB_NOTES.side, REAR_NOTE = STAB_NOTES.rear;
     const pages = [
       { w: 'Basculement', t: 'Charge de basculement et charge nominale', art: stabSide({ load: 3000, tip: 10000, rated: 5000 }),
@@ -636,7 +636,7 @@ class App {
       $('#st-load-t').textContent = kg(load);
       $('#st-side').innerHTML = stabSide({ load, tip, rated });
       const lvl = load > tip ? 'bad' : load > rated ? 'warn' : 'good';
-      const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ Charge trop lourde : elle dépasse la charge nominale. La marge de sécurité est perdue.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
+      const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ La charge dépasse la charge nominale : la marge de sécurité disparaît.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
       $('#st-side-out').innerHTML = `<div class="calc-key"><span>Charge de basculement (${art === 'ligne' ? 'en ligne droite' : 'en braquage maximal'})</span><b>${kg(tip)}</b></div>
         <div class="calc-key"><span>Charge nominale : ${tool.pct} % (${esc(tool.n.toLowerCase())})</span><b>${kg(rated)}</b></div>
         <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p><p class="note">${esc(tool.d)}</p>`;
@@ -648,8 +648,8 @@ class App {
       const r = stabRear({ height: h, slope: sl });
       $('#st-rear').innerHTML = r.svg;
       $('#st-rear-out').innerHTML = r.tips ? '<p class="bad"><b>✖ Le centre de gravité passe au-delà de la ligne de basculement : la machine se renverse.</b></p>'
-        : r.margin < 0.35 ? '<p class="warn-t"><b>⚠ Marge très faible : abaissez le godet et sortez de la pente.</b></p>'
-          : `<p class="good"><b>✔ Le centre de gravité reste en deçà de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet haut monte le centre de gravité : la marge diminue vite dans une pente.' : ''}</p>`;
+        : r.margin < 0.35 ? '<p class="warn-t"><b>⚠ La marge est très faible : abaissez le godet et sortez de la pente.</b></p>'
+          : `<p class="good"><b>✔ Le centre de gravité reste en deçà de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet haut monte le centre de gravité : dans une pente, la marge diminue vite.' : ''}</p>`;
     };
     $('#stab').addEventListener('input', (e) => { if (e.target.closest('.stab-panel')) { side(); rear(); } });
     $('#stab').addEventListener('change', () => { side(); rear(); });
@@ -664,7 +664,7 @@ class App {
       return `<div class="calc-key"><span>${esc(m.n)} : ${vol} m³ × ${String(m.v).replace('.', ',')} t/m³</span><b class="${okW ? 'good' : 'bad'}">${kg(w)} ${okW ? '✔ permis' : '✖ trop lourd'}</b></div>`;
     }).join('');
     return `<div class="stab-panel stab-weight"><h3>Poids du godet plein</h3>${WEIGHT_TEXT.map((t) => `<p>${strong(t)}</p>`).join('')}
-      <p class="note">Exemple : godet de ${vol} m³. Charge nominale du godet, en braquage maximal : ${kg(rated)}. Densités moyennes : la densité réelle change avec l'humidité.</p>
+      <p class="note">Cet exemple utilise un godet de ${vol} m³. En braquage maximal, sa charge nominale est de ${kg(rated)}. Les densités sont des moyennes : la densité réelle change avec l'humidité.</p>
       <div class="stab-out">${rows}</div></div>`;
   }
 

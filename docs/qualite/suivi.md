@@ -28,8 +28,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | 2 | 1. Sécurité | `data.js` : THEORY (d, p, img), QUIZ s:'theory' | réécrit |
 | 3 | 2. Le chargeur | `data.js` : PARTS (d, r), QUIZ s:'discover' ; `explore.js` : INTRO ; `index.html` #xp-* | réécrit |
 | 4 | 3. Techniques de travail | `data.js` : TECH, SIGNALS, QUIZ s:'tech' | réécrit |
-| 5 | 4. Stabilité et charge | `data.js` : STAB_NOTES, TOOL_RATIO.d, STAB_TEXT, WEIGHT_TEXT, STAB_VOICE, QUIZ s:'stab' ; `main.js` buildStab, weightHTML ; `illustrations.js` (étiquettes) | ▶ en cours |
-| 6 | 5. Poste de conduite | `data.js` : SYMBOLS (d, act), QUIZ s:'dash' ; `main.js` buildDash | à faire |
+| 5 | 4. Stabilité et charge | `data.js` : STAB_NOTES, TOOL_RATIO.d, STAB_TEXT, WEIGHT_TEXT, STAB_VOICE, QUIZ s:'stab' ; `main.js` buildStab, weightHTML ; `illustrations.js` (étiquettes) | réécrit |
+| 6 | 5. Poste de conduite | `data.js` : SYMBOLS (d, act), QUIZ s:'dash' ; `main.js` buildDash | ▶ en cours |
 | 7 | 6. Révision | `data.js` : GOLDEN_RULES, READY, NEXT_PATH ; `index.html` #ready-list, quiz de révision | à faire |
 | 8 | Inspection avant usage | `data.js` : INSPECTION_CATS, INSPECTION ; `main.js` renderInspection, inspResultHtml | à faire |
 | 9 | Conduite libre (simulateur) | `data.js` : DRIVE_RULES, DRIVE_TOUCH, DRIVE_MISSIONS ; `sim.js` (say, bilan, over) ; `sim-physics.js` (HIT_MSG, say) ; `sim-exercises.js` ; `main.js` buildDrive ; `index.html` aide de la conduite | à faire |
@@ -45,6 +45,7 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Lot 2 | 2026-12-12 | 831 | 1285 | 9,2 | 8,0 | 7,3 | 5,3 | 4,9 | 6,2 | 31,6 | — | — |
 | Lot 3 | 2026-12-12 | 831 | 1282 | 9,3 | 8,0 | 7,3 | 5,3 | 5,4 | 6,4 | 32,3 | — | — |
 | Lot 4 | 2026-12-12 | 831 | 1262 | 9,5 | 8,0 | 7,2 | 5,1 | 5,4 | 6,6 | 32,3 | — | — |
+| Lot 5 | 2026-12-12 | 831 | 1263 | 9,6 | 8,0 | 7,1 | 5,2 | 5,4 | 6,7 | 32,4 | — | — |
 | Critique initiale (direction, avant réécriture) | 2026-12-12 | | | | | | | | | 28,5 | 34 (B1 6, B2 6, B3 4, B4 6, B5 6, B6 6) | **62,5** |
 
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
@@ -105,7 +106,7 @@ Source : `/home/user/chariotelevateur/docs/qualite/critiques/2026-12-12-initiale
 | 8 | « Amortit les mouvements… » (sans sujet) | Lot 6. |
 | 9 | « Masse de fonte à l'arrière. » | Traité (lot 3) : « Le contrepoids est une masse de fonte à l'arrière. » ; toutes les fiches de pièces suivent le gabarit « Le/La [pièce] [verbe]… ». |
 | 10 | « Cabine rops et fops » (sigles lus comme des mots) | Traité (lot 2) : titre « Rester attaché dans la cabine », « la structure ROPS », `forVoice` épelle. Fiche de pièce (lot 3) : « La cabine protège… : c'est la structure ROPS. » |
-| 11 | « 3,1 m³ », « × » lus | Lot 5. |
+| 11 | « 3,1 m³ », « × » lus | Traité (lot 5) : « mètres cubes » dans les textes lus ; « multipliez le volume du godet par la densité du matériau ». Le × reste dans les calculs affichés (non lus). |
 | 12 | « démarrage (II) » et parenthèses lues | Lot 6. |
 | 13 | Parenthèse lue (position de flottement) | Traité (lot 4) : « Si la machine en a une, utilisez la position de flottement. » (phrase à part). |
 | 14 | Quatre seuils de tension dans une phrase | Traité (lot 2) : une phrase par seuil. |
