@@ -129,7 +129,7 @@ export const THEORY = [
       "Si la machine se renverse, **restez dans la cabine**. Tenez fermement le volant et penchez-vous du côté opposé au renversement. Votre corps reste alors dans l'espace protégé de la cabine.",
       "Gardez la cabine intacte : un trou, une soudure ou une modification lui fait perdre sa résistance.",
     ],
-    img: "La structure ROPS garde un espace protégé autour du siège, et la ceinture garde la personne dans cet espace.",
+    img: "La machine est renversée sur le côté. La structure ROPS garde un espace protégé autour du siège, et la ceinture garde la personne dans cet espace.",
   },
   {
     t: "Garder les piétons hors du rayon d'action", w: 'Piétons', ill: 'angleMort',
@@ -465,8 +465,41 @@ export const STAB_SLIDES = [
     p: WEIGHT_TEXT,
     img: `Cet exemple utilise un godet de ${String(STAB_EXAMPLE.godet).replace('.', ',')} m³. En braquage maximal, sa charge nominale est de ${(Math.round(STAB_EXAMPLE.baseBraq * 0.5)).toLocaleString('fr-CA')} kg. Les densités sont des moyennes : la densité réelle change avec l'humidité.` },
 ];
-// Section 1 au complet : cadre légal, stabilité, règles de sécurité, puis techniques de travail (signaux compris)
-export const SAFETY = [THEORY[0], ...STAB_SLIDES, ...THEORY.slice(1), ...TECH];
+// Section 1 au complet : les fiches d'origine (cadre légal, stabilité, règles, techniques, signaux) regroupées en
+// thèmes, comme les fiches de Sécurité du chariot (décision du propriétaire, décembre 2026). Rien n'est retiré :
+// le thème reprend le risque de sa première fiche (d), puis, fiche par fiche, les règles (p) ; le risque des fiches
+// suivantes devient un alinéa marqué ⚠ (risk : index dans p). g : fiche d'origine de chaque alinéa (son dessin, sa
+// légende, son schéma à régler : le dessin suit le point lu). parts : dessin (ill), schéma (fig), légende (img).
+const ALL_CARDS = [...THEORY, ...STAB_SLIDES, ...TECH];
+const theme = (t, w, titles) => {
+  const cs = titles.map((x) => { const c = ALL_CARDS.find((y) => y.t === x); if (!c) throw new Error('Fiche inconnue : ' + x); return c; });
+  const p = [], g = [], risk = [];
+  cs.forEach((c, i) => {
+    if (i) { risk.push(p.length); p.push(c.d); g.push(i); }
+    c.p.forEach((x) => { p.push(x); g.push(i); });
+  });
+  return { t, w, d: cs[0].d, p, g, risk, ill: cs[0].ill, img: cs[0].img, fig: cs[0].fig,
+    parts: cs.map((c) => ({ t: c.t, ill: c.ill, fig: c.fig, img: c.img })), src: titles };
+};
+export const SAFETY = [
+  theme('Connaître sa machine et ses autocollants', 'Loi', ['Connaître sa machine et son manuel', 'Lire les autocollants de sécurité']),
+  theme('Respecter la charge nominale', 'Charge', ['Connaître la charge de basculement', 'Respecter la charge nominale', 'Calculer le poids du godet plein']),
+  theme('Rouler godet bas, côté lourd en haut', 'Stabilité', ['Garder le godet bas dans les virages et les pentes', 'Pentes : côté lourd en haut', 'Rouler godet bas et cavé']),
+  theme("Porter l'ÉPI et monter face à la machine", 'Monter', ["Porter l'équipement de protection", 'Monter et descendre face à la machine']),
+  theme('Démarrer assis et rester attaché', 'Ceinture', ['Démarrer assis, ceinture bouclée', 'Rester attaché dans la cabine']),
+  theme("Garder les piétons hors du rayon d'action", 'Piétons', ["Garder les piétons hors du rayon d'action", "Rester hors de l'articulation", 'Suivre un seul signaleur']),
+  theme('Rester loin des lignes électriques et des surplombs', 'Distances', ['Rester loin des lignes électriques', 'Abattre un surplomb à partir du haut']),
+  theme('Charger en ligne droite, à côté de la cabine', 'Chargement', ['Entrer dans le tas en ligne droite', 'Creuser et niveler par petits mouvements', 'Charger à côté de la cabine du camion']),
+  theme('Garder la charge basse, sur fourches ou au bras', 'Manutention', ['Charge contre le talon, fourches basses', 'Lever à la verticale, loin des personnes']),
+  theme('Stationner godet au sol, clé retirée', 'Stationner', ['Stationner godet au sol, clé retirée', 'Faire le plein en fin de quart']),
+  theme("Cadenasser avant l'entretien", 'Entretien', ["Cadenasser avant l'entretien", 'Chercher une fuite avec un carton']),
+];
+// ancienne fiche → thème (clés « À revoir », fiches lues, questions des quiz)
+export const THEME_OF = {};
+SAFETY.forEach((s) => s.src.forEach((x) => { THEME_OF[x] = s.t; }));
+{ const left = ALL_CARDS.filter((c) => !THEME_OF[c.t]); if (left.length) throw new Error('Fiches sans thème : ' + left.map((c) => c.t).join(', ')); }
+// thème et point (index de la fiche d'origine) d'une ancienne fiche
+export const themeOfCard = (t) => { const s = SAFETY.find((x) => x.src.includes(t)); return s ? { s, part: s.src.indexOf(t) } : null; };
 // Poste de conduite (dans la section 2, Le chargeur) : phrase lue à l'ouverture des voyants et des commandes
 export const DASH_VOICE = "Le poste de conduite. Vous apprendrez à reconnaître les voyants, les interrupteurs et les commandes. Vous saurez aussi quoi faire quand un voyant s'allume. Touchez un symbole pour lire sa fonction.";
 export const STAB_VOICE = "La charge de basculement est la charge qui soulève les roues arrière du sol. La charge nominale d'un godet est la moitié de la charge de basculement, machine pliée au maximum. Un virage, un godet levé, une pente ou un sol mou rendent le chargeur moins stable. Pour connaître le poids du godet plein, multipliez le volume du godet par la densité du matériau. Comparez ensuite ce poids à la charge nominale.";
@@ -530,6 +563,8 @@ export const QUIZ = [
   { s: 'discover', r: 'discover', q: 'Une jante est fissurée, pneu monté. Un collègue veut la souder. Que faites-vous ?', a: ["Je lui demande d'arrêter : le pneu peut exploser", 'Je le laisse souder, pneu dégonflé à moitié', 'Je le laisse souder avec un écran facial', 'Je le laisse souder si le pneu est froid'], c: 0, e: 'La chaleur augmente la pression et peut enflammer les gaz dans le pneu, qui peut alors exploser. Faites démonter le pneu par une personne formée.' },
   { s: 'discover', r: 'discover', q: "Pendant le gonflage d'un pneu, où devez-vous vous tenir ?", a: ['À côté de la bande de roulement', 'Devant la jante, près du manomètre', 'Accroupi près de la valve', 'Devant le flanc du pneu, à 1 m'], c: 0, e: "Si la jante ou le pneu cède, les pièces partent vers l'extérieur, devant le flanc. Faites le gonflage dans une cage et restez à côté de la bande de roulement." },
 ];
+// questions des fiches regroupées : r = thème ; ro = fiche d'origine (le test de classement en garde une ou deux par fiche)
+QUIZ.forEach((q) => { if (q.r && q.r.startsWith('theory:')) { const o = q.r.slice(7); q.ro = q.r; q.r = 'theory:' + (THEME_OF[o] || o); } });
 
 export const QUIZ_INVITE = 'Vous avez vu toutes les vignettes de la section. Faites maintenant le quiz pour vérifier ce que vous avez retenu.';
 

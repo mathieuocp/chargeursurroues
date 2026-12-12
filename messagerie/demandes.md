@@ -32,3 +32,8 @@ Lot 1 de parité avec le chariot : `docs/qualite/parite-2026-12-12.md` et `docs/
 | 14 | 12 déc. | Regrouper comme le chariot : 1 Sécurité (avec la stabilité et les techniques en fiches), 2 Le chargeur (avec le poste de conduite), Révision, Simulateur ; Prévention viendra avec les films | chargeur | prête | — |
 | 15 | 12 déc. | Parcourir tout le site (100 % et 150 %, trois écrans, trois apparences, menu ouvert et en rail) ; la taille du menu ne change jamais d'une page à l'autre | chargeur | prête | — |
 | 16 | 12 déc. | Second contrôle : Guide de séance, barre des mouvements à 911 px, Quiz 3D, résumé après le test, accueil à 150 %, textes de l'accueil, « Coincement », Nuit en 3D, résultat du test visible ; cartes, icônes, Révision et version comme le chariot | chargeur | prête | — |
+| 17 | 12 déc. | Sécurité regroupée comme le chariot : les 26 fiches deviennent 11 thèmes aux points a, b, c… ; rien n'est retiré ; titre = le bon geste | chargeur | en ligne | 0.9.1 |
+| 18 | 12 déc. | Illustrations de la Sécurité (chariot 162, 168) : le dessin suit le point lu, reste immobile 3 s (0,8 s à un nouveau point), joue une fois, toucher l'image la rejoue ; réglage « Figer les animations » | chargeur | en ligne | 0.9.1 |
+| 19 | 12 déc. | Lecteur des films de Prévention (chariot 165) : pas de section Prévention pour l'instant, à reprendre avec les films | chargeur | en attente | — |
+| 20 | 12 déc. | Vue 3D des pièces (chariot 164) : commande et effet dans la même image ; aucune commande n'est une pièce 3D ici (le poste de conduite est en dessins) | chargeur | en attente | — |
+| 21 | 12 déc. | Badge de l'accueil : « Révisé et approuvé par un formateur » | chargeur | en ligne | 0.9.1 |

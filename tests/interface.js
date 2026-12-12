@@ -71,11 +71,11 @@ async function wide(p) {
       if (wd.length) fail(`${tag} ${t} : dépasse de l'écran : ${wd.join(', ')}`);
     }
     // fiches de la section Sécurité : signaux, puis les fiches de stabilité (schémas à régler)
-    await p.evaluate(() => { app.selectTab('theory'); const i = [...document.querySelectorAll('#theory .sec-thumb[data-slide]')].findIndex((b) => /^Suivre un seul signaleur/.test(b.title)); app.showSlide('theory', i); });
+    await p.evaluate(() => { app.selectTab('theory'); app.openCard('Suivre un seul signaleur'); });
     await p.waitForTimeout(200);
     await p.screenshot({ path: path.join(OUT, `${tag}-signaux.png`) });
     for (const w of ['Respecter la charge nominale', 'Garder le godet bas dans les virages et les pentes', 'Calculer le poids du godet plein']) {
-      const ok2 = await p.evaluate((w) => { const i = [...document.querySelectorAll('#theory .sec-thumb[data-slide]')].findIndex((b) => b.title === w); if (i < 0) return false; app.showSlide('theory', i); return !!document.querySelector('#theory .lab-fig'); }, w);
+      const ok2 = await p.evaluate((w) => { if (!app.openCard(w)) return false; return !!document.querySelector('#theory .lab-fig'); }, w);
       if (!ok2) fail(`${tag} : fiche de stabilité absente ou sans schéma : ${w}`);
       await p.waitForTimeout(200);
       const wd = await wide(p);

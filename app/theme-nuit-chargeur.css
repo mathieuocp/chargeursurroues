@@ -96,6 +96,7 @@ body:where(.theme-nuit).theme-cahier #xp-view .xv-views button.xv-all { color: h
 body:where(.theme-nuit).touch #dr-pad { background-image: none; background-color: initial; border-top-color: currentcolor; border-right-color: currentcolor; border-bottom-color: currentcolor; border-left-color: currentcolor; box-shadow: none; }
 body:where(.theme-nuit).touch #dr-pad .dp-g { background-image: initial; background-color: rgba(16, 24, 32, 0.7); border-top-color: rgba(255, 255, 255, 0.12); border-right-color: rgba(255, 255, 255, 0.12); border-bottom-color: rgba(255, 255, 255, 0.12); border-left-color: rgba(255, 255, 255, 0.12); }
 body:where(.theme-nuit).touch #hud-dash { background-image: initial; background-color: rgba(16, 24, 32, 0.84); border-right-color: rgba(255, 255, 255, 0.12); border-bottom-color: rgba(255, 255, 255, 0.12); border-left-color: rgba(255, 255, 255, 0.12); border-top-color: rgb(120, 185, 217); }
+:where(body.theme-nuit) #theory .sec-text ul > li.th-risk .th-warn { color: var(--bad, hsl(357 60% 80%)); }
 /* ===== Fin de la partie automatique ===== */
 
 /* =====================================================================================
