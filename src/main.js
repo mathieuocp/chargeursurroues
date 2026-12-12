@@ -721,7 +721,7 @@ class App {
     if (I.page === 0) {
       html = `<div class="ex-intro insp-why">
         <figure class="th-fig ex-fig">${ILLUS.manuel()}</figure>
-        <div><p class="insp-lead">Avant chaque quart de travail, <b>inspectez le chargeur</b>. Un chargeur défectueux ne doit pas être utilisé.</p>
+        <div><p class="insp-lead">Avant chaque quart de travail, <b>inspectez le chargeur</b> : vous utilisez seulement un chargeur en bon état.</p>
         <ul>
           <li><b>Ordre de l'inspection :</b> faites d'abord le <b>tour visuel</b> du chargeur, moteur arrêté, godet au sol. Ensuite, vérifiez les <b>instruments et les commandes</b>, moteur en marche.</li>
           <li><b>Si un point est défectueux</b>, notez la défectuosité dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation.</li>
@@ -729,17 +729,17 @@ class App {
         </ul>
         <div class="insp-how"><b>Utilisation des cartes</b>
           <ol>
-            <li>Chaque carte montre <b>un dessin</b> d'un des ${INSPECTION.length} points à vérifier : ce que vous voyez pendant la vérification.</li>
-            <li>Regardez attentivement : <b>le dessin montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Défectueux</b>.</li>
-            <li>Si le dessin n'est pas clair, <b>cliquez sur la carte</b>. Le verso donne le constat écrit. Pour revenir au dessin, cliquez de nouveau.</li>
+            <li>Chaque carte montre <b>le dessin</b> d'un des ${INSPECTION.length} points à vérifier, tel que vous le voyez sur la machine.</li>
+            <li>Regardez le dessin de près : <b>il montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Défectueux</b>.</li>
+            <li>Si le dessin vous semble flou, <b>cliquez sur la carte</b> pour lire le constat écrit au verso. Cliquez de nouveau pour revenir au dessin.</li>
           </ol>
         </div>
-        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée dans un point, ou aucune. L'inspection faite ici est valable pour toute l'activité du simulateur.</p></div>
+        <p class="note">Dans ce simulateur, un point cache parfois une défectuosité, et parfois aucun. L'inspection faite ici vaut pour toute l'activité du simulateur.</p></div>
       </div>`;
     } else if (I.page < last) {
       const cat = INSPECTION_CATS[I.page - 1], items = INSPECTION.filter((p) => p.cat === cat.k);
       // cartes : dessin au recto (la défectuosité est dessinée, pas nommée), constat écrit au verso
-      html = `<p class="insp-lead">${esc(cat.lead)} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Défectueux</b>.</p>
+      html = `<p class="insp-lead">${esc(cat.lead)} Regardez chaque dessin, puis choisissez <b>Conforme</b> ou <b>Défectueux</b>.</p>
         <p class="flip-hint">${FLIP}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat écrit.</span></p>
         <div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${Math.ceil(items.length / 2)}">${items.map((p) => {
         const a = I.answers[p.k], bad = p.k === I.defect, n = `${INSPECTION.indexOf(p) + 1}. ${esc(p.t)}`;
@@ -819,8 +819,8 @@ class App {
     const I = this.insp, def = INSPECTION.find((p) => p.k === I.defect);
     let msg;
     if (def && !I.missed) msg = `<div class="insp-verdict good"><b>${icon('check')} Défectuosité détectée :</b> « ${esc(def.bad)} »<br>Notez-la dans le registre et avisez votre superviseur. Le chargeur reste arrêté jusqu'à la réparation. Pour la conduite, vous utilisez un autre chargeur, conforme.</div>`;
-    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chargeur ne devait pas être utilisé. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
-    else msg = `<div class="insp-verdict good"><b>${icon('check')} Aucune défectuosité aujourd'hui.</b> Vous pouvez utiliser le chargeur.</div>`;
+    else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chargeur devait rester arrêté. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
+    else msg = `<div class="insp-verdict good"><b>${icon('check')} Le chargeur est conforme aujourd'hui.</b> Vous pouvez l'utiliser.</div>`;
     const fp = I.falsePos.length;
     if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'points conformes signalés' : 'point conforme signalé'} à tort.</p>`;
     if (I.skipped) msg += `<p class="note">${I.skipped} ${I.skipped > 1 ? 'points non vérifiés' : 'point non vérifié'}.</p>`;

@@ -545,25 +545,25 @@ export const NEXT_PATH = [
 // cat : page de l'inspection (tour : tour visuel, moteur arrêté ; poste : essais au poste, moteur en marche).
 export const INSPECTION_CATS = [
   { k: 'tour', t: 'Tour visuel', lead: 'Faites le tour du chargeur, moteur arrêté, godet au sol.' },
-  { k: 'poste', t: 'Essais au poste', lead: 'Assis au poste de conduite, ceinture bouclée, vérifiez les instruments et les commandes, moteur en marche.' },
+  { k: 'poste', t: 'Essais au poste', lead: 'Assoyez-vous au poste de conduite et bouclez la ceinture. Ensuite, moteur en marche, vérifiez les instruments et les commandes.' },
 ];
 export const INSPECTION = [
-  { k: 'tour', cat: 'tour', t: 'Tour de la machine', ok: 'Aucune personne ni objet sous la machine ou autour.', bad: "Une flaque d'huile fraîche est sous le châssis avant." },
-  { k: 'pneus', cat: 'tour', t: 'Pneus et roues', ok: 'Pression correcte, aucune coupure, tous les écrous en place. Aucune fissure ni soudure sur les jantes.', bad: 'Un pneu avant a une coupure profonde sur le flanc.' },
-  { k: 'godet', cat: 'tour', t: 'Godet, lame et dents', ok: 'Lame boulonnée, dents et goupilles en place.', bad: 'Une dent manque et sa goupille est absente.' },
+  { k: 'tour', cat: 'tour', t: 'Tour de la machine', ok: 'Le dessous et les abords de la machine sont dégagés.', bad: "Une flaque d'huile fraîche est sous le châssis avant." },
+  { k: 'pneus', cat: 'tour', t: 'Pneus et roues', ok: 'La pression est correcte, les pneus sont sans coupure et tous les écrous sont en place. Les jantes sont sans fissure ni soudure.', bad: 'Un pneu avant a une coupure profonde sur le flanc.' },
+  { k: 'godet', cat: 'tour', t: 'Godet, lame et dents', ok: 'La lame est boulonnée, et les dents et leurs goupilles sont en place.', bad: 'Une dent manque et sa goupille est absente.' },
   { k: 'attache', cat: 'tour', t: 'Attache rapide', ok: 'Les deux axes de verrouillage sont sortis et engagés.', bad: "Un axe de verrouillage n'est pas engagé dans l'outil." },
-  { k: 'hydro', cat: 'tour', t: 'Vérins et flexibles', ok: 'Aucune fuite, flexibles sans usure ni pli.', bad: "Un flexible du vérin de cavage est usé jusqu'à la tresse d'acier." },
-  { k: 'articulation', cat: 'tour', t: 'Articulation et barre de verrouillage', ok: 'Axes graissés. La barre est rangée.', bad: 'La barre de verrouillage est encore installée entre les châssis.' },
-  { k: 'niveaux', cat: 'tour', t: 'Niveaux', ok: 'Huile moteur, liquide de refroidissement et huile hydraulique au bon niveau.', bad: "Le niveau d'huile hydraulique est sous le repère minimal." },
-  { k: 'radiateur', cat: 'tour', t: 'Radiateur et filtre à air', ok: "Radiateur propre, indicateur du filtre à air au vert.", bad: 'Le radiateur est bouché par de la paille et de la poussière.' },
-  { k: 'acces', cat: 'tour', t: 'Marches et mains courantes', ok: 'Marches propres, mains courantes solides.', bad: 'Une marche est couverte de glace et de boue.' },
-  { k: 'cabine', cat: 'tour', t: 'Cabine, vitres et rétroviseurs', ok: 'Vitres propres, rétroviseurs réglés, extincteur chargé.', bad: 'Le rétroviseur gauche est cassé.' },
+  { k: 'hydro', cat: 'tour', t: 'Vérins et flexibles', ok: 'Les vérins sont sans fuite, et les flexibles sont sans usure ni pli.', bad: "Un flexible du vérin de cavage est usé jusqu'à la tresse d'acier." },
+  { k: 'articulation', cat: 'tour', t: 'Articulation et barre de verrouillage', ok: 'Les axes sont graissés et la barre de verrouillage est rangée.', bad: 'La barre de verrouillage reste installée entre les châssis.' },
+  { k: 'niveaux', cat: 'tour', t: 'Niveaux', ok: "L'huile moteur, le liquide de refroidissement et l'huile hydraulique sont au bon niveau.", bad: "Le niveau d'huile hydraulique est sous le repère minimal." },
+  { k: 'radiateur', cat: 'tour', t: 'Radiateur et filtre à air', ok: "Le radiateur est propre, et l'indicateur du filtre à air est au vert.", bad: 'Le radiateur est bouché par de la paille et de la poussière.' },
+  { k: 'acces', cat: 'tour', t: 'Marches et mains courantes', ok: 'Les marches sont propres et les mains courantes sont solides.', bad: 'Une marche est couverte de glace et de boue.' },
+  { k: 'cabine', cat: 'tour', t: 'Cabine, vitres et rétroviseurs', ok: "Les vitres sont propres, les rétroviseurs sont réglés et l'extincteur est chargé.", bad: 'Le rétroviseur gauche est cassé.' },
   { k: 'ceinture', cat: 'poste', t: 'Ceinture de sécurité', ok: 'La ceinture se boucle et se rétracte bien.', bad: 'La sangle de la ceinture est coupée.' },
-  { k: 'voyants', cat: 'poste', t: 'Voyants et instruments', ok: "Au contact, tous les voyants s'allument. Moteur en marche, ils s'éteignent.", bad: 'Le voyant de pression de freinage reste allumé, moteur en marche.' },
+  { k: 'voyants', cat: 'poste', t: 'Voyants et instruments', ok: "Au contact, tous les voyants s'allument, puis ils s'éteignent quand le moteur tourne.", bad: 'Le voyant de pression de freinage reste allumé, moteur en marche.' },
   { k: 'feux', cat: 'poste', t: 'Klaxon, feux et gyrophare', ok: 'Le klaxon, les phares et le gyrophare fonctionnent.', bad: "Le gyrophare ne s'allume pas." },
-  { k: 'recul', cat: 'poste', t: 'Alarme de recul', ok: "L'alarme sonne en marche arrière.", bad: "L'alarme ne sonne pas en marche arrière." },
-  { k: 'freins', cat: 'poste', t: 'Freins et direction', ok: 'Les freins de service et de stationnement retiennent la machine. La direction répond.', bad: 'La machine avance lentement, frein de stationnement serré.' },
-  { k: 'commandes', cat: 'poste', t: 'Bras et godet', ok: 'Le bras et le godet bougent sans à-coup. Le verrouillage des commandes fonctionne.', bad: 'Le godet levé descend seul, levier au neutre.' },
+  { k: 'recul', cat: 'poste', t: 'Alarme de recul', ok: "L'alarme sonne en marche arrière.", bad: "L'alarme reste muette en marche arrière." },
+  { k: 'freins', cat: 'poste', t: 'Freins et direction', ok: 'Les freins de service et de stationnement retiennent la machine. La direction répond.', bad: 'La machine avance lentement alors que le frein de stationnement est serré.' },
+  { k: 'commandes', cat: 'poste', t: 'Bras et godet', ok: 'Le bras et le godet bougent sans à-coup. Le verrouillage des commandes fonctionne.', bad: 'Le godet levé descend seul alors que le levier est au neutre.' },
 ];
 
 // ------------------------------------------------------------------ Pratique : conduite libre (simulateur)
