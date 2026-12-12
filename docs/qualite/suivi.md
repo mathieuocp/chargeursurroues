@@ -6,7 +6,7 @@ Demande 152 du propriétaire. **Cible (demande 154) : 90 / 100, aucun critère d
 
 **Pour reprendre : lire ce fichier en entier, puis reprendre au lot marqué ▶** (sans refaire les lots cochés).
 
-**État au 12 décembre : les 9 lots sont réécrits (premier passage). Prochaine étape : critique du jury (partie B), puis corrections.**
+**État : tour 1 critiqué (81,2). Corrections du tour 1 en cours : voir la section « Tour 1 — corrections » en fin de fichier.**
 Avant : relire `CLAUDE.md` (dépôt), `processus.md`, `grille.md`, et la section « Écriture des textes » du `CLAUDE.md`
 du chariot (`/home/user/chariotelevateur/CLAUDE.md`).
 
@@ -139,3 +139,96 @@ Source : `/home/user/chariotelevateur/docs/qualite/critiques/2026-12-12-initiale
 3. **Mots-indicateurs** : la norme ANSI Z535.4 définit DANGER et AVERTISSEMENT par « la mort ou une blessure grave ».
    Le texte donne maintenant une gradation sans ces mots. Si le formateur veut la définition exacte de la norme
    (examen, référence), la remettre dans cette seule fiche.
+
+## Tour 1 — corrections (critique du 12 décembre : 81,2 / 100, refusé)
+
+Source : `docs/qualite/critiques/tour-1.md` (B4 = 7, B5 = 7 ; barrières 1 et 4 non levées ; 69 corrections).
+Fichiers communs recopiés du chariot (version à jour) : `grille.md`, `decisions.md` (D1 à D16), `references-oqlf.md`,
+`tools/qualite/analyse.py` (D15 : passif compté à moitié). Mesure A avec ce barème, avant corrections : **35,9 / 40**.
+
+**Reprise : reprendre au premier point marqué « à faire ».**
+
+### Barrières
+
+| Point | Objet | État |
+|---|---|---|
+| Barrière 1 | Mots-indicateurs DANGER / AVERTISSEMENT (THEORY.1.p.0, p.1, QUIZ.2.e, QUIZ.3.a.2/a.3) : critère ANSI Z535 rétabli | à faire |
+| Barrière 4a | D8 « pièces clés » (10 endroits) | à faire |
+| Barrière 4b | D2 guide de séance à l'impératif (index.html l194–l200) | à faire |
+| Barrière 4c | D3 « Un opérateur d'expérience » | à faire |
+| Barrière 4d | Touches R, F, T, G nommées dans une phrase (index.html l361) | à faire |
+
+### Corrections P1 à P3
+
+| N° | id | État |
+|---|---|---|
+| 1 | D8 « pièces clés » | à faire |
+| 2 | THEORY.1.p.0 | à faire |
+| 3 | THEORY.1.p.1 | à faire |
+| 4 | QUIZ.2.e | à faire |
+| 5 | QUIZ.3.a.2/a.3 | à faire |
+| 6 | Guide de séance à l'impératif | à faire |
+| 7 | index.html l199 | à faire |
+| 8 | QUIZ.1.a.3 | à faire |
+| 9 | 19 titres de vignettes | à faire |
+| 10 | THEORY.3.p.2 | à faire |
+| 11 | THEORY.5.p.1, PARTS.cabine.d | à faire |
+| 12 | THEORY.11.p.3/p.4 | à faire |
+| 13 | LEVELS.*.start « Débuter » | à faire |
+| 14 | « espace de survie » | à faire |
+| 15 | WELCOME_VOICE | à faire |
+| 16 | THEORY.9.p.5 | à faire |
+| 17 | DRIVE_RULES.5 | à faire |
+| 18 | index.html l366 (105 %) | à faire |
+| 19 | QUIZ.24.e | à faire |
+| 20 | « De plus » en boucle | à faire |
+| 21 | QUIZ.35.e | à faire |
+| 22 | QUIZ.27.e | à faire |
+| 23 | TECH.3.p.2 | à faire |
+| 24 | TECH.8.p.3 | à faire |
+| 25 | Titres du bilan (sim.js) | à faire |
+| 26 | QUIZ.36.a.0 | à faire |
+| 27 | QUIZ.47.a.0 | à faire |
+| 28 | QUIZ.33.a.3 | à faire |
+| 29 | QUIZ.18.e | à faire |
+| 30 | QUIZ.31.e | à faire |
+| 31 | QUIZ.36.e | à faire |
+| 32 | QUIZ.28.e | à faire |
+| 33 | PARTS.echappement.r | à faire |
+| 34 | PARTS.godet.r | à faire |
+| 35 | PARTS.timonerie.d | à faire |
+| 36 | TECH.6.p.2 (linguet) | à faire |
+| 37 | index.html l182 | à faire |
+| 38 | illustrations.js l427 | à faire |
+| 39 | main.js warn | à faire |
+| 40 | SYMBOLS.kickdown.d | à faire |
+| 41 | Nombres de zéro à neuf en lettres | à faire |
+| 42 | Épicène fluide | à faire |
+| 43 | « manuel de l'opérateur » | à faire |
+| 44 | CNESST expliquée | à faire |
+| 45 | « s'éclaire » → « s'allume » | à faire |
+| 46 | main.js l845 (texte de remplacement) | à faire |
+| 47 | index.html l370 | à faire |
+| 48 | STEPS.drive.lead | à faire |
+| 49 | sim.js l779 | à faire |
+| 50 | STAB_NOTES.side | à faire |
+| 51 | TOOL_RATIO.fourche(2).d | à faire |
+| 52 | QUIZ.29.e | à faire |
+| 53 | index.html l140 | à faire |
+| 54 | index.html l369 | à faire |
+| 55 | STAB_TEXT.0.d | à faire |
+| 56 | STAB_TEXT.1.d | à faire |
+| 57 | STAB_NOTES.rear | à faire |
+| 58 | PARTS.roues.d | à faire |
+| 59 | main.js l601 (lest) | à faire |
+| 60 | main.js l652 (en deçà) | à faire |
+| 61 | index.html l365 | à faire |
+| 62 | SYMBOLS.huileMoteur.act | à faire |
+| 63 | SYMBOLS.cle.act | à faire |
+| 64 | sim-exercises.js d@31 | à faire |
+| 65 | sim-exercises.js text@89 | à faire |
+| 66 | TECH.5.p.0, QUIZ.40.e (permet) | à faire |
+| 67 | Virgule devant « et » | à faire |
+| 68 | illustrations.js l303 | à faire |
+| 69 | DRIVE_KEYS.10 | à faire |
+| Hors liste | sim.js say.range « 7 km/h » contre Initiation 6 km/h | à faire |
