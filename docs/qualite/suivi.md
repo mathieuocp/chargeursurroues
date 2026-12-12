@@ -25,8 +25,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Lot | Section | Fichiers et clés | État |
 |---|---|---|---|
 | 1 | Accueil, parcours, interface | `data.js` : STEPS (lead, voice), LEVELS, WELCOME_VOICE, QUIZ_INVITE ; `index.html` (accueil, mode, guide de séance, narration, rotation) ; `main.js` (infobulles, niveau, confirmations) ; `phone-ui.js` | réécrit |
-| 2 | 1. Sécurité | `data.js` : THEORY (d, p, img), QUIZ s:'theory' | ▶ en cours |
-| 3 | 2. Le chargeur | `data.js` : PARTS (d, r), QUIZ s:'discover' ; `explore.js` : INTRO ; `index.html` #xp-* | à faire |
+| 2 | 1. Sécurité | `data.js` : THEORY (d, p, img), QUIZ s:'theory' | réécrit |
+| 3 | 2. Le chargeur | `data.js` : PARTS (d, r), QUIZ s:'discover' ; `explore.js` : INTRO ; `index.html` #xp-* | ▶ en cours |
 | 4 | 3. Techniques de travail | `data.js` : TECH, SIGNALS, QUIZ s:'tech' | à faire |
 | 5 | 4. Stabilité et charge | `data.js` : STAB_NOTES, TOOL_RATIO.d, STAB_TEXT, WEIGHT_TEXT, STAB_VOICE, QUIZ s:'stab' ; `main.js` buildStab, weightHTML ; `illustrations.js` (étiquettes) | à faire |
 | 6 | 5. Poste de conduite | `data.js` : SYMBOLS (d, act), QUIZ s:'dash' ; `main.js` buildDash | à faire |
@@ -41,8 +41,9 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Tour | Date | Textes | Phrases | Moyenne (mots) | A1 | A2 | A3 | A4 | A5 | A /40 | B /60 | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Départ | 2026-12-12 | 831 | 1305 | 8,9 | 7,7 | 7,1 | 5,4 | 3,9 | 5,7 | **29,9** | — | — |
-
 | Lot 1 | 2026-12-12 | 831 | 1303 | 8,9 | 7,9 | 7,2 | 5,5 | 3,9 | 5,8 | 30,3 | — | — |
+| Lot 2 | 2026-12-12 | 831 | 1285 | 9,2 | 8,0 | 7,3 | 5,3 | 4,9 | 6,2 | 31,6 | — | — |
+| Critique initiale (direction, avant réécriture) | 2026-12-12 | | | | | | | | | 28,5 | 34 (B1 6, B2 6, B3 4, B4 6, B5 6, B6 6) | **62,5** |
 
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
 
@@ -53,7 +54,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 - **Signalements gardés (faux positifs de `analyse.py`)** : « point mort » (position du sélecteur de marche, terme du métier,
   repéré comme « mort ») ; « terrain accidenté » (repéré comme « accident ») ; « flottement », « échappement »,
   « avertissement », « roulement » (noms, pas des adverbes) ; « AVERTISSEMENT » (mot-indicateur ISO 3864-2).
-
+  Passifs d'état gardés dans les légendes d'image (« le frein est serré », « la clé est retirée ») : ils décrivent
+  ce que l'image montre ; « est sous tension », « est le côté lourd » sont des attributs, pas des passifs.
 - **Présentation des sections** : les « Objectif : … » deviennent des phrases au futur (« Vous apprendrez à… »),
   comme le veut la compétence `redaction-formation-fr` pour présenter une section.
 - **« formateur » et « participant »** (consigne du propriétaire, CLAUDE.md du chariot) : « Outils de l'animateur »
@@ -64,9 +66,46 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 - **Terminologie** (direction) : « chargeur sur roues » reste, même si le GDT donne « chargeuse ». « Opérateur » reste
   le terme du dépôt (liste des termes en tête de `src/data.js`) ; voir les points ouverts.
 
+- **Mots-indicateurs** (lot 2, critique n° 3) : les définitions « cause la mort ou une blessure grave » (ANSI Z535.4)
+  deviennent une gradation : « niveau de risque le plus élevé », « risque élevé », « risque de blessure légère ou modérée »,
+  « dommage à la machine seulement ». L'ordre et la couleur des niveaux ne changent pas. Voir point ouvert 3.
+- **« Opérateur » → « la personne aux commandes » ou « vous »** (arbitrage de la direction : calque selon l'OQLF ;
+  écriture épicène). « Manuel de l'opérateur » reste : c'est le nom que les fabricants donnent au document.
+- **ROPS et FOPS** : présentés comme « la structure ROPS de la cabine » avec ce qu'elle protège ; `forVoice` garde
+  ROPS et FOPS en majuscules (épelés) au lieu de les lire comme des mots.
+- **Lignes électriques** (critique n° 14) : une phrase par seuil, « volts » écrit en toutes lettres dans le texte lu.
+- **Titres de vignettes** : le titre nomme le geste quand il nommait le risque (« Démarrer assis, ceinture bouclée »,
+  « Rester attaché dans la cabine », « Pentes : côté lourd en haut ») ; les titres de thème neutres restent.
+
+## Critique initiale du 12 décembre : les 15 défauts
+
+Source : `/home/user/chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 3.
+
+| N° | Défaut | Traitement |
+|---|---|---|
+| 1 | « Une personne dans l'articulation centrale est écrasée. » | Traité (lot 2) : l'espace se ferme ; « restez hors de l'espace entre les châssis ». |
+| 2 | « peut avancer et écraser une personne » | Traité (lot 2) : « peut avancer vers une personne » ; « Démarrez seulement assis ». |
+| 3 | Mots-indicateurs lus mot pour mot (mort, blessure grave) | Traité (lot 2) : gradation des niveaux de risque. Point ouvert 3. |
+| 4 | « Les chutes… sont fréquentes. » | Traité (lot 2) : « Une chute peut arriver quand vous montez… ». |
+| 5 | « Ne sautez jamais. » en série | Traité (lot 2) : « Descendez marche par marche jusqu'au sol. » |
+| 6 | Godet au-dessus de la cabine du camion : interdit sans geste | Lot 4. |
+| 7 | Titre « Pentes et renversement » | Traité (lot 2) : « Pentes : côté lourd en haut ». |
+| 8 | « Amortit les mouvements… » (sans sujet) | Lot 6. |
+| 9 | « Masse de fonte à l'arrière. » | Lot 3. |
+| 10 | « Cabine rops et fops » (sigles lus comme des mots) | Traité (lot 2) : titre « Rester attaché dans la cabine », « la structure ROPS », `forVoice` épelle. Fiche de pièce : lot 3. |
+| 11 | « 3,1 m³ », « × » lus | Lot 5. |
+| 12 | « démarrage (II) » et parenthèses lues | Lot 6. |
+| 13 | Parenthèse lue (position de flottement) | Lot 4. |
+| 14 | Quatre seuils de tension dans une phrase | Traité (lot 2) : une phrase par seuil. |
+| 15 | « la machine perd le contrôle » | Lot 4. |
+
 ## Points ouverts pour le propriétaire
 
 1. **Nom de la machine** : le GDT (fiche 1199824) privilégie « chargeuse » ; la formation dit « chargeur sur roues ».
    Gardé tel quel (décision de la direction) ; à trancher par le propriétaire.
 2. **« Opérateur »** : le GDT déconseille « opérateur de chariot élévateur » (calque) ; pour le chargeur, la formation dit
-   « l'opérateur ». Gardé (terme du dépôt, utilisé partout) ; « conducteur » ou « la personne aux commandes » possibles.
+   « l'opérateur ». Arbitrage de la direction : remplacé par « vous » ou « la personne aux commandes ». « Manuel de
+   l'opérateur » reste (nom du document chez les fabricants) : à confirmer.
+3. **Mots-indicateurs** : la norme ANSI Z535.4 définit DANGER et AVERTISSEMENT par « la mort ou une blessure grave ».
+   Le texte donne maintenant une gradation sans ces mots. Si le formateur veut la définition exacte de la norme
+   (examen, référence), la remettre dans cette seule fiche.
