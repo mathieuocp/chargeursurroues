@@ -6,8 +6,8 @@ Demande 152 du propriétaire. **Cible (demande 154) : 90 / 100, aucun critère d
 
 **Pour reprendre : lire ce fichier en entier, puis reprendre au lot marqué ▶** (sans refaire les lots cochés).
 
-**État : tour 3 critiqué (89,3, refusé : barrière 1 non levée) et corrigé (BL1 à BL7 faits ; P1 à P16 faits, P17 et P18
-refusés). Prochaine étape : contrôle indépendant des corrections du tour 3.**
+**État : tour 3 corrigé ; vérification finale indépendante : 90,3 / 100, cible atteinte (`critiques/verification-finale.md`). Avant : tour 3 critiqué (89,3) et corrigé (BL1 à BL7 faits ; P1 à P16 faits, P17 et P18
+refusés). Prochaine étape : publication (demande 154).**
 Avant : relire `CLAUDE.md` (dépôt), `processus.md`, `grille.md`, et la section « Écriture des textes » du `CLAUDE.md`
 du chariot (`/home/user/chariotelevateur/CLAUDE.md`).
 
@@ -63,6 +63,7 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Tour 2, corrections (extraction complète) | 2026-12-12 | 863 | 1359 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | **36,3** | à noter | — |
 | Tour 3 (critique) | 2026-12-12 | 863 | 1359 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | 36,3 | 53 (B1 9, B2 9, B3 9, B4 9, B5 8, B6 9) | **89,3** |
 | Tour 3, corrections | 2026-12-12 | 863 | 1379 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | **36,3** (36,32) | à noter | — |
+| Vérification finale (jury indépendant) | 2026-12-12 | 863 | 1379 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | 36,3 | 54 (B1 9, B2 9, B3 9, B4 9, B5 9, B6 9) | **90,3** |
 | Critique initiale (direction, avant réécriture) | 2026-12-12 | | | | | | | | | 28,5 | 34 (B1 6, B2 6, B3 4, B4 6, B5 6, B6 6) | **62,5** |
 
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
