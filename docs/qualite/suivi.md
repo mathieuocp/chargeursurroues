@@ -26,8 +26,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 |---|---|---|---|
 | 1 | Accueil, parcours, interface | `data.js` : STEPS (lead, voice), LEVELS, WELCOME_VOICE, QUIZ_INVITE ; `index.html` (accueil, mode, guide de séance, narration, rotation) ; `main.js` (infobulles, niveau, confirmations) ; `phone-ui.js` | réécrit |
 | 2 | 1. Sécurité | `data.js` : THEORY (d, p, img), QUIZ s:'theory' | réécrit |
-| 3 | 2. Le chargeur | `data.js` : PARTS (d, r), QUIZ s:'discover' ; `explore.js` : INTRO ; `index.html` #xp-* | ▶ en cours |
-| 4 | 3. Techniques de travail | `data.js` : TECH, SIGNALS, QUIZ s:'tech' | à faire |
+| 3 | 2. Le chargeur | `data.js` : PARTS (d, r), QUIZ s:'discover' ; `explore.js` : INTRO ; `index.html` #xp-* | réécrit |
+| 4 | 3. Techniques de travail | `data.js` : TECH, SIGNALS, QUIZ s:'tech' | ▶ en cours |
 | 5 | 4. Stabilité et charge | `data.js` : STAB_NOTES, TOOL_RATIO.d, STAB_TEXT, WEIGHT_TEXT, STAB_VOICE, QUIZ s:'stab' ; `main.js` buildStab, weightHTML ; `illustrations.js` (étiquettes) | à faire |
 | 6 | 5. Poste de conduite | `data.js` : SYMBOLS (d, act), QUIZ s:'dash' ; `main.js` buildDash | à faire |
 | 7 | 6. Révision | `data.js` : GOLDEN_RULES, READY, NEXT_PATH ; `index.html` #ready-list, quiz de révision | à faire |
@@ -43,6 +43,7 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Départ | 2026-12-12 | 831 | 1305 | 8,9 | 7,7 | 7,1 | 5,4 | 3,9 | 5,7 | **29,9** | — | — |
 | Lot 1 | 2026-12-12 | 831 | 1303 | 8,9 | 7,9 | 7,2 | 5,5 | 3,9 | 5,8 | 30,3 | — | — |
 | Lot 2 | 2026-12-12 | 831 | 1285 | 9,2 | 8,0 | 7,3 | 5,3 | 4,9 | 6,2 | 31,6 | — | — |
+| Lot 3 | 2026-12-12 | 831 | 1282 | 9,3 | 8,0 | 7,3 | 5,3 | 5,4 | 6,4 | 32,3 | — | — |
 | Critique initiale (direction, avant réécriture) | 2026-12-12 | | | | | | | | | 28,5 | 34 (B1 6, B2 6, B3 4, B4 6, B5 6, B6 6) | **62,5** |
 
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
@@ -77,6 +78,11 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 - **Titres de vignettes** : le titre nomme le geste quand il nommait le risque (« Démarrer assis, ceinture bouclée »,
   « Rester attaché dans la cabine », « Pentes : côté lourd en haut ») ; les titres de thème neutres restent.
 
+- **« Pièces essentielles » → « pièces principales »** (lot 3) : « essentiel » est un mot d'emphase (filtre style IA) ;
+  ici c'est le nom d'une catégorie (★), donc remplacé partout (data.js, explore.js, main.js).
+- **Angles et volumes dits** : « 40 degrés », « 3,1 mètres cubes » écrits en toutes lettres dans les textes lus
+  (`forVoice` ne convertit ni ° ni m³).
+
 ## Critique initiale du 12 décembre : les 15 défauts
 
 Source : `/home/user/chariotelevateur/docs/qualite/critiques/2026-12-12-initiale.md`, section 3.
@@ -91,8 +97,8 @@ Source : `/home/user/chariotelevateur/docs/qualite/critiques/2026-12-12-initiale
 | 6 | Godet au-dessus de la cabine du camion : interdit sans geste | Lot 4. |
 | 7 | Titre « Pentes et renversement » | Traité (lot 2) : « Pentes : côté lourd en haut ». |
 | 8 | « Amortit les mouvements… » (sans sujet) | Lot 6. |
-| 9 | « Masse de fonte à l'arrière. » | Lot 3. |
-| 10 | « Cabine rops et fops » (sigles lus comme des mots) | Traité (lot 2) : titre « Rester attaché dans la cabine », « la structure ROPS », `forVoice` épelle. Fiche de pièce : lot 3. |
+| 9 | « Masse de fonte à l'arrière. » | Traité (lot 3) : « Le contrepoids est une masse de fonte à l'arrière. » ; toutes les fiches de pièces suivent le gabarit « Le/La [pièce] [verbe]… ». |
+| 10 | « Cabine rops et fops » (sigles lus comme des mots) | Traité (lot 2) : titre « Rester attaché dans la cabine », « la structure ROPS », `forVoice` épelle. Fiche de pièce (lot 3) : « La cabine protège… : c'est la structure ROPS. » |
 | 11 | « 3,1 m³ », « × » lus | Lot 5. |
 | 12 | « démarrage (II) » et parenthèses lues | Lot 6. |
 | 13 | Parenthèse lue (position de flottement) | Lot 4. |
