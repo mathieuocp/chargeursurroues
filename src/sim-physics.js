@@ -42,17 +42,17 @@ export const BALANCE = makeBalance(Loader.bucketPoint, [ARM.px, ARM.py], LOAD_CG
 
 // messages de contact, selon l'obstacle
 const HIT_MSG = {
-  truck: 'Contact avec le camion. Reculez {Q}, puis approchez lentement, en ligne droite.',
-  block: 'Contact avec les blocs de béton. Reculez {Q} et reprenez l\'approche.',
-  pile: 'Les roues avant montent sur le tas. Ne montez pas sur le tas : reculez {Q}.',
-  hopper: 'Contact avec la trémie. Reculez {Q}. Arrêtez les roues avant à la ligne jaune.',
-  trailer: 'Contact avec la roulotte. Reculez {Q}. Gardez une distance avec les bâtiments.',
-  barrier: 'Contact avec la glissière de la zone piétonne. Reculez {Q} et reprenez l\'approche.',
-  booth: 'Contact avec l\'abri du signaleur. Reculez {Q}.',
-  sign: 'Contact avec un panneau. Reculez {Q}. Regardez dans la direction de la marche.',
-  ramp: 'Contact avec le muret de la rampe. Entrez dans la rampe en ligne droite, par le bout.',
-  berm: 'Contact avec le merlon au fond de la cour. Reculez.',
-  fence: 'Contact avec la clôture du chantier. Reculez.',
+  truck: 'Le chargeur touche le camion. Reculez {Q}, puis approchez lentement, en ligne droite.',
+  block: 'Le chargeur touche les blocs de béton. Reculez {Q} et reprenez l\'approche.',
+  pile: 'Les roues avant montent sur le tas. Reculez {Q}, et gardez les roues au pied du tas.',
+  hopper: 'Le chargeur touche la trémie. Reculez {Q}, puis arrêtez les roues avant à la ligne jaune.',
+  trailer: 'Le chargeur touche la roulotte. Reculez {Q}, et gardez une distance avec les bâtiments.',
+  barrier: 'Le chargeur touche la glissière de la zone piétonne. Reculez {Q} et reprenez l\'approche.',
+  booth: 'Le chargeur touche l\'abri du signaleur. Reculez {Q}.',
+  sign: 'Le chargeur touche un panneau. Reculez {Q}, et regardez dans la direction de la marche.',
+  ramp: 'Le chargeur touche le muret de la rampe. Entrez dans la rampe en ligne droite, par le bout.',
+  berm: 'Le chargeur touche le merlon au fond de la cour. Reculez.',
+  fence: 'Le chargeur touche la clôture du chantier. Reculez.',
   'ramp-bucket': 'Le godet touche la rampe. Levez un peu le godet {R}.',
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -142,7 +142,7 @@ export class LoaderSim {
   // le godet appuie sur le sol (il ne passe jamais au travers) : après un court moment, un message dit quoi faire
   groundMsg(dt) {
     this.groundT = (this.groundT || 0) + dt;
-    if (this.groundT > 0.6) { this.groundT = 0; this.say('bucket-ground', 'Le godet touche le sol. Il ne peut pas descendre plus bas. Pour déverser au sol, levez un peu le bras {R}. Pour transporter, cavez le godet {T}.', 'info'); }
+    if (this.groundT > 0.6) { this.groundT = 0; this.say('bucket-ground', 'Le godet touche le sol et reste à cette hauteur. Pour déverser au sol, levez un peu le bras {R}. Pour transporter, cavez le godet {T}.', 'info'); }
   }
 
   // godet (contour à sa hauteur) dans un obstacle : benne, cabine du camion, blocs de béton
@@ -243,9 +243,9 @@ export class LoaderSim {
       if (before && before === hit && hit !== 'pile' && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); this.groundPose(); hit = null; }
       else {
         if (hit !== this.contact && hit !== 'pile' && Math.abs(this.v) > 0.1) { this.impacts.push({ kind: hit, v: Math.abs(this.v) }); this.tires.kick(-Math.sign(this.v) * Math.min(0.25, Math.abs(this.v) * 0.08)); }
-        if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, HIT_MSG[hit] || 'Contact avec un obstacle. Reculez et reprenez l\'approche.', 'bad');
+        if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, HIT_MSG[hit] || 'Le chargeur touche un obstacle. Reculez et reprenez l\'approche.', 'bad');
         // roues avant au pied du tas, à basse vitesse : le chargeur s'arrête, le message dit pourquoi
-        else if (hit === 'pile') this.say('pile-wheels', 'Les roues avant touchent le tas : le chargeur s\'arrête. Ne montez pas sur le tas : cavez et levez le godet, puis reculez.', 'info');
+        else if (hit === 'pile') this.say('pile-wheels', 'Les roues avant touchent le tas, et le chargeur s\'arrête. Cavez et levez le godet, puis reculez.', 'info');
         else if (hit === 'truck' && this.bucketHit() === 'truck') this.say('bucket-truck', 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
         this.v = 0;
       }
@@ -309,7 +309,7 @@ export class LoaderSim {
         const a = Math.atan2(c.z - this.jz, c.x - this.jx);
         c.g.rotation.set(Math.sin(a) * 1.4, 0, -Math.cos(a) * 1.4);
         c.g.position.y = 0.18;
-        this.say('cone', 'Cône renversé. Gardez une distance avec les obstacles. Regardez dans la direction de la marche.', 'bad');
+        this.say('cone', 'Un cône est renversé. Gardez une distance avec les obstacles, et regardez dans la direction de la marche.', 'bad');
       }
     }
   }
@@ -416,7 +416,7 @@ export class LoaderSim {
       if (T.bed.contains(x, z, margin + 0.4) && lip.y <= minH) this.say('spill-low', 'Le godet est trop bas. Levez le godet plus haut que les rebords de la benne {R}.', 'bad');
       else if (Math.abs(tu) > T.bed.hx + margin) this.say('spill-end', 'Le matériau tombe au bout de la benne. Placez le godet au-dessus du centre de la benne.', 'bad');
       else if (tw > 0) this.say('spill-over', 'Le matériau passe par-dessus la benne. Reculez un peu, puis déversez.', 'bad');
-      else this.say('spill-short', 'Le matériau tombe avant la benne. Avancez encore un peu, godet levé.', 'bad');
+      else this.say('spill-short', 'Le matériau tombe avant la benne. Avancez un peu plus, godet levé.', 'bad');
     } else if (Y.hopper.bed.contains(x, z, margin * 0.5) && lip.y > Y.hopper.top + 0.15) {
       Y.hopper.vol += q; this.delivered.hopper = (this.delivered.hopper || 0) + q * this.density(); this.pourInto = 'hopper';
     } else if (Y.hopper.bed.contains(x, z, 1.2)) {

@@ -5,6 +5,8 @@ Demande 152 du propriétaire. **Cible (demande 154) : 90 / 100, aucun critère d
 ## Reprise
 
 **Pour reprendre : lire ce fichier en entier, puis reprendre au lot marqué ▶** (sans refaire les lots cochés).
+
+**État au 12 décembre : les 9 lots sont réécrits (premier passage). Prochaine étape : critique du jury (partie B), puis corrections.**
 Avant : relire `CLAUDE.md` (dépôt), `processus.md`, `grille.md`, et la section « Écriture des textes » du `CLAUDE.md`
 du chariot (`/home/user/chariotelevateur/CLAUDE.md`).
 
@@ -32,7 +34,7 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | 6 | 5. Poste de conduite | `data.js` : SYMBOLS (d, act), QUIZ s:'dash' ; `main.js` buildDash | réécrit |
 | 7 | 6. Révision | `data.js` : GOLDEN_RULES, READY, NEXT_PATH ; `index.html` #ready-list, quiz de révision | réécrit |
 | 8 | Inspection avant usage | `data.js` : INSPECTION_CATS, INSPECTION ; `main.js` renderInspection, inspResultHtml | réécrit |
-| 9 | Conduite libre (simulateur) | `data.js` : DRIVE_RULES, DRIVE_TOUCH, DRIVE_MISSIONS ; `sim.js` (say, bilan, over) ; `sim-physics.js` (HIT_MSG, say) ; `sim-exercises.js` ; `main.js` buildDrive ; `index.html` aide de la conduite | ▶ en cours |
+| 9 | Conduite libre (simulateur) | `data.js` : DRIVE_RULES, DRIVE_TOUCH, DRIVE_MISSIONS ; `sim.js` (say, bilan, over) ; `sim-physics.js` (HIT_MSG, say) ; `sim-exercises.js` ; `main.js` buildDrive ; `index.html` aide de la conduite | réécrit |
 
 États : `à faire` → `▶ en cours` → `réécrit` → `critiqué (note)` → `corrigé` → `validé`.
 
@@ -49,6 +51,7 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Lot 6 | 2026-12-12 | 831 | 1245 | 9,8 | 8,0 | 7,1 | 5,1 | 5,4 | 6,8 | 32,4 | — | — |
 | Lot 7 | 2026-12-12 | 831 | 1245 | 9,8 | 8,0 | 7,1 | 5,1 | 5,4 | 6,8 | 32,5 | — | — |
 | Lot 8 | 2026-12-12 | 831 | 1244 | 9,8 | 8,0 | 7,1 | 4,8 | 5,5 | 6,9 | 32,4 | — | — |
+| Lot 9 | 2026-12-12 | 831 | 1234 | 10,0 | 8,0 | 7,1 | 4,5 | 6,1 | 7,1 | 32,8 | — | — |
 | Critique initiale (direction, avant réécriture) | 2026-12-12 | | | | | | | | | 28,5 | 34 (B1 6, B2 6, B3 4, B4 6, B5 6, B6 6) | **62,5** |
 
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
@@ -92,6 +95,17 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 - **Signaux** (critique B1) : chaque description a un sujet visible (« Le signaleur tend les deux bras… »).
 - **Étiquette de l'image du camion** (`illustrations.js`) : « Jamais au-dessus de la cabine » reste, car elle
   accompagne le symbole ✗ du mauvais exemple dessiné ; le texte de la vignette donne le geste positif.
+
+- **Lot 9 (conduite)** : messages du simulateur en phrases complètes à sujet visible (« Le chargeur touche le camion. »,
+  « Le godet est levé pendant le déplacement. ») ; « Bon travail » retiré des messages (gabarit « message neutre ») ;
+  « Le chargeur a heurté un piéton » devient « a touché » ; la fin de partie sans ceinture ne parle plus d'éjection.
+  Les identifiants des messages (`say('id', …)`) et les jetons `{B}`, `{P}`… ne changent pas.
+- **Passifs signalés restants (≈ 85)** : presque tous des attributs d'état (« le frein est serré », « le godet est
+  chargé », « le sol est sous tension », constats de l'inspection). Gardés : ce sont des descriptions de ce qu'on voit.
+  Vrais passifs corrigés quand c'était possible. A3 reste donc vers 4,5 / 8 ; le jury jugera sur B1.
+- **« mort » restant (14)** : « point mort » (position du sélecteur, terme du métier) et « angles morts ».
+- **Unités à l'écran** (km/h, t/m³, kg) : gardées dans les textes affichés seulement (consigne du chariot :
+  « À l'écran, les unités restent abrégées ») ; `forVoice` les dit en toutes lettres.
 
 ## Critique initiale du 12 décembre : les 15 défauts
 

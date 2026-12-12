@@ -844,14 +844,14 @@ class App {
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
         <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur dans la cour du chantier : le tas de gravier et son panneau, le tas de pierre, le camion à benne à droite, le passage pour piétons" loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
-        <span class="free-d">Dans la cour du chantier : trois tas (gravier, sable, pierre), un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas. Videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
+        <span class="free-d">La cour du chantier compte trois tas : gravier, sable et pierre. Elle a aussi un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas, puis videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button></div>
       <div class="ex-welcome"><h3>Avant de prendre les commandes</h3>
         <ul class="rules-list drive-rules">${DRIVE_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
-        <p class="note">Le simulateur montre les principes. Il ne remplace pas la pratique sur un vrai chargeur, avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
+        <p class="note">Le simulateur montre les principes ; la pratique se fait ensuite sur un vrai chargeur, avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
     </div>
     <h3 class="sec-title">Exercices notés</h3>
-    <p class="note dr-ex-note">Chaque exercice donne des consignes, une étape à la fois. Les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piéton, angle mort, charge, inspection. Chaque faute retire des points : 70 points ou plus, l'exercice est réussi.</p>
+    <p class="note dr-ex-note">Chaque exercice donne ses consignes une étape à la fois, et les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piétons, angle mort, charge et inspection. Chaque faute retire des points, et l'exercice est réussi à 70 points ou plus.</p>
     <div class="dr-ex-cards">${EXERCISES.map((ex, i) => {
       const best = (store.get('driveEx', {}) || {})[ex.id];
       return `<button class="card vcard" data-act="drive-ex" data-ex="${i}">
@@ -861,9 +861,9 @@ class App {
     }).join('')}</div>
     <details class="fold drive-fold"><summary>Commandes : clavier, manette et écran tactile</summary>
     <div class="drive-keys-wrap"><table class="keys drive-keys">${driveKeysHTML()}</table>
-    <p class="note">Manette : disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
+    <p class="note">La manette suit la disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
     <table class="keys drive-keys">${driveTouchHTML()}</table>
-    <p class="note">Téléphone et tablette : pouce gauche pour la direction, pouce droit pour les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div></details>`;
+    <p class="note">Sur téléphone et sur tablette, le pouce gauche commande la direction, et le pouce droit les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div></details>`;
   }
 
   buildSynth() {

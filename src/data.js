@@ -121,7 +121,7 @@ export const THEORY = [
       "Vérifiez aussi que le **frein de stationnement** est serré et que le **sélecteur de marche** est au **point mort**.",
       "Par temps froid, laissez le moteur et l'huile hydraulique **se réchauffer** avant un travail lourd.",
     ],
-    img: "La ceinture est bouclée, le sélecteur de marche est au point mort et le frein de stationnement est serré : la machine est prête à démarrer.",
+    img: "La ceinture est bouclée et le frein de stationnement est serré. Le sélecteur de marche est au point mort : la machine est prête à démarrer.",
   },
   {
     t: 'Rester attaché dans la cabine', w: 'Cabine', ill: 'rops',
@@ -203,7 +203,7 @@ export const THEORY = [
       "**Déposez le godet à plat au sol**, mettez le sélecteur de marche au **point mort**, puis serrez le **frein de stationnement**.",
       "**Verrouillez les commandes hydrauliques** : ainsi, un geste involontaire sur un levier reste sans effet sur le bras.",
       "Laissez tourner le moteur au ralenti quelques minutes, puis arrêtez-le et retirez la **clé**.",
-      "Arrêtez le moteur avant de quitter la cabine, sauf si la procédure du site prévoit autre chose.",
+      "Arrêtez le moteur avant de quitter la cabine, sauf si la procédure du site prévoit une autre façon de faire.",
       "Descendez ensuite en gardant 3 points d'appui.",
     ],
     img: "Le godet est à plat au sol, le frein est serré et les commandes sont verrouillées. Le moteur est arrêté et la clé est retirée : la machine reste immobile.",
@@ -480,7 +480,7 @@ export const QUIZ = [
   // ---- Étape 4 : stabilité
   { s: 'stab', q: "Qu'est-ce que la charge de basculement ?", a: ['La charge qui soulève les roues arrière du sol', 'La charge maximale permise pendant le travail', 'La charge qui fait patiner les roues avant', 'La charge qui arrête le bras en position haute'], c: 0, e: "À la charge de basculement, la machine pivote sur l'essieu avant. La charge permise au travail, la charge nominale, est plus petite." },
   { s: 'stab', q: 'Pour un godet, la charge nominale est égale à quel pourcentage de la charge de basculement (braquage maximal) ?', a: ['50 %', '60 %', '80 %', '100 %'], c: 0, e: 'Pour un godet, la charge nominale égale 50 % de la charge de basculement (ISO 14397-1). Pour des fourches, elle égale 80 % sur un sol ferme et plat, et 60 % sur un terrain accidenté, selon la fiche technique.' },
-  { s: 'stab', q: 'Pourquoi la charge de basculement baisse-t-elle quand le chargeur est articulé ?', a: ['Le contrepoids se rapproche de la ligne de basculement', "Le godet s'éloigne de l'essieu avant et pèse plus", "Les pneus du côté intérieur s'écrasent sous le poids", 'Le bras de levage monte moins haut en virage'], c: 0, e: 'En virage, le châssis arrière pivote : le contrepoids est moins loin de la ligne de basculement. Il équilibre donc moins bien la charge.' },
+  { s: 'stab', q: 'Pourquoi la charge de basculement baisse-t-elle quand le chargeur est articulé ?', a: ['Le contrepoids se rapproche de la ligne de basculement', "Le godet s'éloigne de l'essieu avant et pèse plus", "Les pneus du côté intérieur s'aplatissent sous le poids", 'Le bras de levage monte moins haut en virage'], c: 0, e: 'En virage, le châssis arrière pivote : le contrepoids est moins loin de la ligne de basculement. Il équilibre donc moins bien la charge.' },
   { s: 'stab', q: 'Pourquoi transporter un godet chargé en position basse ?', a: ['Le centre de gravité reste bas et la marge reste grande', 'Le godet laisse voir la route, sans autre effet', 'Le godet pèse moins quand il est bas', 'Les vérins de levage gardent leur pression'], c: 0, e: 'Plus le centre de gravité est haut, plus une petite pente ou un virage peut renverser la machine sur le côté.' },
   { s: 'stab', q: "L'essieu arrière oscille. Sur quelle ligne la machine bascule-t-elle sur le côté ?", a: ["De la roue avant du côté bas à l'axe de l'essieu arrière", 'De la roue avant à la roue arrière du côté bas', "De l'articulation centrale à la roue arrière du côté bas", "Du godet à l'axe de l'essieu arrière"], c: 0, e: "L'essieu arrière pivote autour de son axe : il retient peu la machine sur le côté. La ligne de basculement passe donc plus près du centre, et la marge est plus petite qu'elle en a l'air." },
   { s: 'stab', q: 'Que faites-vous sur un terrain accidenté ?', a: ['Je réduis la charge et la vitesse', 'Je gonfle les pneus au maximum', 'Je lève le godet pour mieux voir', 'Je garde la charge du sol plat'], c: 0, e: 'Les charges nominales valent pour un sol ferme et plat. Sur les bosses, la charge bouge : réduisez donc la charge et la vitesse.' },
@@ -569,11 +569,11 @@ export const INSPECTION = [
 // ------------------------------------------------------------------ Pratique : conduite libre (simulateur)
 // Règles affichées avant la conduite et rappelées par les messages du simulateur.
 export const DRIVE_RULES = [
-  "Avant de rouler, bouclez la **ceinture**. Desserrez le **frein de stationnement**, puis choisissez le sens de marche.",
+  "Avant de rouler, bouclez la **ceinture** et desserrez le **frein de stationnement**. Choisissez ensuite le sens de marche.",
   "Approchez le tas **en ligne droite**, le godet **à plat** au sol, à basse vitesse.",
-  "Dans le tas, **cavez** le godet par petits coups pour le remplir. Le godet trop à plat laisse déborder le matériau.",
-  "Transportez la charge avec le godet **bas**, à environ 40 cm du sol : le centre de gravité reste bas et vous voyez devant.",
-  "Levez le godet **seulement près du camion**, chargeur arrêté ou à très basse vitesse. Ne freinez pas brusquement avec le godet levé.",
+  "Dans le tas, **cavez** le godet par petits coups pour le remplir. Un godet trop à plat laisse déborder le matériau.",
+  "Transportez la charge avec le godet **bas**, à environ 40 cm du sol. Le centre de gravité reste alors bas, et vous voyez devant.",
+  "Levez le godet **seulement près du camion**, chargeur arrêté ou à très basse vitesse. Godet levé, freinez en douceur.",
   "Ralentissez **avant** le virage. Un virage rapide avec le godet levé peut renverser le chargeur sur le côté.",
   "Arrêtez le chargeur avant de **changer de sens de marche**. En marche arrière, regardez derrière vous.",
 ];
@@ -597,13 +597,13 @@ export const DRIVE_KEYS = [
 ];
 // commandes à l'écran (tactile) : [commande, action]
 export const DRIVE_TOUCH = [
-  ['◀ ▶ (pouce gauche)', "Direction : articulation vers la gauche ou vers la droite. Maintenez le bouton."],
+  ['◀ ▶ (pouce gauche)', "Ces boutons plient le chargeur vers la gauche ou vers la droite. Maintenez le bouton enfoncé."],
   ['Console (en bas, au centre)', 'Voyants ronds : ceinture et frein de stationnement (touchez pour les changer), vitesse, marche, rapport, articulation'],
   ['AR · N · AV', 'Sélecteur de marche, dans la console : marche arrière, point mort, marche avant'],
   ['P', 'Frein de stationnement, dans la console'],
-  ['Prêt à rouler', 'Ceinture bouclée, frein de stationnement desserré, marche avant (niveau Initiation)'],
-  ['Frein · Accél. (pouce droit)', "Frein de service et accélérateur. En marche avant ou arrière, le chargeur avance lentement sans accélérateur."],
-  ['Manche du godet (pouce droit)', 'Tirez vers vous : lever. Poussez : abaisser. À gauche : caver. À droite : déverser.'],
+  ['Prêt à rouler', 'Ce bouton boucle la ceinture, desserre le frein de stationnement et choisit la marche avant (niveau Initiation).'],
+  ['Frein · Accél. (pouce droit)', "Ces boutons commandent le frein de service et l'accélérateur. En marche avant ou arrière, le chargeur avance lentement même sans accélérateur."],
+  ['Manche du godet (pouce droit)', 'Tirez le manche vers vous pour lever, et poussez-le pour abaisser. Poussez-le à gauche pour caver, et à droite pour déverser.'],
   ['Caméra', 'Vue : Caméraman, arrière, cabine, godet, dessus'],
   ['Glisser un doigt sur la vue · pincer', 'Tourner la caméra autour du chargeur · zoom'],
   ['Pause', 'Reprendre, aide-mémoire, recommencer, changer de niveau, quitter'],
@@ -611,9 +611,9 @@ export const DRIVE_TOUCH = [
 // missions courtes de la conduite libre (dans l'ordre)
 export const DRIVE_MISSIONS = [
   { id: 'ready', t: 'Prêt à rouler', d: 'Bouclez la ceinture {B}. Desserrez le frein de stationnement {P}. Choisissez la marche avant {E}.', ok: 'Prêt à rouler.' },
-  { id: 'fill', t: 'Remplir le godet', d: 'Entrez dans le tas {W}, godet à plat au sol {F}, puis cavez le godet en poussant {T}.', ok: 'Godet rempli.' },
-  { id: 'truck', t: 'Charger le camion', d: 'Reculez {Q}. Près du camion, levez le godet {R}, avancez {E} jusqu\'à la ligne jaune, puis déversez dans la benne {G}.', ok: 'Premier godet dans la benne.' },
-  { id: 'five', t: 'Charger 5 t', d: 'Continuez les cycles : tas, camion, tas. Godet bas pendant le transport {F}.', ok: 'Objectif atteint : 5 t dans le camion.' },
-  { id: 'full', t: 'Remplir la benne', d: 'Remplissez la benne (environ 15 t). Le camion part, puis un camion vide le remplace.', ok: 'Benne pleine. Bon travail.' },
+  { id: 'fill', t: 'Remplir le godet', d: 'Entrez dans le tas {W}, godet à plat au sol {F}, puis cavez le godet en poussant {T}.', ok: 'Le godet est rempli.' },
+  { id: 'truck', t: 'Charger le camion', d: 'Reculez {Q}. Près du camion, levez le godet {R}, avancez {E} jusqu\'à la ligne jaune, puis déversez dans la benne {G}.', ok: 'Le premier godet est dans la benne.' },
+  { id: 'five', t: 'Charger 5 t', d: 'Continuez les cycles entre le tas et le camion. Pendant le transport, gardez le godet bas {F}.', ok: 'Objectif atteint : 5 t sont dans le camion.' },
+  { id: 'full', t: 'Remplir la benne', d: 'Remplissez la benne, soit environ 15 t. Le camion part ensuite, et un camion vide prend sa place.', ok: 'La benne est pleine.' },
 ];
 

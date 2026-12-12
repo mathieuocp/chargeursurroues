@@ -28,7 +28,7 @@ const delivered = (k, t) => (D) => (D.sim.delivered[k] || 0) - (D.base[k] || 0) 
 export const EXERCISES = [
   {
     id: 'depart', t: 'Départ et stationnement', dur: '3 min', level: 'Débutant',
-    d: 'Préparez le départ, roulez jusqu\'au point 1, puis reculez dans la case « P ». Arrêtez le chargeur correctement.',
+    d: 'Préparez le départ, roulez jusqu\'au point 1, puis reculez dans la case « P ». Arrêtez ensuite le chargeur selon la procédure.',
     steps: [
       READY,
       { gear: 'AV', text: 'Klaxonnez {H}, puis roulez jusqu\'au point 1 {W}, godet à environ 40 cm du sol {R}. Arrêtez-vous au point 1 {S}.', dest: at(12, 0, 1), check: (D) => near(D, 12, 0) && stopped(D) },
@@ -38,7 +38,7 @@ export const EXERCISES = [
   },
   {
     id: 'cones', t: 'Parcours de cônes', dur: '3 min', level: 'Débutant',
-    d: 'Passez entre les cônes de chaque porte, faites demi-tour au bout de la cour et revenez. Ne touchez aucun cône.',
+    d: 'Passez entre les cônes de chaque porte, faites demi-tour au bout de la cour et revenez sans toucher les cônes.',
     start: { x: -8.6, z: 0, psi: Math.PI },
     steps: [
       READY,
@@ -53,12 +53,12 @@ export const EXERCISES = [
   },
   {
     id: 'truck', t: 'Charger le camion', dur: '5 min', level: 'Intermédiaire',
-    d: 'Remplissez le godet au tas de gravier. Videz-le dans la benne du camion, deux fois. Godet bas pendant le transport.',
+    d: 'Remplissez le godet au tas de gravier, puis videz-le dans la benne du camion. Faites-le deux fois, en gardant le godet bas pendant le transport.',
     steps: [
       READY,
       { gear: 'AV', text: 'Remplissez le godet au tas de gravier : entrez en ligne droite, godet à plat au sol {F}, puis cavez {T}.', dest: at(15, 0, 1), check: filled('gravier') },
       { text: 'Reculez {Q}, godet bas. Approchez le camion de côté {E}. Levez le godet plus haut que la benne {R}, puis videz-le {G}.', dest: at(9.6, 9.8, 2), check: delivered('truck', 2.5) },
-      { gear: 'AV', text: 'Remplissez encore le godet au tas de gravier {T}.', dest: at(15, 0, 3), check: filled('gravier') },
+      { gear: 'AV', text: 'Remplissez de nouveau le godet au tas de gravier {T}.', dest: at(15, 0, 3), check: filled('gravier') },
       { text: 'Videz le godet dans la benne : levez-le {R}, puis déversez {G}.', dest: at(9.6, 9.8, 4), check: delivered('truck', 5) },
       { gear: 'AR', text: 'Retournez au stationnement : reculez dans la case « P » {W}. Arrêtez-vous dans la case {S}.', dest: at(PARK_BOX.x, PARK_BOX.z, 'P', 1.8), check: (D) => near(D, PARK_BOX.x, PARK_BOX.z, 1.8) && stopped(D) },
       ...PARK,
@@ -79,12 +79,12 @@ export const EXERCISES = [
   },
   {
     id: 'ramp', t: 'Rampe avec le godet chargé', dur: '5 min', level: 'Avancé',
-    d: 'Avec le godet plein, montez la rampe en marche avant et descendez-la en marche arrière : le godet reste du côté haut de la pente.',
+    d: 'Avec le godet plein, montez la rampe en marche avant, puis descendez-la en marche arrière. Le godet reste ainsi du côté du haut.',
     start: { x: 20.5, z: 17, psi: 0 },
     steps: [
       READY,
       { gear: 'AV', text: 'Remplissez le godet au tas de pierre concassée : godet à plat au sol {F}, puis cavez {T}.', dest: at(26.2, 17, 1), check: filled('pierre', 1.5) },
-      { text: 'Allez au bas de la rampe, godet bas. Entrez en ligne droite.', dest: at(-8.5, 20, 2), check: (D) => near(D, -8.5, 20, 2.6) },
+      { text: 'Allez au bas de la rampe, godet bas, et entrez en ligne droite.', dest: at(-8.5, 20, 2), check: (D) => near(D, -8.5, 20, 2.6) },
       { gear: 'AV', text: 'Montez la rampe en marche avant, lentement, godet bas. Arrêtez-vous sur le palier {S}.', dest: () => ({ x: -25, z: 20, y: SITE.ramp.H, label: 3 }), check: (D) => near(D, -25, 20, 2.4) && stopped(D) },
       { gear: 'AR', text: 'Descendez en marche arrière {Q}, lentement. Le godet chargé reste du côté haut de la pente.', dest: at(-8, 20, 4), check: (D) => near(D, -8, 20, 2.6) && D.yard.ground(D.sim.jx, D.sim.jz) < 0.05 },
       { gear: 'AV', text: 'Videz le godet dans l\'aire de dépôt, entre les blocs de béton : levez-le {R}, puis déversez {G}.', dest: at(8, -11, 5), check: delivered('zone', 1.5) },
