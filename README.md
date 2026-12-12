@@ -139,7 +139,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### Prochaine version (pour le formateur)
+### Version 0.9.0 (pour le formateur)
 
 - **Comme le chariot (contrôle 2)** : pièces du chargeur avec remise à zéro et « Quiz 3D : trouver la pièce » ;
   Révision en dépliants ; accueil : cartes « Je découvre » et « J'utilise déjà » avec le dessin du chargeur, et après
