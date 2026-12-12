@@ -31,7 +31,7 @@ const VIEWS = { iso: [0.9, 0.3], cote: [0, 0.08], gauche: [Math.PI, 0.08], face:
 // La pièce est au centre ; un peu de la machine autour donne le contexte. Vérifié par tests/cadrage-pieces.js.
 const TRANSPORT = { lift: 0.08, curl: 0.25, steer: 0 };
 const SHOW = {
-  chassisAv: { pose: { lift: 0.3, curl: 0.25, steer: 0.3 }, yaw: 2.15, pitch: 0.32, fill: 0.62 },
+  chassisAv: { pose: { lift: 0.3, curl: 0.25, steer: 0.3 }, yaw: 2.0, pitch: 0.32, fill: 0.62 },
   chassisAr: { pose: TRANSPORT, yaw: -2.25, pitch: 0.3, fill: 0.5 },
   articulation: { pose: { lift: 0.55, curl: 0.25, steer: -0.45 }, yaw: 2.75, pitch: 0.42, fill: 0.4, min: 3.0 },
   verinsDir: { pose: { lift: 0.55, curl: 0.25, steer: -0.45 }, yaw: 2.85, pitch: 0.3, fill: 0.42, min: 3.0 },

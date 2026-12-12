@@ -143,6 +143,20 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### Prochaine version (pour le formateur)
+
+- **Accueil : deux parcours.** « Je découvre » suit les sections dans l'ordre. « J'utilise déjà » ouvre un test de
+  classement (33 questions, puis 10 pièces du chargeur) : le participant revoit ensuite seulement les notions manquées
+  (liste « À revoir »). Le choix « formateur » passe dans les Réglages (Séance).
+- **Quiz qui ne bloquent pas** : les réponses manquées s'ajoutent à « À revoir » ; la section suivante reste ouverte.
+- **« Reprendre la section… »** à l'accueil ; « Conduire » devient **Simulateur** (« Simulateur de conduite sécuritaire »).
+- **Trois apparences** : Nuit (par défaut), Classique, Claire (Réglages, Affichage). La 3D et la conduite ne changent pas.
+- **Menu escamotable** (bouton du coin haut gauche) : rail étroit de dessins, choix mémorisé.
+- **Téléphone** : barre du bas Cours, Simulateur, Narration, Options.
+- **Réglages** en six sections repliables : Séance, Narration et son, Affichage, Aides au simulateur, Commandes, Avancé.
+- **Fiches** : boutons Précédent / Suivant dans l'en-tête ; la voix finit par « Appuyez sur Suivant pour continuer. »
+- Mention des dessins faits avec l'IA et lien vers le code source à l'accueil.
+
 ### 0.8.33
 
 - **Caméraman : un vrai réalisateur.** La caméra choisit son plan selon ce que vous faites, sans que vous changiez de vue

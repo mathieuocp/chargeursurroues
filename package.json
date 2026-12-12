@@ -15,7 +15,9 @@
     "test:mobile": "node tests/audit-mobile.js",
     "capture": "node tools/capture-chargeur.js",
     "test:orientation": "node tests/orientation.js",
-    "test:cadrage": "node tests/cadrage-pieces.js"
+    "test:cadrage": "node tests/cadrage-pieces.js",
+    "theme:nuit": "node tools/theme-nuit.cjs",
+    "test:parite": "node tests/captures-parite.js"
   },
   "dependencies": {
     "three": "0.170.0"
