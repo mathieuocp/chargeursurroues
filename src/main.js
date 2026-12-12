@@ -670,8 +670,8 @@ class App {
 
   // ------------------------------------------------------------- étape 5 : poste de conduite
   buildDash() {
-    const legend = '<div class="dash-legend"><span class="lg rouge">Rouge : arrêtez la machine en lieu sûr</span><span class="lg jaune">Jaune : attention, corrigez bientôt</span><span class="lg vert">Vert ou bleu : fonction en marche</span></div>';
-    const NOTE = "Les symboles dessinés ici s'inspirent de la norme ISO 6405. Leur forme, leur couleur et leur place changent selon le fabricant : vérifiez dans le manuel de votre machine.";
+    const legend = '<div class="dash-legend"><span class="lg rouge">Rouge : arrêtez la machine en lieu sûr</span><span class="lg jaune">Jaune : corrigez le problème bientôt</span><span class="lg vert">Vert ou bleu : fonction en marche</span></div>';
+    const NOTE = "Ces dessins s'inspirent de la norme ISO 6405. La forme, la couleur et la place des symboles changent selon le fabricant : vérifiez-les dans le manuel de votre machine.";
     const pages = DASH_GROUPS.map((g, gi) => {
       const list = SYMBOLS.filter((x) => x.g === gi);
       return { w: g, art: `<span class="dash-art">${list.slice(0, 4).map((x) => `<span class="c-${x.c}">${symbolSVG(x.id)}</span>`).join('')}</span>`,
