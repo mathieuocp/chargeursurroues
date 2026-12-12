@@ -139,7 +139,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.2
+### 0.9.3
 
 - **Sécurité en 9 thèmes** (au lieu de 11) : « Monter face à la machine et rester attaché » réunit l'équipement de
   protection, la montée, le démarrage et la ceinture ; « Stationner godet au sol et cadenasser avant l'entretien » réunit
