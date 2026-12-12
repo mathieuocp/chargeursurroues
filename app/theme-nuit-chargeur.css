@@ -97,3 +97,25 @@ body:where(.theme-nuit).touch #dr-pad { background-image: none; background-color
 body:where(.theme-nuit).touch #dr-pad .dp-g { background-image: initial; background-color: rgba(16, 24, 32, 0.7); border-top-color: rgba(255, 255, 255, 0.12); border-right-color: rgba(255, 255, 255, 0.12); border-bottom-color: rgba(255, 255, 255, 0.12); border-left-color: rgba(255, 255, 255, 0.12); }
 body:where(.theme-nuit).touch #hud-dash { background-image: initial; background-color: rgba(16, 24, 32, 0.84); border-right-color: rgba(255, 255, 255, 0.12); border-bottom-color: rgba(255, 255, 255, 0.12); border-left-color: rgba(255, 255, 255, 0.12); border-top-color: rgb(120, 185, 217); }
 /* ===== Fin de la partie automatique ===== */
+
+/* =====================================================================================
+   Retouches à la main (après la partie automatique : elles ont le dernier mot)
+   ===================================================================================== */
+/* couleurs du thème SAE du chargeur (body.theme-sae, même spécificité que la Nuit du chariot) : la Nuit l'emporte */
+body.theme-cahier.theme-sae.theme-nuit {
+  --ink: var(--n-marine); --manual-red: var(--n-red); --accent: var(--n-red); --accent-ink: var(--n-red);
+  --safety: var(--n-blue); --sel-bg: var(--n-sel); --info: var(--n-blue); --teal: #6cc7bf;
+}
+body.theme-cahier.theme-sae.theme-nuit .th-danger { background: var(--bad-bg); border-left-color: var(--n-red); }
+body.theme-cahier.theme-sae.theme-nuit .th-warn { color: var(--n-red); }
+/* schémas de stabilité (fond blanc, dessinés pour le papier) : adoucis comme les illustrations */
+body.theme-nuit .stab-fig { filter: brightness(.84); }
+/* vignette « Signaux » : fond de la fiche, texte clair ; les dessins gardent leur fond papier adouci */
+body.theme-nuit .sec-slide .sig-fig { background: var(--n-card); filter: none; border-color: var(--n-line); }
+body.theme-nuit .sig-grid .gold-pic { filter: brightness(.84); }
+body.theme-nuit .sig-desc { color: var(--n-text); }
+body.theme-nuit .sig-grid .sig-quiz .gold-pic { background: var(--n-card-2); filter: none; }
+body.theme-nuit .sig-quiz .gold-pic .sec-ico, body.theme-nuit .sig-quiz .gold-r { color: var(--n-blue); }
+/* quiz : cadre du symbole (déjà foncé) sans fond blanc ; dessin d'un signal adouci */
+body.theme-nuit .quiz-sig { background: var(--n-card-2); }
+body.theme-nuit .quiz-sig:not(:has(.sym-svg)) { background: #e3e8ee; filter: brightness(.88); }
