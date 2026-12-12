@@ -636,7 +636,7 @@ class App {
       $('#st-load-t').textContent = kg(load);
       $('#st-side').innerHTML = stabSide({ load, tip, rated });
       const lvl = load > tip ? 'bad' : load > rated ? 'warn' : 'good';
-      const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ La charge dépasse la charge nominale : la marge de sécurité disparaît. Réduisez la charge.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
+      const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ La charge dépasse la charge nominale : la marge prévue pour les bosses, les freinages et les virages diminue. Réduisez la charge.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
       $('#st-side-out').innerHTML = `<div class="calc-key"><span>Charge de basculement (${art === 'ligne' ? 'en ligne droite' : 'en braquage maximal'})</span><b>${kg(tip)}</b></div>
         <div class="calc-key"><span>Charge nominale : ${tool.pct} % (${esc(tool.n.toLowerCase())})</span><b>${kg(rated)}</b></div>
         <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p><p class="note">${esc(tool.d)}</p>`;
@@ -1155,7 +1155,7 @@ class App {
   openNarrSheet() {
     const { title, sections } = this.narrSheet();
     $('#ns-sub').textContent = title;
-    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => `<p>${strong(x)}</p>`).join('')}</section>`).join('') : "<p>Cette page n'a pas de narration.</p>";
+    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => `<p>${strong(x)}</p>`).join('')}</section>`).join('') : "<p>Cette page est sans narration.</p>";
     const body = $('#ns-body'), len = html.replace(/<[^>]+>/g, '').length, wide = innerWidth > 800;
     body.className = 'ns-body';
     body.innerHTML = `<div class="ns-flow">${html}</div>`;

@@ -334,7 +334,7 @@ export class Explorer {
     if (act) {
       const d = document.createElement('div');
       d.className = 'xp-detail';
-      d.innerHTML = `<h4>À quoi ça sert</h4><p>${md(p.d)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${md(p.r)}</p></div>`;
+      d.innerHTML = `<h4>À quoi sert cette pièce</h4><p>${md(p.d)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${md(p.r)}</p></div>`;
       act.after(d);
       requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
     }

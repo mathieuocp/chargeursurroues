@@ -6,8 +6,8 @@ Demande 152 du propriétaire. **Cible (demande 154) : 90 / 100, aucun critère d
 
 **Pour reprendre : lire ce fichier en entier, puis reprendre au lot marqué ▶** (sans refaire les lots cochés).
 
-**État : tour 2 critiqué (86,0, refusé : B5 = 7) et corrigé (68 points : 61 faits, 2 faits en partie, 5 refusés faute
-de source ; H1 à H6 faits). Prochaine étape : critique du tour 3.**
+**État : tour 3 critiqué (89,3, refusé : barrière 1 non levée) et corrigé (BL1 à BL7 faits ; P1 à P16 faits, P17 et P18
+refusés). Prochaine étape : contrôle indépendant des corrections du tour 3.**
 Avant : relire `CLAUDE.md` (dépôt), `processus.md`, `grille.md`, et la section « Écriture des textes » du `CLAUDE.md`
 du chariot (`/home/user/chariotelevateur/CLAUDE.md`).
 
@@ -61,6 +61,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 | Tour 1, corrections (A recalibré, D15) | 2026-12-12 | 831 | 1255 | 10,0 | 8,0 | 7,6 | 5,8 | 7,6 | 7,0 | **36,0** | à noter | — |
 | Tour 2 (critique) | 2026-12-12 | 831 | 1255 | 10,0 | 8,0 | 7,6 | 5,8 | 7,6 | 7,0 | 36,0 | 50 (B1 9, B2 8, B3 9, B4 9, B5 7, B6 8) | **86,0** |
 | Tour 2, corrections (extraction complète) | 2026-12-12 | 863 | 1359 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | **36,3** | à noter | — |
+| Tour 3 (critique) | 2026-12-12 | 863 | 1359 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | 36,3 | 53 (B1 9, B2 9, B3 9, B4 9, B5 8, B6 9) | **89,3** |
+| Tour 3, corrections | 2026-12-12 | 863 | 1379 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | **36,3** (36,32) | à noter | — |
 | Critique initiale (direction, avant réécriture) | 2026-12-12 | | | | | | | | | 28,5 | 34 (B1 6, B2 6, B3 4, B4 6, B5 6, B6 6) | **62,5** |
 
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
@@ -404,3 +406,76 @@ de fabricant déjà cité, ou d'un fait déjà présent dans la formation ; la s
 | Textes | Phrases | Moyenne | A1 | A2 | A3 | A4 | A5 | A /40 |
 |---|---|---|---|---|---|---|---|---|
 | 863 | 1359 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | **36,3** |
+
+## Tour 3 — corrections (critique du 12 décembre : 89,3 / 100, refusé)
+
+Source : `docs/qualite/critiques/tour-3.md` (barrière 1 non levée : une interdiction absolue devenue « Évitez de… » ;
+B5 = 8). Décisions de la direction pour ce tour : BL1 à BL7 tous appliqués ; BL4 aligné sur « Arrêtez » (règle du
+simulateur et de `DRIVE_RULES`) ; P17 non ajouté ; aucune valeur ni référence de loi changée.
+
+### Bloquants
+
+| N° | id | État |
+|---|---|---|
+| BL1 | `THEORY.8.p.4` | fait — « Ne touchez **jamais** la machine et le sol en même temps : le courant passerait par votre corps. Ne descendez donc pas par les marches. » Source : *Gréage et levage* p. 144 (`guide-greage-levage.txt` l. 6647-6650 : « Il ne doit jamais en descendre par les marches afin de ne pas toucher au sol alors qu'une autre partie de son corps est encore en contact ») ; D21 |
+| BL2 | `THEORY.8.p.5` ; `QUIZ.10(theory).a.0` et `.e` ; `README.md` | fait — « Éloignez-vous ensuite lentement, à **petits pas**, pieds rapprochés, sur au moins **10 m**. À grands pas, vos pieds touchent deux points de tension différente. » ; quiz : « Sauter pieds joints, puis marcher à petits pas » ; explication : « Éloignez-vous donc lentement, à petits pas, sur au moins 10 m. » Source : *Gréage et levage* p. 145 (l. 6665-6672 : « traverser lentement et à petits pas », pas de « longues enjambées ») ; D21. **« 10 m » : valeur ancienne (déjà dans `origin/main`), non changée, mais sans source dans le dossier** (ni le guide de la CNESST ni le CSTC ne donnent de distance) : à confirmer par le propriétaire (Hydro-Québec), point ouvert 7 |
+| BL3 | `THEORY.6.p.4` | fait — « Ne levez **jamais** une personne dans le godet : elle peut tomber ou rester coincée. » Sources : Fiche chargeuse, mesure 3 (`Chargeuse_cour_usine.txt` l. 801 : « Interdire l'utilisation de la chargeuse pour effectuer du levage de personnes ») ; CSTC art. 2.15.1 3° a) (`CSTC-S-2.1-r4.txt` l. 578). Référence gardée au suivi, pas dans le texte : le CSTC permet une exception (usage prévu par le fabricant, art. 3.10.7) que la formation ne traite pas |
+| BL4 | `SYMBOLS.avar.act` | fait — « Arrêtez la machine avant de changer de sens. Sinon, la transmission subit un choc, et la charge peut tomber du godet. » Même règle que `DRIVE_RULES.6` et `sim.js:say.reverse-moving` (« Arrêtez le chargeur… »). Raison : fait physique (choc dans la transmission) ; chute de la charge : Fiche chargeuse p. 20 (l. 781 : « Freinage brusque, changement de direction »). Aucune autre occurrence de « Ralentissez avant de changer de sens » |
+| BL5 | n° 8 `THEORY.4.p.4` | fait — « L'huile froide est épaisse : le bras et la direction répondent plus lentement. » (fait physique ; aucune durée de réchauffage) |
+| BL5 | n° 33 `SYMBOLS.freinStat.act` | fait — « Un frein serré pendant la marche chauffe et s'use. Il retient ensuite moins bien la machine à l'arrêt. » (fait physique ; `QUIZ.16.e`) |
+| BL5 | n° 34 `SYMBOLS.phareRoute.act` | fait — « Les feux de route éblouissent l'autre conducteur. » (aucune distance du Code de la sécurité routière) |
+| BL5 | n° 35 `SYMBOLS.pharesTravail.act` | fait — « Allumez-les quand la lumière baisse. Éteignez-les sur la route, car ils éblouissent les autres conducteurs. » |
+| BL5 | n° 40 `SYMBOLS.filtreAir.act` | fait — « Un filtre bouché laisse passer moins d'air, et le moteur perd de la puissance. » La méthode reste « selon le manuel » (nettoyage ou remplacement : propre au modèle) |
+| BL5 | n° 16 `THEORY.11.p.3` | fait — « … au ralenti quelques minutes : le ralenti laisse refroidir le moteur. Arrêtez-le ensuite et retirez la clé. Sans la clé, personne d'autre ne peut démarrer la machine. » (`SYMBOLS.tempMoteur.act`). « Quelques minutes » : texte ancien, inchangé ; aucune durée ajoutée |
+| BL5 | n° 37 `SYMBOLS.kickdown.act` | fait — « Utilisez-le en entrant dans le tas à basse vitesse. Le premier rapport donne plus de force, et la basse vitesse évite le choc. » (`QUIZ.20.e`, `TECH.2.d`) |
+| BL6 | `SYMBOLS.flottement.act` | fait — « Avec le godet levé, le bras descendrait seul, car les vérins le laissent libre. » (même raison que `QUIZ.37.e`) ; « seulement avec le godet au sol » gardé |
+| BL7 | `SYMBOLS.huileMoteur.act` | fait — « Sans pression d'huile, les pièces du moteur frottent et s'abîment en peu de temps. » (fait physique) |
+
+Points ouverts 5 et 6 (raisons sans source) : fermés par BL5 (faits physiques simples, sans durée ni méthode propre au modèle).
+
+### Finition
+
+| N° | id | État |
+|---|---|---|
+| P1 | « Ainsi, » (11 → 6 dans `data.js`) | fait — `TECH.3.p.4` « Sinon, le godet accroche le rebord de la benne. » ; `TECH.3.p.3` « Le godet passe alors… » ; `TECH.8.p.2` « La personne du quart suivant connaît alors… » ; `THEORY.4.p.3` « Le chargeur reste alors immobile… » ; `THEORY.6.p.3` « … : vous voyez alors mieux… » ; `THEORY.12.p.2` « La barre garde l'articulation ouverte… » ; `THEORY.11.p.3` (BL5). Plus de « Ainsi, … Ainsi, … » de suite |
+| P2 | `QUIZ.32(stab).e` | fait — « … plus près du centre : sur le côté, la machine bascule plus facilement. » |
+| P3 | `explore.js:l337` | fait — « À quoi sert cette pièce » |
+| P4 | `phone-ui.js:l123` ; `index.html:title@105` | fait — « vignettes » partout |
+| P5 | `index.html:l366` ; `QUIZ.34(stab).q` | fait — vérifié dans le code : 3,1 m³ = godet **à ras** (`sim-physics.js:34`, `BUCKET_CAP`) ; godet **comble** = à ras × 1,1 = 3,4 m³ (`sim-physics.js:134`, `sim.js:678`) ; gravier comble : 105 %, gravier à ras : 96 %. Texte aligné sur le code et sur les termes de l'ISO 7546 (à ras, comble) : « Un godet comble de gravier porte 105 % de la charge nominale. » ; quiz : « si le godet est plein à ras » (sinon le gravier comble dépasserait aussi, et la réponse serait fausse). Aucune valeur changée. **Écart signalé au propriétaire** : selon l'ISO 7546, la capacité d'une fiche technique est la capacité comble ; le code traite 3,1 m³ comme une capacité à ras (point ouvert 8) |
+| P6 | `STAB_TEXT.0.d` | fait — « La charge de basculement est alors la plus petite. Cette valeur sert à calculer la charge nominale. » |
+| P7 | `THEORY.10.p.4` | fait — « Enlevez la paille, le papier et l'huile accumulés autour du moteur et de l'échappement. Les pièces chaudes peuvent les enflammer. » (`THEORY.10.d`) |
+| P8 | `QUIZ.11(theory).a.0` | fait — « En marche arrière, godet bas, en ligne droite » ; distracteur parallèle « En marche avant, godet bas, en ligne droite » ; `.e` : « Le godet chargé est le côté lourd » (attribut en tête retiré, B1) |
+| P9 | `main.js:warn@639` | fait — « … la marge prévue pour les bosses, les freinages et les virages diminue. » (`STAB_TEXT.1.d`) |
+| P10 | `SYMBOLS.carburant.act` | fait — « Une panne sèche fait entrer de l'air dans le circuit de carburant. Le moteur redémarre alors difficilement. » |
+| P11 | `PARTS.contrepoids.r` ; `QUIZ.45(discover).e` | fait — « Un poids ajouté charge davantage les essieux et les freins. » |
+| P12 | `SYMBOLS.tempTrans.act` | fait — « … : une huile trop chaude protège mal les pièces de la transmission. » |
+| P13 | `SYMBOLS.prechauffage.act` | fait — « Le moteur froid démarre alors plus facilement. » |
+| P14 | `THEORY.5.p.3` | fait — « Votre corps reste alors dans l'espace protégé de la cabine. » (`THEORY.5.img`) |
+| P15 | `THEORY.3.img` | fait — « À gauche, le saut barré montre le geste interdit. » (vérifié : `illustrations.js` `troisPoints`, personne et « Ne sautez pas » à x = 40, machine à droite) |
+| P16 | `PARTS.bras.r`, `PARTS.verinLevage.r`, `TECH.3.p.1`, `THEORY.11.p.4` | fait — « Ne passez **jamais** sous le bras levé, car il peut descendre. » ; « Ne passez donc **jamais** sous un godet levé. » ; « Passez le godet **à côté** de la cabine du camion. Ne le passez **jamais** au-dessus d'une personne : du matériau peut tomber. » (geste gardé en tête) ; « Arrêtez toujours le moteur avant de quitter la cabine, sauf si la procédure du site demande le contraire. » (règle par défaut, dite au positif). Source : CSTC art. 3.10.3.2 b), 3.10.3.3 a) |
+| P17 | `TECH.6.p.2` (élingue aux dents du godet, CSTC art. 3.10.3.3) | refusé pour ce tour (décision de la direction) — ajout d'une règle nouvelle : suggestion au propriétaire, point ouvert 9 |
+| P18 | `QUIZ.24(tech).e` | refusé — gardé tel quel : le chiffre (environ 20 % de capacité en moins) exige l'ISO 5057, absente du dossier des sources |
+
+Retouches pour garder la mesure A (négations remplacées par une phrase positive, même sens) : `THEORY.7.p.2`
+« Sinon, la barre bloque la direction. » ; `QUIZ.35(stab).e` « À basse vitesse, ce poids reste le même » ;
+`QUIZ.38(dash).e` « Ce voyant resterait donc éteint en cas de problème » ; `main.js:l1158` « Cette page est sans narration. »
+
+### Points ouverts ajoutés au tour 3
+
+7. **Distance de 10 m pour s'éloigner d'une machine sous tension** (`THEORY.8.p.5`, `QUIZ.10.e`) : valeur ancienne, gardée,
+   sans source dans le dossier. À confirmer auprès d'Hydro-Québec ou à retirer.
+8. **Capacité du godet** : la formation présente 3,1 m³ comme la capacité d'une fiche technique type ; le simulateur la traite
+   comme une capacité à ras (comble = 3,4 m³). Selon l'ISO 7546, la capacité d'une fiche est comble. Valeurs non changées :
+   le propriétaire choisit (garder, ou recalculer le simulateur avec 3,1 m³ comble).
+9. **Élingue accrochée aux dents du godet** (CSTC art. 3.10.3.3, P17) : règle sourcée proposée par le critique, non ajoutée.
+   Suggestion au propriétaire : « Ne levez jamais une charge avec une élingue accrochée aux dents du godet. Les dents ne sont
+   pas conçues pour retenir une charge. »
+
+### Mesure après les corrections du tour 3
+
+| Textes | Phrases | Moyenne | A1 | A2 | A3 | A4 | A5 | A /40 |
+|---|---|---|---|---|---|---|---|---|
+| 863 | 1379 | 9,9 | 8,0 | 7,9 | 5,8 | 7,5 | 7,1 | **36,3** (36,317 ; avant : 36,318) |
+
+Contrôles : `npm run build` ; `node tools/narration-texts.mjs` (réussi) ; balayage `--tout` : 1 (`voice-text.js:17`,
+exclusion justifiée, H1) ; `npm run test:interface` : tout conforme.
