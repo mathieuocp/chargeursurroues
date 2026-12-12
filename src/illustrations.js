@@ -445,3 +445,11 @@ export const CAT_ILLUS = [
   csvg(`${ground(8, 232, 110)}${loaderSide({ x: 166, y: 110, s: 26, lift: 0.05 })}
     ${lab(8, 12, 'Gyrophare')}${lead(52, 14, 141, 13)}${lab(8, 50, 'Cabine')}${lead(38, 52, 128, 62)}${lab(8, 92, 'Marches')}${lead(40, 94, 133, 89)}`, 'Cabine et sécurité'),
 ];
+
+// Fiches de stabilité de la section Sécurité : dessins des vignettes (et de la fiche « Charge de basculement »)
+Object.assign(ILLUS, {
+  stabBascule: () => stabSide({ load: 3000, tip: 10000, rated: 5000 }),
+  stabCote: () => stabSide({ load: 9000, tip: 10000, rated: 5000 }),
+  stabArriere: () => stabRear({ height: 0.6, slope: 12 }).svg,
+  stabPoids: () => `<svg class="th-svg" viewBox="0 0 240 160" fill="none" stroke-linejoin="round" stroke-linecap="round">${ground(8, 232, 140)}${loaderSide({ x: 104, y: 140, s: 16, lift: 0.15, curl: 20, load: true })}</svg>`,
+});

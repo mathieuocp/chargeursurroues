@@ -15,24 +15,15 @@ export const COURSE_TITLE = 'Conduite sécuritaire du chargeur sur roues';
 export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 45,
-    lead: 'Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention.',
-    voice: "Section 1 : la sécurité. Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation." },
+    lead: 'Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail.',
+    voice: "Section 1 : la sécurité. Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation." },
   { tab: 'discover', n: 2, title: 'Le chargeur', icon: 'chargeur', goal: 'Connaître ses pièces', min: 30,
-    lead: 'Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle.',
-    voice: "Section 2 : le chargeur. Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
-  { tab: 'tech', n: 3, title: 'Techniques de travail', icon: 'godet', goal: 'Travailler avec méthode', min: 45,
-    lead: 'Vous apprendrez à travailler de façon sécuritaire avec le godet, les fourches et le bras de manutention.',
-    voice: "Section 3 : les techniques de travail. Vous apprendrez à travailler de façon sécuritaire avec le godet, les fourches et le bras de manutention. Chaque vignette présente une tâche courante et la bonne façon de la faire." },
-  { tab: 'stab', n: 4, title: 'Stabilité et charge', icon: 'balance', goal: 'Respecter la charge nominale', min: 30,
-    lead: 'Vous apprendrez à expliquer la charge de basculement et la charge nominale. Vous saurez aussi ce qui réduit la stabilité.',
-    voice: "Section 4 : la stabilité et la charge nominale. Vous apprendrez à expliquer la charge de basculement et la charge nominale. Vous saurez aussi ce qui réduit la stabilité. Changez les réglages des schémas, puis observez le résultat." },
-  { tab: 'dash', n: 5, title: 'Poste de conduite', icon: 'tableau', goal: 'Lire les voyants et les commandes', min: 30,
-    lead: "Vous apprendrez à reconnaître les voyants et les commandes du poste de conduite. Vous saurez quoi faire quand un voyant s'allume.",
-    voice: "Section 5 : le poste de conduite. Vous apprendrez à reconnaître les voyants, les interrupteurs et les commandes. Vous saurez aussi quoi faire quand un voyant s'allume. Touchez un symbole pour lire sa fonction." },
-  { tab: 'synth', n: 6, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 25,
+    lead: 'Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite.',
+    voice: "Section 2 : le chargeur. Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
+  { tab: 'synth', n: 3, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 25,
     lead: "Vous réviserez toute la matière et retiendrez les règles d'or avant la pratique. Le seuil de réussite est de 80 %.",
-    voice: "Section 6 : la révision. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur." },
-  { tab: 'drive', n: 7, title: 'Simulateur', head: 'Simulateur de conduite sécuritaire', icon: 'conduite', practice: true, goal: 'Inspecter, puis pratiquer le cycle de chargement', min: 45,
+    voice: "Section 3 : la révision. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur." },
+  { tab: 'drive', n: 4, title: 'Simulateur', head: 'Simulateur de conduite sécuritaire', icon: 'conduite', practice: true, goal: 'Inspecter, puis pratiquer le cycle de chargement', min: 45,
     lead: "Vous ferez d'abord l'inspection avant usage. Ensuite, vous pratiquerez le cycle de travail au simulateur. Vous remplirez le godet au tas, le transporterez bas et le viderez dans le camion.",
     voice: "Simulateur de conduite sécuritaire. Avant de conduire, faites l'inspection avant usage du chargeur. Ensuite, dans la cour, remplissez le godet au tas de gravier. Transportez la charge avec le godet bas. Videz-le ensuite dans la benne du camion ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur pendant le travail. Le simulateur vous prépare à la pratique. Ensuite, vous conduirez un vrai chargeur avec votre formateur." },
 ];
@@ -53,7 +44,7 @@ export const LEVELS = [
     start: 'Débuter la section 1' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
-export const THEORY_STEPS = 6;
+export const THEORY_STEPS = 3;
 // narration d'une fiche : titre et danger, puis chaque alinéa (l'alinéa lu est mis en évidence)
 export const slideVoiceParts = (s) => [`${s.t}. ${s.d}`, ...s.p];
 // fin d'une fiche (sauf la dernière de la série) : la voix invite à passer à la suivante (bouton Suivant)
@@ -227,7 +218,7 @@ export const THEORY = [
   },
 ];
 
-// ------------------------------------------------------------------ Étape 3 : techniques de travail
+// ------------------------------------------------------------------ Section 1 : techniques de travail (fiches après les règles de sécurité)
 export const TECH = [
   {
     t: 'Rouler godet bas et cavé', w: 'Transport', ill: 'transport',
@@ -377,7 +368,7 @@ export const PARTS = [
   { id: 'echappement', g: 3, s: false, n: 'Échappement et préfiltre à air', d: "Le tuyau d'échappement évacue les gaz du moteur. Le préfiltre retient les grosses poussières avant le filtre à air.", r: "Le tuyau devient très chaud : laissez-le refroidir avant de le toucher. Videz le préfiltre selon le manuel." },
 ];
 
-// ------------------------------------------------------------------ Étape 5 : poste de conduite
+// ------------------------------------------------------------------ Section 2 : poste de conduite
 // Symboles dessinés dans illustrations.js (SYM). g : groupe ; c : couleur du voyant (rouge, jaune,
 // vert, bleu) ou commande (cmd) ; act : quoi faire.
 export const DASH_GROUPS = ["Voyants d'alerte", 'Témoins et interrupteurs', 'Commandes'];
@@ -413,7 +404,7 @@ export const SYMBOLS = [
 ];
 export const symVoice = (s) => `${s.n}. ${s.d} ${s.act}`;
 
-// ------------------------------------------------------------------ Étape 4 : stabilité (exemple)
+// ------------------------------------------------------------------ Section 1 : stabilité (exemple)
 // Exemple : chargeur d'environ 18,7 t, godet de 3,1 m³ (valeurs d'une fiche technique type de
 // fabricant). Les valeurs réelles sont sur la fiche technique et dans le manuel de votre machine.
 export const STAB_EXAMPLE = { masse: 18724, baseLigne: 13586, baseBraq: 11682, godet: 3.1 };
@@ -446,6 +437,38 @@ export const WEIGHT_TEXT = [
   "Pour connaître le poids du godet plein, multipliez le **volume du godet** par la **densité du matériau**. Comparez ensuite ce poids à la **charge nominale** du godet.",
   "Un même godet peut convenir à un matériau et être trop lourd avec un autre. Si le matériau est lourd, remplissez moins le godet ou prenez un godet plus petit.",
 ];
+// Fiches de stabilité de la section Sécurité (comme le chariot : Stabilité et Centre de gravité après le cadre légal).
+// ill : dessin de la vignette (illustrations.js) ; fig : schéma à régler (vue de côté, vue arrière) ou tableau des poids,
+// qui remplace le dessin dans la fiche (main.js, stabFig).
+// w : mot de la vignette (aussi la clé des anciennes notions « stab:<w> » à revoir).
+export const STAB_SLIDES = [
+  { t: 'Connaître la charge de basculement', w: 'Basculement', ill: 'stabBascule',
+    d: "Une charge plus lourde que la charge de basculement soulève les roues arrière : la machine **bascule vers l'avant**.",
+    p: [STAB_TEXT[0].d, STAB_TEXT[1].d,
+      "Consultez la **fiche technique** et le **manuel** de votre machine. Ils donnent sa charge de basculement et sa charge nominale réelles. Ces valeurs changent avec l'outil, les pneus, le poids ajouté et les options."],
+    img: 'La charge de basculement soulève les roues arrière. La charge nominale garde une marge.' },
+  { t: 'Respecter la charge nominale', w: 'Vue de côté', ill: 'stabCote', fig: 'side',
+    d: "Une charge au-dessus de la charge nominale réduit la **marge** prévue pour les bosses, les freinages et les virages.",
+    p: ["Pour un **godet**, la charge nominale égale **50 %** de la charge de basculement en braquage maximal (ISO 14397-1).",
+      "Pour des **fourches**, elle égale **80 %** sur un sol ferme et plat, et **60 %** sur un terrain accidenté. Ces valeurs viennent de la fiche technique (ISO 14397-1 et EN 474-3).",
+      "Au **braquage maximal**, la machine est pliée au maximum : la charge de basculement est alors la plus petite.",
+      "Si la charge dépasse la charge nominale, **réduisez la charge**."],
+    img: STAB_NOTES.side },
+  { t: 'Garder le godet bas dans les virages et les pentes', w: 'Vue arrière', ill: 'stabArriere', fig: 'rear',
+    d: "Si le centre de gravité passe au-delà de la ligne de basculement, la machine **se renverse** sur le côté.",
+    p: [STAB_TEXT[2].d,
+      "Le **godet levé** monte le centre de gravité. Dans une pente, ce point s'approche alors vite de la ligne de basculement.",
+      "Si la marge est très faible, **abaissez le godet** et sortez de la pente."],
+    img: STAB_NOTES.rear },
+  { t: 'Calculer le poids du godet plein', w: 'Poids du godet', ill: 'stabPoids', fig: 'weight',
+    d: "Un godet plein d'un matériau lourd peut **dépasser la charge nominale**.",
+    p: WEIGHT_TEXT,
+    img: `Cet exemple utilise un godet de ${String(STAB_EXAMPLE.godet).replace('.', ',')} m³. En braquage maximal, sa charge nominale est de ${(Math.round(STAB_EXAMPLE.baseBraq * 0.5)).toLocaleString('fr-CA')} kg. Les densités sont des moyennes : la densité réelle change avec l'humidité.` },
+];
+// Section 1 au complet : cadre légal, stabilité, règles de sécurité, puis techniques de travail (signaux compris)
+export const SAFETY = [THEORY[0], ...STAB_SLIDES, ...THEORY.slice(1), ...TECH];
+// Poste de conduite (dans la section 2, Le chargeur) : phrase lue à l'ouverture des voyants et des commandes
+export const DASH_VOICE = "Le poste de conduite. Vous apprendrez à reconnaître les voyants, les interrupteurs et les commandes. Vous saurez aussi quoi faire quand un voyant s'allume. Touchez un symbole pour lire sa fonction.";
 export const STAB_VOICE = "La charge de basculement est la charge qui soulève les roues arrière du sol. La charge nominale d'un godet est la moitié de la charge de basculement, machine pliée au maximum. Un virage, un godet levé, une pente ou un sol mou rendent le chargeur moins stable. Pour connaître le poids du godet plein, multipliez le volume du godet par la densité du matériau. Comparez ensuite ce poids à la charge nominale.";
 
 // ------------------------------------------------------------------ Questionnaires
@@ -472,26 +495,26 @@ export const QUIZ = [
   { s: 'theory', r: 'theory:Pentes : côté lourd en haut', q: 'En descente, pourquoi garder une marche engagée plutôt que le point mort ?', a: ['Le frein moteur retient la machine', 'La direction reste légère et précise', 'Le godet reste à la même hauteur', 'La transmission reste froide'], c: 0, e: 'Au point mort, seul le frein de service retient la machine. La vitesse augmente alors vite, et les freins peuvent chauffer.' },
   { s: 'theory', r: "theory:Garder les piétons hors du rayon d'action", q: "Un piéton entre dans votre rayon d'action. Que faites-vous ?", a: ["J'arrête jusqu'à ce qu'il sorte de la zone", 'Je klaxonne et je continue lentement près de lui', 'Je continue : il voit le gyrophare', 'Je recule pour garder la distance'], c: 0, e: "Le chargeur a de grands angles morts : un piéton peut disparaître de votre vue en une seconde. Restez arrêté tant qu'une personne est dans la zone." },
   { s: 'theory', r: "theory:Cadenasser avant l'entretien", q: "Que faites-vous avant l'entretien du chargeur ?", a: ["Godet au sol, barre d'articulation, cadenassage", 'Godet levé et retenu par le levier, clé retirée', 'Moteur au ralenti, frein de stationnement serré', 'Godet au sol et clé retirée, sans cadenas'], c: 0, e: "Le cadenassage empêche un démarrage imprévu (RSST, art. 195 à 207), et la barre garde l'articulation ouverte. Un godet levé se retient avec le support du fabricant, pas avec un levier." },
-  // ---- Étape 3 : techniques de travail
-  { s: 'tech', r: 'tech:Rouler godet bas et cavé', q: 'À quelle hauteur transporter un godet chargé ?', a: ['Bas, juste assez pour franchir les obstacles', 'À mi-hauteur, pour mieux voir les roues', 'À la hauteur de la cabine, pour voir loin', 'Au ras du sol, pour baisser le centre de gravité'], c: 0, e: "Un godet bas, à environ 40 cm, garde le centre de gravité bas et laisse voir la route. Au ras du sol, il accroche les obstacles." },
-  { s: 'tech', r: 'tech:Entrer dans le tas en ligne droite', q: 'Comment entrer dans un tas de matériau ?', a: ['En ligne droite, godet à plat, à vitesse réduite', 'En ligne droite, godet cavé, à pleine vitesse', 'En léger virage, godet à plat, à vitesse réduite', 'En ligne droite, godet levé à mi-hauteur'], c: 0, e: "En ligne droite, la machine reste stable et pousse avec toute sa force. Le godet à plat entre bien dans le tas, et la vitesse réduite évite le choc et le patinage." },
-  { s: 'tech', r: 'tech:Charger à côté de la cabine du camion', q: "Pendant le chargement d'un camion, où reste le chauffeur ?", a: ['Dans sa cabine ou hors de la zone de chargement', 'À côté de la benne, pour guider le chargeur', 'Derrière le camion, en contact visuel avec vous', 'Sur le marchepied, pour surveiller la charge'], c: 0, e: "Du matériau peut tomber du godet. C'est pourquoi le godet passe à côté de la cabine du camion et loin des personnes." },
-  { s: 'tech', r: 'tech:Rouler godet bas et cavé', q: 'Le godet chargé cache la vue devant vous. Que faites-vous ?', a: ['Je roule en marche arrière ou avec un signaleur', 'Je lève le godet pour voir sous la charge', 'Je roule en marche avant, très lentement', 'Je klaxonne souvent et je roule en avant'], c: 0, e: 'Un godet levé rend la machine moins stable. En marche arrière, vous voyez le chemin ; sinon, un signaleur vous guide.' },
-  { s: 'tech', r: 'tech:Abattre un surplomb à partir du haut', q: 'Le tas forme un surplomb au-dessus de la machine. Que faites-vous ?', a: ['Je fais tomber le surplomb à partir du haut', 'Je creuse vite sous le surplomb et je recule', 'Je continue : la cabine FOPS me protège', 'Je creuse le côté du tas, sous le surplomb'], c: 0, e: "Le surplomb peut tomber d'un coup et couvrir la machine. La structure FOPS protège contre des objets qui tombent, mais pas contre une grande masse de matériau." },
-  { s: 'tech', r: 'tech:Charge contre le talon, fourches basses', q: 'Quand faut-il retirer une fourche du service ?', a: ['Quand la lame a perdu 10 % de son épaisseur', 'Quand la lame a perdu 25 % de son épaisseur', 'Quand une fissure dépasse 10 mm de long', 'Quand la pointe est usée de plus de 10 mm'], c: 0, e: 'Une lame qui a perdu 10 % de son épaisseur perd une grande partie de sa résistance. Une fissure, même petite, retire aussi la fourche du service. Remplacez la fourche plutôt que de la souder.' },
-  { s: 'tech', r: 'tech:Lever à la verticale, loin des personnes', q: 'Une charge suspendue au bras de manutention balance au vent. Que faites-vous ?', a: ["J'attends, ou je dépose la charge", 'Je lève plus haut pour passer vite', 'Je guide la charge avec la main', 'Je roule plus vite pour finir'], c: 0, e: "Une charge qui balance déplace le centre de gravité et peut atteindre une personne. Guidez toujours la charge avec un câble guide, à distance." },
-  { s: 'tech', r: 'tech:Suivre un seul signaleur', q: 'Vous perdez le signaleur de vue. Que faites-vous ?', a: ["J'arrête la manœuvre", 'Je continue au ralenti', 'Je klaxonne et je continue', 'Je suis le dernier signal'], c: 0, e: "Sans contact visuel, vous ignorez où se trouve le signaleur : il peut être dans votre angle mort. Restez arrêté jusqu'à ce que vous le voyiez de nouveau." },
-  { s: 'tech', r: 'tech:Faire le plein en fin de quart', q: 'Pourquoi faire le plein à la fin du quart ?', a: ["Pour limiter l'eau de condensation", 'Pour garder le carburant chaud la nuit', 'Pour éviter le gel du filtre à air', 'Pour vérifier le niveau moteur chaud'], c: 0, e: "Un réservoir plein contient peu d'air humide : il se forme donc moins d'eau pendant la nuit. Cette eau abîmerait le système d'injection." },
-  // ---- Étape 4 : stabilité
-  { s: 'stab', r: 'stab:Basculement', q: "Qu'est-ce que la charge de basculement ?", a: ['La charge qui soulève les roues arrière du sol', 'La charge maximale permise pendant le travail', 'La charge qui fait patiner les roues avant', 'La charge qui arrête le bras en position haute'], c: 0, e: "À la charge de basculement, la machine pivote sur l'essieu avant. La charge permise au travail s'appelle la charge nominale. Elle est plus petite." },
-  { s: 'stab', r: 'stab:Basculement', q: 'Pour un godet, la charge nominale est égale à quel pourcentage de la charge de basculement (braquage maximal) ?', a: ['50 %', '60 %', '80 %', '100 %'], c: 0, e: 'Pour un godet, la charge nominale égale 50 % de la charge de basculement (ISO 14397-1). Pour des fourches, la fiche technique donne 80 % sur un sol ferme et plat. Sur un terrain accidenté, elle donne 60 %.' },
-  { s: 'stab', r: 'stab:Vue de côté', q: 'Pourquoi la charge de basculement baisse-t-elle quand le chargeur est articulé ?', a: ['Le contrepoids se rapproche de la ligne de basculement', "Le godet s'éloigne de l'essieu avant et pèse plus", "Les pneus du côté intérieur s'aplatissent sous le poids", 'Le bras de levage monte moins haut en virage'], c: 0, e: 'En virage, le châssis arrière pivote : le contrepoids est moins loin de la ligne de basculement. Il équilibre donc moins bien la charge.' },
-  { s: 'stab', r: 'stab:Vue arrière', q: 'Pourquoi transporter un godet chargé en position basse ?', a: ['Le centre de gravité reste bas et la marge reste grande', 'Le godet laisse voir la route, sans autre effet', 'Le godet pèse moins quand il est bas', 'Les vérins de levage gardent leur pression'], c: 0, e: 'Plus le centre de gravité est haut, plus le chargeur se renverse facilement en pente ou en virage. Transportez donc le godet bas.' },
-  { s: 'stab', r: 'stab:Vue arrière', q: "L'essieu arrière oscille. Sur quelle ligne la machine bascule-t-elle sur le côté ?", a: ["De la roue avant du côté bas à l'axe de l'essieu arrière", 'De la roue avant à la roue arrière du côté bas', "De l'articulation centrale à la roue arrière du côté bas", "Du godet à l'axe de l'essieu arrière"], c: 0, e: "L'essieu arrière pivote autour de son axe : il retient peu la machine sur le côté. La ligne de basculement passe donc plus près du centre : sur le côté, la machine bascule plus facilement." },
-  { s: 'stab', r: 'stab:Basculement', q: 'Que faites-vous sur un terrain accidenté ?', a: ['Je réduis la charge et la vitesse', 'Je gonfle les pneus au maximum', 'Je lève le godet pour mieux voir', 'Je garde la même charge que sur un sol plat'], c: 0, e: 'Les charges nominales valent pour un sol ferme et plat. Sur les bosses, la charge bouge : réduisez donc la charge et la vitesse.' },
-  { s: 'stab', r: 'stab:Poids du godet', q: 'Le godet de 3,1 m³ a une charge nominale de 5 841 kg. Quel matériau dépasse cette charge si le godet est plein à ras ?', a: ['Le sable mouillé (2,1 t/m³)', 'Le gravier (1,8 t/m³)', 'La pierre concassée (1,7 t/m³)', 'La terre (1,6 t/m³)'], c: 0, e: 'Le poids égale le volume multiplié par la densité. Sable mouillé : 3,1 × 2,1 = 6,5 t, soit plus que 5 841 kg. Gravier : 3,1 × 1,8 = 5,6 t, donc permis.' },
-  { s: 'stab', r: 'stab:Poids du godet', q: 'Vous passez du gravier au sable mouillé avec le même godet. Que faites-vous ?', a: ['Je remplis moins le godet : le sable est plus lourd', 'Je garde le même remplissage : le volume est égal', 'Je cave plus le godet pour retenir le sable', 'Je roule plus lentement, godet plein comme avant'], c: 0, e: 'À volume égal, un matériau plus dense rend le godet plein plus lourd. Par exemple, 3,1 m³ de sable mouillé pèsent environ 6,5 t, soit plus que la charge nominale. À basse vitesse, ce poids reste le même : remplissez moins le godet.' },
-  // ---- Étape 5 : poste de conduite
+  // ---- Section 1 : techniques de travail (s : ancienne section, pour le dosage des quiz)
+  { s: 'tech', r: 'theory:Rouler godet bas et cavé', q: 'À quelle hauteur transporter un godet chargé ?', a: ['Bas, juste assez pour franchir les obstacles', 'À mi-hauteur, pour mieux voir les roues', 'À la hauteur de la cabine, pour voir loin', 'Au ras du sol, pour baisser le centre de gravité'], c: 0, e: "Un godet bas, à environ 40 cm, garde le centre de gravité bas et laisse voir la route. Au ras du sol, il accroche les obstacles." },
+  { s: 'tech', r: 'theory:Entrer dans le tas en ligne droite', q: 'Comment entrer dans un tas de matériau ?', a: ['En ligne droite, godet à plat, à vitesse réduite', 'En ligne droite, godet cavé, à pleine vitesse', 'En léger virage, godet à plat, à vitesse réduite', 'En ligne droite, godet levé à mi-hauteur'], c: 0, e: "En ligne droite, la machine reste stable et pousse avec toute sa force. Le godet à plat entre bien dans le tas, et la vitesse réduite évite le choc et le patinage." },
+  { s: 'tech', r: 'theory:Charger à côté de la cabine du camion', q: "Pendant le chargement d'un camion, où reste le chauffeur ?", a: ['Dans sa cabine ou hors de la zone de chargement', 'À côté de la benne, pour guider le chargeur', 'Derrière le camion, en contact visuel avec vous', 'Sur le marchepied, pour surveiller la charge'], c: 0, e: "Du matériau peut tomber du godet. C'est pourquoi le godet passe à côté de la cabine du camion et loin des personnes." },
+  { s: 'tech', r: 'theory:Rouler godet bas et cavé', q: 'Le godet chargé cache la vue devant vous. Que faites-vous ?', a: ['Je roule en marche arrière ou avec un signaleur', 'Je lève le godet pour voir sous la charge', 'Je roule en marche avant, très lentement', 'Je klaxonne souvent et je roule en avant'], c: 0, e: 'Un godet levé rend la machine moins stable. En marche arrière, vous voyez le chemin ; sinon, un signaleur vous guide.' },
+  { s: 'tech', r: 'theory:Abattre un surplomb à partir du haut', q: 'Le tas forme un surplomb au-dessus de la machine. Que faites-vous ?', a: ['Je fais tomber le surplomb à partir du haut', 'Je creuse vite sous le surplomb et je recule', 'Je continue : la cabine FOPS me protège', 'Je creuse le côté du tas, sous le surplomb'], c: 0, e: "Le surplomb peut tomber d'un coup et couvrir la machine. La structure FOPS protège contre des objets qui tombent, mais pas contre une grande masse de matériau." },
+  { s: 'tech', r: 'theory:Charge contre le talon, fourches basses', q: 'Quand faut-il retirer une fourche du service ?', a: ['Quand la lame a perdu 10 % de son épaisseur', 'Quand la lame a perdu 25 % de son épaisseur', 'Quand une fissure dépasse 10 mm de long', 'Quand la pointe est usée de plus de 10 mm'], c: 0, e: 'Une lame qui a perdu 10 % de son épaisseur perd une grande partie de sa résistance. Une fissure, même petite, retire aussi la fourche du service. Remplacez la fourche plutôt que de la souder.' },
+  { s: 'tech', r: 'theory:Lever à la verticale, loin des personnes', q: 'Une charge suspendue au bras de manutention balance au vent. Que faites-vous ?', a: ["J'attends, ou je dépose la charge", 'Je lève plus haut pour passer vite', 'Je guide la charge avec la main', 'Je roule plus vite pour finir'], c: 0, e: "Une charge qui balance déplace le centre de gravité et peut atteindre une personne. Guidez toujours la charge avec un câble guide, à distance." },
+  { s: 'tech', r: 'theory:Suivre un seul signaleur', q: 'Vous perdez le signaleur de vue. Que faites-vous ?', a: ["J'arrête la manœuvre", 'Je continue au ralenti', 'Je klaxonne et je continue', 'Je suis le dernier signal'], c: 0, e: "Sans contact visuel, vous ignorez où se trouve le signaleur : il peut être dans votre angle mort. Restez arrêté jusqu'à ce que vous le voyiez de nouveau." },
+  { s: 'tech', r: 'theory:Faire le plein en fin de quart', q: 'Pourquoi faire le plein à la fin du quart ?', a: ["Pour limiter l'eau de condensation", 'Pour garder le carburant chaud la nuit', 'Pour éviter le gel du filtre à air', 'Pour vérifier le niveau moteur chaud'], c: 0, e: "Un réservoir plein contient peu d'air humide : il se forme donc moins d'eau pendant la nuit. Cette eau abîmerait le système d'injection." },
+  // ---- Section 1 : stabilité
+  { s: 'stab', r: 'theory:Connaître la charge de basculement', q: "Qu'est-ce que la charge de basculement ?", a: ['La charge qui soulève les roues arrière du sol', 'La charge maximale permise pendant le travail', 'La charge qui fait patiner les roues avant', 'La charge qui arrête le bras en position haute'], c: 0, e: "À la charge de basculement, la machine pivote sur l'essieu avant. La charge permise au travail s'appelle la charge nominale. Elle est plus petite." },
+  { s: 'stab', r: 'theory:Connaître la charge de basculement', q: 'Pour un godet, la charge nominale est égale à quel pourcentage de la charge de basculement (braquage maximal) ?', a: ['50 %', '60 %', '80 %', '100 %'], c: 0, e: 'Pour un godet, la charge nominale égale 50 % de la charge de basculement (ISO 14397-1). Pour des fourches, la fiche technique donne 80 % sur un sol ferme et plat. Sur un terrain accidenté, elle donne 60 %.' },
+  { s: 'stab', r: 'theory:Respecter la charge nominale', q: 'Pourquoi la charge de basculement baisse-t-elle quand le chargeur est articulé ?', a: ['Le contrepoids se rapproche de la ligne de basculement', "Le godet s'éloigne de l'essieu avant et pèse plus", "Les pneus du côté intérieur s'aplatissent sous le poids", 'Le bras de levage monte moins haut en virage'], c: 0, e: 'En virage, le châssis arrière pivote : le contrepoids est moins loin de la ligne de basculement. Il équilibre donc moins bien la charge.' },
+  { s: 'stab', r: 'theory:Garder le godet bas dans les virages et les pentes', q: 'Pourquoi transporter un godet chargé en position basse ?', a: ['Le centre de gravité reste bas et la marge reste grande', 'Le godet laisse voir la route, sans autre effet', 'Le godet pèse moins quand il est bas', 'Les vérins de levage gardent leur pression'], c: 0, e: 'Plus le centre de gravité est haut, plus le chargeur se renverse facilement en pente ou en virage. Transportez donc le godet bas.' },
+  { s: 'stab', r: 'theory:Garder le godet bas dans les virages et les pentes', q: "L'essieu arrière oscille. Sur quelle ligne la machine bascule-t-elle sur le côté ?", a: ["De la roue avant du côté bas à l'axe de l'essieu arrière", 'De la roue avant à la roue arrière du côté bas', "De l'articulation centrale à la roue arrière du côté bas", "Du godet à l'axe de l'essieu arrière"], c: 0, e: "L'essieu arrière pivote autour de son axe : il retient peu la machine sur le côté. La ligne de basculement passe donc plus près du centre : sur le côté, la machine bascule plus facilement." },
+  { s: 'stab', r: 'theory:Connaître la charge de basculement', q: 'Que faites-vous sur un terrain accidenté ?', a: ['Je réduis la charge et la vitesse', 'Je gonfle les pneus au maximum', 'Je lève le godet pour mieux voir', 'Je garde la même charge que sur un sol plat'], c: 0, e: 'Les charges nominales valent pour un sol ferme et plat. Sur les bosses, la charge bouge : réduisez donc la charge et la vitesse.' },
+  { s: 'stab', r: 'theory:Calculer le poids du godet plein', q: 'Le godet de 3,1 m³ a une charge nominale de 5 841 kg. Quel matériau dépasse cette charge si le godet est plein à ras ?', a: ['Le sable mouillé (2,1 t/m³)', 'Le gravier (1,8 t/m³)', 'La pierre concassée (1,7 t/m³)', 'La terre (1,6 t/m³)'], c: 0, e: 'Le poids égale le volume multiplié par la densité. Sable mouillé : 3,1 × 2,1 = 6,5 t, soit plus que 5 841 kg. Gravier : 3,1 × 1,8 = 5,6 t, donc permis.' },
+  { s: 'stab', r: 'theory:Calculer le poids du godet plein', q: 'Vous passez du gravier au sable mouillé avec le même godet. Que faites-vous ?', a: ['Je remplis moins le godet : le sable est plus lourd', 'Je garde le même remplissage : le volume est égal', 'Je cave plus le godet pour retenir le sable', 'Je roule plus lentement, godet plein comme avant'], c: 0, e: 'À volume égal, un matériau plus dense rend le godet plein plus lourd. Par exemple, 3,1 m³ de sable mouillé pèsent environ 6,5 t, soit plus que la charge nominale. À basse vitesse, ce poids reste le même : remplissez moins le godet.' },
+  // ---- Section 2 : poste de conduite
   { s: 'dash', r: 'dash', q: "Un voyant rouge s'allume pendant le travail. Que faites-vous ?", a: ["J'arrête la machine en lieu sûr et j'avise le mécanicien", "Je finis la tâche, puis j'avise le mécanicien", 'Je note le code et je finis le quart', 'Je réduis la vitesse et je continue'], c: 0, e: 'Un voyant rouge demande un arrêt immédiat, en lieu sûr. Un voyant jaune demande de corriger le problème bientôt. Un voyant vert ou bleu montre une fonction en marche.' },
   { s: 'dash', r: 'dash', q: 'À quoi sert la position de flottement ?', a: ['Laisser le godet suivre le sol pour niveler', 'Abaisser le bras plus vite vers le sol', 'Garder le bras en haut sans pression', 'Amortir le bras pendant les déplacements'], c: 0, e: "En flottement, les vérins laissent le bras libre : il suit le sol sous son poids. Avec le godet levé, le bras descendrait donc seul. Pour amortir le bras pendant les déplacements, utilisez plutôt la suspension de confort." },
   { s: 'dash', r: 'dash', q: "Au contact, tous les voyants s'allument quelques secondes. Pourquoi ?", a: ["C'est le test des voyants", 'La machine a plusieurs défauts', 'La batterie est trop faible', 'Le préchauffage est en marche'], c: 0, e: "Si un voyant reste éteint pendant le test, son ampoule ou son capteur est défectueux. Ce voyant resterait donc éteint en cas de problème : avisez le mécanicien." },
@@ -528,9 +551,9 @@ export const GOLDEN_RULES = [
 export const READY = [
   { s: "Je reconnais les risques du chargeur et j'applique les règles de prévention.", tab: 'theory' },
   { s: "Je nomme les pièces clés du chargeur et j'explique leur rôle.", tab: 'discover' },
-  { s: 'Je connais les méthodes de travail avec le godet, les fourches et le bras.', tab: 'tech' },
-  { s: "J'explique la charge de basculement et la charge nominale.", tab: 'stab' },
-  { s: "Je sais quoi faire quand un voyant rouge ou jaune s'allume.", tab: 'dash' },
+  { s: 'Je connais les méthodes de travail avec le godet, les fourches et le bras.', tab: 'theory' },
+  { s: "J'explique la charge de basculement et la charge nominale.", tab: 'theory' },
+  { s: "Je sais quoi faire quand un voyant rouge ou jaune s'allume.", tab: 'discover' },
   { s: 'Je fais la vérification journalière au complet.', tab: 'drive' },
   { s: 'Je transporte la charge avec le godet bas et je vide le godet au-dessus de la benne.', tab: 'drive' },
 ];

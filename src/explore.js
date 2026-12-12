@@ -3,10 +3,11 @@
 // fiche (à quoi elle sert + règle de sécurité). Sur grand écran : catalogue (index | fiche | vue encadrée).
 // Quiz (Individuel) ou Quiz en classe (En classe) : « nommer la pièce » (4 choix).
 import * as THREE from 'three';
-import { PARTS, PART_GROUPS, stepOf } from './data.js';
-import { CAT_ILLUS as CAT_ART } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
+import { PARTS, PART_GROUPS, stepOf, DASH_GROUPS, SYMBOLS, DASH_VOICE } from './data.js';
+import { CAT_ILLUS as CAT_ART, symbolSVG } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
 import { direction, zoneVisible, decaler, distanceCadre, masquage, pointsDe } from './cadrage.js';
 
+const DASH_ART = () => `<span class="dash-art">${SYMBOLS.filter((x) => x.g === 0).slice(0, 4).map((x) => `<span class="c-${x.c}">${symbolSVG(x.id)}</span>`).join('')}</span>`;
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -131,10 +132,13 @@ export class Explorer {
       for (const [p, i] of items) html += `<button class="xp-item${p.s ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.s ? '<span class="star" title="Pièce clé">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.n)}</span><span class="xp-ck" aria-label="vue">✔</span></button>`;
       html += '</section>';
     });
+    html += `<section class="xp-dash-sec"><div class="xp-cat"><span>Poste de conduite</span></div>${DASH_GROUPS.map((g, gi) => `<button class="xp-item xp-dash-item" data-dash="${gi}"><span class="xp-star"></span><span class="xp-nm">${esc(g)}</span></button>`).join('')}</section>`;
     $('#xp-list').innerHTML = html;
     $('#xp-list').addEventListener('click', (e) => {
       const f = e.target.closest('[data-filter]');
       if (f) { this.setFilter(f.dataset.filter); return; }
+      const dsh = e.target.closest('[data-dash]');
+      if (dsh) { this.openDash(+dsh.dataset.dash); return; }
       const b = e.target.closest('[data-part]');
       if (b) { this.select(+b.dataset.part); this.hush(); }
     });
@@ -148,6 +152,7 @@ export class Explorer {
     if (!top) return;
     const nKey = PARTS.filter((p) => p.s).length;
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
+      + `<button class="xt-cat xt-dash" role="tab" data-dash-cat="1"><span class="xt-pic">${DASH_ART()}</span><span class="xt-word">Poste de conduite</span><span class="xt-n"></span></button>`
       + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi quatre noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
     const side = document.createElement('div');
     side.className = 'xt-side';
@@ -157,6 +162,9 @@ export class Explorer {
     top.addEventListener('click', (e) => {
       const q = e.target.closest('[data-act="xq-start"]');
       if (q) { this.startQuiz(); return; }
+      if (e.target.closest('[data-dash-cat]')) { this.openDash(); return; }
+      const dp = e.target.closest('[data-dash]');
+      if (dp) { this.openDash(+dp.dataset.dash); return; }
       const c = e.target.closest('[data-cat]');
       if (c) { const o = this.order().filter((i) => PARTS[i].g === +c.dataset.cat); if (o.length) { this.select(o[0]); this.hush(); } return; }
       const b = e.target.closest('[data-part]');
@@ -168,7 +176,7 @@ export class Explorer {
   syncTop() {
     const top = $('#xp-top');
     if (!top) return;
-    const cur = this.idx >= 0 ? PARTS[this.idx].g : 0;   // vue d'ensemble : 1re catégorie soulignée
+    const cur = this.dashOn ? -1 : this.idx >= 0 ? PARTS[this.idx].g : 0;   // vue d'ensemble : 1re catégorie soulignée
     top.querySelectorAll('.xt-cat[data-cat]').forEach((b) => {
       const k = +b.dataset.cat, items = PARTS.filter((p) => p.g === k && (this.filter !== 'key' || p.s));
       const n = items.filter((p) => this.seen.has(p.id)).length;
@@ -178,6 +186,17 @@ export class Explorer {
       b.classList.toggle('done', n === items.length && n > 0);
       b.querySelector('.xt-n').textContent = `${n} / ${items.length}`;
     });
+    const dc = top.querySelector('.xt-dash');
+    if (dc) {
+      const seen = this.app.store.get('pagesSeen-dash', {}) || {}, n = DASH_GROUPS.filter((g, i) => seen[i]).length;
+      dc.classList.toggle('on', !!this.dashOn); dc.setAttribute('aria-selected', String(!!this.dashOn));
+      dc.classList.toggle('done', n === DASH_GROUPS.length);
+      dc.querySelector('.xt-n').textContent = `${n} / ${DASH_GROUPS.length}`;
+    }
+    if (this.dashOn) {
+      top.querySelector('.xt-parts').innerHTML = '';   // les vignettes du poste sont dans le panneau
+      return;
+    }
     const list = PARTS.map((p, i) => [p, i]).filter(([p]) => p.g === cur && (this.filter !== 'key' || p.s));
     top.querySelector('.xt-parts').innerHTML = list.map(([p, i]) => `<button class="xt-part${i === this.idx ? ' on' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}" aria-pressed="${i === this.idx}">${p.s ? '<span class="star" title="Pièce clé">★</span>' : ''}<span class="xp-ref">${this.ref.get(i)}</span>${esc(p.n)}<span class="xp-ck" aria-hidden="true">${icon('check')}</span></button>`).join('');
   }
@@ -241,6 +260,7 @@ export class Explorer {
   }
   exit(tab) {
     const app = this.app;
+    this.closeDash();
     app.closeQuizInvite();
     $('#explore').classList.add('hidden');
     document.body.classList.remove('xp-catalog', 'xp-quiz');
@@ -283,9 +303,39 @@ export class Explorer {
     this.hiddenWorld = null;
     if (this.stage) this.stage.visible = false;
   }
+  // Poste de conduite (voyants, témoins et interrupteurs, commandes) : panneau de la section 2, à la place de la vue 3D
+  openDash(gi) {
+    if (this.quiz) this.endQuiz();
+    const app = this.app, first = !this.dashOn;
+    this.dashOn = true;
+    this.idx = -1;
+    app.machine.highlight(null);
+    $('#xp-label').style.display = 'none';
+    $$('.xp-detail').forEach((d) => d.remove());
+    $$('.xp-item').forEach((b) => b.classList.toggle('active', b.dataset.dash !== undefined && +b.dataset.dash === (gi ?? 0)));
+    document.body.classList.add('xp-dash');
+    const host = $('#tab-dash');
+    host.hidden = false; host.classList.add('active');
+    this.layoutKey = null;
+    this.layoutCatalog();
+    if (app.narrator.current) app.narrator.stop();
+    app.showPage('dash', gi ?? ((app.pageIdx && app.pageIdx.dash) || 0), true);
+    if (first && gi === undefined) app.speakPage(DASH_VOICE);
+    this.syncTop();
+  }
+  closeDash() {
+    if (!this.dashOn) return;
+    this.dashOn = false;
+    document.body.classList.remove('xp-dash');
+    const host = $('#tab-dash');
+    host.hidden = true; host.classList.remove('active'); host.removeAttribute('style');
+    $$('.xp-dash-item').forEach((b) => b.classList.remove('active'));
+    this.layoutKey = null;
+  }
   catalog() { return !document.body.classList.contains('xp-quiz') && !document.body.classList.contains('mobile') && window.innerWidth > 1000; }
 
   overview() {
+    this.closeDash();
     this.idx = -1;
     this.userZoom = false;
     this.app.machine.highlight(null);
@@ -300,6 +350,7 @@ export class Explorer {
   }
 
   select(i) {
+    this.closeDash();
     this.hideLabel = false;
     this.userZoom = false;
     const n = PARTS.length;
@@ -540,6 +591,7 @@ export class Explorer {
     put('#xp-sheet', x1, y1, sheetW, upH);
     put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
     put('#xp-foot', x1, y1 + upH + g, rest, avail - upH - g);
+    if (this.dashOn) Object.assign($('#tab-dash').style, { left: `${x1 / k}px`, top: `${y1 / k}px`, width: `${rest / k}px`, height: `${avail / k}px` });
     Object.assign($('#xp-moves').style, { left: `${x1 + sheetW + g + viewW / 2}px`, top: `${y1 + upH - Math.round(30 * k)}px`, bottom: 'auto', transform: 'translate(-50%, -100%)', maxWidth: `${viewW - 20}px` });
     requestAnimationFrame(() => this.fitSheet());
     if (document.fonts) document.fonts.ready.then(() => this.fitSheet());
@@ -596,6 +648,7 @@ export class Explorer {
   // ---------------------------------------------------------- quiz « nommer la pièce »
   startQuiz() {
     const app = this.app;
+    this.closeDash();
     app.narrator.stop();   // un quiz commence : la narration se tait
     app.closeQuizInvite();
     document.body.classList.add('xp-quiz');

@@ -18,7 +18,7 @@ import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
+  STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
   WELCOME_VOICE, WELCOME_CHOICES, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
 } from './data.js';
@@ -36,7 +36,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('chargeur-' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } },
 };
 // texte lu à l'ouverture d'une étape (narration des pages)
-export const pageVoice = (t) => (t === 'home' ? WELCOME_VOICE : t === 'stab' ? `${stepOf(t).voice} ${STAB_VOICE}` : (stepOf(t) || {}).voice);
+export const pageVoice = (t) => (t === 'home' ? WELCOME_VOICE : (stepOf(t) || {}).voice);
 // voix d'une page, en parties (accueil : présentation, puis les deux choix)
 const pageVoices = (t) => (t === 'home' ? [WELCOME_VOICE, WELCOME_CHOICES] : [pageVoice(t)]);
 // paliers de la taille du texte (boutons A− / A+ de la barre du haut)
@@ -48,10 +48,9 @@ const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></sv
 const slideTextHtml = (s) => `<h3>${esc(s.t)}</h3><p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>`;
 const COLOR_NAME = { rouge: 'Rouge', jaune: 'Jaune', vert: 'Vert', bleu: 'Bleu', cmd: 'Commande' };
 
-// les deux séries de vignettes : étape 1 (sécurité) et étape 3 (techniques de travail)
+// fiches de la section 1 (Sécurité) : règles de sécurité, stabilité et techniques de travail (comme le chariot)
 const DECKS = {
-  theory: { slides: THEORY, quiz: 'quiz-theory', key: 'theoryRead' },
-  tech: { slides: TECH, quiz: 'quiz-tech', key: 'techRead' },
+  theory: { slides: SAFETY, quiz: 'quiz-theory', key: 'theoryRead' },
 };
 
 // ----------------------------------------------------------------- application
@@ -63,8 +62,9 @@ class App {
     this.store = store;
     this.mode = 'menu';
     this.progress = store.get('progress', {}) || {};
-    this.read = { theory: store.get('theoryRead', {}) || {}, tech: store.get('techRead', {}) || {} };
-    this.deckIdx = { theory: 0, tech: 0 };
+    this.read = { theory: Object.assign({}, store.get('techRead', {}) || {}, store.get('theoryRead', {}) || {}) };
+    this.deckIdx = { theory: 0 };
+    this.migrateTodo();
     this.clock = new THREE.Clock();
     this.narrator = new Narrator();
     this.narrator.setEnabled(true);
@@ -277,9 +277,6 @@ class App {
     if (this.usesAlready() && p.placement && tab !== 'drive') return { done: true, text: '' };
     if (tab === 'theory') return { done: allRead('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
     if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
-    if (tab === 'tech') return { done: allRead('tech') && !!p.techQuiz, text: 'voir toutes les vignettes et réussir le quiz des techniques' };
-    if (tab === 'stab') return { done: !!p.stabQuiz, text: 'réussir le quiz de stabilité' };
-    if (tab === 'dash') return { done: !!p.dashQuiz, text: 'réussir le quiz du poste de conduite' };
     if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
     if (tab === 'drive') return { done: !!p.drive, text: 'charger le camion au simulateur' };
     return { done: true, text: '' };
@@ -432,7 +429,6 @@ class App {
     }
     $$('[data-reset]').forEach((b) => b.addEventListener('click', () => this.resetDeck(b.dataset.reset)));
     for (const k of Object.keys(DECKS)) this.buildDeck(k);
-    this.buildStab();
     this.buildDash();
     this.buildDrive();
     this.buildSynth();
@@ -465,8 +461,10 @@ class App {
     const s = slides[i], box = $(`#${k} .sec-slide`);
     const sig = s.ill === 'signaux';
     box.classList.toggle('sig-slide', sig);
-    box.innerHTML = `${sig ? this.signalsHTML() : `<figure class="th-fig">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`}
+    box.classList.toggle('lab-slide', !!s.fig);
+    box.innerHTML = `${sig ? this.signalsHTML() : s.fig ? `<figure class="th-fig lab-fig">${this.stabFig(s.fig)}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : `<figure class="th-fig">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>`}
       <div class="sec-text">${slideTextHtml(s)}</div>`;
+    if (s.fig) this.bindStab(box);
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     const th = $(`#${k} .sec-thumb[data-slide="${i}"]`);
     if (th && !silent) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -571,7 +569,7 @@ class App {
   // Signaux à bras : cartes (illustration, nom, description) dans la vignette « Signaux »
   signalsHTML() {
     return `<div class="th-fig sig-fig"><div class="sig-grid">${SIGNALS.map((g) => `<button class="gold sig" data-sig="${g.id}" title="${esc(g.d)}"><span class="gold-pic">${signalSVG(g.id)}</span><span class="gold-r">${esc(g.t)}</span></button>`).join('')}
-      <button class="gold sig sig-quiz" data-act="quiz-signals" data-from="tech"><span class="gold-pic"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="gold-r">Quiz des signaux</span></button></div><p class="sig-desc">Touchez un signal pour lire sa description.</p></div>`;
+      <button class="gold sig sig-quiz" data-act="quiz-signals" data-from="theory"><span class="gold-pic"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="gold-r">Quiz des signaux</span></button></div><p class="sig-desc">Touchez un signal pour lire sa description.</p></div>`;
   }
   bindSignals(box) {
     box.querySelectorAll('[data-sig]').forEach((b) => b.addEventListener('click', () => {
@@ -586,14 +584,14 @@ class App {
   // Comme la section Sécurité : une rangée de vignettes (dessin + mot), la vignette Quiz à la fin, puis la
   // page choisie qui remplit le reste de l'écran (sans ascenseur : elle se réduit juste assez).
   // pages : [{ w : mot de la vignette, art : dessin SVG, html : contenu, voice : texte lu }]
-  buildPages(k, pages, quiz) {
+  buildPages(k, pages, quiz, from = k, qword = 'Quiz') {
     this.pages = this.pages || {};
     this.pages[k] = pages;
     const seen = store.get('pagesSeen-' + k, {}) || {};
     $('#' + k).innerHTML = `<div class="sec-deck pg-deck">
       <div class="sec-strip" role="tablist">${pages.map((p, i) => `<button class="sec-thumb${seen[i] ? ' read' : ''}" role="tab" data-page="${i}" title="${esc(p.t || p.w)}">
         <span class="th-mini">${p.art}</span><span class="th-word">${esc(p.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="${quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
+        <button class="sec-thumb sec-quiz" data-act="${quiz}" data-from="${from}" title="Quiz de la section"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">${esc(qword)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide pg-slide" id="sec-slide-${k}"><div class="pg-in">${pages.map((p, i) => `<div class="pg-page" data-page="${i}" hidden>${p.html}</div>`).join('')}</div></div>
     </div>`;
     $$(`#${k} .sec-thumb[data-page]`).forEach((b) => b.addEventListener('click', () => this.showPage(k, +b.dataset.page, true)));
@@ -619,43 +617,30 @@ class App {
     requestAnimationFrame(() => this.fitPage());
   }
 
-  // ------------------------------------------------------------- étape 4 : stabilité et charge nominale
-  buildStab() {
+  // ------------------------------------------------------------- fiches de stabilité (section Sécurité)
+  // Le schéma remplace le dessin de la fiche : réglages, schéma et résultat (une seule fiche affichée à la fois).
+  stabFig(kind) {
     const E = STAB_EXAMPLE;
-    const pic = (body, vb = '0 0 240 160') => `<svg class="th-svg" viewBox="${vb}" fill="none" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
-    const NOTE = "Consultez la fiche technique et le manuel de votre machine. Ils donnent sa charge de basculement et sa charge nominale réelles. Ces valeurs changent avec l'outil, les pneus, le poids ajouté et les options.";
-    const SIDE_NOTE = STAB_NOTES.side, REAR_NOTE = STAB_NOTES.rear;
-    const pages = [
-      { w: 'Basculement', t: 'Charge de basculement et charge nominale', art: stabSide({ load: 3000, tip: 10000, rated: 5000 }),
-        html: `<div class="stab-text">${STAB_TEXT.map((b) => `<div class="stab-card"><h3>${esc(b.t)}</h3><p>${strong(b.d)}</p></div>`).join('')}</div><p class="note pg-note">${NOTE}</p>`,
-        voice: STAB_TEXT.map((b) => `${b.t}. ${b.d}`) },
-      { w: 'Vue de côté', t: 'Charge nominale : vue de côté', art: stabSide({ load: 9000, tip: 10000, rated: 5000 }), voice: SIDE_NOTE,
-        html: `<div class="stab-panel pg-lab">
-          <div class="pg-lab-l"><h3>Charge nominale : vue de côté</h3>
-          <p class="note">${SIDE_NOTE}</p>
-          <div class="stab-ctl">
-            <label>Outil <select id="st-tool">${TOOL_RATIO.map((t) => `<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select></label>
-            <label>Braquage <select id="st-art"><option value="ligne">En ligne droite</option><option value="braq" selected>Maximal (40°)</option></select></label>
-            <label class="st-range">Charge dans l'outil <span><input type="range" id="st-load" min="0" max="${Math.round(E.baseLigne * 1.15 / 100) * 100}" step="100" value="4000"><b id="st-load-t"></b></span></label>
-          </div>
-          </div>
-          <div class="pg-lab-r"><div class="stab-fig" id="st-side"></div><div class="stab-out" id="st-side-out"></div></div>
-        </div>` },
-      { w: 'Vue arrière', t: 'Stabilité sur le côté : vue arrière', art: stabRear({ height: 0.6, slope: 12 }).svg, voice: REAR_NOTE,
-        html: `<div class="stab-panel pg-lab">
-          <div class="pg-lab-l"><h3>Stabilité sur le côté : vue arrière</h3>
-          <p class="note">${REAR_NOTE}</p>
-          <div class="stab-ctl">
-            <label class="st-range">Hauteur du godet <span><input type="range" id="st-h" min="0" max="1" step="0.05" value="0.1"><b id="st-h-t"></b></span></label>
-            <label class="st-range">Pente transversale <span><input type="range" id="st-sl" min="0" max="35" step="1" value="5"><b id="st-sl-t"></b></span></label>
-          </div>
-          </div>
-          <div class="pg-lab-r"><div class="stab-fig" id="st-rear"></div><div class="stab-out" id="st-rear-out"></div></div>
-        </div>` },
-      { w: 'Poids du godet', t: 'Poids du godet plein', art: pic(`${ground(8, 232, 140)}${loaderSide({ x: 104, y: 140, s: 16, lift: 0.15, curl: 20, load: true })}`), html: this.weightHTML(), voice: WEIGHT_TEXT },
-    ];
-    this.buildPages('stab', pages, 'quiz-stab');
+    if (kind === 'side') return `<div class="stab-panel lab-panel">
+      <div class="stab-ctl">
+        <label>Outil <select id="st-tool">${TOOL_RATIO.map((t) => `<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select></label>
+        <label>Braquage <select id="st-art"><option value="ligne">En ligne droite</option><option value="braq" selected>Maximal (40°)</option></select></label>
+        <label class="st-range">Charge dans l'outil <span><input type="range" id="st-load" min="0" max="${Math.round(E.baseLigne * 1.15 / 100) * 100}" step="100" value="4000"><b id="st-load-t"></b></span></label>
+      </div>
+      <div class="stab-fig" id="st-side"></div><div class="stab-out" id="st-side-out"></div></div>`;
+    if (kind === 'rear') return `<div class="stab-panel lab-panel">
+      <div class="stab-ctl">
+        <label class="st-range">Hauteur du godet <span><input type="range" id="st-h" min="0" max="1" step="0.05" value="0.1"><b id="st-h-t"></b></span></label>
+        <label class="st-range">Pente transversale <span><input type="range" id="st-sl" min="0" max="35" step="1" value="5"><b id="st-sl-t"></b></span></label>
+      </div>
+      <div class="stab-fig" id="st-rear"></div><div class="stab-out" id="st-rear-out"></div></div>`;
+    if (kind === 'weight') return this.weightHTML();
+    return '';
+  }
+  bindStab(box) {
+    const E = STAB_EXAMPLE;
     const side = () => {
+      if (!$('#st-tool')) return;
       const tool = TOOL_RATIO.find((t) => t.id === $('#st-tool').value), art = $('#st-art').value;
       const tip = art === 'ligne' ? E.baseLigne : E.baseBraq, rated = tip * tool.pct / 100, load = +$('#st-load').value;
       $('#st-load-t').textContent = kg(load);
@@ -664,9 +649,10 @@ class App {
       const msg = { good: '✔ Charge permise : elle respecte la charge nominale.', warn: '⚠ La charge dépasse la charge nominale : la marge prévue pour les bosses, les freinages et les virages diminue. Réduisez la charge.', bad: '✖ Les roues arrière quittent le sol : la machine bascule vers l\'avant.' }[lvl];
       $('#st-side-out').innerHTML = `<div class="calc-key"><span>Charge de basculement (${art === 'ligne' ? 'en ligne droite' : 'en braquage maximal'})</span><b>${kg(tip)}</b></div>
         <div class="calc-key"><span>Charge nominale : ${tool.pct} % (${esc(tool.n.toLowerCase())})</span><b>${kg(rated)}</b></div>
-        <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p><p class="note">${esc(tool.d)}</p>`;
+        <p class="${lvl === 'good' ? 'good' : lvl === 'warn' ? 'warn-t' : 'bad'}"><b>${msg}</b></p>`;
     };
     const rear = () => {
+      if (!$('#st-h')) return;
       const h = +$('#st-h').value, sl = +$('#st-sl').value;
       $('#st-h-t').textContent = h < 0.2 ? 'bas' : h < 0.6 ? 'mi-hauteur' : 'haut';
       $('#st-sl-t').textContent = `${sl}°`;
@@ -674,11 +660,12 @@ class App {
       $('#st-rear').innerHTML = r.svg;
       $('#st-rear-out').innerHTML = r.tips ? '<p class="bad"><b>✖ Le centre de gravité passe au-delà de la ligne de basculement : la machine se renverse.</b></p>'
         : r.margin < 0.35 ? '<p class="warn-t"><b>⚠ La marge est très faible : abaissez le godet et sortez de la pente.</b></p>'
-          : `<p class="good"><b>✔ Le centre de gravité reste du bon côté de la ligne de basculement.</b> ${h >= 0.6 ? 'Le godet levé monte le centre de gravité. Dans une pente, ce point s\'approche alors vite de la ligne de basculement.' : ''}</p>`;
+          : '<p class="good"><b>✔ Le centre de gravité reste du bon côté de la ligne de basculement.</b></p>';
     };
-    $('#stab').addEventListener('input', (e) => { if (e.target.closest('.stab-panel')) { side(); rear(); } });
-    $('#stab').addEventListener('change', () => { side(); rear(); });
-    side(); rear();
+    const up = () => { side(); rear(); };
+    box.addEventListener('input', up);
+    box.addEventListener('change', up);
+    up();
   }
 
   // Poids du godet plein : volume × densité, comparé à la charge nominale (godet, braquage maximal)
@@ -688,8 +675,7 @@ class App {
       const w = Math.round(E.godet * m.v * 10) * 100, okW = w <= rated;
       return `<div class="calc-key"><span>${esc(m.n)} : ${vol} m³ × ${String(m.v).replace('.', ',')} t/m³</span><b class="${okW ? 'good' : 'bad'}">${kg(w)} ${okW ? '✔ permis' : '✖ trop lourd'}</b></div>`;
     }).join('');
-    return `<div class="stab-panel stab-weight"><h3>Poids du godet plein</h3>${WEIGHT_TEXT.map((t) => `<p>${strong(t)}</p>`).join('')}
-      <p class="note">Cet exemple utilise un godet de ${vol} m³. En braquage maximal, sa charge nominale est de ${kg(rated)}. Les densités sont des moyennes : la densité réelle change avec l'humidité.</p>
+    return `<div class="stab-panel stab-weight lab-panel"><div class="calc-key calc-head"><span>Godet de ${vol} m³ plein</span><b>Charge nominale : ${kg(rated)}</b></div>
       <div class="stab-out">${rows}</div></div>`;
   }
 
@@ -704,7 +690,7 @@ class App {
           <aside class="dash-detail" aria-live="polite"></aside></div>`,
         show: () => show(list[0].id, gi) };
     });
-    this.buildPages('dash', pages, 'quiz-dash');
+    this.buildPages('dash', pages, 'quiz-dash', 'dash', 'Quiz du poste');
     function show(id, gi) {
       const s = SYMBOLS.find((x) => x.id === id);
       $$('#dash [data-sym]').forEach((b) => b.classList.toggle('on', b.dataset.sym === id));
@@ -1234,8 +1220,7 @@ class App {
     if (pv) sec.push({ h: st.title || 'Accueil', p: pageVoices(t) });
     if (DECKS[t]) DECKS[t].slides.forEach((x) => sec.push({ h: x.t, p: [x.d, ...x.p] }));
     if (t === 'discover') PARTS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.r] }));
-    if (t === 'stab') STAB_TEXT.forEach((x) => sec.push({ h: x.t, p: [x.d] }));
-    if (t === 'dash') SYMBOLS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.act] }));
+    if (t === 'discover') { sec.push({ h: 'Poste de conduite', p: [DASH_VOICE] }); SYMBOLS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.act] })); }
     if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
     if (t === 'drive') sec.push({ h: 'Avant de prendre les commandes', p: DRIVE_RULES });
     return { title: st.n && !st.practice ? `${st.n}. ${st.title}` : (st.title || 'Accueil'), sections: sec };
@@ -1304,7 +1289,7 @@ class App {
 
   // ------------------------------------------------------------- quiz en classe
   quizBase(kind) {
-    const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', r: 'tech:' + TECH.find((x) => x.ill === 'signaux').t, svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
+    const sigQ = () => SIGNALS.map((g) => ({ q: 'Quel est ce signal ?', r: 'theory:' + TECH.find((x) => x.ill === 'signaux').t, svg: signalSVG(g.id), a: [g.t, ...shuffle(SIGNALS.filter((x) => x !== g)).slice(0, 3).map((x) => x.t)], c: 0, e: g.d }));
     const symQ = () => SYMBOLS.filter((s) => s.c !== 'cmd').map((s) => ({ q: 'Que signale ce symbole ?', r: 'dash', svg: symbolSVG(s.id, 'quiz-sym c-' + s.c), a: [s.n, ...shuffle(SYMBOLS.filter((x) => x !== s && x.c !== 'cmd')).slice(0, 3).map((x) => x.n)], c: 0, e: `${s.d} ${s.act}` }));
     const of = (s) => QUIZ.filter((q) => q.s === s);
     if (kind === 'placement') {
@@ -1313,7 +1298,7 @@ class App {
       const per = (s, n) => { const by = {}; of(s).forEach((q) => { (by[q.r] = by[q.r] || []).push(q); }); return Object.values(by).flatMap((qs) => shuffle(qs).slice(0, n)); };
       return [...per('theory', 2), ...per('tech', 1), ...per('stab', 1), ...shuffle(of('dash')).slice(0, 2), ...shuffle(sigQ()).slice(0, 1), ...shuffle(symQ()).slice(0, 1)];
     }
-    if (kind === 'theory') return shuffle(of('theory')).slice(0, 10);
+    if (kind === 'theory') return [...shuffle(of('theory')).slice(0, 7), ...shuffle(of('stab')).slice(0, 3), ...shuffle(of('tech')).slice(0, 3), ...shuffle(sigQ()).slice(0, 1)];
     if (kind === 'tech') return [...shuffle(of('tech')), ...shuffle(sigQ()).slice(0, 3)];
     if (kind === 'signals') return sigQ();
     if (kind === 'stab') return of('stab');
@@ -1321,6 +1306,7 @@ class App {
     return [...shuffle(of('theory')).slice(0, 3), ...shuffle(of('discover')).slice(0, 2), ...shuffle(of('tech')).slice(0, 2), ...shuffle(of('stab')).slice(0, 2), ...shuffle(of('dash')).slice(0, 1), ...shuffle(symQ()).slice(0, 1), ...shuffle(sigQ()).slice(0, 1)];
   }
   nextSection(tab) {
+    if (tab === 'dash') tab = 'discover';
     const i = STEPS.findIndex((s) => s.tab === tab);
     return i >= 0 && STEPS[i + 1] ? STEPS[i + 1] : null;
   }
@@ -1388,7 +1374,7 @@ class App {
     this.speakPage(keys.length ? `${Q.good} sur ${Q.qs.length}. Notions à revoir : ${keys.length}.` : `${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
   }
   // ------------------------------------------------------------- notions à revoir (questions manquées)
-  // clés : « theory:<titre> », « tech:<titre> » (fiches), « stab:<vignette> », « dash », « discover », « part:<id> » (pièces)
+  // clés : « theory:<titre> » (fiches de Sécurité), « dash » (poste de conduite), « discover », « part:<id> » (pièces)
   todoList(prefix) {
     const T = (this.progress && this.progress.todo) || {};
     return Object.keys(T).filter((k) => T[k] && (!prefix || k.startsWith(prefix)));
@@ -1411,7 +1397,6 @@ class App {
   todoName(k) {
     const [sec, rest] = [k.split(':')[0], k.slice(k.indexOf(':') + 1)];
     if (sec === 'part') return (PARTS.find((x) => x.id === rest) || {}).n || rest;
-    if (sec === 'stab') return `Stabilité : ${rest}`;
     if (sec === 'dash') return 'Poste de conduite';
     if (sec === 'discover') return 'Pièces du chargeur';
     return rest;
@@ -1435,11 +1420,7 @@ class App {
     if (DECKS[sec]) {
       const i = DECKS[sec].slides.findIndex((x) => x.t === rest);
       this.backToMenu(sec); this.deckUser = true; if (i >= 0) this.showSlide(sec, i);
-    } else if (sec === 'stab') {
-      this.backToMenu('stab');
-      const i = (this.pages.stab || []).findIndex((x) => x.w === rest);
-      if (i >= 0) this.showPage('stab', i, true);
-    } else if (sec === 'dash') { this.backToMenu('dash'); this.showPage('dash', this.pageIdx && this.pageIdx.dash || 0, true); }
+    } else if (sec === 'dash') this.backToMenu('dash');
     else if (sec === 'part') {
       this.backToMenu('discover');
       const i = PARTS.findIndex((x) => x.id === rest);
@@ -1449,13 +1430,33 @@ class App {
   syncTodo() {
     const T = (this.progress && this.progress.todo) || {};
     for (const k of Object.keys(DECKS)) $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const sl = DECKS[k].slides[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T[`${k}:${sl.t}`])); });
-    $$('#stab .sec-thumb[data-page]').forEach((b) => { const pg = (this.pages && this.pages.stab || [])[+b.dataset.page]; b.classList.toggle('todo', !!(pg && T['stab:' + pg.w])); });
     $$('#dash .sec-thumb.sec-quiz').forEach((b) => b.classList.toggle('todo', !!T.dash));
   }
   backToMenu(tab) {
+    // poste de conduite : panneau de la section 2 (Le chargeur)
+    if (tab === 'dash') { this.openDash(); return; }
     this.mode = 'menu';
     this.showScreen('#menu');
     this.selectTab(tab);
+  }
+  // ouvre les voyants et les commandes du poste de conduite, dans la vue des pièces (section 2)
+  openDash(gi) {
+    if (!this.unlocked('discover')) { this.selectTab('discover'); return; }
+    this.ensure3D();
+    if (this.mode !== 'explore') { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('discover'); }
+    if (this.explorer) this.explorer.openDash(gi);
+  }
+  // anciennes notions à revoir (sections Techniques et Stabilité) : elles deviennent des fiches de Sécurité
+  migrateTodo() {
+    const T = this.progress && this.progress.todo;
+    if (!T) return;
+    const STAB = { Basculement: 'Connaître la charge de basculement', 'Vue de côté': 'Respecter la charge nominale', 'Vue arrière': 'Garder le godet bas dans les virages et les pentes', 'Poids du godet': 'Calculer le poids du godet plein' };
+    let ch = false;
+    for (const k of Object.keys(T)) {
+      const n = k.startsWith('tech:') ? 'theory:' + k.slice(5) : k.startsWith('stab:') ? 'theory:' + (STAB[k.slice(5)] || k.slice(5)) : null;
+      if (n) { if (T[k]) T[n] = true; delete T[k]; ch = true; }
+    }
+    if (ch) store.set('progress', this.progress);
   }
 }
 
