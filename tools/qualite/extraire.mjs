@@ -51,7 +51,7 @@ D.GOLDEN_RULES.forEach((g, i) => add(`data.js:GOLDEN_RULES.${i}`, g.r));
 D.READY.forEach((r, i) => add(`data.js:READY.${i}`, r.s));
 D.NEXT_PATH.forEach((n, i) => { add(`data.js:NEXT_PATH.${i}.t`, n.t, true); add(`data.js:NEXT_PATH.${i}.d`, n.d); });
 D.INSPECTION_CATS.forEach((c) => { add(`data.js:INSPECTION_CATS.${c.k}.t`, c.t, true); add(`data.js:INSPECTION_CATS.${c.k}.lead`, c.lead); });
-D.INSPECTION.forEach((p) => { add(`data.js:INSPECTION.${p.k}.t`, p.t, true); add(`data.js:INSPECTION.${p.k}.ok`, p.ok); add(`data.js:INSPECTION.${p.k}.bad`, p.bad); });
+D.INSPECTION.forEach((p) => { add(`data.js:INSPECTION.${p.k}.t`, p.t, true); add(`data.js:INSPECTION.${p.k}.ok`, p.ok); p.bad.forEach((b, i) => add(`data.js:INSPECTION.${p.k}.bad.${i}`, b)); });
 D.DRIVE_RULES.forEach((r, i) => add(`data.js:DRIVE_RULES.${i}`, r));
 D.DRIVE_KEYS.forEach((k, i) => { add(`data.js:DRIVE_KEYS.${i}`, k[2], true); add(`data.js:DRIVE_KEYS.${i}.clavier`, k[0], true); add(`data.js:DRIVE_KEYS.${i}.manette`, k[1], true); });
 D.DRIVE_TOUCH.forEach((k, i) => { add(`data.js:DRIVE_TOUCH.${i}`, k[1], k[1].split(/\s+/).length < 6); add(`data.js:DRIVE_TOUCH.${i}.commande`, k[0], true); });

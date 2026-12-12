@@ -125,8 +125,8 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Sources
 
-- Loi sur la santé et la sécurité du travail (LSST), art. 49 et 51.
-- Règlement sur la santé et la sécurité du travail (RSST), art. 188.1 à 188.13 (cadenassage).
+- Loi sur la santé et la sécurité du travail (LSST), art. 49, 51 et 186.
+- Règlement sur la santé et la sécurité du travail (RSST), art. 195 à 207 (cadenassage).
 - Code de sécurité pour les travaux de construction, art. 5.2.1 (distances des lignes électriques).
 - ISO 3471 (structures de protection au retournement, ROPS) et ISO 3449 (protection contre les chutes
   d'objets, FOPS).
@@ -138,6 +138,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.9.5
+
+- Homogénéité avec le chariot (demandes 172, 174, 176, 186, 196, 200, 202) : après un contact avec une ligne électrique, les personnes restent loin de la machine, du godet et des câbles (aucune distance chiffrée) ; licence au bas de l'accueil et section « Sources et licence » dans les Réglages (sources de cette formation, Note de l'auteur repliée) ; inspection avant usage en **10 points** au lieu de 16 (points vérifiés au même endroit regroupés, une défectuosité par carte, chacune avec son dessin) ; zoom à deux doigts permis hors de la conduite ; vue 3D nommée pour les lecteurs d'écran.
 
 ### 0.9.4
 
