@@ -6,7 +6,8 @@ Demande 152 du propriétaire. **Cible (demande 154) : 90 / 100, aucun critère d
 
 **Pour reprendre : lire ce fichier en entier, puis reprendre au lot marqué ▶** (sans refaire les lots cochés).
 
-**État : tour 1 critiqué (81,2) et corrigé (69 points : 68 faits, 1 refusé). Prochaine étape : critique du tour 2.**
+**État : tour 2 critiqué (86,0, refusé : B5 = 7). Corrections du tour 2 en cours : reprendre au premier point « à faire »
+de la section « Tour 2 — corrections » (en fin de fichier).**
 Avant : relire `CLAUDE.md` (dépôt), `processus.md`, `grille.md`, et la section « Écriture des textes » du `CLAUDE.md`
 du chariot (`/home/user/chariotelevateur/CLAUDE.md`).
 
@@ -16,7 +17,11 @@ Mesure :
 node tools/qualite/extraire.mjs > /tmp/textes.json          # textes rédigés (sans titres ni libellés)
 node tools/qualite/extraire.mjs --tout > /tmp/textes-tout.json   # avec titres, libellés, choix courts
 python3 tools/qualite/analyse.py /tmp/textes.json [--details]
+python3 tools/qualite/balayage.py /tmp/textes-tout.json .   # rien ne doit échapper : 0 attendu
 ```
+
+Le balayage se fait sur l'extraction `--tout` : les libellés et titres sont extraits (donc relus), mais laissés hors de
+la mesure A (nominaux par règle).
 
 Après chaque lot : `npm run build`, `node tools/narration-texts.mjs > /dev/null`, mesure A, mise à jour de ce fichier,
 commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branche : `claude/qualite-textes`
@@ -280,3 +285,97 @@ arrêtez-le » (refroidissement du moteur, pratique des fabricants). Texte gard�
 ### Points ouverts ajoutés (suite)
 
 5. **Ralenti avant l'arrêt** : voir le point de vigilance ci-dessus ; à trancher par le formateur (manuel du fabricant).
+
+## Tour 2 — corrections (critique du 12 décembre : 86,0 / 100, refusé)
+
+Source : `docs/qualite/critiques/tour-2.md` (B5 = 7 ; barrières levées, réserve sur la barrière 4 ; 68 corrections P1 à P3).
+Fichiers communs recopiés du chariot (version à jour) : `grille.md` (section « Ton de la CNESST », demande 157),
+`decisions.md` (D1 à D20), `processus.md` (étape « Balayage »), `tools/qualite/analyse.py`, `tools/qualite/balayage.py`.
+Règle de la demande 157 : chaque raison technique ajoutée vient des sources (`chariotelevateur/docs/sources/`), du manuel
+de fabricant déjà cité, ou d'un fait déjà présent dans la formation ; la source est notée dans le tableau des raisons.
+
+**Reprise : reprendre au premier point marqué « à faire ».**
+
+### Hors liste (outils, décisions)
+
+| Point | Objet | État |
+|---|---|---|
+| H1 | Balayage : extraction complète (`extraire.mjs`, dont `sim.js` l189 et l428) | à faire |
+| H2 | D19 : `CLAUDE.md` du dépôt (touches nommées dans une phrase, demande 70) ; point ouvert 4 | à faire |
+| H3 | D20 : « faute » → « écart » (sim.js l474, l428, l189 et ailleurs) ; piéton (sim.js l778) | à faire |
+| H4 | `forVoice` : LSST épelé ; vérifier RSST, CSTC, CNESST, ROPS, FOPS, ANSI, ISO | à faire |
+| H5 | Les trois défauts nés du tour 1 (n° 34, 46, 55) | à faire |
+| H6 | Textes nouvellement couverts par l'extraction : relus selon la grille | à faire |
+
+### Corrections P1 à P3 (numéros de la critique)
+
+| N° | Priorité | id | État |
+|---|---|---|---|
+| 1 | P1 | `THEORY.0.p.3` | à faire |
+| 2 | P1 | `THEORY.1.p.4` | à faire |
+| 3 | P1 | `THEORY.2.p.1` | à faire |
+| 4 | P1 | `THEORY.3.p.3` | à faire |
+| 5 | P1 | `THEORY.3.p.4` | à faire |
+| 6 | P1 | `THEORY.4.p.2` | à faire |
+| 7 | P1 | `THEORY.4.p.3` | à faire |
+| 8 | P1 | `THEORY.4.p.4` | à faire |
+| 9 | P1 | `THEORY.6.p.1` | à faire |
+| 10 | P1 | `THEORY.6.p.3` | à faire |
+| 11 | P1 | `THEORY.6.p.4` | à faire |
+| 12 | P1 | `THEORY.8.p.2` | à faire |
+| 13 | P1 | `THEORY.8.p.5` | à faire |
+| 14 | P1 | `THEORY.9.p.4` | à faire |
+| 15 | P1 | `THEORY.10.p.3` | à faire |
+| 16 | P1 | `THEORY.11.p.3` | à faire |
+| 17 | P1 | `THEORY.12.p.2` | à faire |
+| 18 | P1 | `TECH.0.p.2` | à faire |
+| 19 | P1 | `TECH.1.p.0` | à faire |
+| 20 | P1 | `TECH.2.p.3` | à faire |
+| 21 | P1 | `TECH.3.p.3` | à faire |
+| 22 | P1 | `TECH.3.p.4` | à faire |
+| 23 | P1 | `TECH.4.p.2` | à faire |
+| 24 | P1 | `TECH.5.p.1` | à faire |
+| 25 | P1 | `TECH.5.p.4` | à faire |
+| 26 | P1 | `TECH.6.p.0` | à faire |
+| 27 | P1 | `TECH.6.p.3` | à faire |
+| 28 | P1 | `TECH.6.p.4` | à faire |
+| 29 | P1 | `TECH.7.p.0` | à faire |
+| 30 | P1 | `TECH.8.p.1` | à faire |
+| 31 | P1 | `TECH.8.p.2` | à faire |
+| 32 | P1 | `PARTS.attache.r` | à faire |
+| 33 | P1 | `SYMBOLS.freinStat.act` | à faire |
+| 34 | P1 | `SYMBOLS.phareRoute.act` | à faire |
+| 35 | P1 | `SYMBOLS.pharesTravail.act` | à faire |
+| 36 | P1 | `SYMBOLS.suspension.act` | à faire |
+| 37 | P1 | `SYMBOLS.kickdown.act` | à faire |
+| 38 | P1 | `SYMBOLS.avar.act` | à faire |
+| 39 | P1 | `SYMBOLS.tempMoteur.act` | à faire |
+| 40 | P1 | `SYMBOLS.filtreAir.act` | à faire |
+| 41 | P1 | `DRIVE_RULES.4` | à faire |
+| 42 | P1 | `DRIVE_RULES.6` | à faire |
+| 43 | P2 | `THEORY.8.p.0` | à faire |
+| 44 | P2 | `PARTS.godet.r` | à faire |
+| 45 | P2 | `SYMBOLS.levage.act` | à faire |
+| 46 | P2 | `SYMBOLS.retourCreusage.d` | à faire |
+| 47 | P2 | `SYMBOLS.avar.d` | à faire |
+| 48 | P2 | `TECH.6.d` | à faire |
+| 49 | P2 | `STAB_TEXT.0.d` | à faire |
+| 50 | P2 | `STAB_VOICE` | à faire |
+| 51 | P2 | `STAB_NOTES.rear` | à faire |
+| 52 | P2 | `PARTS.cabine.d` | à faire |
+| 53 | P2 | `STEPS.drive.voice (« que »)` | à faire |
+| 54 | P2 | `THEORY.5.p.3` | à faire |
+| 55 | P2 | `THEORY.9.d` | à faire |
+| 56 | P2 | `sim.js:l778 (piéton)` | à faire |
+| 57 | P2 | `sim.js:l474 (×2, « faute »)` | à faire |
+| 58 | P2 | `sim.js:l428, l189` | à faire |
+| 59 | P2 | `THEORY.5.p.0 / p.1 (ROPS, FOPS développés)` | à faire |
+| 60 | P3 | `main.js:l845 (« On voit »)` | à faire |
+| 61 | P3 | `THEORY.12.p.3` | à faire |
+| 62 | P3 | `QUIZ.3(theory).a.2/a.3` | à faire |
+| 63 | P3 | `STEPS.drive.voice (phrase longue)` | à faire |
+| 64 | P3 | `THEORY.11.p.1` | à faire |
+| 65 | P3 | `QUIZ.31(stab).e` | à faire |
+| 66 | P3 | `main.js:l601` | à faire |
+| 67 | P3 | `index.html:l368` | à faire |
+| 68 | P3 | `STEPS.discover.voice` | à faire |
