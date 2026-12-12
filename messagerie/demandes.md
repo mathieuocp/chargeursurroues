@@ -37,3 +37,4 @@ Lot 1 de parité avec le chariot : `docs/qualite/parite-2026-12-12.md` et `docs/
 | 19 | 12 déc. | Lecteur des films de Prévention (chariot 165) : pas de section Prévention pour l'instant, à reprendre avec les films | chargeur | en attente | — |
 | 20 | 12 déc. | Vue 3D des pièces (chariot 164) : commande et effet dans la même image ; aucune commande n'est une pièce 3D ici (le poste de conduite est en dessins) | chargeur | en attente | — |
 | 21 | 12 déc. | Badge de l'accueil : « Révisé et approuvé par un formateur » | chargeur | en ligne | 0.9.1 |
+| 22 | 12 déc. | Sécurité en 9 thèmes au lieu de 11 : fusionner les thèmes les plus proches, retirer les répétitions, ne rien perdre | chargeur | en ligne | 0.9.2 |

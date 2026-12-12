@@ -123,9 +123,8 @@ export const THEORY = [
     t: 'Rester attaché dans la cabine', w: 'Cabine', ill: 'rops',
     d: "Si le chargeur se renverse, la cabine protège la personne attachée à son siège. Une personne qui **saute** sort de cet espace protégé et peut se retrouver sous la machine.",
     p: [
-      "La cabine a une structure de protection contre le renversement, la structure **ROPS** (ISO 3471). Elle protège la personne aux commandes si la machine se renverse.",
+      "La cabine a une structure de protection contre le renversement, la structure **ROPS** (ISO 3471). Si la machine se renverse, elle protège la personne aux commandes qui a **bouclé sa ceinture**.",
       "La cabine a aussi une structure de protection contre la chute d'objets, la structure **FOPS** (ISO 3449).",
-      "Cette protection fonctionne seulement si vous **bouclez la ceinture**.",
       "Si la machine se renverse, **restez dans la cabine**. Tenez fermement le volant et penchez-vous du côté opposé au renversement. Votre corps reste alors dans l'espace protégé de la cabine.",
       "Gardez la cabine intacte : un trou, une soudure ou une modification lui fait perdre sa résistance.",
     ],
@@ -186,7 +185,7 @@ export const THEORY = [
       "Pour chercher une fuite, passez un **carton** ou une planche près des raccords, et gardez la **main loin** du jet.",
       "Si de l'huile entre sous la peau, allez **immédiatement** à l'urgence.",
       "Avant de travailler sur l'hydraulique, abaissez le godet au sol, puis **relâchez la pression** selon le manuel.",
-      "Faites le plein **moteur arrêté** et sans fumer : les vapeurs de carburant peuvent prendre feu. Gardez un **extincteur** dans la machine.",
+      "Gardez un **extincteur** dans la machine. Vous pouvez ainsi éteindre un début de feu.",
       "Enlevez la paille, le papier et l'huile accumulés autour du moteur et de l'échappement. Les pièces chaudes peuvent les **enflammer**.",
     ],
     img: "Pour chercher une fuite, passez un carton près des raccords. La main reste loin du jet.",
@@ -200,7 +199,6 @@ export const THEORY = [
       "**Verrouillez les commandes hydrauliques** : ainsi, un geste involontaire sur un levier reste sans effet sur le bras.",
       "Laissez tourner le moteur au ralenti quelques minutes : le ralenti laisse refroidir le moteur. Arrêtez-le ensuite et retirez la **clé**. Sans la clé, personne d'autre ne peut démarrer la machine.",
       "Arrêtez toujours le moteur avant de quitter la cabine, sauf si la procédure du site demande le contraire.",
-      "Descendez ensuite en gardant trois points d'appui.",
     ],
     img: "Le godet est à plat au sol, le frein est serré et les commandes sont verrouillées. Le moteur est arrêté et la clé est retirée : la machine reste immobile.",
   },
@@ -315,10 +313,9 @@ export const TECH = [
     t: 'Faire le plein en fin de quart', w: 'Fin de quart', ill: 'plein',
     d: "Dans un réservoir à moitié vide, de l'eau se **condense** pendant la nuit. Cette eau abîme ensuite le système d'injection.",
     p: [
-      "Faites le **plein** à la fin du quart, moteur arrêté et sans fumer.",
+      "Faites le **plein** à la fin du quart, **moteur arrêté** et **sans fumer**. Les vapeurs de carburant peuvent prendre feu.",
       "Nettoyez les marches, les vitres et les feux. Ainsi, le prochain quart commence avec des marches sûres et une bonne vue.",
       "Notez les **défectuosités** dans le registre, puis avisez votre superviseur. La personne du quart suivant connaît alors l'état de la machine.",
-      "Stationnez selon la procédure : godet au sol, frein serré, commandes verrouillées, clé retirée.",
     ],
     img: "Le réservoir plein contient peu d'air : il se forme donc peu d'eau de condensation.",
   },
@@ -466,7 +463,7 @@ export const STAB_SLIDES = [
     img: `Cet exemple utilise un godet de ${String(STAB_EXAMPLE.godet).replace('.', ',')} m³. En braquage maximal, sa charge nominale est de ${(Math.round(STAB_EXAMPLE.baseBraq * 0.5)).toLocaleString('fr-CA')} kg. Les densités sont des moyennes : la densité réelle change avec l'humidité.` },
 ];
 // Section 1 au complet : les fiches d'origine (cadre légal, stabilité, règles, techniques, signaux) regroupées en
-// thèmes, comme les fiches de Sécurité du chariot (décision du propriétaire, décembre 2026). Rien n'est retiré :
+// thèmes, comme les fiches de Sécurité du chariot (décision du propriétaire, décembre 2026). Aucune consigne n'est retirée (seulement les répétitions dans un même thème) :
 // le thème reprend le risque de sa première fiche (d), puis, fiche par fiche, les règles (p) ; le risque des fiches
 // suivantes devient un alinéa marqué ⚠ (risk : index dans p). g : fiche d'origine de chaque alinéa (son dessin, sa
 // légende, son schéma à régler : le dessin suit le point lu). parts : dessin (ill), schéma (fig), légende (img).
@@ -485,18 +482,22 @@ export const SAFETY = [
   theme('Connaître sa machine et ses autocollants', 'Loi', ['Connaître sa machine et son manuel', 'Lire les autocollants de sécurité']),
   theme('Respecter la charge nominale', 'Charge', ['Connaître la charge de basculement', 'Respecter la charge nominale', 'Calculer le poids du godet plein']),
   theme('Rouler godet bas, côté lourd en haut', 'Stabilité', ['Garder le godet bas dans les virages et les pentes', 'Pentes : côté lourd en haut', 'Rouler godet bas et cavé']),
-  theme("Porter l'ÉPI et monter face à la machine", 'Monter', ["Porter l'équipement de protection", 'Monter et descendre face à la machine']),
-  theme('Démarrer assis et rester attaché', 'Ceinture', ['Démarrer assis, ceinture bouclée', 'Rester attaché dans la cabine']),
+  theme('Monter face à la machine et rester attaché', 'Cabine', ["Porter l'équipement de protection", 'Monter et descendre face à la machine', 'Démarrer assis, ceinture bouclée', 'Rester attaché dans la cabine']),
   theme("Garder les piétons hors du rayon d'action", 'Piétons', ["Garder les piétons hors du rayon d'action", "Rester hors de l'articulation", 'Suivre un seul signaleur']),
   theme('Rester loin des lignes électriques et des surplombs', 'Distances', ['Rester loin des lignes électriques', 'Abattre un surplomb à partir du haut']),
   theme('Charger en ligne droite, à côté de la cabine', 'Chargement', ['Entrer dans le tas en ligne droite', 'Creuser et niveler par petits mouvements', 'Charger à côté de la cabine du camion']),
   theme('Garder la charge basse, sur fourches ou au bras', 'Manutention', ['Charge contre le talon, fourches basses', 'Lever à la verticale, loin des personnes']),
-  theme('Stationner godet au sol, clé retirée', 'Stationner', ['Stationner godet au sol, clé retirée', 'Faire le plein en fin de quart']),
-  theme("Cadenasser avant l'entretien", 'Entretien', ["Cadenasser avant l'entretien", 'Chercher une fuite avec un carton']),
+  theme("Stationner godet au sol et cadenasser avant l'entretien", 'Arrêt', ['Stationner godet au sol, clé retirée', 'Faire le plein en fin de quart', "Cadenasser avant l'entretien", 'Chercher une fuite avec un carton']),
 ];
+// thèmes fusionnés (11 → 9 thèmes) : nouveau thème ← anciens thèmes (clés « À revoir », fiches lues)
+export const THEME_MERGED = {
+  'Monter face à la machine et rester attaché': ["Porter l'ÉPI et monter face à la machine", 'Démarrer assis et rester attaché'],
+  "Stationner godet au sol et cadenasser avant l'entretien": ['Stationner godet au sol, clé retirée', "Cadenasser avant l'entretien"],
+};
 // ancienne fiche → thème (clés « À revoir », fiches lues, questions des quiz)
 export const THEME_OF = {};
 SAFETY.forEach((s) => s.src.forEach((x) => { THEME_OF[x] = s.t; }));
+Object.entries(THEME_MERGED).forEach(([t, old]) => old.forEach((x) => { THEME_OF[x] = t; }));
 { const left = ALL_CARDS.filter((c) => !THEME_OF[c.t]); if (left.length) throw new Error('Fiches sans thème : ' + left.map((c) => c.t).join(', ')); }
 // thème et point (index de la fiche d'origine) d'une ancienne fiche
 export const themeOfCard = (t) => { const s = SAFETY.find((x) => x.src.includes(t)); return s ? { s, part: s.src.indexOf(t) } : null; };
