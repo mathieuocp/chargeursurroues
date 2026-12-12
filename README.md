@@ -139,6 +139,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.4
+
+- Homogénéité avec le chariot (demandes 184 et 187) : la fiche dit de vérifier que l'aiguille de l'**extincteur** est dans le vert (examen complet à l'entretien périodique de l'employeur) et l'extincteur sort de la vérification journalière ; les valeurs sans source sont retirées (godet à « environ 40 cm », « au moins 10 m » à petits pas) ou confiées au fabricant (ralenti avant l'arrêt).
+
 ### 0.9.3
 
 - **Sécurité en 9 thèmes** (au lieu de 11) : « Monter face à la machine et rester attaché » réunit l'équipement de
