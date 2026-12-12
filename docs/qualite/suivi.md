@@ -24,8 +24,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 
 | Lot | Section | Fichiers et clés | État |
 |---|---|---|---|
-| 1 | Accueil, parcours, interface | `data.js` : STEPS (lead, voice), LEVELS, WELCOME_VOICE, QUIZ_INVITE ; `index.html` (accueil, mode, guide de séance, narration, rotation) ; `main.js` (infobulles, niveau, confirmations) ; `phone-ui.js` | à faire |
-| 2 | 1. Sécurité | `data.js` : THEORY (d, p, img), QUIZ s:'theory' | à faire |
+| 1 | Accueil, parcours, interface | `data.js` : STEPS (lead, voice), LEVELS, WELCOME_VOICE, QUIZ_INVITE ; `index.html` (accueil, mode, guide de séance, narration, rotation) ; `main.js` (infobulles, niveau, confirmations) ; `phone-ui.js` | réécrit |
+| 2 | 1. Sécurité | `data.js` : THEORY (d, p, img), QUIZ s:'theory' | ▶ en cours |
 | 3 | 2. Le chargeur | `data.js` : PARTS (d, r), QUIZ s:'discover' ; `explore.js` : INTRO ; `index.html` #xp-* | à faire |
 | 4 | 3. Techniques de travail | `data.js` : TECH, SIGNALS, QUIZ s:'tech' | à faire |
 | 5 | 4. Stabilité et charge | `data.js` : STAB_NOTES, TOOL_RATIO.d, STAB_TEXT, WEIGHT_TEXT, STAB_VOICE, QUIZ s:'stab' ; `main.js` buildStab, weightHTML ; `illustrations.js` (étiquettes) | à faire |
@@ -42,6 +42,8 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Départ | 2026-12-12 | 831 | 1305 | 8,9 | 7,7 | 7,1 | 5,4 | 3,9 | 5,7 | **29,9** | — | — |
 
+| Lot 1 | 2026-12-12 | 831 | 1303 | 8,9 | 7,9 | 7,2 | 5,5 | 3,9 | 5,8 | 30,3 | — | — |
+
 (Avec `--tout`, départ : 1066 textes, moyenne 8,2 mots, A = 29,2.)
 
 ## Décisions
@@ -52,6 +54,19 @@ commit, `git -c push.negotiate=true push -u origin claude/qualite-textes`. Branc
   repéré comme « mort ») ; « terrain accidenté » (repéré comme « accident ») ; « flottement », « échappement »,
   « avertissement », « roulement » (noms, pas des adverbes) ; « AVERTISSEMENT » (mot-indicateur ISO 3864-2).
 
+- **Présentation des sections** : les « Objectif : … » deviennent des phrases au futur (« Vous apprendrez à… »),
+  comme le veut la compétence `redaction-formation-fr` pour présenter une section.
+- **« formateur » et « participant »** (consigne du propriétaire, CLAUDE.md du chariot) : « Outils de l'animateur »
+  devient « Outils du formateur » ; « l'élève » devient « le participant » (index.html, main.js, phone-ui.js).
+  Le mot « Individuel » du badge de mode reste : `phone-ui.js` le lit (`/Individuel/`).
+- **Typographie** : `src/typo.js` ajoute déjà l'espace insécable avant « : » et dans « » à l'affichage ;
+  `analyse.py` (version du 12 décembre, corrigée par la direction) ne signale aucune faute.
+- **Terminologie** (direction) : « chargeur sur roues » reste, même si le GDT donne « chargeuse ». « Opérateur » reste
+  le terme du dépôt (liste des termes en tête de `src/data.js`) ; voir les points ouverts.
+
 ## Points ouverts pour le propriétaire
 
-(aucun pour l'instant)
+1. **Nom de la machine** : le GDT (fiche 1199824) privilégie « chargeuse » ; la formation dit « chargeur sur roues ».
+   Gardé tel quel (décision de la direction) ; à trancher par le propriétaire.
+2. **« Opérateur »** : le GDT déconseille « opérateur de chariot élévateur » (calque) ; pour le chargeur, la formation dit
+   « l'opérateur ». Gardé (terme du dépôt, utilisé partout) ; « conducteur » ou « la personne aux commandes » possibles.

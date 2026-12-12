@@ -926,7 +926,7 @@ class App {
     $('#opt-quality').value = S.quality; $('#opt-quality').onchange = (e) => { S.quality = e.target.value; this.renderer.shadowMap.enabled = S.quality !== 'low'; save(); };
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => this.setNarrSlides(e.target.checked);
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => { S.student = r.value === 'student'; save(); this.syncMode(); }; });
-    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases préenregistrées (voix fr-CA). Les autres phrases sont lues par la voix de l'ordinateur.` : "Les phrases sont lues par la voix de l'ordinateur. Les enregistrements fr-CA sont générés à la publication.";
+    $('#voice-info').textContent = this.narrator.recordedCount ? `${this.narrator.recordedCount} phrases sont préenregistrées en français du Québec. La voix de l'ordinateur lit les autres.` : "La voix de l'ordinateur lit les phrases. Les enregistrements en français du Québec s'ajoutent à chaque publication.";
     this.syncMode();
     $('#insp-cancel').onclick = () => this.backInspection();
     $('#insp-submit').onclick = () => this.submitInspection();
@@ -944,7 +944,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       m.innerHTML = `${ico}<span>${st ? 'Individuel' : 'En classe'}</span>`;
-      m.title = st ? "Mode individuel : l'élève ouvre les sections dans l'ordre. Cliquez pour passer en mode en classe." : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      m.title = st ? 'Mode individuel : le participant ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       m.classList.toggle('student', st);
     }
     this.syncSteps();
@@ -1127,7 +1127,7 @@ class App {
   syncLevel() {
     const lv = this.settings.level, l = levelOf(lv);
     document.querySelectorAll('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-    $('#level-path').textContent = l ? l.path : "Choisissez votre niveau. Le parcours s'adapte à votre choix. Le contenu reste le même pour tous.";
+    $('#level-path').textContent = l ? l.path : "Choisissez votre niveau : le parcours s'adapte à votre choix, et le contenu reste le même pour tous.";
     $('#level-go').textContent = l ? l.start : 'Débuter la section 1';
   }
   levelGo() {
@@ -1197,7 +1197,7 @@ class App {
       }
       case 'reset-all':
         // bouton ↺ à côté d'Accueil : nouveau groupe, ou l'élève recommence la formation au début
-        if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+        if (window.confirm('Recommencer la formation ?\n\nLa progression revient à zéro : sections consultées, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
           this.uiAct('reset-progress', el);
           store.set('ready', {});
           $$('#ready-list .ready').forEach((c) => { c.classList.remove('yes'); c.setAttribute('aria-pressed', 'false'); });
@@ -1244,7 +1244,7 @@ class App {
       if (ok) this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', signals: 'signalsQuiz' }[this.quizKind]);
       body.innerHTML = `<h2>Résultat</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? 'Objectif atteint.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
+        <p>${ok ? 'Objectif atteint.' : 'Revoyez ensemble les points manqués, puis refaites le quiz.'}</p>
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);
       $('#qz-close').onclick = () => this.backToMenu(this.quizFrom || 'synth');

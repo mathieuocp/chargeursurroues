@@ -189,7 +189,7 @@ export function installPhoneUI(app, o) {
     $$('.ab-voice').forEach((b) => { if (b.classList.contains('off') === von) { b.classList.toggle('off', !von); b.setAttribute('aria-pressed', String(von)); } });
     $$('.ms-voice').forEach((b) => { if (b.getAttribute('aria-checked') !== String(von)) b.setAttribute('aria-checked', String(von)); });
     const mb = $('#mode-badge'), student = mb ? /Individuel/.test(mb.textContent) : false;
-    const mv = student ? 'Individuel' : 'En classe', ms = student ? 'L\'élève ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.';
+    const mv = student ? 'Individuel' : 'En classe', ms = student ? 'Le participant ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.';
     $$('.ms-mode .ms-val').forEach((e) => { if (e.textContent !== mv) e.textContent = mv; });
     $$('.ms-mode .ms-mode-sub').forEach((e) => { if (e.textContent !== ms) e.textContent = ms; });
     const tp = $('#nav-tools .tt-pct');
