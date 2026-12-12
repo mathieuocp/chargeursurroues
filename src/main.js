@@ -19,7 +19,7 @@ import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEORY, TECH, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
-  WELCOME_VOICE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
+  WELCOME_VOICE, WELCOME_CHOICES, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
 } from './data.js';
 
@@ -37,6 +37,8 @@ const store = {
 };
 // texte lu à l'ouverture d'une étape (narration des pages)
 export const pageVoice = (t) => (t === 'home' ? WELCOME_VOICE : t === 'stab' ? `${stepOf(t).voice} ${STAB_VOICE}` : (stepOf(t) || {}).voice);
+// voix d'une page, en parties (accueil : présentation, puis les deux choix)
+const pageVoices = (t) => (t === 'home' ? [WELCOME_VOICE, WELCOME_CHOICES] : [pageVoice(t)]);
 // paliers de la taille du texte (boutons A− / A+ de la barre du haut)
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (comme le chariot)
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
@@ -259,7 +261,7 @@ class App {
     if (t === 'discover') this.todoClear('discover');
     this.syncSteps();
     this.narrator.stop();
-    if (st) this.speakPage(pageVoice(t));
+    if (st) this.speakPage(...pageVoices(t));
   }
   setNavOpen(on) {
     document.body.classList.toggle('nav-open', on);
@@ -297,7 +299,8 @@ class App {
     for (const st of STEPS) {
       const b = $(`.tabs button[data-tab="${st.tab}"]`);
       if (!b) continue;
-      const done = st.n && st.tab !== 'home' && (this.settings.student ? this.stepReq(st.tab).done : (this.stepsSeen || {})[st.tab]);
+      // Simulateur (pratique) : coché seulement quand l'exercice est réussi, dans les deux modes
+      const done = st.n && st.tab !== 'home' && (this.settings.student || st.practice ? this.stepReq(st.tab).done : (this.stepsSeen || {})[st.tab]);
       b.classList.toggle('done', !!done);
       b.classList.toggle('visited', !!done);
       b.classList.toggle('locked', !this.unlocked(st.tab));
@@ -328,7 +331,7 @@ class App {
   speakCurrent() {
     const t = this.mode === 'explore' ? 'discover' : this.currentTab || 'home';
     if (DECKS[t] && this.mode === 'menu') { this.speakPage(...this.slideVoice(t, this.deckIdx[t])); return; }
-    this.speakPage(pageVoice(t));
+    this.speakPage(...pageVoices(t));
   }
   setNarrSlides(on) {
     this.settings.narrSlides = on; store.set('settings', this.settings);
@@ -1191,8 +1194,8 @@ class App {
     const p = $('#level-path'), go = $('#level-go');
     if (p) p.textContent = l ? l.path.replace('{n}', this.placeN) : "Choisissez votre parcours. Le contenu reste le même pour tous.";
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
-    const r = this.resumeStep();
-    if (go) go.textContent = r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
+    const r = this.resumeStep(), a = this.afterPlacement();
+    if (go) go.textContent = a ? a.text : r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
   }
   resumeStep() {
@@ -1204,8 +1207,19 @@ class App {
     if (!started) return null;
     return STEPS.find((st) => st.n && !st.practice && !this.stepReq(st.tab).done) || null;
   }
+  // J'utilise déjà, test fait : les pièces (partie 2), puis les notions à revoir, puis le Simulateur
+  afterPlacement() {
+    const p = this.progress || {};
+    if (!this.settings.student || !this.usesAlready() || !p.placement) return null;
+    if (!p.partsQuiz) return { text: 'Partie 2 : les pièces', go: () => { this.placeParts = true; this.ensure3D(); this.backToMenu('discover'); requestAnimationFrame(() => this.explorer.startQuiz()); } };
+    const t = this.todoList();
+    if (t.length) return { text: `Revoir les notions manquées (${t.length})`, go: () => this.openTodo(t[0]) };
+    return { text: 'Ouvrir le Simulateur', go: () => this.selectTab('drive') };
+  }
   levelGo() {
     if (!this.settings.level || this.settings.level === 'enseignant') { if (!this.settings.level) this.setLevel('decouvre'); }
+    const a = this.afterPlacement();
+    if (a) { a.go(); return; }
     const r = this.resumeStep();
     if (r) { this.selectTab(r.tab); return; }
     if (this.usesAlready()) this.startQuiz('placement', 'home');
@@ -1217,7 +1231,7 @@ class App {
     const t = this.mode === 'explore' ? 'discover' : this.currentTab || 'home', st = stepOf(t) || {};
     const sec = [];
     const pv = pageVoice(t);
-    if (pv) sec.push({ h: st.title || 'Accueil', p: [pv] });
+    if (pv) sec.push({ h: st.title || 'Accueil', p: pageVoices(t) });
     if (DECKS[t]) DECKS[t].slides.forEach((x) => sec.push({ h: x.t, p: [x.d, ...x.p] }));
     if (t === 'discover') PARTS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.r] }));
     if (t === 'stab') STAB_TEXT.forEach((x) => sec.push({ h: x.t, p: [x.d] }));
@@ -1334,7 +1348,7 @@ class App {
       if (this.quizKind === 'placement') { this.placementResult(Q, keys); return; }
       body.innerHTML = `<h2>${this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? 'Objectif atteint.' : 'Les notions manquées sont marquées « À revoir » dans les sections. Revoyez-les avec le groupe, puis refaites le quiz.'}</p>
+        ${ok && !keys.length ? '' : `<p>${ok ? 'Ouvrez d\'abord les notions marquées « À revoir ».' : `Les notions manquées sont marquées « À revoir » dans les sections. ${this.settings.student ? 'Revoyez-les' : 'Revoyez-les ensemble'}, puis refaites le quiz.`}</p>`}
         ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q === 'Que signale ce symbole ?' ? 'Symbole : ' + m.a[m.c] : m.q)}</b><br>${strong(m.e || '')}</li>`).join('')}</ul>` : ''}
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);

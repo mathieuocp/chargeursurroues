@@ -698,3 +698,6 @@ body.ui-xxl:not(.phone-ui):not(.mobile), body.ui-xl:not(.phone-ui):not(.mobile) 
 
 /* logo du SAE : ramène à la page des formations */
 a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
+
+/* Réglages : la section « Avancé » a le même contraste que les autres (elle n'est pas désactivée) */
+#tab-help .set-adv > summary { color: inherit; }

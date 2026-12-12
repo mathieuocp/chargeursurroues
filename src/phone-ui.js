@@ -45,6 +45,8 @@ const SPRITE = {
   size: '<path d="M3 19 8 5l5 14M4.8 14.5h6.4M14 19l3.5-9 3.5 9M15.2 16h4.6"/>',
 };
 const VOICE = '<svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg>';   // porte-voix (même dessin que le bouton du menu)
+// porte-voix au trait de la barre du bas (comme le chariot : trait clair, sans remplissage)
+const TB_VOICE = '<svg class="sec-ico talk-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></g></svg>';
 
 function injectSprite() {
   // la page a déjà les icônes du chariot : on ajoute seulement celles qui manquent
@@ -61,7 +63,7 @@ function injectSprite() {
 // Barre d'outils du menu (ordinateur) : mêmes icônes au trait que le chariot
 function restyleToolbar() {
   const set = (sel, n) => $$(sel).forEach((b) => { const s = b.querySelector('svg'); if (s) s.outerHTML = icon(n); });
-  $$('svg.talk-ico:not(.i)').forEach((s) => { s.outerHTML = VOICE; });
+  $$('svg.talk-ico:not(.i)').forEach((s) => { if (!s.closest('#m-tabbar')) s.outerHTML = VOICE; });
   set('.nci-prev, #nc-prev', 'prev'); set('.nci-next, #nc-next', 'next'); set('.nci-stop, #nc-stop', 'stop');
   set('.narr-text-btn', 'text'); set('.gear-btn', 'gear');
   $$('.nci-toggle, #nc-toggle').forEach((b) => { $$('svg', b).forEach((s) => s.remove()); b.insertAdjacentHTML('afterbegin', icon('pause', 'i-pause') + icon('play', 'i-play')); });
@@ -142,7 +144,7 @@ export function installPhoneUI(app, o) {
 <nav id="m-tabbar" class="m-tabbar" aria-label="Navigation principale">
   <button type="button" data-tb="cours" aria-haspopup="dialog" aria-controls="nav-tabs">${tbIco('book')}<span>Cours</span></button>
   <button type="button" data-tb="${o.practice}">${practiceIco}<span>Simulateur</span></button>
-  <button type="button" data-tb="voice" class="tb-voice off" aria-pressed="false">${VOICE.replace('class="talk-ico i"', 'class="sec-ico talk-ico"')}<span>Narration</span></button>
+  <button type="button" data-tb="voice" class="tb-voice off" aria-pressed="false">${TB_VOICE}<span>Narration</span></button>
   <button type="button" data-tb="more" aria-haspopup="dialog" aria-controls="m-sheet" aria-expanded="false">${tbIco('grid')}<span>Options</span></button>
 </nav>`);
   const sheet = $('#m-sheet'), more = $('#ab-more'), dock = $('#narr-dock'), inl = $('#nc-inline');

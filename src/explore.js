@@ -1,7 +1,7 @@
 // Étape 2 : le chargeur sur roues en 3D, pièce par pièce. Liste des pièces regroupées par partie, filtre
 // « ★ Pièces clés / Toutes », pièce mise en évidence (teinte lumineuse) et nommée, caméra qui s'y place,
 // fiche (à quoi elle sert + règle de sécurité). Sur grand écran : catalogue (index | fiche | vue encadrée).
-// Quiz en classe : « nommer la pièce » (4 choix).
+// Quiz (Individuel) ou Quiz en classe (En classe) : « nommer la pièce » (4 choix).
 import * as THREE from 'three';
 import { PARTS, PART_GROUPS, stepOf } from './data.js';
 import { CAT_ILLUS as CAT_ART } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
@@ -621,7 +621,7 @@ export class Explorer {
       const todo = place ? app.todoList() : keys;
       const nx = !place && app.nextSection ? app.nextSection('discover') : null;
       const sim = place && !todo.length;
-      $('#xq-body').innerHTML = `<div class="xq-head">${place ? 'Test de classement · Partie 2 : les pièces' : 'Quiz en classe · Identification des pièces'}</div>
+      $('#xq-body').innerHTML = `<div class="xq-head">${place ? 'Test de classement · Partie 2 : les pièces' : (app.settings.student ? 'Quiz' : 'Quiz en classe') + ' · Identification des pièces'}</div>
         <h2>${place || app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
         ${place ? `<p>${todo.length ? `Notions à revoir : ${todo.length}. Ouvrez-les une à une : le simulateur s'ouvre quand elles sont revues.` : 'Toutes vos réponses sont bonnes. Le simulateur est ouvert.'}</p>` : ''}
@@ -639,7 +639,7 @@ export class Explorer {
     $('#xp-label').style.display = 'none';
     this.hideLabel = true;
     const opts = shuffle([p, ...shuffle(PARTS.filter((x) => x !== p && x.id !== 'chargeur')).slice(0, 3)]);
-    $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.placeParts ? 'Test de classement' : this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
       <p class="xq-q">Quelle est la pièce allumée en bleu&nbsp;?</p>
       <div class="xq-opts quiz-a">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.n)}</button>`).join('')}</div><div id="xq-fb"></div>`;
     $$('#xq-body [data-xq]').forEach((b) => b.addEventListener('click', () => {
