@@ -18,7 +18,7 @@ export const STEPS = [
     lead: 'Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention.',
     voice: "Section 1 : la sécurité. Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation." },
   { tab: 'discover', n: 2, title: 'Le chargeur', icon: 'chargeur', goal: 'Connaître ses pièces', min: 30,
-    lead: 'Vous apprendrez à nommer les pièces principales du chargeur sur roues et à expliquer leur rôle.',
+    lead: 'Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle.',
     voice: "Section 2 : le chargeur. Vous apprendrez à nommer les pièces du chargeur sur roues et à expliquer leur rôle. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
   { tab: 'tech', n: 3, title: 'Techniques de travail', icon: 'godet', goal: 'Travailler avec méthode', min: 45,
     lead: 'Vous apprendrez à travailler de façon sécuritaire avec le godet, les fourches et le bras de manutention.',
@@ -66,7 +66,7 @@ export const WELCOME_VOICE = "Bienvenue dans la formation sur la conduite sécur
 // p : les règles ; img : légende de l'image.
 export const THEORY = [
   {
-    t: "Formation et manuel de l'opérateur", w: 'Formation', ill: 'manuel',
+    t: 'Connaître sa machine et son manuel', w: 'Formation', ill: 'manuel',
     d: "Chaque modèle de chargeur a ses commandes et ses limites. Une personne qui connaît mal sa machine peut faire une **erreur de commande**.",
     p: [
       "Au Québec, la **CNESST** fait respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter des travaux** dangereux (LSST, art. 186).",
@@ -78,11 +78,11 @@ export const THEORY = [
     img: "Le manuel de l'opérateur reste dans la cabine. Il décrit les commandes, les limites et l'entretien du modèle.",
   },
   {
-    t: 'Messages de sécurité', w: 'Symboles', ill: 'symboles',
+    t: 'Lire les autocollants de sécurité', w: 'Symboles', ill: 'symboles',
     d: "Les autocollants de la machine signalent les **dangers** à des endroits précis : articulation, ventilateur, pièces chaudes, système sous pression. Le **mot-indicateur** donne le niveau du danger (ISO 3864-2 ; ANSI Z535.4).",
     p: [
-      "**DANGER** (rouge) : ce mot signale le niveau de risque le plus élevé pour une personne.",
-      "**AVERTISSEMENT** (orange) : ce mot signale un risque élevé pour une personne.",
+      "**DANGER** (rouge) : si personne n'évite la situation, une blessure grave arrive à coup sûr.",
+      "**AVERTISSEMENT** (orange) : si personne n'évite la situation, une blessure grave peut arriver.",
       "**ATTENTION** (jaune) : ce mot signale un risque de blessure légère ou modérée.",
       "**AVIS** (bleu) : ce mot signale seulement un risque de dommage à la machine.",
       "Gardez les autocollants **propres et lisibles**, et remplacez tout autocollant abîmé ou manquant.",
@@ -90,7 +90,7 @@ export const THEORY = [
     img: "Les mots-indicateurs vont du plus grave au moins grave : DANGER, AVERTISSEMENT, ATTENTION. AVIS signale seulement un risque de dommage à la machine.",
   },
   {
-    t: 'Équipements de protection', w: 'ÉPI', ill: 'epi',
+    t: "Porter l'équipement de protection", w: 'ÉPI', ill: 'epi',
     d: "Hors de la cabine, vous devenez un **piéton** sur le chantier. Vous pouvez alors glisser, recevoir un objet ou vous trouver sur le chemin d'un véhicule.",
     p: [
       "Portez les **équipements de protection** exigés sur le site : casque, bottes de sécurité et vêtement haute visibilité.",
@@ -100,12 +100,12 @@ export const THEORY = [
     img: "Sur un chantier, l'équipement de base comprend le casque, le vêtement haute visibilité et les bottes de sécurité. Selon la tâche, ajoutez les lunettes, les gants et les protecteurs auditifs.",
   },
   {
-    t: 'Monter et descendre de la cabine', w: '3 points', ill: 'troisPoints',
+    t: 'Monter et descendre face à la machine', w: '3 points', ill: 'troisPoints',
     d: "Une **chute** peut arriver quand vous montez dans la machine ou quand vous en descendez. Un saut de la dernière marche peut blesser une cheville ou un genou.",
     p: [
       "Gardez **3 points d'appui** : 2 mains et 1 pied, ou 2 pieds et 1 main.",
       "**Faites face** à la machine et utilisez les **marches** et les **mains courantes**.",
-      "**Descendez marche par marche** jusqu'au sol. Gardez les mains libres : placez vos objets dans la cabine avant de monter.",
+      "**Descendez marche par marche** jusqu'au sol. Gardez les mains libres : faites-vous passer vos objets une fois assis dans la cabine.",
       "Gardez les marches **propres** : enlevez la boue, la glace et l'huile.",
       "Pour monter, tenez les mains courantes plutôt que le volant ou un levier de commande.",
     ],
@@ -128,7 +128,7 @@ export const THEORY = [
     d: "Si le chargeur se renverse, la cabine protège la personne attachée à son siège. Une personne qui **saute** sort de cet espace protégé et peut se retrouver sous la machine.",
     p: [
       "La structure **ROPS** de la cabine protège la personne aux commandes si la machine se renverse (ISO 3471).",
-      "La structure **FOPS** de la cabine la protège contre la chute d'objets (ISO 3449).",
+      "La structure **FOPS** de la cabine protège aussi cette personne contre la chute d'objets (ISO 3449).",
       "Cette protection fonctionne seulement si vous **bouclez la ceinture**.",
       "Si la machine se renverse, **restez dans la cabine**. Tenez fermement le volant et penchez-vous à l'opposé du point de chute.",
       "Gardez la cabine intacte : un trou, une soudure ou une modification lui fait perdre sa résistance.",
@@ -136,7 +136,7 @@ export const THEORY = [
     img: "La structure ROPS garde un espace de survie autour du siège, et la ceinture garde la personne dans cet espace.",
   },
   {
-    t: 'Piétons et angles morts', w: 'Piétons', ill: 'angleMort',
+    t: "Garder les piétons hors du rayon d'action", w: 'Piétons', ill: 'angleMort',
     d: "Le godet, la cabine et le capot cachent de **grandes zones** autour du chargeur. En marche arrière, un piéton est donc difficile à voir.",
     p: [
       "Gardez les **piétons** hors du rayon d'action. Si une personne entre dans la zone, **arrêtez** la machine.",
@@ -148,7 +148,7 @@ export const THEORY = [
     img: "Vue de dessus : de son siège, la personne aux commandes ne voit pas les zones en rouge. La zone cachée la plus grande est derrière le chargeur.",
   },
   {
-    t: 'Articulation centrale', w: 'Articulation', ill: 'articulation',
+    t: "Rester hors de l'articulation", w: 'Articulation', ill: 'articulation',
     d: "Quand le chargeur tourne, les deux châssis se rapprochent et l'espace de l'**articulation centrale** se ferme. Une personne placée à cet endroit reste prise entre les châssis.",
     p: [
       "Quand le moteur tourne, restez **hors de l'espace** entre le châssis avant et le châssis arrière.",
@@ -158,7 +158,7 @@ export const THEORY = [
     img: "Vue de dessus : en virage, l'espace entre les châssis se ferme. Pendant l'entretien, la barre de verrouillage bloque ce mouvement.",
   },
   {
-    t: 'Lignes électriques et terrain', w: 'Électricité', ill: 'ligne',
+    t: 'Rester loin des lignes électriques', w: 'Électricité', ill: 'ligne',
     d: "Un godet levé près d'une **ligne électrique** peut créer un arc. Le courant passe alors dans la machine et dans le sol autour d'elle.",
     p: [
       "Respectez la **distance d'approche minimale** (Code de sécurité pour les travaux de construction, art. 5.2.1). Sous 125 000 volts, restez à **3 m** ou plus. Jusqu'à 250 000 volts, restez à **5 m** ou plus. Jusqu'à 550 000 volts, la distance passe à **8 m**, puis à **12 m** au-delà.",
@@ -184,7 +184,7 @@ export const THEORY = [
     img: "Le côté lourd reste du côté du haut. Godet chargé : le godet est en haut. Godet vide : l'arrière est en haut.",
   },
   {
-    t: 'Hydraulique, chaleur et incendie', w: 'Hydraulique', ill: 'hydraulique',
+    t: 'Chercher une fuite avec un carton', w: 'Hydraulique', ill: 'hydraulique',
     d: "Un jet d'huile sous pression peut **percer la peau**. De plus, les pièces du moteur sont **assez chaudes** pour enflammer l'huile, le carburant ou les débris.",
     p: [
       "Pour chercher une fuite, passez un **carton** ou une planche près des raccords, et gardez la **main loin** du jet.",
@@ -196,20 +196,20 @@ export const THEORY = [
     img: "Pour chercher une fuite, passez un carton près des raccords. La main reste loin du jet.",
   },
   {
-    t: 'Stationnement et arrêt', w: 'Stationnement', ill: 'stationnement',
+    t: 'Stationner godet au sol, clé retirée', w: 'Stationnement', ill: 'stationnement',
     d: "Un chargeur laissé moteur en marche peut **bouger**, et un godet levé peut **descendre** près d'une personne.",
     p: [
       "Stationnez sur un sol **plat et ferme**, loin de la circulation. Si la machine est en pente, placez des **cales** sous les roues, du côté du bas.",
       "**Déposez le godet à plat au sol**, mettez le sélecteur de marche au **point mort**, puis serrez le **frein de stationnement**.",
       "**Verrouillez les commandes hydrauliques** : ainsi, un geste involontaire sur un levier reste sans effet sur le bras.",
       "Laissez tourner le moteur au ralenti quelques minutes, puis arrêtez-le et retirez la **clé**.",
-      "Arrêtez le moteur avant de quitter la cabine, sauf si la procédure du site prévoit une autre façon de faire.",
+      "Si le site demande de laisser le moteur en marche, suivez sa consigne.",
       "Descendez ensuite en gardant 3 points d'appui.",
     ],
     img: "Le godet est à plat au sol, le frein est serré et les commandes sont verrouillées. Le moteur est arrêté et la clé est retirée : la machine reste immobile.",
   },
   {
-    t: 'Entretien, graissage et cadenassage', w: 'Entretien', ill: 'entretien',
+    t: "Cadenasser avant l'entretien", w: 'Entretien', ill: 'entretien',
     d: "Pendant l'entretien, le travailleur est près des pièces mobiles. Un godet qui descend ou une machine qui démarre peut alors le **coincer**.",
     p: [
       "Avant l'entretien, appliquez la procédure de **cadenassage** de l'employeur (RSST, art. 188.1 à 188.13).",
@@ -225,7 +225,7 @@ export const THEORY = [
 // ------------------------------------------------------------------ Étape 3 : techniques de travail
 export const TECH = [
   {
-    t: 'Position de transport', w: 'Transport', ill: 'transport',
+    t: 'Rouler godet bas et cavé', w: 'Transport', ill: 'transport',
     d: "Un godet levé **cache la route** et monte le **centre de gravité**. Le chargeur devient alors moins stable.",
     p: [
       "Pendant les déplacements, gardez le godet **bas**, juste assez haut pour franchir les obstacles : environ **40 cm**.",
@@ -236,7 +236,7 @@ export const TECH = [
     img: "Le godet bas et cavé laisse voir la route, garde le centre de gravité bas et retient le matériau.",
   },
   {
-    t: 'Chargement au tas', w: 'Au tas', ill: 'tas',
+    t: 'Entrer dans le tas en ligne droite', w: 'Au tas', ill: 'tas',
     d: "Si les roues **patinent**, les pneus s'usent vite et la machine devient difficile à maîtriser. De plus, un godet mal rempli demande plus de voyages.",
     p: [
       "Approchez le tas **en ligne droite**, le godet **à plat** et près du sol.",
@@ -247,7 +247,7 @@ export const TECH = [
     img: "Le godet entre à plat dans le tas. Ensuite, le bras monte et le godet se cave pendant que la machine avance lentement.",
   },
   {
-    t: 'Creusage et nivellement', w: 'Nivellement', ill: 'nivellement',
+    t: 'Creuser et niveler par petits mouvements', w: 'Nivellement', ill: 'nivellement',
     d: "Un godet trop incliné **pique dans le sol** et arrête la machine d'un coup. Ce choc fatigue la machine et la personne aux commandes.",
     p: [
       "Pour **creuser**, inclinez légèrement le godet vers l'avant, puis avancez lentement.",
@@ -258,7 +258,7 @@ export const TECH = [
     img: "Pour niveler, le godet repose à plat. La machine recule et le bord du godet lisse le sol.",
   },
   {
-    t: "Chargement d'un camion", w: 'Camion', ill: 'camion',
+    t: 'Charger à côté de la cabine du camion', w: 'Camion', ill: 'camion',
     d: "Un godet qui passe au-dessus de la **cabine du camion** peut échapper du matériau sur le chauffeur.",
     p: [
       "Demandez au chauffeur de placer le camion **de côté** par rapport au tas. Faites ensuite un cycle en **V** : reculez du tas, tournez, puis avancez vers le camion.",
@@ -270,7 +270,7 @@ export const TECH = [
     img: "Vu de dessus, le cycle en V mène le chargeur du tas au camion en deux lignes courtes. Le godet passe à côté de la cabine du camion.",
   },
   {
-    t: 'Front de taille et surplomb', w: 'Surplomb', ill: 'surplomb',
+    t: 'Abattre un surplomb à partir du haut', w: 'Surplomb', ill: 'surplomb',
     d: "Si vous creusez au **pied d'un tas**, le haut forme un **surplomb**. Le matériau peut alors tomber sur le godet et sur la cabine.",
     p: [
       "Gardez la machine **hors de la zone** située sous un surplomb.",
@@ -280,7 +280,7 @@ export const TECH = [
     img: "Le tas creusé à la base forme un surplomb au-dessus de la machine. Le matériau peut tomber sur la cabine.",
   },
   {
-    t: 'Travail avec des fourches', w: 'Fourches', ill: 'fourches',
+    t: 'Charge contre le talon, fourches basses', w: 'Fourches', ill: 'fourches',
     d: "Une charge loin du talon des fourches ou levée haut rend le chargeur **moins stable**. De plus, une fourche usée peut **casser**.",
     p: [
       "Placez la charge **contre le talon** des fourches, et écartez les fourches autant que la charge le permet.",
@@ -292,7 +292,7 @@ export const TECH = [
     img: "La charge est contre le talon, les fourches sont inclinées vers l'arrière et la charge reste basse : l'ensemble est stable.",
   },
   {
-    t: 'Bras de manutention', w: 'Bras', ill: 'bras',
+    t: 'Lever à la verticale, loin des personnes', w: 'Bras', ill: 'bras',
     d: "Près de la machine, un petit mouvement devient un **grand mouvement** au bout du bras. De plus, une charge suspendue **balance**.",
     p: [
       "Utilisez seulement un bras **homologué** par le fabricant, avec sa **table de charge**.",
@@ -305,7 +305,7 @@ export const TECH = [
     img: "Le bras de manutention porte la charge loin devant les roues avant. Le câble guide contrôle la rotation à distance.",
   },
   {
-    t: 'Signaux du signaleur', w: 'Signaux', ill: 'signaux',
+    t: 'Suivre un seul signaleur', w: 'Signaux', ill: 'signaux',
     d: "Un signal mal compris entraîne un **mauvais mouvement**, et le godet peut alors atteindre le signaleur.",
     p: [
       "Une **seule personne** donne les signaux, et elle reste dans votre champ de vision.",
@@ -316,7 +316,7 @@ export const TECH = [
     img: 'Ces dessins montrent les signaux de bras courants. Touchez un signal pour lire sa description.',
   },
   {
-    t: 'Fin de quart et ravitaillement', w: 'Fin de quart', ill: 'plein',
+    t: 'Faire le plein en fin de quart', w: 'Fin de quart', ill: 'plein',
     d: "Dans un réservoir à moitié vide, de l'eau se **condense** pendant la nuit. Cette eau abîme ensuite le système d'injection.",
     p: [
       "Faites le **plein** à la fin du quart, moteur arrêté et sans fumer.",
@@ -341,7 +341,7 @@ export const SIGNALS = [
 ];
 
 // ------------------------------------------------------------------ Étape 2 : pièces du chargeur (3D)
-// g : groupe ; s : pièce essentielle ; n : nom ; d : à quoi elle sert ; r : règle de sécurité ;
+// g : groupe ; s : pièce clé ; n : nom ; d : à quoi elle sert ; r : règle de sécurité ;
 // anim : mouvement montré quand la pièce est choisie (lift, curl, steer).
 export const PART_GROUPS = ["Vue d'ensemble", 'Châssis et roues', 'Équipement de travail', 'Cabine et sécurité'];
 export const PARTS = [
@@ -363,7 +363,7 @@ export const PARTS = [
   { id: 'godet', g: 2, s: true, n: 'Godet', d: "Le godet ramasse, transporte et déverse le matériau. Le fabricant donne sa capacité en mètres cubes.", r: "Un godet plus gros que prévu dépasse la charge nominale. Utilisez le godet prévu pour le matériau.", anim: 'curl' },
   { id: 'lame', g: 2, s: false, n: "Lame d'usure", d: "La lame d'usure est boulonnée sous le bord du godet. Elle s'use à la place du godet.", r: "Remplacez la lame usée. Avant ce travail, cadenassez la machine et déposez le godet." },
   { id: 'dents', g: 2, s: false, n: 'Dents', d: "Les dents pénètrent dans les matériaux durs ou compactés.", r: "Une dent cassée ou une goupille manquante peut tomber dans le matériau. Vérifiez les dents chaque jour." },
-  { id: 'cabine', g: 3, s: true, n: 'Cabine ROPS et FOPS', d: "La cabine protège la personne aux commandes si la machine se renverse : c'est la structure ROPS. Elle la protège aussi contre la chute d'objets : c'est la structure FOPS. La cabine a 2 sorties, la porte et une sortie de secours.", r: "Bouclez la ceinture. Gardez la cabine intacte, sans trou ni modification." },
+  { id: 'cabine', g: 3, s: true, n: 'Cabine ROPS et FOPS', d: "La cabine protège la personne aux commandes si la machine se renverse : c'est la structure ROPS. La cabine protège aussi cette personne contre la chute d'objets : c'est la structure FOPS. La cabine a 2 sorties, la porte et une sortie de secours.", r: "Bouclez la ceinture. Gardez la cabine intacte, sans trou ni modification." },
   { id: 'marchepied', g: 3, s: true, n: 'Marches et mains courantes', d: "Les marches et les mains courantes servent à monter et à descendre avec 3 points d'appui.", r: "Faites face à la machine, gardez les marches propres et descendez marche par marche." },
   { id: 'retros', g: 3, s: true, n: 'Rétroviseurs', d: "Les rétroviseurs montrent les côtés et l'arrière de la machine.", r: "Réglez et nettoyez les rétroviseurs avant le quart. Avant de reculer, regardez aussi derrière vous." },
   { id: 'phares', g: 3, s: false, n: 'Phares de travail', d: "Les phares éclairent la zone de travail à l'avant et à l'arrière.", r: "Allumez les phares quand la lumière baisse, et gardez les lentilles propres." },
@@ -449,9 +449,9 @@ export const STAB_VOICE = "La charge de basculement est la charge qui soulève l
 export const QUIZ = [
   // ---- Étape 1 : sécurité
   { s: 'theory', q: "Au Québec, quel organisme a le mandat de faire respecter la LSST et ses règlements ?", a: ["La CNESST", "La Régie du bâtiment du Québec", "Le ministère des Transports du Québec", "L'association patronale du secteur"], c: 0, e: "La CNESST fait respecter la LSST et ses règlements (RSST, CSTC). Ses inspecteurs visitent les lieux de travail et peuvent arrêter des travaux dangereux (LSST, art. 186)." },
-  { s: 'theory', q: 'Qui doit vous former et vous superviser avant que vous conduisiez un chargeur ?', a: ["L'employeur qui vous confie la machine", 'Le fabricant, à la livraison de la machine', 'Le concessionnaire qui vend la machine', "Un opérateur d'expérience, à votre choix"], c: 0, e: "La loi oblige l'employeur à former et à superviser le travailleur (LSST, art. 51). Le fabricant et le concessionnaire donnent de l'information, mais cette tâche reste celle de l'employeur." },
-  { s: 'theory', q: 'Quel mot-indicateur signale le danger le plus grave ?', a: ['DANGER', 'AVERTISSEMENT', 'ATTENTION', 'AVIS'], c: 0, e: "DANGER signale le niveau de risque le plus élevé pour une personne. AVERTISSEMENT vient ensuite, puis ATTENTION, qui signale un risque de blessure légère ou modérée." },
-  { s: 'theory', q: 'Un autocollant AVIS est sur le capot. Que signale-t-il ?', a: ['Un risque de dommage à la machine', 'Un risque de blessure légère ou modérée', 'Un risque élevé pour une personne', 'Le niveau de risque le plus élevé'], c: 0, e: "AVIS signale seulement un risque de dommage à la machine. Pour un risque de blessure légère ou modérée, le mot-indicateur est ATTENTION." },
+  { s: 'theory', q: 'Qui doit vous former et vous superviser avant que vous conduisiez un chargeur ?', a: ["L'employeur qui vous confie la machine", 'Le fabricant, à la livraison de la machine', 'Le concessionnaire qui vend la machine', "Une personne d'expérience, à votre choix"], c: 0, e: "La loi oblige l'employeur à former et à superviser le travailleur (LSST, art. 51). Le fabricant et le concessionnaire donnent de l'information, mais cette tâche reste celle de l'employeur." },
+  { s: 'theory', q: 'Quel mot-indicateur signale le danger le plus grave ?', a: ['DANGER', 'AVERTISSEMENT', 'ATTENTION', 'AVIS'], c: 0, e: "Avec DANGER, une blessure grave arrive à coup sûr si personne n'évite la situation. Avec AVERTISSEMENT, elle peut arriver. ATTENTION signale un risque de blessure légère ou modérée." },
+  { s: 'theory', q: 'Un autocollant AVIS est sur le capot. Que signale-t-il ?', a: ['Un risque de dommage à la machine', 'Un risque de blessure légère ou modérée', 'Un risque possible de blessure sérieuse', 'Un risque certain de blessure sérieuse'], c: 0, e: "AVIS signale seulement un risque de dommage à la machine. Pour un risque de blessure légère ou modérée, le mot-indicateur est ATTENTION." },
   { s: 'theory', q: 'Comment descendre de la cabine ?', a: ["Face à la machine, avec 3 points d'appui", 'Dos à la machine, la main sur la rampe', 'Face à la machine, la main sur le volant', 'Dos à la machine, en sautant la dernière marche'], c: 0, e: "Face à la machine, vous gardez 3 points d'appui sur les marches et les mains courantes. Le volant peut tourner sous la main, et un saut blesse souvent une cheville ou un genou." },
   { s: 'theory', q: 'Le chargeur commence à se renverser. Que faites-vous ?', a: ['Je reste attaché et je tiens le volant', 'Je saute du côté du haut, loin de la machine', 'Je détache la ceinture pour sortir vite', "J'ouvre la porte et je saute du côté du bas"], c: 0, e: "La structure ROPS garde un espace de survie autour du siège, et la ceinture vous garde dans cet espace. Une personne qui saute en sort et peut se retrouver sous la machine." },
   { s: 'theory', q: 'Contre quel risque la cabine FOPS protège-t-elle ?', a: ["La chute d'objets sur la cabine", 'Le renversement de la machine', 'Le bruit et la poussière du moteur', 'Le choc avec un autre véhicule'], c: 0, e: "La structure FOPS protège contre la chute d'objets (ISO 3449). La structure ROPS protège en cas de renversement (ISO 3471). Une même cabine a souvent les deux protections." },
@@ -522,7 +522,7 @@ export const GOLDEN_RULES = [
 
 export const READY = [
   { s: "Je reconnais les risques du chargeur et j'applique les règles de prévention.", tab: 'theory' },
-  { s: "Je nomme les pièces principales du chargeur et j'explique leur rôle.", tab: 'discover' },
+  { s: "Je nomme les pièces clés du chargeur et j'explique leur rôle.", tab: 'discover' },
   { s: 'Je connais les méthodes de travail avec le godet, les fourches et le bras.', tab: 'tech' },
   { s: "J'explique la charge de basculement et la charge nominale.", tab: 'stab' },
   { s: "Je sais quoi faire quand un voyant rouge ou jaune s'allume.", tab: 'dash' },
@@ -583,13 +583,13 @@ export const DRIVE_KEYS = [
   ['S, ↓ ou Espace', 'Gâchette gauche (LT)', 'Frein de service (progressif)'],
   ['A, D ou ←, →', 'Manche gauche', 'Direction : articulation vers la gauche ou vers la droite'],
   ['E · X · Q', "Bouton supérieur droit (RB) : un cran vers l'avant · bouton supérieur gauche (LB) : un cran vers l'arrière", 'Sélecteur de marche : marche avant · point mort · marche arrière'],
-  ['1 · 2', 'Pavé directionnel ↓ · ↑', 'Rapport 1 (7 km/h au plus) · rapport 2 (13 km/h au plus, niveau Normal)'],
+  ['1 · 2', 'Pavé directionnel ↓ · ↑', 'Rapport 1 (7 km/h au plus, 6 km/h au niveau Initiation) · rapport 2 (13 km/h au plus, niveau Normal)'],
   ['R · F', 'Manche droit : tirer · pousser', 'Lever · abaisser le bras'],
   ['T · G', 'Manche droit : à gauche · à droite', 'Caver · déverser le godet'],
   ['P', 'Bouton gauche (X)', 'Frein de stationnement'],
   ['B', 'Bouton droit (B)', 'Ceinture'],
   ['H', 'Bouton du bas (A)', 'Klaxon'],
-  ['C', 'Bouton du haut (Y)', 'Vue : Caméraman, arrière, cabine, godet, dessus'],
+  ['C', 'Bouton du haut (Y)', 'Vue : cinéma, arrière, cabine, godet, dessus'],
   ['J · L, glisser la souris, molette', 'Pavé directionnel ← →', 'Tourner la caméra autour du chargeur · zoom. Sans geste, la caméra revient seule après 4 s.'],
   ['Tabulation', 'Bouton Affichage ⧉', 'Aide-mémoire des commandes'],
   ['Échap', 'Bouton Menu ☰', 'Pause : reprendre, recommencer, changer de niveau, quitter'],
@@ -604,7 +604,7 @@ export const DRIVE_TOUCH = [
   ['Prêt à rouler', 'Ce bouton boucle la ceinture, desserre le frein de stationnement et choisit la marche avant (niveau Initiation).'],
   ['Frein · Accél. (pouce droit)', "Ces boutons commandent le frein de service et l'accélérateur. En marche avant ou arrière, le chargeur avance lentement même sans accélérateur."],
   ['Manche du godet (pouce droit)', 'Tirez le manche vers vous pour lever, et poussez-le pour abaisser. Poussez-le à gauche pour caver, et à droite pour déverser.'],
-  ['Caméra', 'Vue : Caméraman, arrière, cabine, godet, dessus'],
+  ['Caméra', 'Vue : cinéma, arrière, cabine, godet, dessus'],
   ['Glisser un doigt sur la vue · pincer', 'Tourner la caméra autour du chargeur · zoom'],
   ['Pause', 'Reprendre, aide-mémoire, recommencer, changer de niveau, quitter'],
 ];

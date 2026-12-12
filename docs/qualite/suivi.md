@@ -152,28 +152,28 @@ Fichiers communs recopiés du chariot (version à jour) : `grille.md`, `decision
 
 | Point | Objet | État |
 |---|---|---|
-| Barrière 1 | Mots-indicateurs DANGER / AVERTISSEMENT (THEORY.1.p.0, p.1, QUIZ.2.e, QUIZ.3.a.2/a.3) : critère ANSI Z535 rétabli | à faire |
-| Barrière 4a | D8 « pièces clés » (10 endroits) | à faire |
-| Barrière 4b | D2 guide de séance à l'impératif (index.html l194–l200) | à faire |
-| Barrière 4c | D3 « Un opérateur d'expérience » | à faire |
-| Barrière 4d | Touches R, F, T, G nommées dans une phrase (index.html l361) | à faire |
+| Barrière 1 | Mots-indicateurs DANGER / AVERTISSEMENT (THEORY.1.p.0, p.1, QUIZ.2.e, QUIZ.3.a.2/a.3) : critère ANSI Z535 rétabli | fait : critère ANSI Z535.4 rétabli. DANGER : « si personne n'évite la situation, une blessure grave arrive à coup sûr » ; AVERTISSEMENT : « … peut arriver ». « Blessure grave » gardé (terme de la norme ; la norme dit « la mort ou une blessure grave » : « la mort » est omis selon la règle « doux et positif », le critère qui distingue les deux mots — certain / possible — est exact). QUIZ.2.e idem ; QUIZ.3.a.2/a.3 : « Un risque possible / certain de blessure sérieuse » (distracteurs du critique, ils ne définissent pas la norme). Coût : 2 signalements A4 justifiés. |
+| Barrière 4a | D8 « pièces clés » (10 endroits) | fait : « pièces clés » (data.js 2, explore.js 7, main.js 1, commentaires 2) |
+| Barrière 4b | D2 guide de séance à l'impératif (index.html l194–l200) | fait : six lignes à l'impératif, l199 reconstruite |
+| Barrière 4c | D3 « Un opérateur d'expérience » | fait : « Une personne d'expérience, à votre choix » |
+| Barrière 4d | Touches R, F, T, G nommées dans une phrase (index.html l361) | fait : gardé, au format « les touches R, F, T et G » (décision du propriétaire, demande 70 du chariot : la voix nomme la touche ; arbitrage de la direction). Le CLAUDE.md du dépôt dit encore « Pas de noms de touches dans une phrase » : point ouvert 4. |
 
 ### Corrections P1 à P3
 
 | N° | id | État |
 |---|---|---|
-| 1 | D8 « pièces clés » | à faire |
-| 2 | THEORY.1.p.0 | à faire |
-| 3 | THEORY.1.p.1 | à faire |
-| 4 | QUIZ.2.e | à faire |
-| 5 | QUIZ.3.a.2/a.3 | à faire |
-| 6 | Guide de séance à l'impératif | à faire |
-| 7 | index.html l199 | à faire |
-| 8 | QUIZ.1.a.3 | à faire |
-| 9 | 19 titres de vignettes | à faire |
-| 10 | THEORY.3.p.2 | à faire |
-| 11 | THEORY.5.p.1, PARTS.cabine.d | à faire |
-| 12 | THEORY.11.p.3/p.4 | à faire |
+| 1 | D8 « pièces clés » | fait (voir barrière 4a) |
+| 2 | THEORY.1.p.0 | fait (barrière 1) |
+| 3 | THEORY.1.p.1 | fait (barrière 1) |
+| 4 | QUIZ.2.e | fait (barrière 1) |
+| 5 | QUIZ.3.a.2/a.3 | fait (barrière 1) |
+| 6 | Guide de séance à l'impératif | fait (barrière 4b) |
+| 7 | index.html l199 | fait (barrière 4b) |
+| 8 | QUIZ.1.a.3 | fait, « Une personne d'expérience » (consigne de la direction) plutôt que « Un conducteur » |
+| 9 | 19 titres de vignettes | fait : 19 titres au bon geste ; adaptés : « Rester hors de l'articulation », « Rester loin des lignes électriques ». Aucun cas suivi d'une question (D13 sans objet) |
+| 10 | THEORY.3.p.2 | fait |
+| 11 | THEORY.5.p.1, PARTS.cabine.d | fait (THEORY.5.p.1 et PARTS.cabine.d) |
+| 12 | THEORY.11.p.3/p.4 | fait : p.4 « Si le site demande de laisser le moteur en marche, suivez sa consigne. » |
 | 13 | LEVELS.*.start « Débuter » | à faire |
 | 14 | « espace de survie » | à faire |
 | 15 | WELCOME_VOICE | à faire |
@@ -231,4 +231,15 @@ Fichiers communs recopiés du chariot (version à jour) : `grille.md`, `decision
 | 67 | Virgule devant « et » | à faire |
 | 68 | illustrations.js l303 | à faire |
 | 69 | DRIVE_KEYS.10 | à faire |
-| Hors liste | sim.js say.range « 7 km/h » contre Initiation 6 km/h | à faire |
+| Hors liste | sim.js say.range « 7 km/h » contre Initiation 6 km/h | fait : le simulateur plafonne le rapport 1 à 6 km/h au niveau Initiation (sim-physics.js l195) et à 7 km/h au niveau Normal ; le message « range » dit 6 ou 7 selon le niveau ; infobulle du bouton 1 et aide (DRIVE_KEYS) : « 7 km/h au plus, 6 km/h au niveau Initiation ». Aucune valeur du simulateur changée. |
+
+### Décisions du tour 1
+
+- **D12 appliquée** (direction) : la vue « Caméraman » devient « Cinéma » (`sim-camera.js` CAMS, aide des commandes),
+  test `tests/orientation.js` ajusté au nouveau nom. Correction 69 traitée ainsi.
+- **D11** : « manuel de l'opérateur » reste (nom du document chez les fabricants) ; la correction 43 est refusée pour cette raison.
+
+### Points ouverts ajoutés au tour 1
+
+4. **Touches dans une phrase** : le `CLAUDE.md` de ce dépôt dit « Pas de noms de touches dans une phrase » ; la direction
+   applique la décision du propriétaire du chariot (demande 70 : la voix nomme la touche). À harmoniser dans le `CLAUDE.md`.

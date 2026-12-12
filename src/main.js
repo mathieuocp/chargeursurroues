@@ -269,7 +269,7 @@ class App {
     const p = this.progress;
     const allRead = (k) => DECKS[k].slides.every((s) => this.read[k][s.t]);
     if (tab === 'theory') return { done: allRead('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
-    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces principales et réussir le quiz des pièces' };
+    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
     if (tab === 'tech') return { done: allRead('tech') && !!p.techQuiz, text: 'voir toutes les vignettes et réussir le quiz des techniques' };
     if (tab === 'stab') return { done: !!p.stabQuiz, text: 'réussir le quiz de stabilité' };
     if (tab === 'dash') return { done: !!p.dashQuiz, text: 'réussir le quiz du poste de conduite' };

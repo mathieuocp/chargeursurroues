@@ -191,13 +191,13 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <details class="fold"><summary>Guide de séance : durée et conseils pour chaque section</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant de lire le texte. Quand toutes les vignettes sont vues, faire le quiz de la section.</td></tr>
-          <tr><td>2. Le chargeur</td><td>Connaître ses pièces</td><td>30 min</td><td>Faire nommer la pièce allumée. Faire bouger le bras, le godet et l'articulation avec les boutons. Insister sur les pièces ★. Faire le quiz « nommer la pièce ».</td></tr>
-          <tr><td>3. Techniques</td><td>Travailler avec méthode</td><td>45 min</td><td>Relier chaque vignette au travail du milieu : gravier, neige, chargement de camions. Faire répéter les signaux debout.</td></tr>
-          <tr><td>4. Stabilité</td><td>Respecter la charge nominale</td><td>30 min</td><td>Faire prédire le résultat avant de déplacer un curseur. Utiliser les valeurs de la fiche technique de la machine du milieu.</td></tr>
-          <tr><td>5. Poste de conduite</td><td>Lire les voyants</td><td>30 min</td><td>Montrer un symbole, faire dire sa couleur et l'action. Comparer avec le manuel de la machine du milieu : les symboles et leur place changent selon le fabricant.</td></tr>
-          <tr><td>6. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %.</td></tr>
-          <tr><td>Pratique : conduite libre</td><td>Inspecter, puis pratiquer le cycle de chargement</td><td>45 min</td><td>Faire l'inspection avant usage en groupe, au début du simulateur. Ensuite, faire la vraie vérification autour d'un chargeur, avec la liste du fabricant. Un participant conduit pendant que le groupe observe le tableau Équilibre. Faire remplir le godet au tas, puis charger le camion. Demander pourquoi le godet reste bas pendant le transport. Rappeler que la pratique se fait ensuite sur un vrai chargeur.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>45 min</td><td>Présentez une vignette à la fois. Faites décrire l'image avant de lire le texte. Quand le groupe a vu toutes les vignettes, faites le quiz de la section.</td></tr>
+          <tr><td>2. Le chargeur</td><td>Connaître ses pièces</td><td>30 min</td><td>Faites nommer la pièce allumée. Faites bouger le bras, le godet et l'articulation avec les boutons. Insistez sur les pièces clés ★. Faites le quiz « nommer la pièce ».</td></tr>
+          <tr><td>3. Techniques</td><td>Travailler avec méthode</td><td>45 min</td><td>Reliez chaque vignette au travail du milieu : gravier, neige, chargement de camions. Faites répéter les signaux debout.</td></tr>
+          <tr><td>4. Stabilité</td><td>Respecter la charge nominale</td><td>30 min</td><td>Faites prédire le résultat avant de déplacer un curseur. Utilisez les valeurs de la fiche technique de la machine du milieu.</td></tr>
+          <tr><td>5. Poste de conduite</td><td>Lire les voyants</td><td>30 min</td><td>Montrez un symbole et faites dire sa couleur et l'action. Comparez avec le manuel de la machine du milieu : les symboles et leur place changent selon le fabricant.</td></tr>
+          <tr><td>6. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Chaque personne répond seule, puis le groupe discute avant de voir la réponse. Visez 80 %.</td></tr>
+          <tr><td>Pratique : conduite libre</td><td>Inspecter, puis pratiquer le cycle de chargement</td><td>45 min</td><td>Faites l'inspection avant usage en groupe, au début du simulateur. Faites ensuite la vraie vérification autour d'un chargeur, avec la liste du fabricant. Un participant conduit pendant que le groupe observe le tableau Équilibre. Faites remplir le godet au tas, puis charger le camion. Demandez pourquoi le godet reste bas pendant le transport. Rappelez que la pratique se fait ensuite sur un vrai chargeur.</td></tr>
         </table>
       </details>
       <div class="help-grid">
@@ -358,7 +358,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <div id="dr-bed" class="dr-bed hidden" role="status"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Au-dessus de la benne</div>
   <div id="dr-help" class="panel dr-panel hidden"><div class="ptitle"><span>Commandes</span><button type="button" data-dact="help" aria-label="Fermer">✕</button></div>
     <table class="keys help-keys" id="dr-help-t"></table>
-    <p class="help-keys dr-help-tip">Conseil : gardez la main droite sur les flèches et la main gauche sur R, F, T et G. Vous pourrez ainsi rouler et manœuvrer le godet en même temps.</p>
+    <p class="help-keys dr-help-tip">Conseil : gardez la main droite sur les flèches et la main gauche sur les touches R, F, T et G. Vous pourrez ainsi rouler et manœuvrer le godet en même temps.</p>
     <table class="keys help-touch" id="dr-help-touch"></table>
     <h3 class="dr-help-h">Tableau Équilibre</h3>
     <ul class="dr-help-eq">
@@ -385,7 +385,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="dd-sep"></div>
       <div class="dd-speed" title="Vitesse"><div class="dd-v"><b id="dr-v">0</b><small>km/h</small></div></div>
       <span class="dd-seg dd-gear" role="group" aria-label="Sélecteur de marche"><button type="button" data-dact="gear-AR" title="Marche arrière">AR</button><button type="button" data-dact="gear-N" title="Point mort">N</button><button type="button" data-dact="gear-AV" title="Marche avant">AV</button></span>
-      <span class="dd-seg dd-range" role="group" aria-label="Rapport de vitesse"><button type="button" data-dact="range-1" title="Rapport 1 : 7 km/h au plus">1</button><button type="button" data-dact="range-2" title="Rapport 2 : 13 km/h au plus">2</button></span>
+      <span class="dd-seg dd-range" role="group" aria-label="Rapport de vitesse"><button type="button" data-dact="range-1" title="Rapport 1 : 7 km/h au plus, 6 km/h au niveau Initiation">1</button><button type="button" data-dact="range-2" title="Rapport 2 : 13 km/h au plus">2</button></span>
       <div class="dd-sep dd-art"></div>
       <div class="dd-wheel dd-art" title="Articulation, vue de dessus (l'avant du chargeur est en haut) : le châssis avant pivote sur l'articulation centrale, jusqu'à 40° de chaque côté. C'est l'équivalent du volant.">
         <svg viewBox="-16 -25 32 50" aria-hidden="true"><g class="a-rear"><rect x="-6.5" y="1" width="13" height="17" rx="2"/><rect class="a-w" x="-11" y="9" width="4" height="8" rx="1"/><rect class="a-w" x="7" y="9" width="4" height="8" rx="1"/></g><g id="dd-art-f"><rect x="-6" y="-14" width="12" height="14" rx="2"/><rect class="a-w" x="-11" y="-11" width="4" height="8" rx="1"/><rect class="a-w" x="7" y="-11" width="4" height="8" rx="1"/><path class="a-bk" d="M-9.5 -22h19v4h-19z"/></g><circle class="a-pin" r="1.8"/></svg>

@@ -256,7 +256,7 @@ const HELPERS = () => {
     return r;
   });
   const inFrame = (q) => Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
-  check(inFrame(auto.cameraman.g) && inFrame(auto.cameraman.cw) && auto.cameraman.label === 'Caméraman', 'conduite, vue Caméraman : le godet et le contrepoids restent dans le cadre', auto.cameraman);
+  check(inFrame(auto.cameraman.g) && inFrame(auto.cameraman.cw) && auto.cameraman.label === 'Cinéma', 'conduite, vue Cinéma : le godet et le contrepoids restent dans le cadre', auto.cameraman);
   check(Math.abs(auto.godet.g.x) < 0.5 && Math.abs(auto.godet.g.y) < 0.6 && auto.godet.label === 'Godet', 'conduite, vue Godet : le godet est près du centre de l\'image', auto.godet);
   check(auto.jump < 1.5, 'conduite : passage d\'une vue à l\'autre en fondu (pas de saut)', auto);
   await p.screenshot({ path: path.join(OUT, 'orientation-conduite-cameraman.png') });

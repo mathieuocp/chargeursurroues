@@ -17,7 +17,7 @@
 import * as THREE from 'three';
 import { SITE } from './sim-site.js';
 
-export const CAMS = [['operator', 'Caméraman'], ['chase', 'Arrière'], ['cab', 'Cabine'], ['bucket', 'Godet'], ['top', 'Dessus']];
+export const CAMS = [['operator', 'Cinéma'], ['chase', 'Arrière'], ['cab', 'Cabine'], ['bucket', 'Godet'], ['top', 'Dessus']];
 const IDLE_RETURN = 4;
 const MIN_SHOT = 3.5;          // durée minimale d'un plan du Caméraman (s)
 const UP = new THREE.Vector3(0, 1, 0);

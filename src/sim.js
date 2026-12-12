@@ -352,7 +352,7 @@ export class Drive {
       case 'gear-down': this.setGear(S.gear === 'AV' ? 'N' : 'AR'); break;
       case 'range-1': case 'range-2':
         if (this.level === 'initiation' && a === 'range-2') { this.say('range-ini', 'Au niveau Initiation, seul le rapport 1 est permis. Choisissez le niveau Normal dans la pause.', 'info', 4); break; }
-        S.range = +a.slice(6); this.say('range', `Rapport ${S.range} : ${S.range === 1 ? 7 : (S.maxKmh || 13)} km/h au plus.`, 'info', 1); break;
+        S.range = +a.slice(6); this.say('range', `Rapport ${S.range} : ${S.range === 1 ? (this.level === 'initiation' ? 6 : 7) : (S.maxKmh || 13)} km/h au plus.`, 'info', 1); break;
       case 'park': S.park = !S.park; if (S.park && Math.abs(S.v) > 1) this.say('park-moving', 'En marche, freinez avec le frein de service {S}. Le frein de stationnement sert à l\'arrêt.', 'bad'); break;
       case 'belt': S.belt = !S.belt; break;
       case 'ready': S.belt = true; S.park = false; this.setGear('AV'); break;
