@@ -1082,3 +1082,7 @@ body.phone-ui .pv-end-act { scroll-margin-bottom: calc(var(--tb-space, 0px) + 22
 #dr-help .help-pad .pad-icons { max-width: 360px; }
 body.touch #dr-help .help-pad { display: none; }
 body.mobile .pad-draw .pad-icons { max-width: 300px; }
+
+/* Accueil, mode classe (demande 238) : la mention prend toute la largeur, le bouton Débuter passe dessous */
+body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path, body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions { grid-column: 1 / -1; }
+.level-pick .lv-link { text-align: left; }

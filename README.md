@@ -140,10 +140,18 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+<<<<<<< HEAD
 ### 0.9.16
 
 - **Bouton Son pendant la conduite** (demande 237) : en haut à droite, à côté de la zone piétons. Il coupe ou remet les bruits du chargeur (moteur, klaxon, alarme de recul), comme la touche M ; même réglage que « Bruits du simulateur ».
 - **Tests automatiques** portés du chariot : débordements des pages et des fenêtres (`npm run test:debordements`) et place de la commande de la narration (`npm run test:narration`), ajoutés à `npm test` et au flux « Tests ».
+=======
+### 0.9.18
+
+- **Accueil, mode classe** (demande 238) : les choix « Je découvre » et « J'utilise déjà » sont désactivés, avec la mention « Mode classe activé » et le lien « Passer au mode individuel » ; la narration de l'accueil suit le mode. En mode individuel : « Je découvre » commence par la section 1, « J'utilise déjà » par le test de classement.
+- Plus de dessin du chargeur sur ces deux cartes (il ressemblait à une dépanneuse) ; la pastille 1 / ✓ reste devant le titre (demande 239). Style du chariot synchronisé.
+- Mention de l'auteur (Réglages) : en collaboration avec Gilbert Michaud, formateur (demande 241).
+>>>>>>> origin/main
 
 ### 0.9.15
 
