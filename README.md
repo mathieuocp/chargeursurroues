@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.14
+
+- **Accueil** (demande 234) : quand la narration lit la présentation, chaque section nommée par la voix s'éclaire dans le menu de gauche au moment où elle est nommée (Sécurité, Le chargeur, Prévention, Révision, Simulateur), comme au chariot élévateur ; aussi dans le menu rentré.
+- Narration : CNESST se dit lettre par lettre, le E se dit « e », jamais « é » (demande 235).
+
 ### 0.9.13
 
 - Simulateur, camion : le matériau versé fait réagir la benne. Elle penche d'abord du côté du chargeur, se balance un peu de gauche à droite, puis se stabilise ; la suspension s'enfonce selon la charge (demande 227).

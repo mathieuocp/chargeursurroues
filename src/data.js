@@ -56,6 +56,9 @@ export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
 // voix d'accueil = le titre, puis le texte affiché sur la page d'accueil (index.html), comme le chariot
 export const WELCOME_VOICE = "Conduite sécuritaire du chargeur sur roues. Le chargeur sur roues est une machine lourde et articulée. Son godet lève plusieurs tonnes. Cette formation présente les lois et les règlements, les concepts de stabilité et les techniques de travail. Elle présente ensuite les pièces du chargeur et le poste de conduite. Des films montrent des situations à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions au simulateur : vous remplirez le godet au tas, puis vous chargerez un camion.";
+// Accueil (demande 234, comme le chariot) : pendant la présentation lue, chaque section nommée s'éclaire dans le menu
+// (mot repère du texte → onglet), dans l'ordre du texte.
+export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['films', 'demo'], ['quiz', 'synth'], ['simulateur', 'drive']];
 // seconde partie de la voix d'accueil : les deux choix (comme le chariot). 33 = quizBase('placement').length ;
 // 10 = pièces du test (explore.js) : changer ces nombres si le test change.
 export const WELCOME_CHOICES = "La formation s'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J'utilise déjà » commence par un test de classement : 33 questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.";
