@@ -63,7 +63,7 @@ async function wide(p) {
     await p.evaluate(() => { app.renderer.shadowMap.enabled = false; const r = app.render.bind(app); app.render = () => { if (app.mode === 'explore' || app.mode === 'drive') r(); }; app.renderer.setPixelRatio(1); });
     p.setDefaultTimeout(120000);
     const tag = `${W}×${H}`;
-    for (const t of ['home', 'theory', 'synth', 'drive', 'help']) {
+    for (const t of ['home', 'theory', 'demo', 'synth', 'drive', 'help']) {
       await p.evaluate((t) => app.selectTab(t), t);
       await p.waitForTimeout(250);
       await p.screenshot({ path: path.join(OUT, `${tag}-${t}.png`) });
