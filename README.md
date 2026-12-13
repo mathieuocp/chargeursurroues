@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.15
+
+- **Accueil** (demande 234) : quand la narration lit la présentation, chaque section nommée par la voix s'éclaire dans le menu de gauche au moment où elle est nommée (Sécurité, Le chargeur, Prévention, Révision, Simulateur), comme au chariot élévateur ; aussi dans le menu rentré.
+- Narration : CNESST se dit lettre par lettre, le E se dit « e », jamais « é » (demande 235).
+
 ### 0.9.14
 
 - Bas de l'accueil : la mention de l'auteur et de la licence est seulement dans les Réglages ; le texte sur l'outil prend toute la largeur, avec les liens Code source et Sources et licence (demande 233).

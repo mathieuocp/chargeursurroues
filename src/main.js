@@ -16,12 +16,13 @@ import { EXERCISES, exercisePlanSVG } from './sim-exercises.js';
 import { HomeTurntable } from './home3d.js';
 import { Prevention } from './prevention.js';
 import { inspectionArt } from './inspection-art.js';
+import { clean as cleanVoice, forVoice } from './voice-text.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEME_OF, THEME_MERGED, themeOfCard, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
-  WELCOME_VOICE, WELCOME_CHOICES, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
+  WELCOME_VOICE, HOME_MARKS, WELCOME_CHOICES, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
 } from './data.js';
 
@@ -341,6 +342,33 @@ class App {
     clearTimeout(this.flashT); this.flashT = setTimeout(() => el.classList.remove('on'), 4200);
   }
 
+  // Accueil (demandes 114 et 142 du chariot, 234) : pendant la présentation lue, la section que la voix nomme
+  // s'éclaire dans le menu de gauche (moment estimé par N.progress()), jusqu'au mot repère suivant ; le contenu
+  // affiché ne change pas. Téléphone : seulement si le menu déroulant est ouvert.
+  watchNarrHL() {
+    clearInterval(this.narrHLT);
+    const off = (keep) => $$('#side-nav .narr-hl').forEach((e) => { if (e !== keep) e.classList.remove('narr-hl'); });
+    const home = cleanVoice(WELCOME_VOICE), hv = forVoice(home).toLowerCase();
+    const marks = HOME_MARKS.map(([w, tab]) => ({ at: hv.indexOf(w), tab })).filter((m) => m.at >= 0);
+    const endAt = (k) => (k + 1 < marks.length ? marks[k + 1].at : (hv.indexOf('.', marks[k].at) + 1 || hv.length));
+    const hl = { k: -1, t: 0 };
+    this.narrHLT = setInterval(() => {
+      const N = this.narrator, b = document.body;
+      let el = null;
+      if (N.current && N.curClean === home && (!this.currentTab || this.currentTab === 'home')
+        && !(b.classList.contains('phone-ui') && !b.classList.contains('nav-open'))) {
+        const pos = N.progress() * hv.length;
+        let k = marks.findIndex((m, j) => pos >= m.at - 2 && pos < endAt(j));
+        // une section nommée en fin de phrase reste éclairée au moins 1,5 s (le temps de la voir)
+        if (k >= 0 && k !== hl.k) { hl.k = k; hl.t = Date.now(); } else if (k < 0 && hl.k >= 0 && Date.now() - hl.t < 1500) k = hl.k;
+        if (k >= 0) el = $(`#side-nav .tabs button[data-tab="${marks[k].tab}"]`);
+      }
+      off(el);
+      if (el) el.classList.add('narr-hl');
+      if (!N.current && !N.paused) { off(null); clearInterval(this.narrHLT); }
+    }, 100);
+  }
+
   // narration des pages (option) : la voix lit la page affichée
   speakPage(...texts) {
     const list = texts.filter(Boolean);
@@ -349,6 +377,7 @@ class App {
     if (!active) return;   // la voix ne démarre qu'après une première action (règle des navigateurs)
     this.narrator.prepare(list);
     this.narrator.sayAll(list);
+    this.watchNarrHL();
   }
   // ce que la voix lit pour la page affichée (bouton lecture quand rien n'est dit)
   speakCurrent() {
