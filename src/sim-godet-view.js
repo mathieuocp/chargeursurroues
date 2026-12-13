@@ -2,6 +2,9 @@
 // L'avant est à droite. On voit le sol, la roue avant, le bras de levage et le godet à sa vraie position :
 // hauteur au-dessus du sol, angle (cavé, à plat, lame vers le bas) et matériau dans le godet.
 // Repères : 40 cm (transport) et rebord de la benne (2,45 m). Une cote donne la hauteur du point le plus bas.
+// Camion (demandes 228, 229) : coupe du camion dans le plan vertical de l'axe du chargeur, à échelle fixe, selon
+// l'angle réel entre les deux machines (vue de l'arrière ou de l'avant quand elles sont perpendiculaires : roues
+// jumelées vues de face, benne en coupe), et distance pneu ou godet ↔ camion sur une bande verte, jaune, rouge.
 // Devant le godet, à la même échelle : l'obstacle le plus proche (tas, benne, trémie, blocs, glissière, muret,
 // clôture, cône, piéton) et la distance horizontale entre la lame et cet obstacle. La vue reste de côté, quelle
 // que soit la caméra : à l'écran, la profondeur est difficile à juger, surtout quand la caméra filme de l'arrière.
@@ -92,6 +95,7 @@ export function frontScan(S, Y, max = 10) {
     }
   }
   if (!hit) return null;
+  if (hit.kind === 'truck') { hit.T = T; hit.gaps = truckGaps(S, T); }
   // sous le godet (godet levé au-dessus de la benne, de la trémie, d'un tas) : distance nulle, « sous le godet »
   hit.over = hit.d0 <= 0 && low > hit.top + 0.02;
   // profondeur (boîtes) ou profil (tas), le long de l'axe, pour le dessin
@@ -105,6 +109,71 @@ export function frontScan(S, Y, max = 10) {
     hit.depth = Math.max(0.15, e - hit.d0);
   }
   return hit;
+}
+
+// ---------------------------------------------------------------- camion vu dans le plan du chargeur
+// Repère du camion (src/sim-yard.js, src/camion-modele.js) : origine au centre de la benne, x vers la cabine,
+// z en travers. Le camion tourne quand il sort par le portail : tout passe par truckLocal.
+const TIRE_R = 0.528, TIRE_W = 0.3;
+const TRUCK_TIRES = [[4.1, -1.02], [4.1, 1.02], ...[-1.4, -2.75].flatMap((x) => [[x, -1.16], [x, -0.84], [x, 0.84], [x, 1.16]])];
+const TRUCK_PARTS = [
+  // [x0, x1, z0, z1, y0, y1, couleur]
+  [-3.95, 5.35, -0.5, -0.4, 0.78, 1.06, '#2a2e33'], [-3.95, 5.35, 0.4, 0.5, 0.78, 1.06, '#2a2e33'],   // longerons
+  [2.2, 3.8, -1.15, 1.15, 1.08, 2.92, '#d8d4ca'],     // cabine
+  [3.8, 5.2, -0.95, 0.95, 1.1, 1.85, '#d8d4ca'],      // capot
+];
+const TBED = { o: [-3.7, 1.96, -1.3, 1.3], i: [-3.65, 1.84, -1.2, 1.2], y0: 1.23, floor: 1.35, top: 2.45 };
+// Seuils de la distance pneu ou godet ↔ camion (demande 229) :
+//  - rouge, « Arrêtez », sous 1 m : la ligne d'arrêt jaune est à 0,9 m du côté de la benne ; au pas (3 km/h),
+//    0,75 s de réaction et un freinage doux (1,5 m/s²) demandent environ 0,85 m. Plus près, le contact suit.
+//  - jaune, « Ralentissez », de 1 à 3 m : à 6 km/h (rapport 1), il faut environ 2,2 m pour s'arrêter ; 3 m
+//    laissent le temps de passer au pas avant la ligne.
+//  - vert, « Place », au-delà de 3 m.
+export const GAP_STOP = 1, GAP_SLOW = 3;
+export const GAP_COL = { stop: '#ff5a4e', slow: '#f5b400', ok: '#34d07a' };
+export const gapLevel = (d) => (d < GAP_STOP ? 'stop' : d < GAP_SLOW ? 'slow' : 'ok');
+const GAP_WORD = { stop: 'Arrêtez', slow: 'Ralentissez', ok: 'Place' };
+
+// point (x, z) et direction (dx, dz) du monde dans le repère du camion (même formule que Box2.local)
+export function truckLocal(T, x, z, dx = 0, dz = 0) {
+  const a = T.g.rotation.y, c = Math.cos(a), s = Math.sin(a), ox = x - T.g.position.x, oz = z - T.g.position.z;
+  return [ox * c - oz * s, ox * s + oz * c, dx * c - dz * s, dx * s + dz * c];
+}
+
+// entrée d'une droite (point P0 + d · f, dans le repère du camion) dans un rectangle [x0, x1] × [z0, z1] : [d0, d1] ou null
+function slab(px, pz, fx, fz, x0, x1, z0, z1) {
+  let a = -Infinity, b = Infinity;
+  for (const [p, f, lo, hi] of [[px, fx, x0, x1], [pz, fz, z0, z1]]) {
+    if (Math.abs(f) < 1e-9) { if (p < lo || p > hi) return null; continue; }
+    let t0 = (lo - p) / f, t1 = (hi - p) / f; if (t0 > t1) [t0, t1] = [t1, t0];
+    a = Math.max(a, t0); b = Math.min(b, t1);
+  }
+  return a <= b ? [a, b] : null;
+}
+
+// distances horizontales, le long de l'axe du châssis avant, jusqu'au côté du camion (benne et cabine) :
+// tire = de l'avant des pneus avant ; bucket = de la lame, seulement si le godet est plus bas que le haut du camion
+// à cet endroit (sinon il passe au-dessus) ; gap = la plus petite des deux, who = 'pneu' ou 'godet'
+export function truckGaps(S, T) {
+  const a = S.psi + S.gamma;
+  const lip = S.bucket(1.75, -0.52), low = S.carryHeight();
+  const boxes = [[...TBED.o, TBED.top], [2.2, 5.35, -1.3, 1.3, 3.1]];
+  const first = (u, lanes, maxH) => {
+    let best = Infinity;
+    for (const w of lanes) {
+      const [x, z, fx, fz] = truckLocal(T, ...S.frontPt(u, w), Math.cos(a), -Math.sin(a));
+      for (const [x0, x1, z0, z1, top] of boxes) {
+        if (maxH !== undefined && maxH > top + 0.02) continue;
+        const r = slab(x, z, fx, fz, x0, x1, z0, z1);
+        if (r && r[1] >= 0) best = Math.min(best, Math.max(0, r[0]));
+      }
+    }
+    return best;
+  };
+  const tire = first(L + 0.8, [-1.4, -1.12, -0.84, 0.84, 1.12, 1.4]);
+  const bucket = first(lip.x, [-1.5, -0.75, 0, 0.75, 1.5], low);
+  const gap = Math.min(tire, bucket);
+  return { tire, bucket, gap, who: bucket < tire ? 'godet' : 'pneu' };
 }
 
 export class BucketView {
@@ -197,7 +266,9 @@ export class BucketView {
         g.beginPath(); g.moveTo(X(cx), Y(y)); g.lineTo(X(cx) - 3.5 * k, Y(y) + d * 6 * k); g.lineTo(X(cx) + 3.5 * k, Y(y) + d * 6 * k); g.closePath(); g.fill();
       }
       font(12, 700); g.textAlign = 'right'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(16,24,32,.85)'; g.lineWidth = 3 * k;
-      g.strokeText(`${nf(h)} m`, X(cx) - 4 * k, Y(low / 2)); g.fillText(`${nf(h)} m`, X(cx) - 4 * k, Y(low / 2));
+      // libellé près du godet (au plus 40 cm sous lui) : la cote de distance au camion reste libre, près du sol
+      const ly = Y(Math.max(low / 2, low - 0.4));
+      g.strokeText(`${nf(h)} m`, X(cx) - 4 * k, ly); g.fillText(`${nf(h)} m`, X(cx) - 4 * k, ly);
     }
     // libellés des repères, au bord droit (la roue avant et le godet sont à gauche)
     font(9, 700); g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
@@ -234,17 +305,115 @@ export class BucketView {
     } else if (F.kind === 'cone') {
       const cx = X(x1 + 0.15), w = Y(0) - Y(0.18);
       g.fillStyle = F.color; g.beginPath(); g.moveTo(cx - w, Y(0)); g.lineTo(cx, Y(F.top)); g.lineTo(cx + w, Y(0)); g.closePath(); g.fill();
+    } else if (F.kind === 'truck' && F.T) {
+      this.drawTruck(g, S, F.T, lip, { X, Y, k });
     } else {
       const xa = X(x1), xb = Math.min(X(xMax), X(x1 + F.depth));
       g.fillStyle = F.color; g.globalAlpha = 0.85; g.fillRect(xa, Y(F.top), xb - xa, Y(F.base) - Y(F.top)); g.globalAlpha = 1;
       g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1 * k; g.strokeRect(xa, Y(F.top), xb - xa, Y(F.base) - Y(F.top));
       if (F.edge) { g.strokeStyle = F.edge; g.lineWidth = 2.4 * k; g.beginPath(); g.moveTo(xa, Y(F.top)); g.lineTo(xb, Y(F.top)); g.stroke(); }
-      if (F.kind === 'truck' && F.base > 0.4) {
-        // roues du camion sous la benne
-        g.fillStyle = '#1d1f22'; g.strokeStyle = '#6f7a85';
-        for (const t of [0.35, 0.75]) { const wx = xa + (xb - xa) * t, r = (Y(0) - Y(0.5)); g.beginPath(); g.arc(wx, Y(0.5), r, 0, Math.PI * 2); g.fill(); g.stroke(); }
-      }
     }
+    g.restore();
+  }
+
+  // Camion dans le plan vertical de l'axe du chargeur (demande 228). d = distance le long de l'axe du châssis
+  // avant depuis la lame. L'avant du chargeur est à droite de l'écran : on regarde donc le côté DROIT du chargeur,
+  // et profondeur > 0 = vers la droite du chargeur = vers celui qui regarde.
+  // Machines perpendiculaires : on voit le camion de l'arrière (ou de l'avant) : pneus jumelés vus de face
+  // (rectangles), benne en coupe. Machines parallèles : pneus vus de côté (cercles).
+  // La benne est coupée par le plan (parois, fond, matériau) ; les roues et les longerons, plus bas que la benne,
+  // sont tous dessinés (les plus loin en pâle) ; la cabine et le capot devant le plan sont omis (ils cacheraient la
+  // coupe). Avant la demande 228, la benne venait d'un balayage limité à 4 m et coupé au bord du cadre : sa
+  // longueur dessinée changeait en approchant. Ici tout vient de la géométrie du camion : échelle fixe.
+  drawTruck(g, S, T, lip, { X, Y, k }) {
+    const a = S.psi + S.gamma;
+    const [px, pz, fx, fz] = truckLocal(T, ...S.frontPt(lip.x, 0), Math.cos(a), -Math.sin(a)), rx = -fz, rz = fx;
+    const sink = T.sink || 0, c = Math.abs(fx), sn = Math.abs(fz);   // c = |cos| de l'angle entre l'axe du camion et celui du chargeur
+    const D = (d) => X(lip.x + d);
+    // projection d'un rectangle du camion sur l'axe du chargeur : [d min, d max] et profondeur du centre
+    const proj = (x0, x1, z0, z1) => {
+      const ds = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z]) => (x - px) * fx + (z - pz) * fz);
+      return { d0: Math.min(...ds), d1: Math.max(...ds), depth: ((x0 + x1) / 2 - px) * rx + ((z0 + z1) / 2 - pz) * rz };
+    };
+    const rect = (d0, d1, y0, y1, fill, alpha, stroke) => {
+      g.globalAlpha = alpha; g.fillStyle = fill; g.fillRect(D(d0), Y(y1), D(d1) - D(d0), Y(y0) - Y(y1));
+      if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1 * k; g.strokeRect(D(d0), Y(y1), D(d1) - D(d0), Y(y0) - Y(y1)); }
+      g.globalAlpha = 1;
+    };
+    // pneu : vu de face (rectangle) quand les machines sont perpendiculaires, de côté (cercle) quand elles sont parallèles
+    const tire = (cx, cz, alpha) => {
+      const P = proj(cx, cx, cz, cz), hw = TIRE_R * c + TIRE_W / 2 * sn, x0 = D(P.d0 - hw), x1 = D(P.d0 + hw);
+      const rr = Math.min((x1 - x0) / 2, (Y(0) - Y(2 * TIRE_R)) / 2) * Math.min(1, c * 1.15 + 0.12);
+      g.globalAlpha = alpha; g.fillStyle = '#1d1f22'; g.strokeStyle = '#7d8893'; g.lineWidth = 1 * k;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x0, Y(2 * TIRE_R), x1 - x0, Y(0) - Y(2 * TIRE_R), rr); else g.rect(x0, Y(2 * TIRE_R), x1 - x0, Y(0) - Y(2 * TIRE_R));
+      g.fill(); g.stroke();
+      if (c > 0.5) { g.fillStyle = '#9aa3ab'; g.beginPath(); g.ellipse((x0 + x1) / 2, Y(TIRE_R), 0.28 * s1 * c, 0.28 * s1, 0, 0, Math.PI * 2); g.fill(); }
+      g.globalAlpha = 1;
+    };
+    const s1 = Y(0) - Y(1);
+    const items = [];
+    for (const [x, z] of TRUCK_TIRES) {
+      const cut = slab(px, pz, fx, fz, x - TIRE_R, x + TIRE_R, z - TIRE_W / 2, z + TIRE_W / 2);
+      items.push({ depth: proj(x, x, z, z).depth, cut: !!cut, low: true, draw: (al) => tire(x, z, al) });
+    }
+    for (const [x0, x1, z0, z1, y0, y1, col] of TRUCK_PARTS) {
+      const P = proj(x0, x1, z0, z1), cut = slab(px, pz, fx, fz, x0, x1, z0, z1);
+      items.push({ depth: P.depth, cut: !!cut, low: y1 < TBED.y0, draw: (al) => (cut ? rect(cut[0], cut[1], y0 - sink, y1 - sink, col, al, 'rgba(255,255,255,.55)') : rect(P.d0, P.d1, y0 - sink, y1 - sink, col, al)) });
+    }
+    // derrière le plan d'abord (du plus loin au plus proche, en pâle), puis la benne, puis ce que le plan coupe,
+    // puis les roues devant le plan (sous la benne : elles ne cachent pas la coupe)
+    for (const it of items.filter((q) => !q.cut && q.depth < 0).sort((p, q) => p.depth - q.depth)) it.draw(0.5);
+    // benne : coupe (parois, fond, matériau) ou, si le plan ne la coupe pas, sa projection
+    const o = slab(px, pz, fx, fz, ...TBED.o), i = slab(px, pz, fx, fz, ...TBED.i), y0 = TBED.y0 - sink, fl = TBED.floor - sink, top = TBED.top - sink;
+    if (o) {
+      if (i) {
+        // intérieur de la benne vu derrière la coupe (paroi du fond), puis le matériau
+        rect(i[0], i[1], fl, top, '#5e1a16', 0.9);
+        if (T.load && T.load.visible) {
+          const col = '#' + T.load.material.color.getHexString();
+          rect(i[0], i[1], fl, fl + T.load.scale.y, col, 1);
+        }
+        for (const [d0, d1] of [[o[0], i[0]], [i[1], o[1]]]) rect(d0, d1, y0, top, '#b8332b', 1, 'rgba(255,255,255,.7)');
+        rect(i[0], i[1], y0, fl, '#b8332b', 1, 'rgba(255,255,255,.7)');
+        g.strokeStyle = '#ff7a70'; g.lineWidth = 2.4 * k;
+        for (const d of [o[0], i[1]]) { g.beginPath(); g.moveTo(D(d), Y(top)); g.lineTo(D(d + (d === o[0] ? i[0] - o[0] : o[1] - i[1])), Y(top)); g.stroke(); }
+      } else rect(o[0], o[1], y0, top, '#b8332b', 1, 'rgba(255,255,255,.7)');
+    } else {
+      const P = proj(TBED.o[0], TBED.o[1], TBED.o[2], TBED.o[3]);
+      rect(P.d0, P.d1, y0, top, '#b8332b', 0.55);
+    }
+    for (const it of items.filter((q) => q.cut)) it.draw(1);
+    for (const it of items.filter((q) => !q.cut && q.depth >= 0 && q.low).sort((p, q) => p.depth - q.depth)) it.draw(1);
+  }
+
+  // distance pneu ou godet ↔ camion (demande 229) : bande au sol, verte, jaune ou rouge, de l'avant des pneus au
+  // camion, et cote à la hauteur de ce qui touchera le premier (godet bas : à la hauteur de la lame)
+  drawTruckGap(g, S, F, lip, { X, Y, k, W }) {
+    const G = F.gaps; if (!G || !isFinite(G.gap)) return;
+    const lv = gapLevel(G.gap), col = GAP_COL[lv], tf = L + 0.8;
+    const font = (sz, wt = 800) => { g.font = `${wt} ${sz * k}px Barlow, system-ui, sans-serif`; };
+    const outlined = (t, x, y, cl, al = 'center') => { g.textAlign = al; g.strokeStyle = 'rgba(16,24,32,.9)'; g.lineWidth = 3.2 * k; g.strokeText(t, x, y); g.fillStyle = cl; g.fillText(t, x, y); };
+    g.save(); g.lineJoin = 'round';
+    // bande au sol, de l'avant des pneus au camion
+    if (isFinite(G.tire)) {
+      const xa = X(tf), xb = Math.min(W, X(tf + G.tire));
+      g.globalAlpha = 0.85; g.fillStyle = col; g.fillRect(xa, Y(-0.02), Math.max(2 * k, xb - xa), Y(-0.24) - Y(-0.02)); g.globalAlpha = 1;
+    }
+    // cote : de ce qui touchera le premier jusqu'au camion
+    const godet = G.who === 'godet', u0 = godet ? lip.x : tf, yy = godet ? Y(Math.max(0.15, lip.y)) : Y(0.32);
+    const xa = X(u0), xb = Math.min(W - 2 * k, X(u0 + G.gap));
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1.6 * k;
+    if (xb - xa > 3 * k) {
+      g.beginPath(); g.moveTo(xa, yy); g.lineTo(xb, yy); g.stroke();
+      const head = (x, d) => { g.beginPath(); g.moveTo(x, yy); g.lineTo(x - d * 6 * k, yy - 3.5 * k); g.lineTo(x - d * 6 * k, yy + 3.5 * k); g.closePath(); g.fill(); };
+      if (xb - xa > 14 * k) { head(xb, 1); head(xa, -1); }
+    }
+    font(13);
+    const tx = Math.min(W - 34 * k, Math.max(xa + 30 * k, (xa + xb) / 2));
+    outlined(G.gap < 0.05 ? 'Contact' : `${nf(G.gap)} m`, tx, yy - 5 * k, col);
+    font(10, 800);
+    outlined(`${godet ? 'Godet' : 'Pneu'} · ${GAP_WORD[lv]}`, tx, yy + 11 * k, col);
     g.restore();
   }
 
@@ -252,11 +421,14 @@ export class BucketView {
   drawGap(g, S, F, lip, { X, Y, k, W, xMax }) {
     const font = (sz, wt = 800) => { g.font = `${wt} ${sz * k}px Barlow, system-ui, sans-serif`; };
     const xl = X(lip.x), x1 = X(Math.min(lip.x + F.gap, xMax)), off = lip.x + F.gap > xMax;
-    const yy = Y(Math.max(0.15, lip.y)), objTop = F.prof ? Math.max(...F.prof.map((p) => p[1])) : F.top;
-    const near = F.gap < 1 ? '#ff7a70' : F.gap < 2.5 ? '#ffd36b' : '#8df0b5';
+    const yy = Y(Math.max(0.15, lip.y)), truck = F.kind === 'truck' && F.gaps;
+    const objTop = truck ? 3.0 : F.prof ? Math.max(...F.prof.map((p) => p[1])) : F.top;
+    // tas : on y entre, pas de couleur d'alerte ; autres obstacles : mêmes seuils que le camion
+    const near = F.kind === 'pile' ? '#cfe8f5' : GAP_COL[gapLevel(F.gap)];
     g.save(); g.lineJoin = 'round';
     const outlined = (t, x, y, col, al = 'center') => { g.textAlign = al; g.strokeStyle = 'rgba(16,24,32,.9)'; g.lineWidth = 3.2 * k; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
-    if (F.gap >= 0.05) {
+    if (truck) this.drawTruckGap(g, S, F, lip, { X, Y, k, W });
+    else if (F.gap >= 0.05) {
       // repère vertical pointillé sur la face de l'obstacle, jusqu'à la hauteur de la lame
       g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1 * k; g.setLineDash([2.5 * k, 2.5 * k]);
       g.beginPath(); g.moveTo(x1, Y(0)); g.lineTo(x1, yy); g.stroke(); g.setLineDash([]);
@@ -272,8 +444,10 @@ export class BucketView {
     }
     // nom de l'obstacle, au-dessus de lui (dans le cadre)
     font(10, 700);
-    const nx = Math.min(W - 3 * k, Math.max(x1 + 2 * k, xl)), ny = Math.max(12 * k, Y(objTop) - 4 * k);
-    const label = F.name;
+    // camion : à droite du trait de la hauteur du godet (sinon les deux libellés se touchent)
+    const cote = X(Math.max(...SHELL.map((p) => S.bucket(...p).x)) - 0.15) + 4 * k;
+    const nx = Math.min(W - 3 * k, truck ? Math.max(X(L + 0.8 + F.gaps.tire) + 2 * k, cote) : Math.max(x1 + 2 * k, xl)), ny = Math.max(12 * k, Y(objTop) - 4 * k);
+    const label = truck ? 'Camion' : F.name;
     g.textAlign = 'left';
     const tw = g.measureText(label).width;
     outlined(label, Math.min(nx, W - tw - 3 * k), ny, '#ffffff', 'left');

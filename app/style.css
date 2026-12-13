@@ -216,6 +216,7 @@ body:not(.compact):not(.mobile) .ic-grid.insp-txt { grid-template-columns: repea
 .dc-load { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; margin-top: .3em; line-height: 1.2; }
 .dc-load b { font-size: 1.05em; }
 .dc-load small { font-size: .78em; color: #c9d6e0; text-align: right; }
+.dc-load.empty { visibility: hidden; }
 /* équilibre : le schéma au centre, les poids à côté */
 #dr-eq { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .eq-main { display: flex; gap: .5em; flex: 1 1 auto; min-height: 0; }
