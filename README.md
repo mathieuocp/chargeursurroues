@@ -140,7 +140,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.12
+### 0.9.13
 
 - Simulateur, camion : le matériau versé fait réagir la benne. Elle penche d'abord du côté du chargeur, se balance un peu de gauche à droite, puis se stabilise ; la suspension s'enfonce selon la charge (demande 227).
 - Vue du godet : le camion est dessiné selon l'angle réel entre les deux machines. De face, on le voit de l'arrière : pneus jumelés vus de face, benne en coupe avec son matériau. Sa largeur ne change plus en approchant (demande 228).
