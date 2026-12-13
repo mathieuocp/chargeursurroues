@@ -140,12 +140,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.7
+### 0.9.8
 
 - Simulateur, camion : le matériau versé fait réagir la benne. Elle penche d'abord du côté du chargeur, se balance un peu de gauche à droite, puis se stabilise ; la suspension s'enfonce selon la charge (demande 227).
 - Vue du godet : le camion est dessiné selon l'angle réel entre les deux machines. De face, on le voit de l'arrière : pneus jumelés vus de face, benne en coupe avec son matériau. Sa largeur ne change plus en approchant (demande 228).
 - Distance pneu ou godet ↔ camion, chiffrée, sur une bande verte (place), jaune (ralentissez, sous 3 m) ou rouge (arrêtez, sous 1 m) (demande 229).
 - Tableau de bord sans doublons : plus de « Vide » ni de « Godet vide » (la balance et le dessin le montrent) ; distance seulement dans la vue du godet ; messages de fin des missions et des exercices cohérents (demande 230).
+
+### 0.9.7
+
+- Relecture des textes de la Prévention : phrases complètes, raison technique après chaque consigne (« À retenir », quiz des films), sans ton de reproche ; signal « Fin du travail » (usage européen) remplacé par « Tout arrêter », le signal nord-américain (ASME B30.5, comme le camion-grue).
 
 ### 0.9.6
 
