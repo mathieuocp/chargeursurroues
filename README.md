@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.24
+
+- **Narration pareille au chariot** (demande 243) : pendant la présentation de la Sécurité, la vignette que la voix nomme s'éclaire (la présentation nomme maintenant les neuf vignettes) ; à la Révision, la règle d'or lue s'éclaire. Menu rentré : la commande de la narration va au coin supérieur droit (`#narr-dock`). Réglages : choix de la voix (Femme, voix enregistrée ; ou voix de l'appareil), avec un bouton Écouter.
+
 ### 0.9.23
 
 - **Écran de conduite sans doublon ni chevauchement** (demande 237, revue visuelle) : la ligne Objectif montre seulement le titre de l'exercice (la description entière reste dans l'infobulle ; « À faire maintenant » donne chaque geste, elle n'est plus coupée par des points de suspension). « Au-dessus de la benne » ne s'affiche plus quand l'aide à l'approche le dit déjà (pastille Hauteur). « Prêt à rouler » est dans la console, en premier, au lieu de flotter sur la scène. Plan : étiquettes Camion et tas entières (jamais coupées au bord, jamais sous une cible numérotée, pas de chevauchement), plan plus large sur téléphone. iPhone à l'horizontale : l'aide à l'approche reste au-dessus du manche et des pédales (son image se réduit, les pastilles restent visibles) ; « Caver » et « Déverser » ne passent plus sous le pommeau du manche.
