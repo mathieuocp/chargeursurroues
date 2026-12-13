@@ -6,14 +6,14 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues, avec simulateur 3D : sécurité, stabilité et techniques de travail, pièces du chargeur et poste de conduite, quiz, vérification journalière et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.5">
-<link rel="stylesheet" href="app/style-tech.css?v=0.9.5">
-<link rel="stylesheet" href="app/style.css?v=0.9.5">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.6">
+<link rel="stylesheet" href="app/style-tech.css?v=0.9.6">
+<link rel="stylesheet" href="app/style.css?v=0.9.6">
 <!-- apparences Claire et Nuit (copies du chariot), puis leurs règles pour les sections et les styles du chargeur -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.5">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.5">
-<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.5">
-<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.5">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.6">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.6">
+<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.6">
+<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.6">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -59,7 +59,16 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <path d="M10 12l1.6 1.6L14.5 10.5M10 19.5l1.6 1.6 2.9-3.1"/><path d="M17.5 12.5H22M17.5 20H22"/>
     </g>
   </symbol>
-  <!-- 3. Révision : mortier -->
+  <!-- 3. Prévention : bande de film (comme le chariot) -->
+  <symbol id="ic-demos" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="7" width="26" height="18" rx="1.5"/>
+      <path d="M3 11h26M3 21h26"/>
+      <path d="M7 7v4M11 7v4M15 7v4M19 7v4M23 7v4M27 7v4M7 21v4M11 21v4M15 21v4M19 21v4M23 21v4M27 21v4"/>
+      <path d="M14 13.5v5l4.5-2.5z"/>
+    </g>
+  </symbol>
+  <!-- 4. Révision : mortier -->
   <symbol id="ic-synthese" viewBox="0 0 32 32">
     <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       <path d="M2 12l14-6 14 6-14 6z"/><path d="M8 15v6.5c0 1.5 3.6 3.5 8 3.5s8-2 8-3.5V15"/><path d="M28 13v7"/>
@@ -98,7 +107,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </div>
     <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
     <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chargeur"/></svg></span><span class="step-n">2</span>Le chargeur</button>
-    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">3</span>Révision</button>
+    <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Prévention</button>
+    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">4</span>Révision</button>
     <div class="nav-sep" aria-hidden="true">Pratique</div>
     <button data-tab="drive"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n" aria-hidden="true"></span>Simulateur</button>
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
@@ -125,7 +135,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Conduite sécuritaire du chargeur sur roues</h2>
-          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève <b>plusieurs tonnes</b>. Cette formation présente les <b>lois et les règlements</b>, la <b>stabilité</b> et les <b>techniques de travail</b>. Elle présente ensuite les <b>pièces du chargeur</b> et le <b>poste de conduite</b>. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous appliquerez ces notions au <b>simulateur</b> : vous remplirez le godet au tas, puis vous chargerez un camion.</p>
+          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève <b>plusieurs tonnes</b>. Cette formation présente les <b>lois et les règlements</b>, les <b>concepts de stabilité</b> et les <b>techniques de travail</b>. Elle présente ensuite les <b>pièces du chargeur</b> et le <b>poste de conduite</b>. Des <b>films</b> montrent des situations à risque, puis le bon geste. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous appliquerez ces notions au <b>simulateur</b> : vous remplirez le godet au tas, puis vous chargerez un camion.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -150,6 +160,24 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <section id="tab-drive" class="tab">
       <header class="sec-head"></header>
       <div id="drive-body"></div>
+    </section>
+    <section id="tab-demo" class="tab">
+      <header class="sec-head"></header>
+      <!-- comme la Prévention du chariot : cartes des films, film, légende, lecteur (src/prevention.js) -->
+      <nav id="pv-strip" class="pv-strip" aria-label="Films"></nav>
+      <div class="pv-film">
+        <div class="pv-stage" id="pv-stage">
+          <canvas id="pv-canvas" role="img" aria-label="Film de démonstration en 3D"></canvas>
+          <div id="pv-mark" class="pv-mark hidden" aria-hidden="true"><i></i><i></i></div>
+          <span class="pv-hold" aria-hidden="true">Arrêt sur image</span>
+          <span id="pv-dist" class="pv-dist hidden" aria-hidden="true"></span>
+          <div class="pv-head"><b id="pv-title"></b><span id="pv-risk"></span></div>
+          <button type="button" id="pv-go" class="pv-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Lancer le film</button>
+          <div id="pv-end" class="pv-end hidden"></div>
+        </div>
+        <div id="pv-cap" class="pv-cap bad" aria-live="polite"><span id="pv-badge" class="pv-badge"></span><p id="pv-text" class="pv-text"></p></div>
+        <div id="pv-tl" class="pv-tl"></div>
+      </div>
     </section>
     <section id="tab-synth" class="tab">
       <header class="sec-head"></header>
@@ -183,7 +211,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
           <tr><td>1. Sécurité</td><td>Reconnaître les risques et respecter la charge nominale</td><td>60–90 min</td><td>Présentez une vignette à la fois. Faites décrire l'image avant de lire le texte. Aux fiches de stabilité, faites prédire le résultat avant de déplacer un curseur ; utilisez les valeurs de la fiche technique de la machine du milieu. Aux techniques, reliez chaque vignette au travail du milieu : gravier, neige, chargement de camions. Faites répéter les signaux debout. Quand le groupe a vu toutes les vignettes, faites le quiz de la section.</td></tr>
           <tr><td>2. Le chargeur</td><td>Connaître ses pièces et lire les voyants</td><td>45–60 min</td><td>Faites nommer la pièce allumée. Faites bouger le bras, le godet et l'articulation avec les boutons. Insistez sur les pièces clés ★. Faites le quiz « Nommer la pièce » et le « Quiz 3D : trouver la pièce ». Au poste de conduite, montrez un symbole et faites dire sa couleur et l'action. Comparez avec le manuel de la machine du milieu : les symboles et leur place changent selon le fabricant.</td></tr>
-          <tr><td>3. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Chaque personne répond seule, puis le groupe discute avant de voir la réponse. Visez 80 %.</td></tr>
+          <tr><td>3. Prévention</td><td>Reconnaître une situation à risque et retenir le bon geste</td><td>20 min</td><td>Arrêtez le film après « Ce qui peut arriver ». Demandez au groupe ce qui a mené à la situation, puis regardez les moments clés et le bon geste.</td></tr>
+          <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Chaque personne répond seule, puis le groupe discute avant de voir la réponse. Visez 80 %.</td></tr>
           <tr><td>Simulateur</td><td>Inspecter, puis pratiquer le cycle de chargement</td><td>45 min</td><td>Faites l'inspection avant usage en groupe, au début du simulateur. Faites ensuite la vraie vérification autour d'un chargeur, avec la liste du fabricant. Un participant conduit pendant que le groupe observe le tableau Équilibre. Faites remplir le godet au tas, puis charger le camion. Demandez pourquoi le godet reste bas pendant le transport. Rappelez que la pratique se fait ensuite sur un vrai chargeur.</td></tr>
         </table>
       </details>
@@ -488,6 +517,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.9.5"></script>
+<script src="app/chargeur.js?v=0.9.6"></script>
 </body>
 </html>
