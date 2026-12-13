@@ -10,8 +10,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Logos intégrés au paquet (data URL), comme le chariot : Pavillon de l'Avenir (version foncée, lisible sur le
 // jaune) et SAE (Service aux entreprises, qui offre la formation), comme sur le chariot élévateur
-import { addFace } from './face.js';
-import { makeHardHat } from './hardhat.js';
+import { makeHead, makeTorse, matPerso } from './personnage.js';
 import logoPavillon from './decal-pavillon-fonce.webp';
 import logoCss from './decal-css.webp';         // Centre de services scolaire de Kamouraska–Rivière-du-Loup
 import logoSae from './decal-sae-blanc.webp';   // version blanche : sur le contrepoids noir
@@ -321,7 +320,7 @@ export class Loader {
   buildDriver(cab) {
     const g = this.driver = new THREE.Group(); cab.add(g);
     const M = (c, o = {}) => this.mat(c, { roughness: o.r ?? 0.7, emissive: o.e });
-    const skin = M(0xd9a37a), shirt = M(0x34495e), vest = M(0xff7a00, { e: 0x401800 }), pants = M(0x22313f), boot = M(0x2a1d12);
+    const skin = matPerso('peau'), shirt = matPerso('chemise'), pants = matPerso('pantalon'), boot = matPerso('botte');
     const rbx = (w, h, d, r, mat) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), mat); m.castShadow = true; g.add(m); return m; };
     // membre entre deux points (a → b), section w × w
     const seg = (a, b, w, mat) => {
@@ -333,12 +332,11 @@ export class Loader {
     };
     const ball = (p, r, mat) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat); m.position.set(...p); m.castShadow = true; g.add(m); return m; };
     rbx(0.26, 0.16, 0.4, 0.06, pants).position.set(-1.0, 2.11, 0);                 // bassin
-    const torso = rbx(0.26, 0.5, 0.42, 0.1, vest); torso.position.set(-1.06, 2.42, 0); torso.rotation.z = -0.12;
+    // buste et tête du personnage commun (src/personnage.js), tournés vers l'avant de la cabine (+x)
+    const torso = makeTorse(0xff7a00); torso.position.set(-1.09, 2.17, 0); torso.rotation.set(-0.06, Math.PI / 2, 0, 'YXZ'); g.add(torso);
     rbx(0.05, 0.06, 0.44, 0.02, M(C.red)).position.set(-0.93, 2.16, 0);           // ceinture de sécurité bouclée
     const head = new THREE.Group(); head.position.set(-1.0, 2.82, 0); head.rotation.y = Math.PI / 2; g.add(head);
-    const hm = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skin); hm.castShadow = true; head.add(hm);
-    addFace(head, 0.12);
-    head.add(makeHardHat(0.12, 0xffffff));
+    head.add(makeHead(0.12));
     this.driverHead = head;
     // jambes pliées, pieds sur les pédales
     for (const s of [-1, 1]) {

@@ -31,6 +31,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
     se place en bas de la zone 3D et se cache s'il manque de place (`fitMoves`) ; l'aide du bas aussi (`fitHelp`).
   - **Révision** (comme le chariot) : le quiz de révision en haut, puis les dépliants « Suis-je prêt ? », « Les 10 règles
     d'or » (lues à l'ouverture), « Et après ? ».
+- **Personnages** (demande 214) : `src/personnage.js` = copie exacte de celui du chariot (personnage commun, casque CSA Z94.1 avec visière, bandeau et serre-nuque). Ne pas le modifier ici : le changer au chariot, puis le recopier. Galerie : https://mathieuocp.github.io/chariotelevateur/partage/galerie.html
 - `app/chargeur.js` : paquet **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier à
   la main, mais le valider).
 - `src/data.js` (tous les textes : étapes, vignettes, signaux, pièces, symboles, stabilité, quiz, règles d'or,
