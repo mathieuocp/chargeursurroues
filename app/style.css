@@ -986,13 +986,25 @@ body.still-illus .th-fig .th-svg * { animation: none !important; }
 .pv-go { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 14px; padding: 14px 30px 14px 18px; border: 0; border-radius: 999px; background: var(--sae-marine, #1e516d); color: #fff; font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 .pv-go:hover { background: var(--sae-bleu, #2b7399); }
 .pv-go svg { width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
-.pv-end { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; background: rgba(19, 48, 63, .45); overflow: auto; }
-.pv-end-card { max-width: 620px; padding: 18px 22px; background: #fff; border-top: 6px solid #2e7d4f; color: #13303f; }
-.pv-end-card h3 { margin: 0 0 8px; font-family: 'Barlow Condensed', Barlow, sans-serif; font-size: 26px; line-height: 1.1; }
+/* carte de fin : elle tient dans le cadre sans défiler (le cadre grandit au besoin : fit(), src/prevention.js) ;
+   cadre large : deux colonnes (titre et « À retenir » | explications), boutons sous « À retenir » */
+.pv-end { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; background: rgba(19, 48, 63, .45); overflow: hidden; container-type: inline-size; }
+.pv-end-card { box-sizing: border-box; width: 100%; max-width: 620px; padding: 14px 20px; background: #fff; border-top: 6px solid #2e7d4f; color: #13303f;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "more" "act"; }
+.pv-end-main { grid-area: main; } .pv-end-more { grid-area: more; }
+.pv-end-card h3 { margin: 0 0 6px; font-family: 'Barlow Condensed', Barlow, sans-serif; font-size: 26px; line-height: 1.1; }
 .pv-end-card p { margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: #4d6573; }
+.pv-end-card p:last-child { margin-bottom: 0; }
 .pv-end-card .pv-end-n { margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #da3a42; }
 .pv-end-card .pv-end-ret { font-size: 18px; font-weight: 700; color: #2e7d4f; }
-.pv-end-act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.pv-end-more { margin-top: 8px; }
+.pv-end-act { grid-area: act; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+body.phone-ui .pv-end-act { scroll-margin-bottom: calc(var(--tb-space, 0px) + 22px); }   /* boutons au-dessus de la barre du bas */
+@container (min-width: 560px) {
+  .pv-end-card { max-width: 980px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "main more" "act more"; column-gap: 24px; }
+  .pv-end-more { margin-top: 0; padding-left: 24px; border-left: 1px solid rgba(77, 101, 115, .3); align-self: center; }
+  .pv-end-act { justify-content: flex-start; align-self: end; }
+}
 .pv-end-act button { display: inline-flex; align-items: center; gap: 6px; }
 .pv-end-act svg { width: 16px; height: 16px; }
 .pv-cap { display: flex; align-items: stretch; min-height: 54px; background: #fff; border: 1px solid #d5dde2; border-left: 6px solid #da3a42; }
