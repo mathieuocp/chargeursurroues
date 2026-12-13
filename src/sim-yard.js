@@ -140,6 +140,8 @@ export class Heightfield {
 }
 
 // rectangle orienté (obstacle) : centre, demi-longueurs, angle (autour de y), hauteur du dessus
+// chemin de sortie du camion (sim-yard.js, setTruckOffset) ; le portail de la clôture est en face (sim-site.js)
+export const TRUCK_PATH = { L1: 4, R: 7 };
 const ROLL_Y = 0.75;   // hauteur du centre de roulis du camion (m)
 
 export class Box2 {
@@ -222,8 +224,8 @@ export class Yard {
     const load = new THREE.Mesh(new THREE.BoxGeometry(5.3, 1, 2.3), M(0x7a6f5f, { r: 1 }));
     load.position.set(-0.9, 1.35, 0); load.visible = false; load.castShadow = true; t.add(load);
     // partie suspendue (demande 227) : benne, matériau, cabine et châssis ; les roues et les essieux (y = 0,528)
-    // restent au sol. La partie suspendue roule autour de l'axe long du camion (x local = x du monde : le camion
-    // n'est pas tourné), à la hauteur du centre de roulis, et s'enfonce sur ses ressorts.
+    // restent au sol. La partie suspendue roule autour de l'axe long du camion (x local du groupe du camion, qui
+    // tourne avec lui), à la hauteur du centre de roulis, et s'enfonce sur ses ressorts.
     const roll = new THREE.Group(); roll.position.y = ROLL_Y; t.add(roll);
     const body = new THREE.Group(); body.position.y = -ROLL_Y; roll.add(body);
     for (const c of [...t.children]) if (c !== porteur && c !== roll) body.add(c);
@@ -241,20 +243,29 @@ export class Yard {
     return T;
   }
 
-  // benne pleine : le camion part vers l'avant (+x), puis un camion vide recule à sa place
+  // benne pleine : le camion part par le chemin libre (demande 222) : 4 m vers l'avant (+x), virage de 7 m de rayon
+  // vers la clôture du fond (+z), entre les tas, puis sortie par le portail ouvert ; un camion vide revient en
+  // reculant par le même chemin. off = distance parcourue le long du chemin (m).
   truckLeave() { const T = this.truck; if (!T.away) T.away = { t: 0, back: false }; }
+  truckPose(s) {
+    const T = this.truck, L1 = TRUCK_PATH.L1, R = TRUCK_PATH.R, arc = Math.PI / 2 * R;
+    if (s <= L1) return [T.X + s, T.Z, 0];
+    if (s <= L1 + arc) { const f = (s - L1) / R; return [T.X + L1 + R * Math.sin(f), T.Z + R - R * Math.cos(f), -f]; }
+    return [T.X + L1 + R, T.Z + R + (s - L1 - arc), -Math.PI / 2];
+  }
   setTruckOffset(off) {
     const T = this.truck;
     T.off = off;
-    T.g.position.x = T.X + off;
-    [T.bed, ...T.obstacles].forEach((b, i) => { b.cx = T.base[i] + off; });
+    const [x, z, a] = this.truckPose(off), c = Math.cos(a), s = Math.sin(a);
+    T.g.position.set(x, 0, z); T.g.rotation.y = a;
+    [T.bed, ...T.obstacles].forEach((b, i) => { const o = T.base[i] - T.X; b.cx = x + o * c; b.cz = z - o * s; b.ang = a; });
   }
 
   // Réaction du camion au matériau versé (demande 227) : roulis amorti autour de l'axe long du camion et
   // enfoncement de la suspension. pour = { at: [x, y, z] du jet, rho: kg/m³ } pendant le versement, sinon null.
   // Modèle : ressort amorti du second ordre sur l'angle de roulis φ et sur l'enfoncement h.
   //  - couple de roulis = (g · m_frais + débit · v_chute) · z_c, où z_c = position du jet en travers du camion
-  //    (z local ; le chargeur arrive du côté -z) ; m_frais = matériau qui vient de tomber de ce côté, il s'étale
+  //    (z local du camion ; dans la cour, le chargeur arrive du côté -z) ; m_frais = matériau qui vient de tomber de ce côté, il s'étale
   //    ensuite vers le milieu de la benne (constante de 1,2 s) ; v_chute = √(2 g × hauteur de chute).
   //  - signe : rotation.x = φ ; un point à z_c monte de −z_c · sin φ. Le côté qui reçoit la charge (z_c < 0)
   //    descend donc pour φ < 0 : φ cible = + couple / raideur (même signe que z_c).
@@ -267,7 +278,8 @@ export class Yard {
     let flow = 0;
     if (pour && dV > 0 && dt > 0) {
       if (pour.rho) T.rho = pour.rho;
-      const m = dV * T.rho, zc = Math.max(-1.15, Math.min(1.15, pour.at[2] - T.Z));
+      const ang = T.g.rotation.y, dx = pour.at[0] - T.g.position.x, dz = pour.at[2] - T.g.position.z;
+      const m = dV * T.rho, zc = Math.max(-1.15, Math.min(1.15, dx * Math.sin(ang) + dz * Math.cos(ang)));   // z local (Box2.local)
       W.zc = W.fresh > 1 ? (W.zc * W.fresh + zc * m) / (W.fresh + m) : zc;
       W.fresh += m;
       const fall = Math.max(0.2, pour.at[1] - (1.35 + T.load.scale.y));

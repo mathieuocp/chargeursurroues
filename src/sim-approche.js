@@ -31,7 +31,7 @@ export class Approach {
     if (S.v < -0.05) return null;
     const a = S.psi + S.gamma, fx = Math.cos(a), fz = -Math.sin(a);
     const b = S.bucket(1.75, -0.52), [bx, bz] = S.frontPt(b.x, 0);
-    const tx = Y.truck.X - 0.9 + Y.truck.off, tz = Y.truck.Z, H = SITE.hopper;
+    const H = SITE.hopper;
     const reach = 2.5 + Math.max(0, S.v) * 3.5;
     for (let d = -0.6; d <= reach; d += 0.2) {
       const x = bx + fx * d, z = bz + fz * d;

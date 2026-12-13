@@ -113,7 +113,7 @@ export function frontScan(S, Y, max = 10) {
 
 // ---------------------------------------------------------------- camion vu dans le plan du chargeur
 // Repère du camion (src/sim-yard.js, src/camion-modele.js) : origine au centre de la benne, x vers la cabine,
-// z en travers ; le camion n'est pas tourné dans le monde (x local = x du monde).
+// z en travers. Le camion tourne quand il sort par le portail : tout passe par truckLocal.
 const TIRE_R = 0.528, TIRE_W = 0.3;
 const TRUCK_TIRES = [[4.1, -1.02], [4.1, 1.02], ...[-1.4, -2.75].flatMap((x) => [[x, -1.16], [x, -0.84], [x, 0.84], [x, 1.16]])];
 const TRUCK_PARTS = [
@@ -134,6 +134,12 @@ export const GAP_COL = { stop: '#ff5a4e', slow: '#f5b400', ok: '#34d07a' };
 export const gapLevel = (d) => (d < GAP_STOP ? 'stop' : d < GAP_SLOW ? 'slow' : 'ok');
 const GAP_WORD = { stop: 'Arrêtez', slow: 'Ralentissez', ok: 'Place' };
 
+// point (x, z) et direction (dx, dz) du monde dans le repère du camion (même formule que Box2.local)
+export function truckLocal(T, x, z, dx = 0, dz = 0) {
+  const a = T.g.rotation.y, c = Math.cos(a), s = Math.sin(a), ox = x - T.g.position.x, oz = z - T.g.position.z;
+  return [ox * c - oz * s, ox * s + oz * c, dx * c - dz * s, dx * s + dz * c];
+}
+
 // entrée d'une droite (point P0 + d · f, dans le repère du camion) dans un rectangle [x0, x1] × [z0, z1] : [d0, d1] ou null
 function slab(px, pz, fx, fz, x0, x1, z0, z1) {
   let a = -Infinity, b = Infinity;
@@ -149,16 +155,16 @@ function slab(px, pz, fx, fz, x0, x1, z0, z1) {
 // tire = de l'avant des pneus avant ; bucket = de la lame, seulement si le godet est plus bas que le haut du camion
 // à cet endroit (sinon il passe au-dessus) ; gap = la plus petite des deux, who = 'pneu' ou 'godet'
 export function truckGaps(S, T) {
-  const a = S.psi + S.gamma, fx = Math.cos(a), fz = -Math.sin(a), ox = T.X + T.off, oz = T.Z;
+  const a = S.psi + S.gamma;
   const lip = S.bucket(1.75, -0.52), low = S.carryHeight();
   const boxes = [[...TBED.o, TBED.top], [2.2, 5.35, -1.3, 1.3, 3.1]];
   const first = (u, lanes, maxH) => {
     let best = Infinity;
     for (const w of lanes) {
-      const [x, z] = S.frontPt(u, w);
+      const [x, z, fx, fz] = truckLocal(T, ...S.frontPt(u, w), Math.cos(a), -Math.sin(a));
       for (const [x0, x1, z0, z1, top] of boxes) {
         if (maxH !== undefined && maxH > top + 0.02) continue;
-        const r = slab(x - ox, z - oz, fx, fz, x0, x1, z0, z1);
+        const r = slab(x, z, fx, fz, x0, x1, z0, z1);
         if (r && r[1] >= 0) best = Math.min(best, Math.max(0, r[0]));
       }
     }
@@ -309,14 +315,17 @@ export class BucketView {
   }
 
   // Camion dans le plan vertical de l'axe du chargeur (demande 228). d = distance le long de l'axe du châssis
-  // avant depuis la lame, profondeur = distance vers la droite du chargeur (on regarde son côté gauche).
-  // Ce que le plan coupe (benne, roues, cabine) est dessiné plein ; ce qui est derrière le plan, en plus pâle ;
-  // ce qui est devant le plan (du côté de celui qui regarde) n'est pas dessiné, comme sur une vue en coupe.
-  // Tout est calculé à partir de la géométrie du camion et de l'angle réel entre les machines : l'échelle reste
-  // fixe, la largeur dessinée ne change pas quand le chargeur avance en ligne droite.
+  // avant depuis la lame. L'avant du chargeur est à droite de l'écran : on regarde donc le côté DROIT du chargeur,
+  // et profondeur > 0 = vers la droite du chargeur = vers celui qui regarde.
+  // Machines perpendiculaires : on voit le camion de l'arrière (ou de l'avant) : pneus jumelés vus de face
+  // (rectangles), benne en coupe. Machines parallèles : pneus vus de côté (cercles).
+  // La benne est coupée par le plan (parois, fond, matériau) ; les roues et les longerons, plus bas que la benne,
+  // sont tous dessinés (les plus loin en pâle) ; la cabine et le capot devant le plan sont omis (ils cacheraient la
+  // coupe). Avant la demande 228, la benne venait d'un balayage limité à 4 m et coupé au bord du cadre : sa
+  // longueur dessinée changeait en approchant. Ici tout vient de la géométrie du camion : échelle fixe.
   drawTruck(g, S, T, lip, { X, Y, k }) {
-    const a = S.psi + S.gamma, fx = Math.cos(a), fz = -Math.sin(a), rx = Math.sin(a), rz = Math.cos(a);
-    const [lx, lz] = S.frontPt(lip.x, 0), ox = T.X + T.off, oz = T.Z, px = lx - ox, pz = lz - oz;
+    const a = S.psi + S.gamma;
+    const [px, pz, fx, fz] = truckLocal(T, ...S.frontPt(lip.x, 0), Math.cos(a), -Math.sin(a)), rx = -fz, rz = fx;
     const sink = T.sink || 0, c = Math.abs(fx), sn = Math.abs(fz);   // c = |cos| de l'angle entre l'axe du camion et celui du chargeur
     const D = (d) => X(lip.x + d);
     // projection d'un rectangle du camion sur l'axe du chargeur : [d min, d max] et profondeur du centre
@@ -344,15 +353,15 @@ export class BucketView {
     const items = [];
     for (const [x, z] of TRUCK_TIRES) {
       const cut = slab(px, pz, fx, fz, x - TIRE_R, x + TIRE_R, z - TIRE_W / 2, z + TIRE_W / 2);
-      items.push({ depth: proj(x, x, z, z).depth, cut: !!cut, draw: (al) => tire(x, z, al) });
+      items.push({ depth: proj(x, x, z, z).depth, cut: !!cut, low: true, draw: (al) => tire(x, z, al) });
     }
     for (const [x0, x1, z0, z1, y0, y1, col] of TRUCK_PARTS) {
       const P = proj(x0, x1, z0, z1), cut = slab(px, pz, fx, fz, x0, x1, z0, z1);
-      items.push({ depth: P.depth, cut: !!cut, draw: (al) => (cut ? rect(cut[0], cut[1], y0 - sink, y1 - sink, col, al, 'rgba(255,255,255,.55)') : rect(P.d0, P.d1, y0 - sink, y1 - sink, col, al)) });
+      items.push({ depth: P.depth, cut: !!cut, low: y1 < TBED.y0, draw: (al) => (cut ? rect(cut[0], cut[1], y0 - sink, y1 - sink, col, al, 'rgba(255,255,255,.55)') : rect(P.d0, P.d1, y0 - sink, y1 - sink, col, al)) });
     }
-    const anyCut = items.some((it) => it.cut) || !!slab(px, pz, fx, fz, ...TBED.o);
-    // derrière le plan d'abord (du plus loin au plus proche), puis la benne, puis ce que le plan coupe
-    for (const it of items.filter((q) => !q.cut && (q.depth > 0 || !anyCut)).sort((p, q) => q.depth - p.depth)) it.draw(0.5);
+    // derrière le plan d'abord (du plus loin au plus proche, en pâle), puis la benne, puis ce que le plan coupe,
+    // puis les roues devant le plan (sous la benne : elles ne cachent pas la coupe)
+    for (const it of items.filter((q) => !q.cut && q.depth < 0).sort((p, q) => p.depth - q.depth)) it.draw(0.5);
     // benne : coupe (parois, fond, matériau) ou, si le plan ne la coupe pas, sa projection
     const o = slab(px, pz, fx, fz, ...TBED.o), i = slab(px, pz, fx, fz, ...TBED.i), y0 = TBED.y0 - sink, fl = TBED.floor - sink, top = TBED.top - sink;
     if (o) {
@@ -373,6 +382,7 @@ export class BucketView {
       rect(P.d0, P.d1, y0, top, '#b8332b', 0.55);
     }
     for (const it of items.filter((q) => q.cut)) it.draw(1);
+    for (const it of items.filter((q) => !q.cut && q.depth >= 0 && q.low).sort((p, q) => p.depth - q.depth)) it.draw(1);
   }
 
   // distance pneu ou godet ↔ camion (demande 229) : bande au sol, verte, jaune ou rouge, de l'avant des pneus au

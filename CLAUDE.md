@@ -17,8 +17,14 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `app/style-tech.css` : **généré** par `tools/style-tech.mjs` (lancé par `npm run build` et `npm run style:sync`) :
   les règles de la section Sécurité du chariot (`#tab-theory`, `#theory`, `#sec-slide`) recopiées pour le
   panneau du poste de conduite (`#tab-dash`, dans la vue des pièces). Ne pas le modifier à la main.
-- **Sections, comme le chariot** (décision du propriétaire, lot 2) : 1 Sécurité, 2 Le chargeur, 3 Révision, puis le
-  Simulateur. Une section Prévention (films) viendra en 3 ; ne pas créer de section vide.
+- **Sections, comme le chariot** (décision du propriétaire, lot 2) : 1 Sécurité, 2 Le chargeur, 3 Prévention, 4 Révision,
+  puis le Simulateur.
+  - **Prévention** (`#tab-demo`, comme les démonstrations du chariot) : films joués avec le vrai modèle et la vraie physique
+    dans la cour du simulateur. Données et scripts : `src/films.js` (`FILMS` : segments, arrêts sur image, bon geste,
+    « À retenir » ; `filmTexts()` pour la narration) ; lecteur : `src/prevention.js` (rendu dans `#pv-canvas`, ligne du
+    temps, voix ; `advance(t)` et `camForce` servent aux tests). Une personne heurtée part et tombe dans le sens de la
+    poussée : vitesse du point qui frappe, projetée sur la normale du contact (`knock`, demande 212) ; elle bute contre
+    ce qui l'arrête (`roomBehind`). Films vus : `store 'films'` ; le quiz des films (`demo`) s'ouvre quand tous sont vus.
   - **Sécurité** = `SAFETY` (`src/data.js`) : cadre légal (`THEORY[0]`), fiches de stabilité (`STAB_SLIDES`, après le
     cadre légal comme Stabilité et Centre de gravité au chariot), règles (`THEORY`), techniques de travail (`TECH`, signaux
     compris). Une fiche avec `fig` (vue de côté, vue arrière, poids du godet) montre un schéma à régler à la place du dessin
@@ -127,6 +133,11 @@ Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après c
 Règles de création : `/formation-ecran`. Pour tout texte destiné à l'apprenant, appliquer `/ste100-writer`
 (`.claude/skills/ste100-writer/`, `references/francais-quebec.md`).
 - **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
+- **Ton de la CNESST, adressé au participant** (demande 157) : le ton des guides de la CNESST (`docs/sources/`), neutre, factuel,
+  précis, mais avec « vous » et l'impératif (« Vérifiez l'angle… »), jamais l'infinitif. **Chaque consigne est suivie de sa raison
+  technique** : « Gardez l'élingue loin des coins vifs. Un coin vif coupe les fibres. » Le risque se nomme avec le mot exact
+  (renversement, coincement, rupture, chute de la charge, électrisation), comme un fait, sans dramatiser ; pas de « mort », « décès »,
+  « accident mortel », ni de récit à sensation.
 - Professionnel, bref ; vouvoiement ; s'adresse à l'apprenant (« Abaissez le godet au sol »).
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
 - Un terme pour une chose (liste en tête de `src/data.js`) : caver, déverser, godet, bras de levage…

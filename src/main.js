@@ -13,6 +13,7 @@ import { Explorer } from './explore.js';
 import { Drive, driveKeysHTML, driveTouchHTML } from './sim.js';
 import { EXERCISES, exercisePlanSVG } from './sim-exercises.js';
 import { HomeTurntable } from './home3d.js';
+import { Prevention } from './prevention.js';
 import { inspectionArt } from './inspection-art.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
@@ -185,6 +186,8 @@ class App {
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (this.mode === 'drive') this.drive.update(dt);
     else if (this.mode !== 'shot') { if (!this.home3d.update(dt)) this.machine.update(this.machine.state, t); this.idleCamera(t); }
+    // Prévention : le film est dessiné dans le cadre de la page (src/prevention.js)
+    if (this.prev && this.prev.active && this.mode === 'menu' && this.currentTab === 'demo' && this.menuEl && !this.menuEl.classList.contains('hidden')) this.prev.update(dt);
     // pages du menu : le menu couvre toute la fenêtre, la vue 3D plein écran n'est pas dessinée (l'accueil dessine
     // son chargeur lui-même) ; moins de travail pour la carte graphique, surtout sur un grand écran
     if (this.mode === 'menu' && this.menuEl && !this.menuEl.classList.contains('hidden')) return;
@@ -244,7 +247,7 @@ class App {
       const xp = this.mode === 'explore';
       this.helpFrom = { tab: xp ? 'discover' : (this.currentTab || 'home'), xpIdx: xp && this.explorer ? this.explorer.idx : -1 };
     }
-    if (t === 'discover') this.ensure3D();
+    if (t === 'discover' || t === 'demo') this.ensure3D();
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(1, i).find((s) => !this.stepReq(s.tab).done);
@@ -252,6 +255,7 @@ class App {
     }
     this.setNavOpen(false);
     this.closeQuizInvite();
+    if (this.prev && t !== 'demo') this.prev.close();
     if (t === 'discover') {
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
       this.syncNavToggle();
@@ -271,6 +275,7 @@ class App {
     if (main) main.scrollTop = 0;
     this.fitHome();
     this.enterStep(t);
+    if (t === 'demo' && this.prev) this.prev.open();
     requestAnimationFrame(() => { if (DECKS[t]) this.fitSlideText(); this.fitPage(); });
   }
   enterStep(t) {
@@ -296,6 +301,7 @@ class App {
     if (this.usesAlready() && p.placement && tab !== 'drive') return { done: true, text: '' };
     if (tab === 'theory') return { done: allRead('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
     if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
+    if (tab === 'demo') return { done: !!(this.prev && this.prev.allSeen()), text: 'regarder tous les films' };
     if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
     if (tab === 'drive') return { done: !!p.drive, text: 'charger le camion au simulateur' };
     return { done: true, text: '' };
@@ -451,6 +457,7 @@ class App {
     this.buildDash();
     this.buildDrive();
     this.buildSynth();
+    this.prev = new Prevention(this);
     this.syncSteps();
     this.syncVoiceBtn();
     this.selectTab('home');
@@ -1408,7 +1415,7 @@ class App {
           this.setNavOpen(false); this.selectTab('home');
         }
         break;
-      case 'reset-progress': this.placeParts = false; this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); for (const k of Object.keys(DECKS)) this.resetDeck(k); store.set('partsSeen', []); if (this.explorer) this.explorer.seen = new Set(); this.syncSteps(); this.flash('Progression effacée.'); break;
+      case 'reset-progress': this.placeParts = false; this.progress = {}; store.set('progress', {}); this.stepsSeen = {}; store.set('stepsSeen', {}); for (const k of Object.keys(DECKS)) this.resetDeck(k); store.set('partsSeen', []); store.set('films', {}); if (this.prev) { this.prev.seen = {}; this.prev.syncStrip(); } if (this.explorer) this.explorer.seen = new Set(); this.syncSteps(); this.flash('Progression effacée.'); break;
       default: break;
     }
   }
@@ -1428,8 +1435,9 @@ class App {
     if (kind === 'tech') return [...shuffle(of('tech')), ...shuffle(sigQ()).slice(0, 3)];
     if (kind === 'signals') return sigQ();
     if (kind === 'stab') return of('stab');
+    if (kind === 'demo') return of('demo');
     if (kind === 'dash') return [...of('dash'), ...shuffle(symQ()).slice(0, 5)];
-    return [...shuffle(of('theory')).slice(0, 3), ...shuffle(of('discover')).slice(0, 2), ...shuffle(of('tech')).slice(0, 2), ...shuffle(of('stab')).slice(0, 2), ...shuffle(of('dash')).slice(0, 1), ...shuffle(symQ()).slice(0, 1), ...shuffle(sigQ()).slice(0, 1)];
+    return [...shuffle(of('theory')).slice(0, 3), ...shuffle(of('discover')).slice(0, 2), ...shuffle(of('tech')).slice(0, 2), ...shuffle(of('stab')).slice(0, 2), ...shuffle(of('dash')).slice(0, 1), ...shuffle(symQ()).slice(0, 1), ...shuffle(sigQ()).slice(0, 1), ...shuffle(of('demo')).slice(0, 2)];
   }
   nextSection(tab) {
     if (tab === 'dash') tab = 'discover';
@@ -1454,7 +1462,7 @@ class App {
       const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
       const from = this.quizFrom || 'synth', nextSt = from === 'synth' || from === 'home' ? null : this.nextSection(from);
       // un quiz ne bloque jamais (A4) : fait = étape franchie ; une question manquée ajoute la notion « À revoir »
-      this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
+      this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', demo: 'demoQuiz', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
       const keys = [...new Set(Q.missed.map((m) => m.r).filter(Boolean))];
       this.todoAdd(keys);
       if (this.quizKind === 'placement') { this.placementResult(Q, keys); return; }
