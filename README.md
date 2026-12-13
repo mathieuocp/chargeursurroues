@@ -140,6 +140,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.7
+
+- **Vue cabine dégagée** (demande 223) : tour du châssis avant plus basse, timonerie en Z basse et plus mince (le vérin de cavage reste sur ses axes à toute pose), montants avant minces, pare-brise bombé du plancher au toit, plus de montant milieu à gauche, console basse et écran sur le montant avant droit. En vue cabine, godet au sol, la part libre de l'image passe de 47 % à 59 %.
+- **Sélecteur de marche** (demande 225) : de l'avant à l'arrière, il passe par le point mort ; un second appui choisit le sens demandé, à l'arrêt seulement.
+- **Godet planté** (demande 226) : dents plantées dans le sol, le chargeur s'arrête au ralenti ; avec l'accélérateur, il racle lentement (plus le godet est piqué, plus il résiste). Godet à plat : nivellement normal.
+- Bas de l'accueil : une seule taille de texte, pas de ligne vide sous la licence (demande 218, les quatre formations).
+
 ### 0.9.6
 
 - **Section 3, Prévention** : quatre films de démonstration, joués avec le vrai modèle et la vraie physique (pente de 17 %, recul, articulation, ligne électrique), même lecteur que le chariot (ligne du temps, moments clés, ralenti, « À retenir », quiz des films). Une personne heurtée tombe dans le sens de la poussée reçue (demande 212). La Révision devient la section 4.

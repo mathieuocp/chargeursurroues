@@ -232,7 +232,7 @@ export class Loader {
     // montants : minces à l'avant (vision vers le godet), plus forts à l'arrière
     for (const z of [-0.7, 0.7]) this.box(0.09, 1.95, 0.09, C.dark, 'cabine', cab, -1.5, 2.47, z);
     for (const z of [-0.7, 0.7]) this.box(0.055, 1.95, 0.055, C.dark, 'cabine', cab, -0.14, 2.47, z);
-    this.box(0.07, 1.9, 0.07, C.dark, 'cabine', cab, -0.92, 2.47, -0.7);
+    // pas de montant milieu : la porte s'appuie sur le montant arrière (regard libre à gauche)
     this.box(1.62, 0.24, 1.6, C.yel, 'cabine', cab, -0.82, 3.46, 0, { r: 0.05 });
     this.box(1.48, 0.06, 1.48, C.dark, 'cabine', cab, -0.82, 3.32, 0);
     const glass = { transparent: true, opacity: 0.32, roughness: 0.1, metalness: 0.1, depthWrite: false, shadow: false };
@@ -252,10 +252,11 @@ export class Loader {
     for (const s of [-1, 1]) this.box(0.34, 0.06, 0.08, C.seat, 'cabine', cab, -0.98, 2.22, s * 0.3);   // accoudoirs
     // tableau de bord devant le volant, écran incliné, colonne et volant
     // console du tableau de bord en haut, plancher libre dessous pour les pieds et les pédales ; tablier vertical à l'avant
-    this.box(0.22, 0.26, 1.1, C.dark, 'cabine', cab, -0.26, 1.9, 0);
+    // console basse et étroite (regard libre vers le bas du godet) ; écran sur le montant avant droit
+    this.box(0.22, 0.18, 0.8, C.dark, 'cabine', cab, -0.26, 1.82, 0);
     this.box(0.04, 0.3, 1.1, C.dark, 'cabine', cab, -0.17, 1.65, 0);
-    const scr = this.box(0.04, 0.2, 0.32, C.black, 'cabine', cab, -0.4, 2.12, 0); scr.rotation.z = 0.5;
-    this.box(0.01, 0.15, 0.26, 0x3d6f8f, 'cabine', cab, -0.42, 2.12, 0, { emissive: 0x1b3a4f }).rotation.z = 0.5;
+    const scr = this.box(0.04, 0.2, 0.28, C.black, 'cabine', cab, -0.22, 2.3, 0.55); scr.rotation.set(0, 0.5, 0.25);
+    this.box(0.01, 0.15, 0.22, 0x3d6f8f, 'cabine', cab, -0.245, 2.3, 0.538, { emissive: 0x1b3a4f }).rotation.set(0, 0.5, 0.25);
     const col = this.cyl(0.045, 0.62, C.black, 'cabine', cab, -0.46, 2.12, 0); col.rotation.z = 0.55;
     // volant perpendiculaire à la colonne : la colonne monte vers le conducteur, le volant est presque à plat,
     // son bord avant plus haut que son bord arrière (face tournée vers le conducteur et vers le haut)
@@ -381,7 +382,7 @@ export class Loader {
     const F = this.front;
     // tour basse (comme les chargeurs récents) : le haut des flasques reste juste au-dessus des axes des bras,
     // bien sous le regard de l'opérateur ; le vérin de cavage s'appuie entre les flasques, à la hauteur des bras
-    for (const z of [-0.45, 0.45]) this.plate([[0.05, 0.78], [2.25, 0.72], [2.45, 0.95], [2.4, 1.12], [1.5, 1.2], [1.18, 2.28], [1.02, 2.44], [0.62, 2.44], [0.45, 2.25], [0.45, 1.5], [0.05, 1.4]], 0.1, C.yel, 'chassisAv', F, z);
+    for (const z of [-0.45, 0.45]) this.plate([[0.05, 0.78], [2.25, 0.72], [2.45, 0.95], [2.4, 1.12], [1.5, 1.2], [1.2, 2.2], [1.04, 2.35], [0.66, 2.35], [0.45, 2.2], [0.45, 1.5], [0.05, 1.4]], 0.1, C.yel, 'chassisAv', F, z);
     this.box(0.3, 0.1, 0.9, C.yel, 'chassisAv', F, 2.3, 1.08, 0);
     this.box(0.28, 0.18, 0.9, C.yel, 'chassisAv', F, 0.6, 2.05, 0);
     // chape du fond du vérin de cavage (deux oreilles de part et d'autre de l'œil)

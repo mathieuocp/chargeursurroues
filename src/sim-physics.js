@@ -220,8 +220,8 @@ export class LoaderSim {
     this.dug = false;
     if (onGround && !this.inPile) {
       const press = Math.max(0, -(inp.lift || 0));
-      if (fwd && this.curl < -0.04 && this.edgeHeight() < 0.04) {
-        digRes = Math.min(1.2, 0.55 + 0.8 * clamp((-this.curl - 0.04) / 0.4, 0, 1) + 0.3 * press) + 1.5 * Math.max(0, this.v);
+      if (fwd && this.curl < -0.08 && this.edgeHeight() < 0.04) {
+        digRes = Math.min(1.15, 0.55 + 0.8 * clamp((-this.curl - 0.08) / 0.4, 0, 1) + 0.3 * press) + 1.5 * Math.max(0, this.v);
         this.dug = true;
       } else if (Math.abs(this.v) > 1e-3 || dir) digRes = 0.12 + 0.15 * press;     // raclage, nivellement
     }

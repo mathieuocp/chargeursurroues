@@ -386,7 +386,7 @@ export class Drive {
     if (g !== 'N' && S.gear !== 'N' && g !== S.gear) {
       S.gear = 'N';
       if (Math.abs(S.v) > 0.3) this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad');
-      else this.say('gear-neutral', g === 'AR' ? 'Point mort. Choisissez maintenant la marche arrière {Q}.' : 'Point mort. Choisissez maintenant la marche avant {E}.', 'info');
+      else this.say('gear-neutral', g === 'AR' ? 'Le sélecteur de marche est au point mort. Choisissez maintenant la marche arrière {Q}.' : 'Le sélecteur de marche est au point mort. Choisissez maintenant la marche avant {E}.', 'info');
       return;
     }
     if (g !== S.gear && g !== 'N' && Math.abs(S.v) > 0.3) { this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad'); if (Math.sign(S.v) !== (g === 'AV' ? 1 : -1)) return; }

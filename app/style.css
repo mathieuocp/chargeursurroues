@@ -1049,3 +1049,13 @@ body.still-illus .th-fig .th-svg * { animation: none !important; }
   .pv-risk { display: none; }
   .pv-word { font-size: 12px; padding-right: 12px; }
 }
+
+/* demande 218 (les quatre formations) : bas de l'accueil, une seule taille de texte, pas de ligne vide sous la licence */
+#tab-home .disclaimer { padding-top: 8px; gap: 6px 16px; line-height: 1.4; }
+#tab-home .disclaimer > p, .disclaimer .lic-line { font-size: 1em; opacity: 1; margin: 0; }
+.disclaimer .lic-src { display: inline; min-height: 0; min-width: 0; line-height: inherit; vertical-align: baseline; }
+.disclaimer .ai-badge { gap: 4px; }
+.disclaimer .aib-part { font-size: 1em; font-weight: 600; gap: 6px; }
+.disclaimer .aib-part svg { width: 20px; height: 20px; }
+#tab-home .disclaimer > p:not(.lic-line) { flex: 1.4; }
+.disclaimer .lic-line a { overflow-wrap: anywhere; }
