@@ -140,6 +140,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.7
+
+- Simulateur, camion : le matériau versé fait réagir la benne. Elle penche d'abord du côté du chargeur, se balance un peu de gauche à droite, puis se stabilise ; la suspension s'enfonce selon la charge (demande 227).
+- Vue du godet : le camion est dessiné selon l'angle réel entre les deux machines. De face, on le voit de l'arrière : pneus jumelés vus de face, benne en coupe avec son matériau. Sa largeur ne change plus en approchant (demande 228).
+- Distance pneu ou godet ↔ camion, chiffrée, sur une bande verte (place), jaune (ralentissez, sous 3 m) ou rouge (arrêtez, sous 1 m) (demande 229).
+- Tableau de bord sans doublons : plus de « Vide » ni de « Godet vide » (la balance et le dessin le montrent) ; distance seulement dans la vue du godet ; messages de fin des missions et des exercices cohérents (demande 230).
+
 ### 0.9.6
 
 - **Section 3, Prévention** : quatre films de démonstration, joués avec le vrai modèle et la vraie physique (pente de 17 %, recul, articulation, ligne électrique), même lecteur que le chariot (ligne du temps, moments clés, ralenti, « À retenir », quiz des films). Une personne heurtée tombe dans le sens de la poussée reçue (demande 212). La Révision devient la section 4.

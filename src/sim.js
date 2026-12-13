@@ -476,8 +476,8 @@ export class Drive {
     $('#dr-over').classList.toggle('win', sc >= 70);
     $('#dr-over-t').textContent = sc >= 70 ? 'Exercice réussi' : 'Exercice terminé';
     $('#dr-over-p').textContent = sc >= 70
-      ? `Toutes les étapes sont faites, avec ${sc} points sur 100. Lisez le bilan, puis recommencez pour améliorer la note ou quittez la conduite.`
-      : `Toutes les étapes sont faites, mais la note est de ${sc} points sur 100. Lisez les écarts dans le bilan, puis recommencez l'exercice.`;
+      ? `Toutes les étapes sont faites. La note est de ${sc} points sur 100. Lisez le bilan, puis recommencez pour améliorer la note, ou quittez la conduite.`
+      : `Toutes les étapes sont faites. La note est de ${sc} points sur 100 : il en faut 70 pour réussir. Lisez les écarts dans le bilan, puis recommencez l'exercice.`;
     $('#dr-over-b').innerHTML = this.summaryHTML();
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';

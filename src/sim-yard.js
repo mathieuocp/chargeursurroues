@@ -266,7 +266,8 @@ export class Yard {
   // Modèle : ressort amorti du second ordre sur l'angle de roulis φ et sur l'enfoncement h.
   //  - couple de roulis = (g · m_frais + débit · v_chute) · z_c, où z_c = position du jet en travers du camion
   //    (z local du camion ; dans la cour, le chargeur arrive du côté -z) ; m_frais = matériau qui vient de tomber de ce côté, il s'étale
-  //    ensuite vers le milieu de la benne (constante de 1,2 s) ; v_chute = √(2 g × hauteur de chute).
+  //    ensuite vers le milieu de la benne (constante de 0,5 s : à la fin du versement, la cible revient vite au
+  //    milieu et la benne dépasse un peu de l'autre côté, d'où le balancement de gauche à droite) ; v_chute = √(2 g × hauteur de chute).
   //  - signe : rotation.x = φ ; un point à z_c monte de −z_c · sin φ. Le côté qui reçoit la charge (z_c < 0)
   //    descend donc pour φ < 0 : φ cible = + couple / raideur (même signe que z_c).
   //  - raideur de roulis choisie pour être visible : 1 t posée à 1 m du milieu penche la benne d'environ 1,2°.
@@ -285,7 +286,7 @@ export class Yard {
       const fall = Math.max(0.2, pour.at[1] - (1.35 + T.load.scale.y));
       flow = m / dt * Math.sqrt(2 * G * fall);           // force du jet (N)
     }
-    W.fresh *= Math.exp(-dt / 1.2);
+    W.fresh *= Math.exp(-dt / 0.5);
     const Kphi = 9810 / (1.2 * Math.PI / 180), Kh = 15000 * G / 0.08;
     const phiT = (G * W.fresh + flow) * W.zc / Kphi;
     const hT = (G * T.vol * T.rho + flow) / Kh;

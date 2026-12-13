@@ -266,7 +266,9 @@ export class BucketView {
         g.beginPath(); g.moveTo(X(cx), Y(y)); g.lineTo(X(cx) - 3.5 * k, Y(y) + d * 6 * k); g.lineTo(X(cx) + 3.5 * k, Y(y) + d * 6 * k); g.closePath(); g.fill();
       }
       font(12, 700); g.textAlign = 'right'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(16,24,32,.85)'; g.lineWidth = 3 * k;
-      g.strokeText(`${nf(h)} m`, X(cx) - 4 * k, Y(low / 2)); g.fillText(`${nf(h)} m`, X(cx) - 4 * k, Y(low / 2));
+      // libellé près du godet (au plus 40 cm sous lui) : la cote de distance au camion reste libre, près du sol
+      const ly = Y(Math.max(low / 2, low - 0.4));
+      g.strokeText(`${nf(h)} m`, X(cx) - 4 * k, ly); g.fillText(`${nf(h)} m`, X(cx) - 4 * k, ly);
     }
     // libellés des repères, au bord droit (la roue avant et le godet sont à gauche)
     font(9, 700); g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
@@ -442,7 +444,9 @@ export class BucketView {
     }
     // nom de l'obstacle, au-dessus de lui (dans le cadre)
     font(10, 700);
-    const nx = Math.min(W - 3 * k, Math.max((truck ? X(L + 0.8 + F.gaps.tire) : x1) + 2 * k, truck ? 0 : xl)), ny = Math.max(12 * k, Y(objTop) - 4 * k);
+    // camion : à droite du trait de la hauteur du godet (sinon les deux libellés se touchent)
+    const cote = X(Math.max(...SHELL.map((p) => S.bucket(...p).x)) - 0.15) + 4 * k;
+    const nx = Math.min(W - 3 * k, truck ? Math.max(X(L + 0.8 + F.gaps.tire) + 2 * k, cote) : Math.max(x1 + 2 * k, xl)), ny = Math.max(12 * k, Y(objTop) - 4 * k);
     const label = truck ? 'Camion' : F.name;
     g.textAlign = 'left';
     const tw = g.measureText(label).width;
