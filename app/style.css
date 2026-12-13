@@ -953,14 +953,15 @@ body.still-illus .th-fig .th-svg * { animation: none !important; }
    Cartes des films en haut, film (cour du simulateur), légende de l'étape, lecteur : une ligne du temps (barre rouge,
    points rouges des moments clés, barre verte), libellés au-dessus. Hauteur du film : src/prevention.js (fit). */
 #tab-demo .sec-head { margin-bottom: 10px; }
-.pv-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; container-type: inline-size; }
+.pv-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; container-type: inline-size; }
 .pv-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; row-gap: 3px; align-content: start; padding: 6px 8px 8px; margin: 0; background: #fff; border: 1px solid #d5dde2; border-radius: 2px; color: #13303f; text-align: left; cursor: pointer; font: inherit; min-width: 0; }
 .pv-card:hover { border-color: var(--sae-bleu, #2b7399); }
 .pv-card.on { border-color: var(--sae-marine, #1e516d); background: #e4eef4; box-shadow: inset 0 -5px 0 var(--sae-bleu, #2b7399); }
 .pv-pic { display: block; width: 100%; aspect-ratio: 84 / 40; max-height: 74px; background: #f6f5f1; overflow: hidden; }
 .pv-pic svg { display: block; width: 100%; height: 100%; }
 /* cartes étroites (A+, petit écran) : le titre seul */
-@container (max-width: 760px) { .pv-pic, .pv-risk { display: none; } .pv-card { padding: 5px 6px 7px; } }
+@container (max-width: 1100px) { .pv-risk { display: none; } }
+@container (max-width: 760px) { .pv-pic, .pv-risk { display: none; } .pv-card { padding: 5px 6px 7px; } .pv-strip .pv-word { font-size: 13px; padding-right: 14px; } }
 .pv-word { font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; text-transform: uppercase; font-size: 15px; line-height: 1.1; letter-spacing: .01em; color: #13303f; padding-right: 18px; }
 .pv-word b { color: var(--sae-rouge, #da3a42); margin-right: .15em; }
 .pv-risk { font-size: 13px; line-height: 1.2; color: var(--sae-bleu, #2b7399); }
@@ -1040,7 +1041,7 @@ body.phone-ui .pv-end-act { scroll-margin-bottom: calc(var(--tb-space, 0px) + 22
 .pv-knob { position: absolute; bottom: -4.5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #78b9d9; box-shadow: 0 0 0 3px #fff, 0 1px 4px rgba(0, 0, 0, .3); pointer-events: none; }
 .pv-time { flex: none; font-variant-numeric: tabular-nums; font-size: 15px; color: #4d6573; white-space: nowrap; }
 /* écran étroit : cartes sur deux colonnes, image plus petite ; lecteur sur deux lignes */
-@media (max-width: 1100px) { .pv-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .pv-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 800px), (max-height: 500px) {
   .pv-card { grid-template-columns: minmax(0, 1fr); padding: 5px 6px; }
   .pv-pic { display: none; }
@@ -1056,10 +1057,10 @@ body.phone-ui .pv-end-act { scroll-margin-bottom: calc(var(--tb-space, 0px) + 22
   .pv-btn { width: 34px; height: 34px; } .pv-btn.pv-play { width: 40px; height: 40px; }
   .pv-go { font-size: 18px; padding: 10px 20px 10px 12px; }
 }
-@media (max-width: 800px) and (orientation: portrait) { .pv-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* téléphone à l'horizontale : les 4 cartes sur une ligne, titre seul (le film et son lecteur montent) */
+@media (max-width: 800px) and (orientation: portrait) { .pv-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* téléphone à l'horizontale : les 6 cartes sur une ligne, titre seul (le film et son lecteur montent) */
 @media (max-height: 500px) and (orientation: landscape) {
-  .pv-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px; }
+  .pv-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px; }
   .pv-risk { display: none; }
   .pv-word { font-size: 12px; padding-right: 12px; }
 }
