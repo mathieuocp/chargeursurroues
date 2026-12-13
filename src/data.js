@@ -687,7 +687,7 @@ export const DRIVE_KEYS = [
   ['J · L, glisser la souris, molette', 'Pavé directionnel ← →', 'Tourner la caméra autour du chargeur · zoom. Sans geste, la caméra revient seule après 4 s.'],
   ['Tabulation', 'Bouton Affichage ⧉', 'Aide-mémoire des commandes'],
   ['Échap', 'Bouton Menu ☰', 'Pause : reprendre, recommencer, changer de niveau, quitter'],
-  ['M', '—', 'Couper ou remettre le son (klaxon, alarme de recul)'],
+  ['M', '—', 'Couper ou remettre le son (klaxon, alarme de recul, moteur), comme le bouton Son'],
 ];
 // commandes à l'écran (tactile) : [commande, action]
 export const DRIVE_TOUCH = [
@@ -701,6 +701,7 @@ export const DRIVE_TOUCH = [
   ['Caméra', 'Vue : cinéma, arrière, cabine, godet, dessus'],
   ['Glisser un doigt sur la vue · pincer', 'Tourner la caméra autour du chargeur · zoom'],
   ['Pause', 'Reprendre, aide-mémoire, recommencer, changer de niveau, quitter'],
+  ['Son', 'Couper ou remettre le son (klaxon, alarme de recul, moteur)'],
 ];
 // missions courtes de la conduite libre (dans l'ordre)
 export const DRIVE_MISSIONS = [

@@ -113,8 +113,18 @@ export class Drive {
     if (document.body.classList.contains('touch')) this.input.lastDevice = 'tactile';
     this.cmdDev = null; this.nowKey = null;
     { let f = false; try { f = localStorage.getItem('chargeur-commandes-plie') === '1'; } catch (e) { /* stockage indisponible */ } this.setCmdFold(f); }
+    this.setMuted(this.app.settings && this.app.settings.sound === false);
     this.restart();
     this.syncNow();
+  }
+  // bouton Son (#mute-btn, touche M) : coupe ou remet les bruits ; même réglage que « Bruits du simulateur » (Réglages)
+  setMuted(m) {
+    this.muted = !!m;
+    const S = this.app.settings;
+    if (S) { S.sound = !this.muted; this.app.store.set('settings', S); }
+    const o = $('#opt-sound'); if (o) o.checked = !this.muted;
+    const b = $('#mute-btn');
+    if (b) { b.classList.toggle('off', this.muted); b.querySelector('use').setAttribute('href', this.muted ? '#i-mute' : '#i-volume'); b.title = this.muted ? 'Son coupé : remettre les bruits du chargeur (M)' : 'Son : couper les bruits du chargeur (M)'; }
   }
   // plan : tourne avec le chargeur (GPS) ou fixe ; choix mémorisé
   setMapMode(mode) {
@@ -377,7 +387,7 @@ export class Drive {
       case 'restart': this.restart(); break;
       case 'quit': this.exit(); break;
       case 'cmd-fold': this.setCmdFold(!$('#dr-cmd').classList.contains('collapsed')); break;
-      case 'mute': this.muted = !this.muted; this.say('mute', this.muted ? 'Son coupé.' : 'Son remis.', 'info', 0); break;
+      case 'mute': this.setMuted(!this.muted); this.say('mute', this.muted ? 'Son coupé.' : 'Son remis.', 'info', 0); break;
       case 'pad-on': this.say('pad', 'Manette connectée.', 'info', 0); break;
       case 'pad-off': this.input.reset(); this.setPause(true); this.say('pad', 'Manette débranchée : la conduite est en pause.', 'warn', 0); break;
       default: break;
