@@ -694,6 +694,6 @@ export const DRIVE_MISSIONS = [
   { id: 'fill', t: 'Remplir le godet', d: 'Entrez dans le tas {W}, godet à plat au sol {F}, puis cavez le godet en poussant {T}.', ok: 'Le godet est rempli.' },
   { id: 'truck', t: 'Charger le camion', d: 'Reculez {Q}. Près du camion, levez le godet {R}, avancez {E} jusqu\'à la ligne jaune, puis déversez dans la benne {G}.', ok: 'Le premier godet est dans la benne.' },
   { id: 'five', t: 'Charger 5 t', d: 'Continuez les cycles entre le tas et le camion. Pendant le transport, gardez le godet bas {F}.', ok: 'Objectif atteint : 5 t sont dans le camion.' },
-  { id: 'full', t: 'Remplir la benne', d: 'Remplissez la benne, soit environ 15 t. Le camion part ensuite, et un camion vide prend sa place.', ok: 'La benne est pleine.' },
+  { id: 'full', t: 'Remplir la benne', d: 'Remplissez la benne, soit environ 15 t. Le camion part ensuite, et un camion vide prend sa place.', ok: 'La benne est pleine : les 5 missions sont réussies. Le camion plein part, puis un camion vide recule à sa place.' },
 ];
 
