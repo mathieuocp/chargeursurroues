@@ -140,10 +140,15 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.15
+### 0.9.16
 
 - **Bouton Son pendant la conduite** (demande 237) : en haut à droite, à côté de la zone piétons. Il coupe ou remet les bruits du chargeur (moteur, klaxon, alarme de recul), comme la touche M ; même réglage que « Bruits du simulateur ».
 - **Tests automatiques** portés du chariot : débordements des pages et des fenêtres (`npm run test:debordements`) et place de la commande de la narration (`npm run test:narration`), ajoutés à `npm test` et au flux « Tests ».
+
+### 0.9.15
+
+- **Accueil** (demande 234) : quand la narration lit la présentation, chaque section nommée par la voix s'éclaire dans le menu de gauche au moment où elle est nommée (Sécurité, Le chargeur, Prévention, Révision, Simulateur), comme au chariot élévateur ; aussi dans le menu rentré.
+- Narration : CNESST se dit lettre par lettre, le E se dit « e », jamais « é » (demande 235).
 
 ### 0.9.14
 
