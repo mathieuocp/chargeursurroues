@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.7
+
+- **Personnage commun des quatre formations** (demande 214) : le piéton du chantier, le conducteur en cabine et les travailleurs des films de Prévention sont le même personnage que dans le chariot (`src/personnage.js`), avec un casque de sécurité de type casquette (CSA Z94.1) : visière courte au-dessus des yeux, bandeau sous le bord, serre-nuque et molette à l'arrière.
+
 ### 0.9.6
 
 - **Section 3, Prévention** : quatre films de démonstration, joués avec le vrai modèle et la vraie physique (pente de 17 %, recul, articulation, ligne électrique), même lecteur que le chariot (ligne du temps, moments clés, ralenti, « À retenir », quiz des films). Une personne heurtée tombe dans le sens de la poussée reçue (demande 212). La Révision devient la section 4.
