@@ -136,8 +136,8 @@ export const FILMS = [
     ],
     retenir: 'Godet chargé, descendez la pente en marche arrière, avec le godet bas.',
     lesson: [
-      'Gardez toujours le côté lourd de la machine du côté du haut de la pente.',
-      'Godet chargé : montez en marche avant et descendez en marche arrière.',
+      'Gardez toujours le côté lourd de la machine du côté du haut de la pente. Sinon, elle peut basculer vers le bas.',
+      'Godet chargé, le godet est le côté lourd : montez en marche avant et descendez en marche arrière.',
     ],
     phases: [
       {
@@ -156,7 +156,7 @@ export const FILMS = [
         setup(ctx) { base(ctx, { x: -27.5, z: 20, psi: 0, lift: 0.06, load: 3.4, gear: 'AR' }); },
         cam: { mode: 'track', off: [1.5, 7.2, 32.5], look: [-1, 1.4, 0] },
         segments: [
-          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même pente, même charge. Le godet chargé est bas, et il reste du côté du haut.' },
+          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même pente, même charge : le godet chargé est bas, et il reste du côté du haut.' },
           { d: 12, in: { throttle: 0.3 }, cap: 'L\'opérateur descend en marche arrière, lentement.', end: (c) => c.S.x < -40.5 },
           { d: 3, in: { brake: 1 }, cap: 'Le chargeur reste stable sur ses quatre roues.' },
         ],
@@ -174,7 +174,7 @@ export const FILMS = [
     reprise: { de: 2.9, a: 6.2 },   // demande 213 : le travailleur derrière, le recul, le choc
     stops: [
       { t: 3.0, target: PERSON, say: 'Un travailleur à pied passe derrière le chargeur, dans la zone que l\'opérateur ne voit pas.' },
-      { t: 3.4, target: CAB, say: 'L\'opérateur recule sans regarder derrière lui ni dans les rétroviseurs.' },
+      { t: 3.4, target: CAB, say: 'Le chargeur recule. L\'arrière n\'est pas vérifié, ni du regard ni dans les rétroviseurs.' },
       { t: 3.8, target: CAB, say: 'Le klaxon ne sonne pas avant le recul.' },
       { seg: 'impact', after: 0.7, target: PERSON, kind: 'consequence', say: 'Le contrepoids heurte le travailleur.' },
     ],
@@ -194,7 +194,7 @@ export const FILMS = [
         segments: [
           { d: 3.5, intro: true, in: { brake: 1 }, cap: 'L\'opérateur va reculer. Un travailleur à pied arrive par le côté.',
             every(c, h) { walkTo(c.W, -24.6, -21.3, 1.0, h); } },
-          { id: 'go', d: 8, in: { throttle: 0.45 }, cap: 'Il recule sans regarder derrière lui.',
+          { id: 'go', d: 8, in: { throttle: 0.45 }, cap: 'Le chargeur recule. L\'arrière n\'est pas vérifié.',
             every(c, h) {
               // le travailleur traverse derrière le chargeur ; il arrive sur le trajet du contrepoids en même temps que lui
               const { S, W } = c;
@@ -247,8 +247,8 @@ export const FILMS = [
     ],
     retenir: 'Moteur en marche, restez hors de l\'articulation et de la trajectoire des châssis.',
     lesson: [
-      'Pour tourner, le châssis avant et le châssis arrière pivotent tous les deux à l\'articulation.',
-      'En virage, l\'espace entre les châssis se ferme. Pour l\'entretien, installez la barre de verrouillage de l\'articulation.',
+      'Pour tourner, le châssis avant et le châssis arrière pivotent tous les deux à l\'articulation. En virage, l\'espace entre les châssis se ferme.',
+      'Pour l\'entretien, installez la barre de verrouillage de l\'articulation. La barre garde l\'articulation ouverte si quelqu\'un tourne le volant.',
     ],
     phases: [
       {
@@ -311,7 +311,7 @@ export const FILMS = [
     retenir: 'Gardez le godet bas, à 3 m ou plus d\'une ligne de moins de 125 000 volts.',
     lesson: [
       'Plus la tension est haute, plus la distance est grande.',
-      'Si la machine touche une ligne, restez dans la cabine. Gardez les personnes loin de la machine, du godet et des câbles.',
+      'Si la machine touche une ligne, restez dans la cabine. Le sol autour de la machine est sous tension : gardez les personnes loin de la machine, du godet et des câbles.',
     ],
     phases: [
       {
@@ -330,7 +330,7 @@ export const FILMS = [
         setup(ctx) { base(ctx, { x: -35, z: -25.3, psi: 0, lift: 0.06, load: 2.6 }); ctx.powerLine(true); },
         cam: { mode: 'fixed', pos: [-32, 4.5, -15], look: [-26.5, 3.6, -25.3], fov: 60 },
         segments: [
-          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même trajet. L\'opérateur repère la ligne avant de s\'approcher.' },
+          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même trajet : l\'opérateur repère la ligne avant de s\'approcher.' },
           { d: 11, in: { throttle: 0.25 }, cap: 'Il garde le godet bas pour passer sous la ligne.', end: (c) => c.S.x > -18.5,
             every(c) { c.state.gap = lineGap(c.S); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Le godet reste à plus de 3 m de la ligne.', every(c) { c.state.gap = lineGap(c.S); } },
