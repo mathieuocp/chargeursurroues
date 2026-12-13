@@ -315,7 +315,7 @@ export class Loader {
     for (const y of [0.78, 1.38]) this.box(0.34, 0.08, 0.6, C.yel, 'articulation', R, -0.08, y, 0);
   }
 
-  // Conducteur assis, style « bonhomme jouet » du cariste du chariot : formes rondes, peu de détails.
+  // Conducteur assis : buste et tête du personnage commun des formations (src/personnage.js).
   // Repère de la cabine : +x vers l'avant, +z à droite. Main gauche au volant, main droite sur la manette.
   buildDriver(cab) {
     const g = this.driver = new THREE.Group(); cab.add(g);

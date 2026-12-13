@@ -13,6 +13,7 @@ import { Personnage } from './personnage.js';
 // ---- plan du chantier (m) : utilisé par la physique, le plan (minicarte) et les exercices
 export const SITE = {
   fence: { x0: -46, x1: 46, z0: -32, z1: 32 },
+  gate: { x: 21, half: 4 },   // portail ouvert de la clôture du fond (+z) : sortie du camion plein (TRUCK_PATH, sim-yard.js)
   park: { x0: -10, x1: 0, z0: -2.2, z1: 2.2 },
   ramp: { x0: -38, x1: -12, z0: 16.75, z1: 23.25, up: -21, top: -29, H: 1.5 },   // montée de x1 à up, palier, descente
   hopper: { x: -24, z: -17, half: 1.45, top: 2.5 },
@@ -97,7 +98,21 @@ export function buildSite(Y, { Heightfield, Box2 }) {
     const n = Math.round(L / 3);
     for (let i = 0; i <= n; i++) { const k = i / n; box(0.08, 2.1, 0.08, steel, x0 + (x1 - x0) * k, 1.05, z0 + (z1 - z0) * k); }
   };
-  fenceSide(F.x0, F.z0, F.x1, F.z0); fenceSide(F.x0, F.z1, F.x1, F.z1); fenceSide(F.x0, F.z0, F.x0, F.z1); fenceSide(F.x1, F.z0, F.x1, F.z1);
+  const G = SITE.gate;
+  fenceSide(F.x0, F.z0, F.x1, F.z0); fenceSide(F.x0, F.z1, G.x - G.half, F.z1); fenceSide(G.x + G.half, F.z1, F.x1, F.z1);
+  fenceSide(F.x0, F.z0, F.x0, F.z1); fenceSide(F.x1, F.z0, F.x1, F.z1);
+  // portail : deux battants ouverts vers l'extérieur, le long du chemin ; chemin de gravier qui sort de la cour
+  for (const sd of [-1, 1]) {
+    const hx = G.x + sd * G.half;
+    box(0.16, 2.4, 0.16, steel, hx, 1.2, F.z1);
+    const leaf = new THREE.Group(); leaf.position.set(hx, 0, F.z1); g.add(leaf);
+    box(0.06, 0.06, G.half - 0.2, steel, 0, 1.95, (G.half - 0.2) / 2, leaf); box(0.06, 0.06, G.half - 0.2, steel, 0, 0.25, (G.half - 0.2) / 2, leaf);
+    box(0.06, 1.75, 0.06, steel, 0, 1.1, G.half - 0.25, leaf);
+    const t = meshTex.clone(); t.needsUpdate = true; t.repeat.set((G.half - 0.2) / 0.6, 1.7 / 0.6);
+    const pnl = new THREE.Mesh(new THREE.PlaneGeometry(G.half - 0.2, 1.7), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.8 }));
+    pnl.rotation.y = Math.PI / 2; pnl.position.set(0, 1.1, (G.half - 0.2) / 2); leaf.add(pnl);
+  }
+  flat(7, 40, M(0x978d7b, { r: 1 }), G.x, F.z1 + 20, 0.011);
   // merlon de terre au fond de la cour, derrière les tas (arrête une machine qui recule trop loin)
   const bs = new THREE.Shape([new THREE.Vector2(-1.8, 0), new THREE.Vector2(-0.5, 1.1), new THREE.Vector2(0.5, 1.1), new THREE.Vector2(1.8, 0)]);
   const berm = new THREE.Mesh(new THREE.ExtrudeGeometry(bs, { depth: 50, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.3, bevelSegments: 2 }), M(0x8a7a62, { r: 1 }));
