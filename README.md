@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.8
+
+- **Manette dessinée**, comme au chariot élévateur (demande 224) : chaque manche, gâchette et bouton porte le dessin de sa fonction (accélérateur, frein, articulation, sélecteur de marche AV → N → AR, rapports, bras, godet, ceinture, frein de stationnement, klaxon, vue, caméra, aide-mémoire, pause). Affichée dans le panneau Commandes de la conduite (la commande demandée clignote), dans l'aide-mémoire, dans les Réglages et sur la page du simulateur.
+
 ### 0.9.7
 
 - Relecture des textes de la Prévention : phrases complètes, raison technique après chaque consigne (« À retenir », quiz des films), sans ton de reproche ; signal « Fin du travail » (usage européen) remplacé par « Tout arrêter », le signal nord-américain (ASME B30.5, comme le camion-grue).
