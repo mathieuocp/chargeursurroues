@@ -127,7 +127,10 @@ export class Loader {
         const d = dir.length(); dir.normalize();
         g.position.copy(a);
         g.quaternion.setFromUnitVectors(up, dir);
-        rod.position.y = d - rl / 2; eye2.position.y = d;
+        // tige : son bout intérieur reste dans le corps, même vérin très allongé (demande 242 : la tige
+        // du vérin de direction sortait du corps en braquage maximal) ; la partie cachée s'allonge au besoin
+        const len = Math.max(rl, d - bl + 0.15);
+        rod.scale.y = len / rl; rod.position.y = d - len / 2; eye2.position.y = d;
         eye1.rotation.set(Math.PI / 2, 0, 0); eye2.rotation.set(Math.PI / 2, 0, 0);
       },
     };
