@@ -140,9 +140,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.7
+### 0.9.8
 
 - **Personnage commun des quatre formations** (demande 214) : le piéton du chantier, le conducteur en cabine et les travailleurs des films de Prévention sont le même personnage que dans le chariot (`src/personnage.js`), avec un casque de sécurité de type casquette (CSA Z94.1) : visière courte au-dessus des yeux, bandeau sous le bord, serre-nuque et molette à l'arrière.
+
+### 0.9.7
+
+- Relecture des textes de la Prévention : phrases complètes, raison technique après chaque consigne (« À retenir », quiz des films), sans ton de reproche ; signal « Fin du travail » (usage européen) remplacé par « Tout arrêter », le signal nord-américain (ASME B30.5, comme le camion-grue).
 
 ### 0.9.6
 
