@@ -211,7 +211,22 @@ export class LoaderSim {
     const brake = inp.brake * 3.8 + (this.park ? 5 : 0);
     // résistance du tas sur le godet (le godet pousse dans le matériau)
     const pileRes = this.v > 0 ? this.pileDepth * (this.load >= this.heldMax() - 0.02 ? 1.4 : 0.45) : 0;
-    const stop = resist + brake + pileRes;
+    // godet au sol (demande 226) : dents plantées (godet piqué vers le bas) : la résistance dépasse la poussée du
+    // convertisseur au ralenti, le chargeur s'arrête ; avec l'accélérateur, il racle lentement (résistance plus forte
+    // si le godet est plus piqué ou appuyé sur le sol). Godet à plat : petite résistance de raclage seulement.
+    const fwd = this.v > 1e-3 || (Math.abs(this.v) <= 1e-3 && dir > 0);
+    const onGround = this.edgeHeight() < 0.04 || this.bucketLow(this.lift, this.curl) < 0.02;
+    let digRes = 0;
+    this.dug = false;
+    if (onGround && !this.inPile) {
+      const press = Math.max(0, -(inp.lift || 0));
+      if (fwd && this.curl < -0.04 && this.edgeHeight() < 0.04) {
+        digRes = Math.min(1.2, 0.55 + 0.8 * clamp((-this.curl - 0.04) / 0.4, 0, 1) + 0.3 * press) + 1.5 * Math.max(0, this.v);
+        this.dug = true;
+      } else if (Math.abs(this.v) > 1e-3 || dir) digRes = 0.12 + 0.15 * press;     // raclage, nivellement
+    }
+    this.digRes = digRes;
+    const stop = resist + brake + pileRes + digRes;
     if (Math.abs(this.v) > 1e-3) {
       const vs = Math.sign(this.v);
       let nv = this.v + a * dt;
@@ -363,6 +378,11 @@ export class LoaderSim {
   // godet enfoncé dans le tas : la résistance du matériau arrête le chargeur (pas plein, pas de contact des
   // roues). Un message par arrêt.
   stuck(dt, inp, dir, hit) {
+    // dents plantées dans le sol, chargeur arrêté : un message dit quoi faire
+    if (this.dug && dir > 0 && !this.park && Math.abs(this.v) < 0.05) {
+      this.dugT = (this.dugT || 0) + dt;
+      if (this.dugT > 1.2 && !this.dugSaid) { this.dugSaid = true; this.say('dug-in', 'Les dents du godet sont plantées dans le sol : le chargeur s\'arrête. Remettez le godet à plat {T}.', 'info'); }
+    } else { this.dugT = 0; if (!this.dug) this.dugSaid = false; }
     const pushing = dir > 0 && !this.park && inp.brake < 0.3 && this.inPile && !hit;
     if (!pushing || this.v > 0.3) { this.stuckT = 0; if (!this.inPile || this.v > 0.3) this.stuckSaid = false; return; }
     const filling = (this.load - (this.stuckLoad ?? this.load)) / dt > 0.08; this.stuckLoad = this.load;

@@ -382,7 +382,14 @@ export class Drive {
   }
   setGear(g) {
     const S = this.sim;
-    if (g !== S.gear && g !== 'N' && S.gear !== 'N' && Math.abs(S.v) > 0.3) this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad');
+    // AV ↔ AR : on passe toujours par le point mort (demande 225). Le premier appui met N, le second le sens demandé.
+    if (g !== 'N' && S.gear !== 'N' && g !== S.gear) {
+      S.gear = 'N';
+      if (Math.abs(S.v) > 0.3) this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad');
+      else this.say('gear-neutral', g === 'AR' ? 'Point mort. Choisissez maintenant la marche arrière {Q}.' : 'Point mort. Choisissez maintenant la marche avant {E}.', 'info');
+      return;
+    }
+    if (g !== S.gear && g !== 'N' && Math.abs(S.v) > 0.3) { this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad'); if (Math.sign(S.v) !== (g === 'AV' ? 1 : -1)) return; }
     S.gear = g;
     if (g === 'AR') this.say('reverse', 'En marche arrière, regardez derrière vous et dans les rétroviseurs.', 'info');
   }

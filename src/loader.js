@@ -26,6 +26,12 @@ const LIFT_BASE = [0.75, 1.3], LIFT_ROD = [1.7, -0.4];
 // vérins de direction : à l'extérieur des flasques des deux châssis, sous les supports des vérins de levage ;
 // fond sur le châssis arrière, tige sur le châssis avant (x, y, |z|)
 const STEER_REAR = [-1.05, 1.0, 0.66], STEER_FRONT = [0.45, 1.0, 0.66];
+// timonerie en Z basse (demande 223 : vision vers l'avant dégagée, comme les chargeurs récents) : fond du vérin de
+// cavage sur la tour du châssis avant, à la hauteur des axes des bras ; levier (axe à LEVER le long du bras) ;
+// bras du levier : r1 vers la biellette (en bas), r2 vers le vérin (en haut) ; biellette de longueur fixe LINK ;
+// axe de la biellette sur le godet : BUCKET_K. Géométrie vérifiée : le levier trouve sa position à toute pose
+// (levée 0 à 1, cavage −0,85 à 0,7), le vérin sort pour caver (course 1,2 à 2,07 m)
+const TILT_BASE = [0.82, 2.26], LEVER = [1.56, 0.375], LINK = 1.2, BUCKET_K = [-0.02, 0.59];
 export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
 const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
 
@@ -223,13 +229,16 @@ export class Loader {
     // cabine ROPS et FOPS
     const cab = new THREE.Group(); R.add(cab);
     this.box(1.5, 0.12, 1.5, C.dark, 'cabine', cab, -0.82, 1.44, 0);
-    const posts = [[-1.5, -0.7], [-1.5, 0.7], [-0.14, -0.7], [-0.14, 0.7]];
-    for (const [x, z] of posts) this.box(0.09, 1.95, 0.09, C.dark, 'cabine', cab, x, 2.47, z);
+    // montants : minces à l'avant (vision vers le godet), plus forts à l'arrière
+    for (const z of [-0.7, 0.7]) this.box(0.09, 1.95, 0.09, C.dark, 'cabine', cab, -1.5, 2.47, z);
+    for (const z of [-0.7, 0.7]) this.box(0.055, 1.95, 0.055, C.dark, 'cabine', cab, -0.14, 2.47, z);
     this.box(0.07, 1.9, 0.07, C.dark, 'cabine', cab, -0.92, 2.47, -0.7);
     this.box(1.62, 0.24, 1.6, C.yel, 'cabine', cab, -0.82, 3.46, 0, { r: 0.05 });
     this.box(1.48, 0.06, 1.48, C.dark, 'cabine', cab, -0.82, 3.32, 0);
     const glass = { transparent: true, opacity: 0.32, roughness: 0.1, metalness: 0.1, depthWrite: false, shadow: false };
-    this.box(0.02, 1.85, 1.36, C.glass, 'cabine', cab, -0.12, 2.47, 0, glass);
+    // pare-brise bombé d'un montant à l'autre, du plancher au toit (comme les cabines récentes)
+    const ws = new THREE.CylinderGeometry(1.6, 1.6, 1.85, 24, 1, true, Math.PI / 2 - 0.45, 0.9);
+    this.add(ws, C.glass, 'cabine', cab, -0.14 - Math.sqrt(1.6 * 1.6 - 0.7 * 0.7) + 0.0, 2.47, 0, { ...glass, side: THREE.DoubleSide });
     this.box(0.02, 1.85, 1.36, C.glass, 'cabine', cab, -1.52, 2.47, 0, glass);
     this.box(1.34, 1.85, 0.02, C.glass, 'cabine', cab, -0.82, 2.47, 0.7, glass);
     this.box(1.34, 1.85, 0.02, C.glass, 'cabine', cab, -0.82, 2.47, -0.7, glass);
@@ -282,8 +291,8 @@ export class Loader {
     this.mirrors = [];
     const eye = new THREE.Vector3(-1.28, 3.12, -0.26);
     for (const s of [-1, 1]) {
-      this.cyl(0.018, 0.76, C.black, 'retros', cab, -0.06, 3.12, s * 1.06, 'z');
-      this.cyl(0.018, 0.2, C.black, 'retros', cab, -0.06, 3.03, s * 1.43);
+      this.cyl(0.018, 0.76, C.black, 'retros', cab, -0.06, 3.3, s * 1.06, 'z');   // bras sous le toit, au-dessus du regard
+      this.cyl(0.018, 0.2, C.black, 'retros', cab, -0.06, 3.2, s * 1.43);
       const m = new THREE.Vector3(-0.04, 2.92, s * 1.44);
       const n = eye.clone().sub(m).normalize().add(new THREE.Vector3(-1, -0.2, s * 0.02).normalize()).normalize();   // réglé pour voir le flanc et le sol derrière
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
@@ -370,9 +379,14 @@ export class Loader {
   // ---------------------------------------------------------- châssis avant
   buildFront() {
     const F = this.front;
-    for (const z of [-0.45, 0.45]) this.plate([[0.05, 0.78], [2.25, 0.72], [2.45, 0.95], [2.4, 1.45], [1.35, 1.5], [1.2, 2.55], [0.7, 2.95], [0.45, 2.95], [0.45, 1.5], [0.05, 1.4]], 0.1, C.yel, 'chassisAv', F, z);
-    this.box(0.3, 0.1, 0.9, C.yel, 'chassisAv', F, 2.35, 1.42, 0);
-    this.box(0.3, 0.2, 0.9, C.yel, 'chassisAv', F, 0.6, 2.85, 0);
+    // tour basse (comme les chargeurs récents) : le haut des flasques reste juste au-dessus des axes des bras,
+    // bien sous le regard de l'opérateur ; le vérin de cavage s'appuie entre les flasques, à la hauteur des bras
+    for (const z of [-0.45, 0.45]) this.plate([[0.05, 0.78], [2.25, 0.72], [2.45, 0.95], [2.4, 1.12], [1.5, 1.2], [1.18, 2.28], [1.02, 2.44], [0.62, 2.44], [0.45, 2.25], [0.45, 1.5], [0.05, 1.4]], 0.1, C.yel, 'chassisAv', F, z);
+    this.box(0.3, 0.1, 0.9, C.yel, 'chassisAv', F, 2.3, 1.08, 0);
+    this.box(0.28, 0.18, 0.9, C.yel, 'chassisAv', F, 0.6, 2.05, 0);
+    // chape du fond du vérin de cavage (deux oreilles de part et d'autre de l'œil)
+    for (const s of [-1, 1]) this.box(0.28, 0.3, 0.05, C.yel, 'chassisAv', F, TILT_BASE[0], TILT_BASE[1] - 0.06, s * 0.15);
+    this.cyl(0.045, 0.34, C.steel, 'chassisAv', F, TILT_BASE[0], TILT_BASE[1], 0, 'z', { metalness: 0.6 });
     this.box(1.6, 0.08, 0.8, C.dark, 'chassisAv', F, 1.2, 0.8, 0);
     // chapes des tiges des vérins de direction (côté extérieur des flasques)
     for (const s of [-1, 1]) { this.box(0.22, 0.2, 0.16, C.yel, 'verinsDir', F, STEER_FRONT[0], STEER_FRONT[1], s * 0.58); this.cyl(0.035, 0.26, C.steel, 'verinsDir', F, STEER_FRONT[0], STEER_FRONT[1], s * STEER_FRONT[2]); }
@@ -386,9 +400,9 @@ export class Loader {
     // garde-boue avant
     for (const s of [-1, 1]) {
       // garde-boue avant cintré : suit la roue du dessus vers l'arrière
-      const arc = new THREE.CylinderGeometry(0.99, 0.99, 0.74, 22, 1, true, Math.PI / 2 + 0.35, 1.85); arc.rotateX(Math.PI / 2);
+      const arc = new THREE.CylinderGeometry(0.93, 0.93, 0.74, 22, 1, true, Math.PI / 2 + 0.35, 1.85); arc.rotateX(Math.PI / 2);
       this.add(arc, C.yel, 'chassisAv', F, WB, RW, s * TR, { side: THREE.DoubleSide });
-      this.add(new THREE.TorusGeometry(0.99, 0.025, 6, 22, 1.85), C.yel, 'chassisAv', F, WB, RW, s * (TR + 0.37)).rotation.z = 0.35;   // bord roulé, côté extérieur
+      this.add(new THREE.TorusGeometry(0.93, 0.025, 6, 22, 1.85), C.yel, 'chassisAv', F, WB, RW, s * (TR + 0.37)).rotation.z = 0.35;   // bord roulé, côté extérieur
       this.box(0.4, 0.05, 0.12, C.yel, 'chassisAv', F, WB - 0.3, 1.6, s * 0.86);   // support, à l'extérieur du vérin de levage
     }
     // supports des vérins de levage : chapes boulonnées sur les flasques du châssis avant, derrière l'essieu
@@ -408,8 +422,8 @@ export class Loader {
       this.plate([[LIFT_ROD[0] - 0.2, -0.26], [LIFT_ROD[0] + 0.2, -0.27], [LIFT_ROD[0] + 0.1, LIFT_ROD[1] - 0.1], [LIFT_ROD[0] - 0.1, LIFT_ROD[1] - 0.1]], 0.12, C.yel, 'bras', g, s * 0.62);
       this.cyl(0.05, 0.16, C.dark, 'bras', g, LIFT_ROD[0], LIFT_ROD[1], s * 0.62, 'z');
     }
-    this.cyl(0.13, 1.12, C.yel, 'bras', g, 1.6, 0.05, 0, 'z');            // tube transversal
-    for (const s of [-1, 1]) this.box(0.3, 0.42, 0.12, C.yel, 'timonerie', g, 1.6, 0.3, s * 0.12);  // chapes du levier
+    this.cyl(0.12, 1.12, C.yel, 'bras', g, 1.6, -0.1, 0, 'z');            // tube transversal, bas entre les bras
+    for (const s of [-1, 1]) this.plate([[LEVER[0] - 0.2, -0.16], [LEVER[0] + 0.2, -0.16], [LEVER[0] + 0.12, LEVER[1] + 0.06], [LEVER[0] - 0.12, LEVER[1] + 0.06]], 0.06, C.yel, 'timonerie', g, s * 0.13);  // chapes du levier
   }
 
   // ---------------------------------------------------------- godet (repère : axe inférieur à l'origine)
@@ -446,12 +460,12 @@ export class Loader {
     this.box(0.08, 1.1, 1.36, C.dark, 'attache', b, 0.04, 0.38, 0);
     for (const s of [-1, 1]) {
       this.box(0.18, 0.2, 0.08, C.dark, 'attache', b, 0.0, 0.0, s * 0.62);
-      this.box(0.18, 0.2, 0.08, C.dark, 'attache', b, 0.12, 0.8, s * 0.12);
+      this.box(0.2, 0.2, 0.06, C.dark, 'attache', b, BUCKET_K[0] - 0.02, BUCKET_K[1], s * 0.11);
       this.cyl(0.04, 0.2, C.red, 'attache', b, 0.02, -0.1, s * 0.4, 'z');
     }
     this.cyl(0.07, 1.4, C.steel, 'attache', b, 0, 0, 0, 'z', { metalness: 0.6 });
-    this.cyl(0.06, 0.4, C.steel, 'attache', b, 0.14, 0.8, 0, 'z', { metalness: 0.6 });
-    this.K = new THREE.Vector2(0.14, 0.8);   // axe de la biellette sur le godet
+    this.cyl(0.05, 0.3, C.steel, 'attache', b, BUCKET_K[0], BUCKET_K[1], 0, 'z', { metalness: 0.6 });
+    this.K = new THREE.Vector2(BUCKET_K[0], BUCKET_K[1]);   // axe de la biellette sur le godet
     // matériau dans le godet (simulateur) : profil extrudé, recalculé par paliers de remplissage
     this.heapMat = this.mat(0x8a7d68, { roughness: 1 });
     this.heapGeo = new Map();
@@ -604,14 +618,12 @@ export class Loader {
   buildLinkage() {
     const F = this.front;
     this.crank = new THREE.Group(); F.add(this.crank);
-    this.r1 = 0.55; this.r2 = 0.62;
-    this.box(this.r1 + this.r2 + 0.2, 0.22, 0.14, C.yel, 'timonerie', this.crank, (this.r1 - this.r2) / 2, 0, 0);
-    this.cyl(0.08, 0.3, C.steel, 'timonerie', this.crank, 0, 0, 0, 'z', { metalness: 0.6 });
-    this.link = this.box(1, 0.13, 0.12, C.yel, 'timonerie', F, 0, 0, 0);
+    this.r1 = 0.73; this.r2 = 0.46; this.Lk = LINK;
+    this.box(this.r1 + this.r2 + 0.16, 0.18, 0.12, C.yel, 'timonerie', this.crank, (this.r1 - this.r2) / 2, 0, 0);
+    this.cyl(0.07, 0.3, C.steel, 'timonerie', this.crank, 0, 0, 0, 'z', { metalness: 0.6 });
+    this.link = this.box(1, 0.11, 0.1, C.yel, 'timonerie', F, 0, 0, 0);
     this.liftCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.11, 0.06, 1.3, 'verinLevage', F) }));
-    this.tiltCyl = this.cylinder(0.12, 0.065, 1.2, 'verinCavage', F);
-    // longueur de la biellette : fixée à la pose de référence (bras bas, godet à plat)
-    this.Lk = null;
+    this.tiltCyl = this.cylinder(0.105, 0.06, 1.2, 'verinCavage', F);
   }
   buildSteering() {
     this.steerCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.08, 0.045, 0.95, 'verinsDir', this.root) }));
@@ -623,7 +635,6 @@ export class Loader {
     return new THREE.Vector2(ARM.px + d * Math.cos(a) - off * Math.sin(a), ARM.py + d * Math.sin(a) + off * Math.cos(a));
   }
   update(st, t = 0) {
-    if (this.Lk === null && (st.lift || st.curl)) this.update(Object.assign({}, st, { lift: 0, curl: 0 }), t);
     this.state = st;
     const lift = Math.max(0, Math.min(1, st.lift));
     const a = ARM.a0 + (ARM.a1 - ARM.a0) * lift;
@@ -631,22 +642,17 @@ export class Loader {
     const B = this.armPoint(ARM.len, 0);
     this.bucketG.position.set(B.x, B.y, 0);
     this.bucketG.rotation.z = st.curl;
-    // levier (timonerie en Z) : la biellette garde sa longueur
-    const Cp = this.armPoint(1.6, 0.38);
+    // levier (timonerie en Z) : la biellette garde sa longueur ; des deux positions possibles du levier, celle
+    // dont le bout de la biellette est sous le bras (l'autre croiserait le bras)
+    const Cp = this.armPoint(LEVER[0], LEVER[1]);
     const cb = Math.cos(st.curl), sb = Math.sin(st.curl);
     const K = new THREE.Vector2(B.x + this.K.x * cb - this.K.y * sb, B.y + this.K.x * sb + this.K.y * cb);
-    if (this.Lk === null) {
-      const phi0 = Math.atan2(K.y - Cp.y, K.x - Cp.x) - 1.1;
-      this.Lk = Math.hypot(Cp.x + this.r1 * Math.cos(phi0) - K.x, Cp.y + this.r1 * Math.sin(phi0) - K.y);
-      this.phi = phi0;
-    }
     const d = Math.hypot(K.x - Cp.x, K.y - Cp.y), r1 = this.r1, Lk = this.Lk;
-    let phi = this.phi;
+    let phi = this.phi ?? 0;
     if (d < r1 + Lk && d > Math.abs(r1 - Lk)) {
       const base = Math.atan2(K.y - Cp.y, K.x - Cp.x), al = Math.acos((r1 * r1 + d * d - Lk * Lk) / (2 * r1 * d));
-      const c1 = base - al, c2 = base + al;
-      const dn = (x) => Math.abs(Math.atan2(Math.sin(x - this.phi), Math.cos(x - this.phi)));
-      phi = dn(c1) <= dn(c2) ? c1 : c2;
+      const nx = -Math.sin(a), ny = Math.cos(a), off = (p) => Math.cos(p) * nx + Math.sin(p) * ny;   // côté du bras
+      phi = off(base - al) <= off(base + al) ? base - al : base + al;
     }
     this.phi = phi;
     this.crank.position.set(Cp.x, Cp.y, 0);
@@ -656,7 +662,7 @@ export class Loader {
     this.link.position.set((low.x + K.x) / 2, (low.y + K.y) / 2, 0);
     this.link.scale.x = Math.hypot(K.x - low.x, K.y - low.y);
     this.link.rotation.z = Math.atan2(K.y - low.y, K.x - low.x);
-    this.tiltCyl.set(new THREE.Vector3(0.6, 2.9, 0), upEnd);
+    this.tiltCyl.set(new THREE.Vector3(TILT_BASE[0], TILT_BASE[1], 0), upEnd);
     for (const { s, c } of this.liftCyl) {
       const p = this.armPoint(LIFT_ROD[0], LIFT_ROD[1]);
       c.set(new THREE.Vector3(LIFT_BASE[0], LIFT_BASE[1], s * 0.62), new THREE.Vector3(p.x, p.y, s * 0.62));
