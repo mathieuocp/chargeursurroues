@@ -140,12 +140,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.9
+### 0.9.11
 
 - Simulateur, camion : le matériau versé fait réagir la benne. Elle penche d'abord du côté du chargeur, se balance un peu de gauche à droite, puis se stabilise ; la suspension s'enfonce selon la charge (demande 227).
 - Vue du godet : le camion est dessiné selon l'angle réel entre les deux machines. De face, on le voit de l'arrière : pneus jumelés vus de face, benne en coupe avec son matériau. Sa largeur ne change plus en approchant (demande 228).
 - Distance pneu ou godet ↔ camion, chiffrée, sur une bande verte (place), jaune (ralentissez, sous 3 m) ou rouge (arrêtez, sous 1 m) (demande 229).
 - Tableau de bord sans doublons : plus de « Vide » ni de « Godet vide » (la balance et le dessin le montrent) ; distance seulement dans la vue du godet ; messages de fin des missions et des exercices cohérents (demande 230).
+
+### 0.9.9
+
+- **Manette dessinée**, comme au chariot élévateur (demande 224) : chaque manche, gâchette et bouton porte le dessin de sa fonction (accélérateur, frein, articulation, sélecteur de marche AV → N → AR, rapports, bras, godet, ceinture, frein de stationnement, klaxon, vue, caméra, aide-mémoire, pause). Affichée dans le panneau Commandes de la conduite (la commande demandée clignote), dans l'aide-mémoire, dans les Réglages et sur la page du simulateur.
 
 ### 0.9.8
 

@@ -1050,3 +1050,12 @@ body.still-illus .th-fig .th-svg * { animation: none !important; }
   .pv-risk { display: none; }
   .pv-word { font-size: 12px; padding-right: 12px; }
 }
+
+/* Manette dessinée (demande 224, modèle du chariot) : panneau Commandes, aide-mémoire, Réglages, page Pratique */
+#dr-cmd .crow.pad-crow, #dr-cmd .crow.pad-crow.hl { padding: 0; background: none; box-shadow: none; }
+#dr-cmd .pad-crow .pad-icons { margin: 0; }
+.pad-draw .pad-icons { max-width: 440px; margin: 0 auto 6px; }
+.pad-draw .padcard { margin: 2px 0 10px; }
+#dr-help .help-pad .pad-icons { max-width: 360px; }
+body.touch #dr-help .help-pad { display: none; }
+body.mobile .pad-draw .pad-icons { max-width: 300px; }
