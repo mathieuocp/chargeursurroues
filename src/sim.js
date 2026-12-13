@@ -794,7 +794,7 @@ export class Drive {
       this.dataPanel = new DataPanel($('#dr-col'), { front: full.w.avG, rear: empty.w.arG, rated: RATED });
     }
     this.dataPanel.draw(S);
-    { const tt = mmss(this.time), el = $('#dr-time'); if (el.textContent !== tt) el.textContent = tt; }
+    // pas de chronomètre pendant la conduite (demande 244) : le temps reste au bilan
     { const cl = this.cams.label, el = $('#dr-cam'); if (el.textContent !== cl) el.textContent = cl; }
   }
 

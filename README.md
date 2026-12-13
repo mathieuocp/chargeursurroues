@@ -140,6 +140,12 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.25
+
+- **Sans chronomètre** (demande 244, comme au chariot) : Communication garde la mission (« Mission 1 / 5 ») sans le temps ; le temps reste dans le bilan.
+- **Hauteur de transport** (demande 249) : environ 40 cm ; le manuel de la machine peut indiquer une autre hauteur.
+- **Nouvelles consignes** (demande 251, document du formateur p. 25 et 30, présentation diapo 28) : pas de conduite sous l'effet de l'alcool, de médicaments ou de drogues ; porte de la cabine fermée ou bloquée ouverte ; issues de secours ; jamais de personne transportée avec le bras de manutention (et une question de quiz).
+
 ### 0.9.24
 
 - **Narration pareille au chariot** (demande 243) : pendant la présentation de la Sécurité, la vignette que la voix nomme s'éclaire (la présentation nomme maintenant les neuf vignettes) ; à la Révision, la règle d'or lue s'éclaire. Menu rentré : la commande de la narration va au coin supérieur droit (`#narr-dock`). Réglages : choix de la voix (Femme, voix enregistrée ; ou voix de l'appareil), avec un bouton Écouter.
