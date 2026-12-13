@@ -140,9 +140,15 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.17
+### 0.9.19
 
 - Pièces, vérins de direction : la tige reste dans le corps du vérin, même en braquage maximal (demande 242).
+
+### 0.9.18
+
+- **Accueil, mode classe** (demande 238) : les choix « Je découvre » et « J'utilise déjà » sont désactivés, avec la mention « Mode classe activé » et le lien « Passer au mode individuel » ; la narration de l'accueil suit le mode. En mode individuel : « Je découvre » commence par la section 1, « J'utilise déjà » par le test de classement.
+- Plus de dessin du chargeur sur ces deux cartes (il ressemblait à une dépanneuse) ; la pastille 1 / ✓ reste devant le titre (demande 239). Style du chariot synchronisé.
+- Mention de l'auteur (Réglages) : en collaboration avec Gilbert Michaud, formateur (demande 241).
 
 ### 0.9.15
 

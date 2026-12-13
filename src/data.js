@@ -35,10 +35,10 @@ export const STEPS = [
 // seuls le chemin et l'ordre changent. « connais » (ancien choix) suit « J'utilise déjà » ; « enseignant » (formateur)
 // se choisit dans les Réglages (mode En classe). {n} : nombre de questions du test de classement (main.js).
 export const LEVELS = [
-  { id: 'decouvre', t: 'Je découvre', d: 'Je découvre le chargeur sur roues, une section à la fois.', badge: '1',
+  { id: 'decouvre', t: 'Je découvre', d: 'Commencez par la section 1, une section à la fois.', badge: '1',
     path: "Les sections se suivent dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
     start: 'Débuter la section 1' },
-  { id: 'experimente', t: "J'utilise déjà", d: 'Je conduis déjà un chargeur sur roues.', badge: '✓',
+  { id: 'experimente', t: "J'utilise déjà", d: 'Commencez par le test de classement.', badge: '✓',
     path: 'Un test couvre toute la matière : {n} questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   { id: 'connais', hidden: true, t: "J'utilise déjà", d: '', path: 'Un test couvre toute la matière : {n} questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.', start: 'Débuter le test' },
@@ -62,6 +62,8 @@ export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['films'
 // seconde partie de la voix d'accueil : les deux choix (comme le chariot). 33 = quizBase('placement').length ;
 // 10 = pièces du test (explore.js) : changer ces nombres si le test change.
 export const WELCOME_CHOICES = "La formation s'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J'utilise déjà » commence par un test de classement : 33 questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.";
+// mode classe (demande 238) : remplace la phrase précédente ; les deux choix sont alors désactivés
+export const WELCOME_CHOICES_CLASSE = "Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour l'activer, touchez le bouton En classe, dans le menu.";
 
 // ------------------------------------------------------------------ Étape 1 : fiches de sécurité
 // t : titre ; w : mot de la vignette ; ill : illustration (illustrations.js) ; d : le risque ;
