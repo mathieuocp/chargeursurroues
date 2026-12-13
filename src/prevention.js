@@ -242,8 +242,8 @@ export class Prevention {
       this.startRun(r, true);
       let n = 0;
       while (!this.runDone && n++ < 120 * 60) this.simStep();
-      durs.push(this.runTime);
-      marks.push(this.stopsIn(run) ? this.stopTimes.slice() : []);
+      durs.push(this.runTime - this.t0);
+      marks.push(this.stopsIn(run) ? this.stopTimes.map((t) => t - this.t0) : []);
     });
     const starts = []; let t = 0;
     durs.forEach((d) => { starts.push(t); t += d; });
@@ -266,6 +266,19 @@ export class Prevention {
     this.hold = null; this.mark = null;
     this.startSeg();
     this.camSnap = true;
+    // reprise (demande 213) : seulement la fenêtre utile ; la scène avance sans image jusqu'à 0,4 s avant « de »
+    this.t0 = 0; this.tEnd = Infinity;
+    const W = this.film.reprise;
+    if (run.kind === 'replay' && W) {
+      const was = this.silent; this.silent = true;
+      let n = 0;
+      while (this.runTime < Math.max(0, W.de - 0.4) && !this.runDone && n++ < 120 * 60) this.simStep();
+      this.silent = was; this.runDone = false;
+      this.t0 = this.runTime; this.tEnd = W.a;
+      this.stopTimes = []; this.stopsSeen = 0; this.hold = null;
+      if (!was) { const sg = this.seg(); if (sg) { this.camDef = sg.cam || this.phase.cam; if (sg.cap) this.caption = { badge: 'key', text: sg.cap }; } }
+      this.camSnap = true;
+    }
   }
   seg() { return this.phase.segments[this.segIdx]; }
   startSeg() {
@@ -344,6 +357,7 @@ export class Prevention {
     // arrêts sur image (moments clés)
     if (this.stopsIn(this.runs[this.r])) this.checkStop();
     if (this.hold) return;
+    if (this.runTime >= this.tEnd - 1e-9) { this.tEnd = Infinity; this.endRun(); return; }
     const cur = this.seg();
     if (cur === sg && (this.segT >= sg.d - 1e-9 || (sg.end && sg.end(ctx)))) this.segEnd();
   }
@@ -426,7 +440,7 @@ export class Prevention {
   pos() {
     if (!this.times) return 0;
     if (this.ended || this.retenir) return this.times.total;
-    return this.times.starts[this.r] + Math.min(this.runTime, this.times.durs[this.r]);
+    return this.times.starts[this.r] + Math.min(this.runTime - (this.t0 || 0), this.times.durs[this.r]);
   }
   // place le film au temps T (s) de la ligne du temps : le passage reprend, simulé sans image jusqu'à T
   seek(T) {
@@ -437,7 +451,7 @@ export class Prevention {
     this.armed = false; this.ended = false; this.retenir = false;
     this.startRun(r, true);
     let n = 0;
-    while (this.runTime + 1e-6 < T - starts[r] && !this.runDone && n++ < 120 * 60) this.simStep();
+    while (this.runTime - this.t0 + 1e-6 < T - starts[r] && !this.runDone && n++ < 120 * 60) this.simStep();
     this.silent = false;
     this.hold = null; this.mark = null;
     const sg = this.seg() || {};

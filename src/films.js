@@ -127,8 +127,9 @@ export const FILMS = [
     risk: 'basculement vers l\'avant',
     ill: 'pente',
     replay: true,
+    reprise: { de: 2.8, a: 6.4 },   // demande 213 : descente, freinage, roues arrière qui décollent
     stops: [
-      { seg: 'go', after: 0.3, target: BUCKET, say: 'Le godet est chargé et levé : le centre de gravité est haut.' },
+      { seg: 'go', after: 2.85, target: BUCKET, say: 'Le godet est chargé et levé : le centre de gravité est haut.' },
       { when: (c) => c.S.pitch < -0.12, target: MACHINE, say: 'Le chargeur descend en marche avant : le godet, le côté lourd, est du côté du bas.' },
       { seg: 'brake', after: 0.15, target: CAB, say: 'L\'opérateur descend vite, puis il freine fort.' },
       { when: (c) => c.S.pitchTip > 0.06 && c.S.pitchVel <= 0, target: REAR_WHEELS, kind: 'consequence', say: 'Les roues arrière quittent le sol : le chargeur bascule vers l\'avant.' },
@@ -170,10 +171,11 @@ export const FILMS = [
     risk: 'piéton heurté dans l\'angle mort',
     ill: 'angleMort',
     replay: true,
+    reprise: { de: 2.9, a: 6.2 },   // demande 213 : le travailleur derrière, le recul, le choc
     stops: [
-      { t: 0.3, target: PERSON, say: 'Un travailleur à pied passe derrière le chargeur, dans la zone que l\'opérateur ne voit pas.' },
-      { t: 0.7, target: CAB, say: 'L\'opérateur recule sans regarder derrière lui ni dans les rétroviseurs.' },
-      { t: 1.2, target: CAB, say: 'Le klaxon ne sonne pas avant le recul.' },
+      { t: 3.0, target: PERSON, say: 'Un travailleur à pied passe derrière le chargeur, dans la zone que l\'opérateur ne voit pas.' },
+      { t: 3.4, target: CAB, say: 'L\'opérateur recule sans regarder derrière lui ni dans les rétroviseurs.' },
+      { t: 3.8, target: CAB, say: 'Le klaxon ne sonne pas avant le recul.' },
       { seg: 'impact', after: 0.7, target: PERSON, kind: 'consequence', say: 'Le contrepoids heurte le travailleur.' },
     ],
     retenir: 'Avant de reculer, regardez derrière vous et dans les rétroviseurs, puis klaxonnez.',
@@ -237,7 +239,7 @@ export const FILMS = [
     title: 'Rester hors de l\'articulation',
     risk: 'coincement entre les roues qui pivotent',
     ill: 'articulation',
-    replay: false,
+    replay: false,   // demande 213 : aucune reprise ; les arrêts sur image se font dans la scène
     stops: [
       { seg: 'turn', after: 0.05, target: PERSON, say: 'Le travailleur se tient entre les roues, près de l\'articulation. Le moteur tourne.' },
       { seg: 'turn', after: 0.35, target: ART, say: 'L\'opérateur tourne le volant : les deux châssis pivotent à l\'articulation.' },
@@ -299,9 +301,10 @@ export const FILMS = [
     risk: 'électrisation',
     ill: 'ligne',
     replay: true,
+    reprise: { de: 5.6, a: 9.9 },   // demande 213 : le godet monte à moins de 3 m, puis touche la ligne
     showGap: true,
     stops: [
-      { t: 0.4, target: BUCKET, say: 'L\'opérateur lève le godet en roulant vers la ligne.' },
+      { t: 5.7, target: BUCKET, say: 'L\'opérateur lève le godet en roulant vers la ligne.' },
       { when: (c) => { const g = lineGap(c.S); return g && g.d < 3; }, target: WIRE, say: 'Le godet est à moins de 3 m de la ligne.' },
       { seg: 'contact', after: 0.3, target: WIRE, kind: 'consequence', say: 'Le godet touche la ligne : le courant passe dans la machine et dans le sol autour d\'elle.' },
     ],
