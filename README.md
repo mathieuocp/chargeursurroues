@@ -140,9 +140,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.9
+### 0.9.10
 
 - Prévention : la carte « À retenir » tient dans son cadre sans défiler, même à 150 % (deux colonnes, le cadre grandit au besoin) ; film 4, la distance au moment « moins de 3 m » s'affiche 2,9 m (arrondi vers le bas) ; film 2, « Klaxonnez avant de reculer » (sans source) devient « Vérifiez que l'alarme de recul fonctionne, puis regardez derrière » (CSTC, art. 3.10.12).
+
+### 0.9.9
+
+- **Manette dessinée**, comme au chariot élévateur (demande 224) : chaque manche, gâchette et bouton porte le dessin de sa fonction (accélérateur, frein, articulation, sélecteur de marche AV → N → AR, rapports, bras, godet, ceinture, frein de stationnement, klaxon, vue, caméra, aide-mémoire, pause). Affichée dans le panneau Commandes de la conduite (la commande demandée clignote), dans l'aide-mémoire, dans les Réglages et sur la page du simulateur.
 
 ### 0.9.8
 
