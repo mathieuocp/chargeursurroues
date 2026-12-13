@@ -262,6 +262,7 @@ export const TECH = [
       "Passez le godet **à côté** de la cabine du camion. Ne le passez **jamais** au-dessus d'une personne : du matériau peut tomber.",
       "Demandez au chauffeur de rester **dans sa cabine** ou hors de la zone de chargement.",
       "Levez le godet **avant** d'arriver au camion, puis videz-le lentement au **centre** de la benne. Le godet passe alors au-dessus du rebord, et le matériau reste dans la benne.",
+      "Déversez **dos au vent**. La poussière s'éloigne alors de la cabine et du moteur, et vous gardez la vue sur la benne et les personnes.",
       "Reculez avant d'abaisser le godet. Sinon, le godet accroche le rebord de la benne.",
     ],
     img: "Vu de dessus, le cycle en V mène le chargeur du tas au camion en deux lignes courtes. Le godet passe à côté de la cabine du camion.",
