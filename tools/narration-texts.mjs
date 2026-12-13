@@ -4,6 +4,7 @@
 import { STEPS, WELCOME_VOICE, WELCOME_CHOICES, slideVoiceParts, SIGNALS, QUIZ_INVITE, GOLDEN_RULES, PARTS, SYMBOLS, symVoice, SAFETY, DASH_VOICE, SLIDE_NEXT } from '../src/data.js';
 import { partVoice, touchVoice } from '../src/explore.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
+import { filmTexts } from '../src/films.js';
 
 const texts = [
   WELCOME_VOICE,
@@ -20,6 +21,8 @@ const texts = [
   // section 2 : poste de conduite (explore.js, openDash) et symboles
   DASH_VOICE,
   ...SYMBOLS.map(symVoice),
+  // section 3 : films de la prévention (prevention.js)
+  ...filmTexts(),
 ].filter(Boolean);
 
 const seen = new Map();

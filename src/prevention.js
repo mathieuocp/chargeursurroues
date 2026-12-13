@@ -1,0 +1,646 @@
+// Section 3, Prévention : lecteur des films de démonstration (comme la page Prévention du chariot élévateur).
+// Page : cartes des films en haut, le film (cour du simulateur, vrai modèle, vraie physique), la légende (étape du
+// film et phrase en cours), puis le lecteur : une seule ligne du temps (barre rouge « Ce qui peut arriver », points
+// rouges des moments clés, barre verte « Le bon geste », libellés au-dessus), boutons Revoir, Précédent,
+// Lecture / Pause, Suivant, et le temps.
+// Données des films : src/films.js. Le film est dessiné par le moteur 3D de l'application dans un coin de l'image,
+// puis copié dans le cadre de la page (comme l'accueil 3D, src/home3d.js).
+import * as THREE from 'three';
+import { FILMS, FILM_VOICE, filmOpenVoice, retenirVoice, LINE, wireHeight, bucketTop } from './films.js';
+import { ILLUS } from './illustrations.js';
+
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const H = 1 / 120;
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+const nf = (n) => n.toLocaleString('fr-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const BADGE = { bad: 'Ce qui peut arriver', key: 'Les moments clés', good: 'Le bon geste', ret: 'À retenir' };
+const SVG = {
+  replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  play: '<svg class="pv-i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+  pause: '<svg class="pv-i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+export class Prevention {
+  constructor(app) {
+    this.app = app;
+    this.idx = 0;
+    this.active = false;
+    this.paused = true;
+    this.seen = app.store.get('films', {}) || {};
+    this.buildPage();
+  }
+
+  // ------------------------------------------------------------- page
+  buildPage() {
+    const strip = $('#pv-strip');
+    strip.innerHTML = FILMS.map((f, i) => `<button type="button" class="pv-card" data-film="${i}" aria-label="Film ${i + 1} : ${esc(f.title)}. Risque : ${esc(f.risk)}">
+      <span class="pv-pic" aria-hidden="true">${ILLUS[f.ill] ? ILLUS[f.ill]() : ''}</span>
+      <span class="pv-word"><b>${i + 1}</b> ${esc(f.title)}</span><span class="pv-risk">Risque : ${esc(f.risk)}</span>
+      <i class="pv-seen" aria-hidden="true">${SVG.check}</i></button>`).join('');
+    strip.querySelectorAll('[data-film]').forEach((b) => b.addEventListener('click', () => { this.app.narrator.stop(); this.load(+b.dataset.film); this.play(); }));
+    $('#pv-tl').innerHTML = `<span class="pv-trans">
+        <button type="button" class="pv-btn" data-pv="replay" title="Revoir le film depuis le début" aria-label="Revoir depuis le début">${SVG.replay}</button>
+        <button type="button" class="pv-btn" data-pv="prev" title="Étape précédente" aria-label="Étape précédente">${SVG.prev}</button>
+        <button type="button" class="pv-btn pv-play" data-pv="play" title="Lecture ou pause (barre d'espacement)" aria-label="Lecture ou pause">${SVG.play}${SVG.pause}</button>
+        <button type="button" class="pv-btn" data-pv="next" title="Étape suivante" aria-label="Étape suivante">${SVG.next}</button></span>
+      <div class="pv-track" id="pv-track"></div><span class="pv-time" id="pv-time">0:00 / 0:00</span>`;
+    $('#pv-tl').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pv]'); if (!b) return;
+      const a = b.dataset.pv;
+      if (a === 'play') { if (this.ended) this.restart(); else this.setPaused(!this.paused); }
+      else if (a === 'replay') this.restart();
+      else if (a === 'prev') this.stepTo(-1);
+      else if (a === 'next') this.stepTo(1);
+      b.blur();
+    });
+    $('#pv-go').addEventListener('click', () => this.play());
+    $('#pv-end').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pe]'); if (!b) return;
+      const a = b.dataset.pe;
+      if (a === 'again') this.restart();
+      else if (a === 'next') { this.load(this.idx + 1); this.play(); }
+      else if (a === 'quiz') { this.close(); this.app.startQuiz('demo', 'demo'); }
+    });
+    // la ligne du temps : un clic place le film à cet endroit
+    $('#pv-track').addEventListener('pointerdown', (e) => {
+      const seg = e.target.closest('.pv-seg'); if (!seg || !this.times) return;
+      const r = seg.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const run = +seg.dataset.run;
+      this.app.narrator.stop();
+      this.seek(this.times.starts[run] + k * this.times.durs[run]);
+    });
+    addEventListener('keydown', (e) => {
+      if (!this.active || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
+      if (e.code === 'Space' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); if (this.ended) this.restart(); else this.setPaused(!this.paused); }
+    });
+    this.syncStrip();
+  }
+  syncStrip() {
+    $$('#pv-strip [data-film]').forEach((b) => { const f = FILMS[+b.dataset.film]; b.classList.toggle('on', +b.dataset.film === this.idx); b.classList.toggle('read', !!this.seen[f.id]); });
+  }
+  allSeen() { return FILMS.every((f) => this.seen[f.id]); }
+
+  // ------------------------------------------------------------- scène 3D
+  setupScene() {
+    if (this.ready) return;
+    const app = this.app, d = app.drive;
+    this.cam = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 200);
+    // ligne électrique (film 4) : deux poteaux de bois, une traverse, trois fils qui pendent un peu
+    const g = this.line = new THREE.Group(); d.yard.g.add(g); g.visible = false;
+    const wood = new THREE.MeshStandardMaterial({ color: 0x6b4f36, roughness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: 0x8c939a, roughness: 0.5, metalness: 0.4 });
+    const wireM = new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.5 }), ins = new THREE.MeshStandardMaterial({ color: 0x5e8a6a, roughness: 0.4 });
+    for (const z of [LINE.z0, LINE.z1]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, LINE.top + 0.4, 12), wood); p.position.set(LINE.x, (LINE.top + 0.4) / 2, z); p.castShadow = true; g.add(p);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.12), steel); arm.position.set(LINE.x, LINE.top - 0.05, z); g.add(arm);
+      for (const dx of LINE.wires) { const i = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.22, 10), ins); i.position.set(LINE.x + dx, LINE.top + 0.06, z); g.add(i); }
+    }
+    for (const dx of LINE.wires) {
+      const pts = []; for (let k = 0; k <= 24; k++) { const z = LINE.z0 - 6 + (LINE.z1 - LINE.z0 + 12) * k / 24; pts.push(new THREE.Vector3(LINE.x + dx, wireHeight(Math.max(LINE.z0, Math.min(LINE.z1, z))) + 0.17, z)); }
+      const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.025, 6), wireM); g.add(w);
+    }
+    // arc électrique au point de contact
+    const arc = this.arc = new THREE.Group(); arc.visible = false; d.yard.g.add(arc);
+    this.arcCore = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), new THREE.MeshBasicMaterial({ color: 0xcfe8ff }));
+    this.arcGlow = new THREE.Mesh(new THREE.SphereGeometry(0.6, 14, 10), new THREE.MeshBasicMaterial({ color: 0x7fc4ff, transparent: true, opacity: 0.35, depthWrite: false }));
+    this.arcLight = new THREE.PointLight(0x9fd4ff, 0, 12);
+    arc.add(this.arcCore, this.arcGlow, this.arcLight);
+    // distance entre le godet et la ligne : trait (rouge sous 3 m, vert au-delà)
+    const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    this.gapLine = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: 0xda3a42, dashSize: 0.18, gapSize: 0.12, depthTest: false }));
+    this.gapLine.renderOrder = 5; this.gapLine.visible = false; d.yard.g.add(this.gapLine);
+    this.ready = true;
+  }
+  // scène du simulateur pour le film ; à la sortie, la scène de l'accueil revient (comme Drive.exit)
+  enterScene() {
+    const app = this.app, d = app.drive, m = app.machine;
+    this.setupScene();
+    m.showcase = false; m.inPlace = 0;
+    for (const w of m.wheels) w.userData.prev = null;
+    app.site.visible = false; d.yard.g.visible = true;
+    if (d.blind) d.blind.mesh.visible = false;
+    m.root.rotation.order = 'YXZ';
+  }
+  leaveScene() {
+    const app = this.app, d = app.drive, m = app.machine;
+    if (!this.ready) return;
+    this.line.visible = false; this.arc.visible = false; this.gapLine.visible = false;
+    const W = d.yard.walker; W.g.quaternion.identity(); W.g.visible = true; W.reset();
+    d.yard.g.visible = false; app.site.visible = true;
+    d.sim.reset(); d.yard.reset();
+    m.showcase = true; m.inPlace = 0;
+    m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.setFill(0);
+    if (m.driverHead) m.driverHead.visible = true;
+    d.sunFollow(false);
+    m.update({ lift: 0.08, curl: 0.25, steer: 0 }, 0);
+  }
+
+  // ------------------------------------------------------------- ouvrir, fermer la page
+  open() {
+    this.app.ensure3D();
+    this.active = true;
+    this.enterScene();
+    this.load(this.pick ?? FILMS.findIndex((f) => !this.seen[f.id]) ?? 0);
+    this.pick = null;
+  }
+  close() {
+    if (!this.active) return;
+    this.active = false;
+    this.paused = true;
+    this.hold = null;
+    this.app.narrator.stop();
+    this.leaveScene();
+  }
+
+  // contexte passé aux films (src/films.js)
+  makeCtx() {
+    const d = this.app.drive, S = d.sim, W = d.yard.walker, self = this;
+    return {
+      S, Y: d.yard, W, state: {}, time: 0,
+      jump: (id) => this.jump(id),
+      horn: (t) => { this.hornUntil = this.runTime + t; },
+      person(on, x, z) {
+        W.g.visible = on; W.g.quaternion.identity(); self.fall = null;
+        if (on) { W.x = x; W.z = z; W.h = 0; W.phase = 0; W.sync(); }
+      },
+      powerLine(on) { if (self.line) self.line.visible = on; self.arcAt = null; },
+      contact(p) { if (self.arcAt) return; self.arcAt = p; this.state.frozen = true; S.v = 0; if (!self.silent) self.zap(); self.jump('contact'); },
+      // la personne est heurtée par la machine : elle part et tombe dans le sens de la vitesse du point qui la touche
+      // contact : point de la machine qui touche (x, z) et normale n (de la machine vers la personne)
+      // room(dir) : place libre (m) devant la personne dans le sens de la chute ; elle bute contre ce qui l'arrête
+      strike(x, z, n, room) {
+        if (this.state.frozen) return;
+        this.state.frozen = true;
+        const dx = x - S.jx, dz = z - S.jz, c = Math.cos(S.psi), s = Math.sin(S.psi);
+        self.knock(self.bodyVel(x, z, dx * c - dz * s > 0), undefined, n);
+        const F = self.fall;
+        if (F && room) {
+          const d = room(F.dir);
+          if (d < 1.9) { F.slide = 0; F.max = Math.min(F.max, Math.asin(Math.min(1, Math.max(0.1, (d - 0.2) / 1.5)))); }
+        }
+        self.jump('impact');
+      },
+    };
+  }
+
+  // vitesse (m/s, monde) du point de la machine situé en (x, z) : châssis avant (front) ou arrière
+  bodyVel(x, z, front) {
+    const S = this.app.drive.sim, P = this.prevPose;
+    if (!P) return [0, 0];
+    const a1 = S.psi + (front ? S.gamma : 0), a0 = P.psi + (front ? P.gamma : 0);
+    // coordonnées du point dans le repère du châssis, aujourd'hui ; position du même point au pas précédent
+    const dx = x - S.jx, dz = z - S.jz, c = Math.cos(a1), s = Math.sin(a1), u = dx * c - dz * s, w = dx * s + dz * c;
+    const c0 = Math.cos(a0), s0 = Math.sin(a0), x0 = P.jx + u * c0 + w * s0, z0 = P.jz - u * s0 + w * c0;
+    return [(x - x0) / H, (z - z0) / H];
+  }
+  // personne poussée : elle part et tombe dans le sens de la vitesse reçue (max : angle final)
+  // n : normale du contact (de la machine vers la personne). La poussée suit la normale (le frottement est négligé) :
+  // vitesse du point qui frappe, projetée sur la normale.
+  knock(v, maxAng = Math.PI / 2 - 0.05, n = null) {
+    if (n) { const vn = Math.max(0.3, v[0] * n[0] + v[1] * n[1]); v = [n[0] * vn, n[1] * vn]; }
+    const sp = Math.hypot(v[0], v[1]);
+    const dir = sp > 1e-4 ? [v[0] / sp, v[1] / sp] : [0, 0];
+    this.fall = { dir, ang: 0, w: Math.max(0.6, sp * 0.9), slide: sp, max: maxAng };
+  }
+
+  // ------------------------------------------------------------- film : chargement, passages
+  load(i) {
+    this.idx = Math.max(0, Math.min(FILMS.length - 1, i));
+    this.film = FILMS[this.idx];
+    const f = this.film, bad = f.phases.findIndex((p) => p.kind === 'bad'), good = f.phases.findIndex((p) => p.kind === 'good');
+    this.runs = [{ ph: bad, kind: 'bad' }];
+    if (f.replay) this.runs.push({ ph: bad, kind: 'replay' });
+    this.runs.push({ ph: good, kind: 'good' });
+    this.ended = false; this.retenir = false; this.hold = null; this.paused = true; this.armed = true;
+    this.times = this.measure();
+    this.startRun(0, true);
+    this.syncStrip();
+    $('#pv-end').classList.add('hidden');
+    $('#pv-go').classList.remove('hidden');
+    $('#pv-title').textContent = `${this.idx + 1}. ${f.title}`;
+    $('#pv-risk').innerHTML = `Risque : <b>${esc(f.risk)}</b>`;
+    this.caption = { badge: 'bad', text: f.phases[bad].segments[0].cap };
+    this.buildTrack();
+    this.syncSide();
+    this.syncBar(true);
+    this.camSnap = true;
+    if (this.app.settings.narrSlides) this.app.narrator.prepare(this.voices());
+  }
+  voices() {
+    const f = this.film;
+    return [filmOpenVoice(f, this.idx), ...Object.values(FILM_VOICE), ...f.stops.map((s) => s.say), retenirVoice(f), ...f.phases.find((p) => p.kind === 'good').segments.map((s) => s.cap).filter(Boolean)];
+  }
+  stopsIn(run) { return run.kind === 'replay' || (run.kind === 'bad' && !this.film.replay); }
+
+  // durée de chaque passage (simulation muette) et instants des moments clés
+  measure() {
+    const durs = [], marks = [];
+    this.runs.forEach((run, r) => {
+      this.startRun(r, true);
+      let n = 0;
+      while (!this.runDone && n++ < 120 * 60) this.simStep();
+      durs.push(this.runTime);
+      marks.push(this.stopsIn(run) ? this.stopTimes.slice() : []);
+    });
+    const starts = []; let t = 0;
+    durs.forEach((d) => { starts.push(t); t += d; });
+    return { durs, marks, starts, total: t };
+  }
+
+  startRun(r, silent = false) {
+    this.silent = silent;
+    this.r = r;
+    const run = this.runs[r], ph = this.film.phases[run.ph];
+    this.phase = ph; this.kind = run.kind;
+    this.ctx = this.makeCtx();
+    this.fall = null; this.arcAt = null;
+    ph.setup(this.ctx);
+    this.prevPose = null;
+    this.segIdx = 0;
+    if (run.kind === 'replay') while (ph.segments[this.segIdx] && ph.segments[this.segIdx].intro) this.segIdx++;
+    this.runTime = 0; this.segT = 0; this.runDone = false; this.hornUntil = -1;
+    this.stopIdx = 0; this.stopTimes = []; this.stopsSeen = 0;
+    this.hold = null; this.mark = null;
+    this.startSeg();
+    this.camSnap = true;
+  }
+  seg() { return this.phase.segments[this.segIdx]; }
+  startSeg() {
+    const sg = this.seg(); if (!sg) return;
+    this.segT = 0; this.ctx.time = 0;
+    if (sg.at) sg.at(this.ctx);
+    this.camDef = sg.cam || this.phase.cam;
+    this.camSnap = true;
+    if (this.silent) return;
+    if (sg.cap) this.caption = { badge: this.badge(), text: sg.cap };
+    if (this.kind === 'good' && sg.cap) this.say(sg.cap);
+    this.syncSide();
+  }
+  badge() { return this.retenir ? 'ret' : this.kind === 'good' ? 'good' : this.kind === 'replay' || (this.stopsIn(this.runs[this.r]) && this.stopsSeen) ? 'key' : 'bad'; }
+  jump(id) {
+    const i = this.phase.segments.findIndex((s) => s.id === id);
+    if (i < 0 || i === this.segIdx) return;
+    this.segIdx = i;
+    this.startSeg();
+  }
+  segEnd() {
+    const sg = this.seg(), next = this.phase.segments[this.segIdx + 1];
+    const advance = () => { this.segIdx++; if (this.seg()) this.startSeg(); else this.endRun(); };
+    if (!this.silent) {
+      const spoken = (sg.intro && this.kind !== 'replay') || (this.kind === 'good' && sg.cap && (!next || next.cap));
+      const read = sg.intro && this.kind === 'bad' ? Math.max(0, (filmOpenVoice(this.film, this.idx).length + 30) / 15 - sg.d) : (this.kind === 'good' && sg.cap ? Math.max(0, sg.cap.length / 15 - sg.d) : 0);
+      if (spoken && (this.voiceBusy() || (!this.voiceOn() && read > 0))) { this.wait('voice', this.voiceOn() ? 0 : read, advance); return; }
+    }
+    advance();
+  }
+  endRun() {
+    if (this.silent) { this.runDone = true; return; }
+    const next = this.runs[this.r + 1];
+    const go = () => {
+      if (!next) { this.startRetenir(); return; }
+      this.say(next.kind === 'replay' ? FILM_VOICE.toReplay : FILM_VOICE.toGood);
+      this.startRun(this.r + 1);
+      if (next.kind === 'replay') { this.caption = { badge: 'key', text: FILM_VOICE.toReplay }; this.syncSide(); if (!this.voiceOn()) this.wait('voice', 3, null); }
+    };
+    if (this.voiceBusy()) this.wait('voice', 0, go); else go();
+  }
+  startRetenir() {
+    this.retenir = true;
+    this.caption = { badge: 'ret', text: this.film.retenir };
+    this.say(retenirVoice(this.film));
+    this.syncSide();
+    this.wait('voice', Math.max(3, this.film.retenir.length / 15), () => this.endFilm(), 1.2);
+  }
+  endFilm() {
+    const f = this.film;
+    this.ended = true; this.paused = true; this.hold = null; this.mark = null;
+    this.seen[f.id] = true; this.app.store.set('films', this.seen);
+    this.app.syncSteps();
+    this.syncStrip();
+    const last = this.idx >= FILMS.length - 1;
+    $('#pv-end').innerHTML = `<div class="pv-end-card"><p class="pv-end-n">Film ${this.idx + 1} sur ${FILMS.length}</p><h3>${esc(f.title)}</h3>
+      <p class="pv-end-ret">${esc(f.retenir)}</p>${(f.lesson || []).map((t) => `<p>${esc(t)}</p>`).join('')}
+      <div class="pv-end-act"><button type="button" data-pe="again">${SVG.replay} Revoir</button>${this.allSeen() ? '<button type="button" data-pe="quiz">Quiz des films</button>' : ''}${last ? '' : `<button type="button" class="primary" data-pe="next">Film suivant ${SVG.next}</button>`}</div></div>`;
+    $('#pv-end').classList.remove('hidden');
+    this.syncBar(true);
+  }
+
+  // ------------------------------------------------------------- un pas de 1/120 s
+  simStep() {
+    const ctx = this.ctx, S = ctx.S, sg = this.seg();
+    if (!sg) { this.endRun(); return; }
+    const raw = typeof sg.in === 'function' ? sg.in(ctx) : sg.in || {};
+    let inp = { throttle: 0, brake: 0, steer: 0, lift: 0, curl: 0, ...raw };
+    if (ctx.state.frozen) inp = { throttle: 0, brake: 1, steer: 0, lift: 0, curl: 0 };
+    this.prevPose = { jx: S.jx, jz: S.jz, psi: S.psi, gamma: S.gamma };
+    S.step(H, inp);
+    S.events.length = 0; S.impacts.length = 0;
+    this.runTime += H; this.segT += H; ctx.time += H;
+    if (sg.every) sg.every(ctx, H);
+    this.personStep();
+    // arrêts sur image (moments clés)
+    if (this.stopsIn(this.runs[this.r])) this.checkStop();
+    if (this.hold) return;
+    const cur = this.seg();
+    if (cur === sg && (this.segT >= sg.d - 1e-9 || (sg.end && sg.end(ctx)))) this.segEnd();
+  }
+  // contact avec la personne (film du recul) ; chute de la personne poussée
+  personStep() {
+    const ctx = this.ctx, S = ctx.S, W = ctx.W;
+    if (W.g.visible && this.phase.onContact && !ctx.state.hit && Math.abs(S.v) > 0.05) {
+      // le corps (rayon 0,25 m) touche le contour de la machine
+      const R = 0.25, pts = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * R, Math.sin(k * Math.PI / 4) * R])];
+      const touch = pts.find(([dx, dz]) => S.insideMachine(W.x + dx, W.z + dz));
+      if (touch) {
+        ctx.state.hit = true;
+        // poussée : vitesse du point de la machine qui touche la personne (châssis avant ou arrière)
+        const x = W.x + touch[0], z = W.z + touch[1], tl = Math.hypot(touch[0], touch[1]);
+        const dx = x - S.jx, dz = z - S.jz, c = Math.cos(S.psi), s = Math.sin(S.psi);
+        this.knock(this.bodyVel(x, z, dx * c - dz * s > 0), undefined, tl > 0 ? [-touch[0] / tl, -touch[1] / tl] : null);
+        ctx.state.frozen = true; S.v = 0;
+        this.phase.onContact(ctx);
+      }
+    }
+    const F = this.fall;
+    if (F) {
+      // corps raide qui pivote sur ses pieds (pendule inversé), glissement freiné au sol
+      if (F.ang < F.max) { F.w += 1.5 * 9.81 / 1.7 * Math.sin(Math.max(0.05, F.ang)) * H; F.ang = Math.min(F.max, F.ang + F.w * H); }
+      F.slide = Math.max(0, F.slide - 6 * H);
+      W.x += F.dir[0] * F.slide * H; W.z += F.dir[1] * F.slide * H;
+      W.phase *= 0.9;
+    }
+  }
+  checkStop() {
+    const st = this.film.stops[this.stopIdx];
+    if (!st) return;
+    const c = this.ctx, sg = this.seg();
+    const due = st.when ? st.when(c) : st.seg ? (sg && sg.id === st.seg && this.segT >= st.after) : this.runTime >= st.t;
+    if (!due) return;
+    this.stopIdx++;
+    this.stopTimes.push(this.runTime);
+    this.stopsSeen++;
+    if (this.silent) return;
+    this.mark = st.target;
+    this.caption = { badge: 'key', text: st.say, n: this.stopIdx, cons: st.kind === 'consequence' };
+    this.say(st.say);
+    this.syncSide();
+    this.wait('stop', this.voiceOn() ? 1.2 : Math.max(2.5, st.say.length / 15), () => { this.mark = null; this.caption = { badge: this.badge(), text: (this.seg() || {}).cap || st.say }; this.syncSide(); }, 1.2);
+  }
+
+  // ------------------------------------------------------------- attentes, voix
+  voiceOn() { return !!this.app.settings.narrSlides && this.app.narrator.enabled; }
+  voiceBusy() { return this.voiceOn() && !!this.app.narrator.current; }
+  say(t) { if (!this.silent && this.voiceOn()) this.app.narrator.say(t); }
+  wait(type, min, then, minVoice = 0) { this.hold = { type, t: 0, min: Math.max(min, this.voiceOn() ? minVoice : 0), then }; }
+
+  // ------------------------------------------------------------- lecture
+  play() {
+    if (!this.active) return;
+    if (this.ended) { this.restart(); return; }
+    if (this.armed) {
+      this.armed = false;
+      $('#pv-go').classList.add('hidden');
+      this.app.narrator.stop();
+      this.startRun(0);
+      this.say(filmOpenVoice(this.film, this.idx));
+      this.say(FILM_VOICE.observe);
+    }
+    this.setPaused(false);
+  }
+  restart() {
+    this.app.narrator.stop();
+    $('#pv-end').classList.add('hidden');
+    this.ended = false; this.retenir = false; this.armed = true;
+    this.play();
+  }
+  setPaused(p) {
+    if (!p && this.armed) { this.play(); return; }
+    this.paused = p;
+    const n = this.app.narrator;
+    if (p) n.pause(); else n.resume();
+    this.syncBar(true);
+  }
+  pos() {
+    if (!this.times) return 0;
+    if (this.ended || this.retenir) return this.times.total;
+    return this.times.starts[this.r] + Math.min(this.runTime, this.times.durs[this.r]);
+  }
+  // place le film au temps T (s) de la ligne du temps : le passage reprend, simulé sans image jusqu'à T
+  seek(T) {
+    const { starts, durs, total } = this.times;
+    T = Math.max(0, Math.min(total - 0.05, T));
+    let r = 0; while (r < starts.length - 1 && T >= starts[r + 1]) r++;
+    $('#pv-end').classList.add('hidden'); $('#pv-go').classList.add('hidden');
+    this.armed = false; this.ended = false; this.retenir = false;
+    this.startRun(r, true);
+    let n = 0;
+    while (this.runTime + 1e-6 < T - starts[r] && !this.runDone && n++ < 120 * 60) this.simStep();
+    this.silent = false;
+    this.hold = null; this.mark = null;
+    const sg = this.seg() || {};
+    this.camDef = sg.cam || this.phase.cam; this.camSnap = true;
+    this.caption = { badge: this.badge(), text: sg.cap || (this.caption && this.caption.text) || '' };
+    if (this.runDone) { this.runDone = false; this.endRun(); }
+    this.syncSide();
+    this.syncBar(true);
+    void durs;
+  }
+  // étape précédente ou suivante : début d'un passage ou moment clé
+  stepTo(d) {
+    if (!this.times) return;
+    const { starts, marks, total } = this.times, pts = [];
+    starts.forEach((t0, r) => { pts.push(t0); for (const t of marks[r]) pts.push(t0 + Math.max(0, t - 0.05)); });
+    pts.sort((a, b) => a - b);
+    const p = this.pos();
+    this.app.narrator.stop();
+    if (d > 0) { const t = pts.find((x) => x > p + 0.15); if (t == null) { this.seek(total - 0.05); return; } this.seek(t); }
+    else { const t = [...pts].reverse().find((x) => x < p - 0.6); this.seek(t == null ? 0 : t); }
+    if (this.paused) this.setPaused(false);
+  }
+
+  // ------------------------------------------------------------- boucle (appelée par main.js)
+  update(dt) {
+    if (!this.active) return;
+    dt = Math.min(dt, 0.1);
+    if (!this.paused && !this.armed && !this.ended) {
+      const h = this.hold;
+      if (h) {
+        h.t += dt;
+        if (h.t >= h.min && !this.voiceBusy()) { this.hold = null; if (h.then) h.then(); }
+      } else {
+        this.acc = (this.acc || 0) + dt;
+        let n = 0;
+        while (this.acc >= H && n++ < 24 && !this.hold && !this.ended) { this.simStep(); this.acc -= H; }
+        if (n >= 24) this.acc = 0;
+      }
+      this.sound(dt);
+    }
+    if (this.noDraw) return;   // tests : le film avance sans image
+    this.fit();
+    this.draw(dt);
+    this.syncBar();
+  }
+  // tests et captures : avance le film de t secondes (pas de 1/30 s), puis dessine une image
+  advance(t) {
+    this.noDraw = true;
+    for (let i = 0; i < Math.round(t * 30) && !this.ended; i++) this.update(1 / 30);
+    this.noDraw = false;
+    this.update(0.001);
+  }
+
+  // hauteur du film : ce qui reste de la fenêtre sous les cartes, la légende et le lecteur (la page ne défile pas
+  // sur un écran normal) ; au plus 16:9 ; au moins 180 px (petit écran : la page défile)
+  fit() {
+    const st = $('#pv-stage'); if (!st || !st.offsetWidth) return;
+    const r = st.getBoundingClientRect(), z = r.width / st.offsetWidth || 1;
+    const cap = $('#pv-cap').getBoundingClientRect().height, tl = $('#pv-tl').getBoundingClientRect().height;
+    const main = st.closest('.menu-main'), top = r.top + (main ? main.scrollTop : 0);
+    const avail = (innerHeight - top - cap - tl - 16 * z - 14 * z) / z;
+    const w = st.offsetWidth, h = Math.round(Math.max(180, Math.min(w * 9 / 16, avail)));
+    if (Math.abs(st.offsetHeight - h) > 1) st.style.height = `${h}px`;
+  }
+
+  sound(dt) {
+    const d = this.app.drive, S = d.sim;
+    if (this.hold || this.silent) return;
+    if (this.runTime < this.hornUntil) { this.hornT = (this.hornT || 0) - dt; if (this.hornT <= 0) { d.beep(330, 0.45, 0.1); this.hornT = 0.5; } }
+    if (S.gear === 'AR' && Math.abs(S.v) > 0.05 && !this.ctx.state.frozen) { this.bk = (this.bk || 0) + dt; if (this.bk > 0.9) { this.bk = 0; d.beep(1250, 0.45, 0.05); } } else this.bk = 0.8;
+  }
+  zap() { const d = this.app.drive; d.beep(70, 1.2, 0.12); d.beep(2600, 0.35, 0.03); }
+
+  // ------------------------------------------------------------- image
+  draw(dt) {
+    const app = this.app, d = app.drive, S = d.sim, m = app.machine, r = app.renderer, cv = $('#pv-canvas');
+    if (!cv) return;
+    const box = cv.getBoundingClientRect();
+    const w = Math.max(40, Math.round(box.width)), h = Math.max(40, Math.round(box.height));
+    if (w > innerWidth || h > innerHeight || !box.width) return;
+    // machine : pose, articulation, basculement (comme le simulateur)
+    m.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, app.clock.elapsedTime);
+    m.setFill(S.load / 3.1);
+    const over = d.over; d.over = () => {}; d.pose(dt); d.over = over;
+    m.rollFromWorld();
+    // personne : chute dans le sens de la poussée (axe horizontal perpendiculaire à la poussée)
+    const W = d.yard.walker;
+    if (W.g.visible) {
+      W.g.rotation.set(0, 0, 0);   // repart de la personne debout (sinon la chute s'ajoute à chaque image)
+      W.sync();
+      if (this.fall) {
+        const F = this.fall, ax = new THREE.Vector3(F.dir[1], 0, -F.dir[0]);
+        if (ax.lengthSq() > 1e-6) W.g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax.normalize(), F.ang));
+      }
+    }
+    // arc électrique
+    this.arc.visible = !!this.arcAt;
+    if (this.arcAt) {
+      this.arc.position.set(...this.arcAt);
+      const f = 0.6 + Math.random() * 0.8;
+      this.arcCore.scale.setScalar(f); this.arcGlow.scale.setScalar(0.7 + Math.random() * 0.9);
+      this.arcLight.intensity = 30 * f;
+    }
+    // distance godet – ligne
+    const gp = this.film.showGap && this.ctx.state.gap;
+    const lab = $('#pv-dist');
+    this.gapLine.visible = !!gp && !this.arcAt;
+    if (gp && !this.arcAt) {
+      const pa = this.gapLine.geometry.attributes.position;
+      pa.setXYZ(0, ...gp.from); pa.setXYZ(1, ...gp.p); pa.needsUpdate = true;
+      this.gapLine.computeLineDistances();
+      this.gapLine.material.color.setHex(gp.d < 3 ? 0xda3a42 : 0x2e7d4f);
+    }
+    d.sunFollow();
+    // caméra
+    const cam = this.cam;
+    cam.aspect = w / h;
+    this.camera(dt);
+    cam.updateProjectionMatrix();
+    if (m.driverHead) m.driverHead.visible = !(this.camDef && this.camDef.mode === 'cab');
+    // rendu dans un coin de l'image, puis copie dans le cadre de la page
+    const pr = r.getPixelRatio();
+    if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) { cv.width = Math.round(w * pr); cv.height = Math.round(h * pr); }
+    r.setViewport(0, 0, w, h); r.setScissor(0, 0, w, h); r.setScissorTest(true);
+    r.render(app.scene, cam);
+    r.setScissorTest(false); r.setViewport(0, 0, innerWidth, innerHeight);
+    const g = cv.getContext('2d'), ch = Math.round(h * pr), cw = Math.round(w * pr);
+    g.drawImage(r.domElement, 0, r.domElement.height - ch, cw, ch, 0, 0, cw, ch);
+    // repère rouge de l'arrêt sur image ; étiquette de la distance
+    const zw = cv.offsetWidth || w, zh = cv.offsetHeight || h;
+    const proj = (p) => { const v = new THREE.Vector3(...p).project(cam); return v.z < 1 ? [(v.x + 1) / 2 * zw, (1 - v.y) / 2 * zh] : null; };
+    const mk = $('#pv-mark'), tg = this.hold && this.hold.type === 'stop' && this.mark ? proj(this.mark(this.ctx)) : null;
+    mk.classList.toggle('hidden', !tg);
+    if (tg) { mk.style.left = `${tg[0]}px`; mk.style.top = `${tg[1]}px`; }
+    $('#pv-stage').classList.toggle('pv-holding', !!(this.hold && this.hold.type === 'stop'));
+    if (gp && !this.arcAt) {
+      const q = proj([(gp.from[0] + gp.p[0]) / 2, (gp.from[1] + gp.p[1]) / 2, (gp.from[2] + gp.p[2]) / 2]);
+      lab.classList.toggle('hidden', !q);
+      if (q) { lab.style.left = `${q[0]}px`; lab.style.top = `${q[1]}px`; lab.textContent = `${nf(gp.d)} m`; lab.classList.toggle('far', gp.d >= 3); }
+    } else lab.classList.add('hidden');
+  }
+
+  camera(dt) {
+    const c = this.camDef || {}, cam = this.cam, S = this.app.drive.sim;
+    let pos, look, fov = 42;
+    const rp = (u, y, w) => { const [x, z] = S.rearPt(u, w); return new THREE.Vector3(x, S.y + y, z); };
+    if (c.mode === 'follow') { pos = rp(...c.off); look = rp(...c.look); }
+    // travelling de côté : la caméra garde sa hauteur et sa distance, et suit la machine le long de x
+    else if (c.mode === 'track') { pos = new THREE.Vector3(S.jx + c.off[0], c.off[1], c.off[2]); look = new THREE.Vector3(S.jx + c.look[0], S.y + c.look[1], S.jz + c.look[2]); }
+    else if (c.mode === 'cab') {
+      const root = this.app.machine.root; root.updateMatrixWorld();
+      pos = new THREE.Vector3(-1.28, 3.12, -0.26).applyMatrix4(root.matrixWorld);
+      look = (c.back ? new THREE.Vector3(-12, 0.6, -2.5) : new THREE.Vector3(8, 0.1, -0.05)).applyMatrix4(root.matrixWorld);
+      fov = 70;
+    } else { pos = new THREE.Vector3(...(c.pos || [10, 6, 10])); look = new THREE.Vector3(...(c.look || [0, 1, 0])); fov = c.fov || fov; }
+    // vue imposée par les tests (captures de dessus et de côté)
+    if (this.camForce) { pos = new THREE.Vector3(...this.camForce.pos); look = new THREE.Vector3(...this.camForce.look); fov = this.camForce.fov || 42; this.camSnap = true; }
+    // suivi doux (sauf au changement de plan)
+    const k = this.camSnap || c.mode === 'cab' ? 1 : 1 - Math.exp(-dt / 0.25);
+    this.cp = this.cp && !this.camSnap ? this.cp.lerp(pos, k) : pos.clone();
+    this.cl = this.cl && !this.camSnap ? this.cl.lerp(look, k) : look.clone();
+    this.camSnap = false;
+    cam.fov = fov; cam.near = 0.05;
+    cam.position.copy(this.cp); cam.up.set(0, 1, 0); cam.lookAt(this.cl);
+  }
+
+  // ------------------------------------------------------------- légende et lecteur
+  syncSide() {
+    const c = this.caption || {}, b = $('#pv-badge'), t = $('#pv-text');
+    if (!b) return;
+    b.textContent = BADGE[c.badge] || BADGE.bad;
+    $('#pv-cap').className = 'pv-cap ' + (c.badge || 'bad') + (c.cons ? ' cons' : '');
+    t.innerHTML = `${c.n ? `<i class="pv-n">${c.n}</i>` : ''}${esc(c.text || '')}`;
+  }
+  buildTrack() {
+    const { durs, marks } = this.times, el = $('#pv-track');
+    const lab = { bad: BADGE.bad, replay: BADGE.key, good: BADGE.good };
+    const stops = (r) => {
+      if (!marks[r].length) return '';
+      return marks[r].map((t, i) => `<b class="pv-stop${i === marks[r].length - 1 ? ' cons' : ''}" style="left:${(100 * Math.min(1, t / Math.max(0.01, durs[r]))).toFixed(1)}%"></b>`).join('');
+    };
+    // les moments clés (reprise) prennent une petite place fixe : la ligne montre les points, pas la durée
+    el.innerHTML = `<div class="pv-segs">${this.runs.map((run, r) => `<div class="pv-seg ${run.kind}" data-run="${r}" style="flex:${run.kind === 'replay' ? Math.max(4, durs[r] * 0.35).toFixed(2) : durs[r].toFixed(2)}"><span>${lab[run.kind]}</span><i>${stops(r)}</i></div>`).join('')}</div><b class="pv-knob" id="pv-knob"></b>`;
+  }
+  syncBar(force = false) {
+    if (!this.times) return;
+    const { durs, starts, total } = this.times, p = this.pos();
+    const t = `${mmss(p)} / ${mmss(total)}`, el = $('#pv-time');
+    if (el.textContent !== t) el.textContent = t;
+    // bouton de la poignée : dans la barre du passage en cours
+    const segs = $$('#pv-track .pv-seg'), knob = $('#pv-knob');
+    let r = 0; while (r < starts.length - 1 && p >= starts[r + 1] - 1e-6) r++;
+    const sg = segs[r];
+    if (sg && knob) {
+      const k = Math.max(0, Math.min(1, (p - starts[r]) / Math.max(0.01, durs[r])));
+      const left = sg.offsetLeft + k * sg.offsetWidth;
+      knob.style.left = `${left}px`;
+      segs.forEach((s, i) => { s.classList.toggle('on', i === r && !this.armed); s.classList.toggle('done', i < r || this.ended); s.style.setProperty('--k', i < r || this.ended ? 1 : i === r ? k : 0); });
+    }
+    const st = `${this.paused}|${this.armed}|${this.ended}`;
+    if (force || st !== this.barSt) {
+      this.barSt = st;
+      $('#pv-tl').classList.toggle('paused', this.paused || this.armed || this.ended);
+    }
+  }
+}
