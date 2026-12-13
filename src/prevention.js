@@ -162,6 +162,7 @@ export class Prevention {
       S, Y: d.yard, W, state: {}, time: 0,
       jump: (id) => this.jump(id),
       horn: (t) => { this.hornUntil = this.runTime + t; },
+      alarm: (t) => { this.alarmUntil = this.runTime + t; },   // essai de l'alarme de recul, machine arrêtée
       person(on, x, z) {
         W.g.visible = on; W.g.quaternion.identity(); self.fall = null;
         if (on) { W.x = x; W.z = z; W.h = 0; W.phase = 0; W.sync(); }
@@ -261,7 +262,7 @@ export class Prevention {
     this.prevPose = null;
     this.segIdx = 0;
     if (run.kind === 'replay') while (ph.segments[this.segIdx] && ph.segments[this.segIdx].intro) this.segIdx++;
-    this.runTime = 0; this.segT = 0; this.runDone = false; this.hornUntil = -1;
+    this.runTime = 0; this.segT = 0; this.runDone = false; this.hornUntil = -1; this.alarmUntil = -1;
     this.stopIdx = 0; this.stopTimes = []; this.stopsSeen = 0;
     this.hold = null; this.mark = null;
     this.startSeg();
@@ -334,10 +335,13 @@ export class Prevention {
     this.app.syncSteps();
     this.syncStrip();
     const last = this.idx >= FILMS.length - 1;
-    $('#pv-end').innerHTML = `<div class="pv-end-card"><p class="pv-end-n">Film ${this.idx + 1} sur ${FILMS.length}</p><h3>${esc(f.title)}</h3>
-      <p class="pv-end-ret">${esc(f.retenir)}</p>${(f.lesson || []).map((t) => `<p>${esc(t)}</p>`).join('')}
+    // carte de fin : titre et « À retenir » à gauche, explications à droite (une colonne si le cadre est étroit)
+    $('#pv-end').innerHTML = `<div class="pv-end-card"><div class="pv-end-main"><p class="pv-end-n">Film ${this.idx + 1} sur ${FILMS.length}</p><h3>${esc(f.title)}</h3>
+      <p class="pv-end-ret">${esc(f.retenir)}</p></div><div class="pv-end-more">${(f.lesson || []).map((t) => `<p>${esc(t)}</p>`).join('')}</div>
       <div class="pv-end-act"><button type="button" data-pe="again">${SVG.replay} Revoir</button>${this.allSeen() ? '<button type="button" data-pe="quiz">Quiz des films</button>' : ''}${last ? '' : `<button type="button" class="primary" data-pe="next">Film suivant ${SVG.next}</button>`}</div></div>`;
     $('#pv-end').classList.remove('hidden');
+    this.fit();
+    const act = $('#pv-end .pv-end-act'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.syncBar(true);
   }
 
@@ -513,7 +517,11 @@ export class Prevention {
     const cap = $('#pv-cap').getBoundingClientRect().height, tl = $('#pv-tl').getBoundingClientRect().height;
     const main = st.closest('.menu-main'), top = r.top + (main ? main.scrollTop : 0);
     const avail = (innerHeight - top - cap - tl - 16 * z - 14 * z) / z;
-    const w = st.offsetWidth, h = Math.round(Math.max(180, Math.min(w * 9 / 16, avail)));
+    const w = st.offsetWidth;
+    let h = Math.round(Math.max(180, Math.min(w * 9 / 16, avail)));
+    // carte de fin : le cadre la contient toujours en entier (elle ne défile pas) ; sur petit écran, la page défile
+    const end = $('#pv-end'), card = end && !end.classList.contains('hidden') && end.querySelector('.pv-end-card');
+    if (card) h = Math.max(h, Math.ceil(card.offsetHeight + 2 * (parseFloat(getComputedStyle(end).paddingTop) || 0)) + 2);
     if (Math.abs(st.offsetHeight - h) > 1) st.style.height = `${h}px`;
   }
 
@@ -521,7 +529,8 @@ export class Prevention {
     const d = this.app.drive, S = d.sim;
     if (this.hold || this.silent) return;
     if (this.runTime < this.hornUntil) { this.hornT = (this.hornT || 0) - dt; if (this.hornT <= 0) { d.beep(330, 0.45, 0.1); this.hornT = 0.5; } }
-    if (S.gear === 'AR' && Math.abs(S.v) > 0.05 && !this.ctx.state.frozen) { this.bk = (this.bk || 0) + dt; if (this.bk > 0.9) { this.bk = 0; d.beep(1250, 0.45, 0.05); } } else this.bk = 0.8;
+    const alarm = this.phase.alarm !== false && ((S.gear === 'AR' && Math.abs(S.v) > 0.05 && !this.ctx.state.frozen) || this.runTime < (this.alarmUntil || 0));
+    if (alarm) { this.bk = (this.bk || 0) + dt; if (this.bk > 0.9) { this.bk = 0; d.beep(1250, 0.45, 0.05); } } else this.bk = 0.8;
   }
   zap() { const d = this.app.drive; d.beep(70, 1.2, 0.12); d.beep(2600, 0.35, 0.03); }
 
@@ -587,10 +596,11 @@ export class Prevention {
     mk.classList.toggle('hidden', !tg);
     if (tg) { mk.style.left = `${tg[0]}px`; mk.style.top = `${tg[1]}px`; }
     $('#pv-stage').classList.toggle('pv-holding', !!(this.hold && this.hold.type === 'stop'));
+    // étiquette arrondie vers le bas : 2,96 m s'affiche 2,9 m, sous 3 m comme le moment clé (pas 3,0 m)
     if (gp && !this.arcAt) {
       const q = proj([(gp.from[0] + gp.p[0]) / 2, (gp.from[1] + gp.p[1]) / 2, (gp.from[2] + gp.p[2]) / 2]);
       lab.classList.toggle('hidden', !q);
-      if (q) { lab.style.left = `${q[0]}px`; lab.style.top = `${q[1]}px`; lab.textContent = `${nf(gp.d)} m`; lab.classList.toggle('far', gp.d >= 3); }
+      if (q) { lab.style.left = `${q[0]}px`; lab.style.top = `${q[1]}px`; lab.textContent = `${nf(Math.floor(gp.d * 10 + 1e-6) / 10)} m`; lab.classList.toggle('far', gp.d >= 3); }
     } else lab.classList.add('hidden');
   }
 
