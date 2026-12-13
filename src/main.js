@@ -11,6 +11,7 @@ import { VERSION } from './version.js';
 import { Loader } from './loader.js';
 import { Explorer } from './explore.js';
 import { Drive, driveKeysHTML, driveTouchHTML } from './sim.js';
+import { padIconsSVG, padCardHTML } from './manette.js';
 import { EXERCISES, exercisePlanSVG } from './sim-exercises.js';
 import { HomeTurntable } from './home3d.js';
 import { Prevention } from './prevention.js';
@@ -975,6 +976,8 @@ class App {
   // ------------------------------------------------------------- pratique : conduite libre (simulateur)
   buildDrive() {
     const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
+    // manette dessinée (demande 224) : Réglages et aide-mémoire de la conduite
+    for (const id of ['drive-pad', 'dr-help-pad']) { const el = document.getElementById(id); if (el) el.innerHTML = padIconsSVG() + padCardHTML(); }
     $('#drive-body').innerHTML = `<div class="ex-top">
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
         <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur est devant le tas de gravier et son panneau. Le tas de pierre est au fond. Le camion à benne est à droite, et le passage pour piétons est en bas." loading="lazy"></span>
@@ -995,7 +998,7 @@ class App {
         <span class="meta"><span class="tag">${esc(ex.dur)}</span><span class="tag">${esc(ex.level)}</span>${best !== undefined ? `<span class="tag best">Meilleure note : ${best}</span>` : ''}</span></button>`;
     }).join('')}</div>
     <details class="fold drive-fold"><summary>Commandes : clavier, manette et écran tactile</summary>
-    <div class="drive-keys-wrap"><table class="keys drive-keys">${driveKeysHTML()}</table>
+    <div class="drive-keys-wrap"><div class="pad-draw">${padIconsSVG()}${padCardHTML()}</div><table class="keys drive-keys">${driveKeysHTML()}</table>
     <p class="note">La manette suit la disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
     <table class="keys drive-keys">${driveTouchHTML()}</table>
     <p class="note">Sur téléphone et sur tablette, le pouce gauche commande la direction, et le pouce droit les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div></details>`;
