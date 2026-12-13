@@ -5,6 +5,8 @@ import { STEPS, WELCOME_VOICE, WELCOME_CHOICES, WELCOME_CHOICES_CLASSE, slideVoi
 import { partVoice, touchVoice } from '../src/explore.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 import { filmTexts } from '../src/films.js';
+import { tourTexts } from '../src/tour.js';
+import { pilotTexts } from '../src/pilote.js';
 
 const texts = [
   WELCOME_VOICE,
@@ -24,6 +26,9 @@ const texts = [
   ...SYMBOLS.map(symVoice),
   // section 3 : films de la prévention (prevention.js)
   ...filmTexts(),
+  // conduite : visite guidée de l'écran (tour.js) et démonstration des exercices (pilote.js)
+  ...tourTexts(),
+  ...pilotTexts(),
 ].filter(Boolean);
 
 const seen = new Map();

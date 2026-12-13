@@ -1087,3 +1087,24 @@ body.mobile .pad-draw .pad-icons { max-width: 300px; }
 /* Accueil, mode classe (demande 238) : la mention prend toute la largeur, le bouton Débuter passe dessous */
 body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path, body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions { grid-column: 1 / -1; }
 .level-pick .lv-link { text-align: left; }
+
+/* Visite guidée de l'écran de conduite (src/tour.js) et démonstration d'un exercice (src/pilote.js), demande 237 */
+#drive-body .dr-ex-cards .ex-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#drive-body .dr-ex-cards .ex-cell > .vcard { flex: 1; }
+#drive-body .ex-demo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; font: 700 1em Barlow, system-ui, sans-serif; border: 2px solid var(--sae-marine); background: #fff; color: var(--sae-marine); border-radius: 4px; cursor: pointer; }
+#drive-body .ex-demo svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+#drive-body .ex-demo:hover, #drive-body .ex-demo:focus-visible { background: var(--sae-marine); color: #fff; }
+#dr-over .dm-only { display: none; }
+#dr-over.demo .dm-only { display: inline-flex; align-items: center; }
+#dr-over.demo .nd-only { display: none; }
+body.tour-on #drive #mute-btn { visibility: hidden; }
+#tour .ti-keys { display: flex; justify-content: center; gap: 18px; }
+#tour .ti-rftg { grid-template-columns: repeat(2, 2.4em); }
+#tour .ti-rftg kbd:nth-child(n) { grid-area: auto; }
+#tour .ti-av { font: 800 20px/28px Barlow, system-ui, sans-serif; color: #78b9d9; }
+#drive .auto-cap { z-index: 40; }
+/* Pendant la démonstration, le pilote conduit seul : les commandes sont grisées et ne répondent pas ;
+   Vue, Son, Pause, Arrêter et Continuer restent normaux */
+body.auto-demo #hud-dash .dv-btn, body.auto-demo #hud-dash .dd-seg, body.auto-demo #dr-ready, body.auto-demo #dr-pad .dp-drive,
+body.auto-demo #dr-pad .dp-tool, body.auto-demo #dr-cmd-body { filter: grayscale(.85); opacity: .45; cursor: not-allowed; }
+body.auto-demo #hud-dash .dv-btn, body.auto-demo #hud-dash .dd-seg, body.auto-demo #dr-ready, body.auto-demo #dr-pad .dp-drive, body.auto-demo #dr-pad .dp-tool { pointer-events: none; }

@@ -25,6 +25,8 @@ import { SimCamera } from './sim-camera.js';
 import { EngineSound } from './sim-son.js';
 import { EXERCISES, Minimap } from './sim-exercises.js';
 import { guideText, guideHTML, plainText, tokensOf, commandsHTML } from './sim-guide.js';
+import { GuidedTour } from './tour.js';
+import { Pilot, hasDemo, END_SAY } from './pilote.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -87,13 +89,16 @@ export class Drive {
     $('#dr-mis-of').textContent = String(DRIVE_MISSIONS.length);
     this.map = new Minimap($('#dr-map-c'));
     { let m = 'heading'; try { if (localStorage.getItem('chargeur-plan') === 'north') m = 'north'; } catch (e) { /* stockage indisponible */ } this.setMapMode(m); }
+    this.tour = new GuidedTour(this);   // visite guidée de l'écran de conduite (src/tour.js)
   }
 
   // ------------------------------------------------------------- entrer / sortir
   // ex : exercice noté (src/sim-exercises.js) ; sans exercice : conduite libre
   // insp : résultat de l'inspection en pages faite avant la conduite (main.js) : { done, missed, falsePos } ou null
-  start(ex = null, insp = null) {
+  // opts.demo : démonstration de l'exercice (pilote automatique, src/pilote.js)
+  start(ex = null, insp = null, opts = {}) {
     this.preInsp = insp;
+    this.demo = !!(opts && opts.demo) && hasDemo(ex);
     // conduite : la simulation déplace la machine elle-même (pas d'articulation « sur place »)
     this.app.machine.showcase = false; this.app.machine.inPlace = 0;
     for (const w of this.app.machine.wheels) w.userData.prev = null;
@@ -116,6 +121,8 @@ export class Drive {
     this.setMuted(this.app.settings && this.app.settings.sound === false);
     this.restart();
     this.syncNow();
+    // visite guidée de l'écran (sauf « Ne plus afficher ») : après la première image de la conduite
+    if (!this.demo) requestAnimationFrame(() => requestAnimationFrame(() => { if (this.app.mode === 'drive') this.tour.maybeStart(); }));
   }
   // bouton Son (#mute-btn, touche M) : coupe ou remet les bruits ; même réglage que « Bruits du simulateur » (Réglages)
   setMuted(m) {
@@ -124,7 +131,10 @@ export class Drive {
     if (S) { S.sound = !this.muted; this.app.store.set('settings', S); }
     const o = $('#opt-sound'); if (o) o.checked = !this.muted;
     const b = $('#mute-btn');
-    if (b) { b.classList.toggle('off', this.muted); b.querySelector('use').setAttribute('href', this.muted ? '#i-mute' : '#i-volume'); b.title = this.muted ? 'Son coupé : remettre les bruits du chargeur (M)' : 'Son : couper les bruits du chargeur (M)'; }
+    if (b) { b.classList.toggle('off', this.muted); b.querySelector('use').setAttribute('href', this.muted ? '#i-mute' : '#i-volume'); b.title = this.muted ? 'Son coupé : remettre les bruits et la voix du chargeur (M)' : 'Son : couper les bruits et la voix du chargeur (M)'; }
+    // la voix de la conduite (visite, démonstration) se tait avec les bruits
+    if (this.muted && (this.auto || (this.tour && this.tour.on)) && this.app.narrator) this.app.narrator.stop();
+    if (this.tour && this.tour.on) this.tour.syncVoice();
   }
   // plan : tourne avec le chargeur (GPS) ou fixe ; choix mémorisé
   setMapMode(mode) {
@@ -144,6 +154,8 @@ export class Drive {
 
   exit() {
     const app = this.app, m = app.machine;
+    if (this.tour) this.tour.close();
+    this.stopDemo();
     if (this.mirrors) this.mirrors.setOn(false);
     if (this.apr) this.apr.update(0, false);
     this.app.afterRender = null;
@@ -202,6 +214,13 @@ export class Drive {
     this.step = 0; this.base = { ...this.sim.delivered }; this.done = false;
     if (this.ex && this.ex.setup) this.ex.setup(this);
     $('#drive').classList.toggle('dr-ex', !!this.ex);
+    // démonstration : le pilote automatique conduit (mêmes entrées et mêmes actions qu'un joueur)
+    if (this.auto) this.auto.capHide();
+    this.auto = this.demo ? new Pilot(this) : null;
+    document.body.classList.toggle('auto-demo', !!this.auto);
+    $('#dr-over').classList.toggle('demo', !!this.auto);
+    $$('#dr-pause [data-dact="demo"]').forEach((b) => b.classList.toggle('hidden', !hasDemo(this.ex) || !!this.auto));
+    $$('#dr-pause [data-dact="tour"]').forEach((b) => b.classList.toggle('hidden', !!this.auto));
     this.cams.reset();
     this.syncMissions();
     this.syncLevel();
@@ -352,6 +371,10 @@ export class Drive {
   action(a) {
     const S = this.sim;
     if (this.app.mode !== 'drive') return;
+    // visite guidée : la conduite attend ; seul le son se règle (bouton de la carte, touche M)
+    if (this.tour && this.tour.on && a !== 'mute') return;
+    // démonstration : le pilote conduit seul ; la personne garde la vue, le son, la pause et l'aide
+    if (this.auto && !this.autoActing && !['camera', 'mute', 'pause', 'resume', 'esc', 'help', 'help-pause', 'quit', 'restart', 'map-heading', 'map-north', 'blind', 'cmd-fold', 'pad-on', 'pad-off', 'demo-go', 'demo-stop'].includes(a)) return;
     // pause : la manette navigue dans le menu (pavé directionnel ↑ ↓, bouton du bas (A) pour choisir)
     if (this.paused && !['pause', 'resume', 'esc', 'help', 'help-pause', 'restart', 'quit', 'pad-on', 'pad-off', 'mute'].includes(a) && !a.startsWith('level-')) {
       const btns = $$('#dr-pause button'), i = btns.indexOf(document.activeElement);
@@ -388,6 +411,12 @@ export class Drive {
       case 'quit': this.exit(); break;
       case 'cmd-fold': this.setCmdFold(!$('#dr-cmd').classList.contains('collapsed')); break;
       case 'mute': this.setMuted(!this.muted); this.say('mute', this.muted ? 'Son coupé.' : 'Son remis.', 'info', 0); break;
+      case 'tour': this.setPause(false); this.tour.start(); break;
+      case 'demo': if (hasDemo(this.ex)) { this.setPause(false); this.demo = true; this.restart(); } break;
+      case 'demo-go': if (this.auto) this.auto.release(); break;
+      case 'demo-stop': if (this.auto) this.demoEnd(true); break;
+      case 'demo-again': this.demo = true; this.restart(); break;
+      case 'demo-drive': { const ex = this.ex; this.demo = false; this.exit(); this.app.openDrive(ex); break; }
       case 'pad-on': this.say('pad', 'Manette connectée.', 'info', 0); break;
       case 'pad-off': this.input.reset(); this.setPause(true); this.say('pad', 'Manette débranchée : la conduite est en pause.', 'warn', 0); break;
       default: break;
@@ -424,6 +453,7 @@ export class Drive {
   setPause(on) {
     if (on && this.sim.tip) return;
     this.paused = on;
+    if (on && this.auto && this.app.narrator) this.app.narrator.stop();
     // pause : aucun son (le klaxon ou l'alarme de recul en cours se tait)
     if (this.ac) { try { if (on) this.ac.suspend(); else this.ac.resume(); } catch (e) { /* son indisponible */ } }
     $('#dr-pause').classList.toggle('hidden', !on);
@@ -447,6 +477,31 @@ export class Drive {
       ${this.ex ? '' : `<ol class="dr-mis dr-mis-sum">${mis}</ol>`}
       ${grave.length ? `<h3>Écarts graves</h3><ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}
       ${tips.length ? `<h3>Conseils</h3><ul class="dr-faults">${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p class="dr-sum">Aucun écart jusqu\'ici.</p>')}`;
+  }
+
+  // ------------------------------------------------------------- démonstration (src/pilote.js)
+  // fin : revoir, ou conduire soi-même (inspection d'abord, comme pour tout exercice)
+  demoEnd(stopped = false) {
+    if (this.auto) this.auto.capHide();
+    if (stopped && this.app.narrator) this.app.narrator.stop();
+    $('#dr-over').classList.add('win', 'demo');
+    $('#dr-over-t').textContent = stopped ? 'Démonstration arrêtée' : 'Démonstration terminée';
+    $('#dr-over-p').textContent = stopped ? 'Revoyez la démonstration depuis le début, ou conduisez à votre tour.' : 'Toutes les étapes sont faites. Revoyez la démonstration, ou conduisez à votre tour.';
+    $('#dr-over-b').innerHTML = '';
+    $('#dr-over').classList.remove('hidden');
+    $('#dr-msgs').innerHTML = '';
+    const go = $('#dr-over [data-dact="demo-drive"]'); if (go) go.focus({ preventScroll: true });
+    if (!stopped && !this.muted && this.app.narrator && !navigator.webdriver) this.app.narrator.sayAll([END_SAY]);
+  }
+  // arrêter la démonstration : la personne reprend l'exercice depuis le début, à son tour
+  stopDemo(restart = false) {
+    if (!this.auto && !this.demo) return;
+    if (this.auto) this.auto.capHide();
+    if (this.app.narrator) this.app.narrator.stop();
+    this.auto = null; this.demo = false;
+    document.body.classList.remove('auto-demo');
+    $('#dr-over').classList.remove('demo');
+    if (restart) this.restart();
   }
 
   // ------------------------------------------------------------- missions courtes
@@ -486,6 +541,7 @@ export class Drive {
   finish() {
     this.done = true;
     this.syncStep();
+    if (this.auto) { this.demoEnd(); return; }
     const sc = this.score(), best = this.app.store.get('driveEx', {}) || {};
     const prev = best[this.ex.id];
     if (prev === undefined || sc > prev) { best[this.ex.id] = sc; this.app.store.set('driveEx', best); }
@@ -580,10 +636,13 @@ export class Drive {
     // aide-mémoire ouvert : la conduite attend aussi
     const help = !$('#dr-help').classList.contains('hidden');
     const over = !$('#dr-over').classList.contains('hidden');
-    if (this.paused || help || over || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(0); this.engine.stop(); return; }
+    const touring = this.tour && this.tour.on;
+    if (this.paused || help || over || touring || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(0); this.engine.stop(); return; }
     this.acc += dt;
     let n = 0;
-    const inp = this.input.get();
+    // démonstration : le pilote écrit dans les mêmes entrées qu'un joueur (src/pilote.js)
+    const raw = this.input.get();
+    const inp = this.auto ? this.auto.input(Math.min(dt, 0.1)) : raw;
     this.lastInp = inp;
     while (this.acc >= STEP && n < 12) {
       S.step(STEP, inp);

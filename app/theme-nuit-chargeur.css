@@ -135,6 +135,11 @@ body:where(.theme-nuit).touch #hud-dash { background-image: initial; background-
 :where(body.theme-nuit) .pv-seg.replay .pv-stop { background-image: initial; background-color: rgb(218, 58, 66); box-shadow: hsl(214 22% 26%) 0px 0px 0px 2px; }
 :where(body.theme-nuit) .pv-knob { background-image: initial; background-color: rgb(120, 185, 217); box-shadow: hsl(214 22% 26%) 0px 0px 0px 3px, rgba(0, 0, 0, 0.3) 0px 1px 4px; }
 :where(body.theme-nuit) .pv-time { color: hsl(202 20% 80%); }
+:where(body.theme-nuit) #dr-cmd .crow.pad-crow,
+:where(body.theme-nuit) #dr-cmd .crow.pad-crow.hl { background-image: none; background-color: initial; box-shadow: none; }
+:where(body.theme-nuit) #drive-body .ex-demo { border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; background-image: initial; background-color: hsl(214 22% 14%); color: hsl(201 57% 82.5%); }
+:where(body.theme-nuit) #drive-body .ex-demo:hover,
+:where(body.theme-nuit) #drive-body .ex-demo:focus-visible { background-image: ; background-color: ; color: rgb(255, 255, 255); }
 /* ===== Fin de la partie automatique ===== */
 
 /* =====================================================================================
@@ -166,3 +171,9 @@ body.theme-nuit .sec-slide .th-fig.lab-fig { background: #1d242e; border-color: 
 body.theme-nuit .sec-slide .th-fig.lab-fig figcaption { color: #c5ced8; }
 /* résultat d'un quiz des pièces : barre des boutons du même fond que la carte */
 body.theme-nuit.theme-cahier.xp-quiz #xq-body > .modal-actions { --xq-bg: hsl(214 22% 14%); }
+
+/* fin d'exercice, fin de démonstration et pause de la conduite : carte foncée (le texte de la Nuit est clair) */
+body.theme-nuit .dr-over-box, body.theme-nuit .dr-pause-box { background: var(--n-card); color: var(--n-text); }
+body.theme-nuit .dr-over-b { border-top-color: var(--n-line); }
+body.theme-nuit #dr-over.win .dr-over-box h2, body.theme-nuit .dr-pause-box h2 { color: var(--n-blue); }
+body.theme-nuit .dr-over-box h2 { color: var(--n-red); }

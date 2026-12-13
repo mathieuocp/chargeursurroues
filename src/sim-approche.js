@@ -43,12 +43,23 @@ export class Approach {
     return null;
   }
 
+  // visite guidée de l'écran (src/tour.js) : le panneau s'affiche avec un exemple (un tas à 2 m devant le godet)
+  demo(on) {
+    this.demoOn = !!on;
+    if (!on) { this.hold = 0; this.on = false; if (this.el) this.el.classList.add('hidden'); }
+  }
+  example() {
+    const S = this.d.sim, a = S.psi + S.gamma, fx = Math.cos(a), fz = -Math.sin(a);
+    const b = S.bucket(1.75, -0.52), [bx, bz] = S.frontPt(b.x, 0);
+    return { kind: 'pile', gap: 2, x: bx + fx * 2, z: bz + fz * 2, fx, fz, bx, bz };
+  }
+
   update(dt, playing) {
     if (!this.el) return;
-    const T = playing ? this.detect() : null;
+    const T = this.demoOn ? this.example() : playing ? this.detect() : null;
     this.hold = T ? 1.5 : Math.max(0, this.hold - dt);
     if (T) this.T = T;
-    const on = playing && (!!T || this.hold > 0) && !!this.T;
+    const on = (playing || this.demoOn) && (!!T || this.hold > 0) && !!this.T;
     this.el.classList.toggle('hidden', !on);
     this.on = on;
     if (!on) return;
