@@ -15,6 +15,14 @@
 //     pour les travaux de construction, art. 3.10.12 (engins de terrassement) ; « regardez derrière » : fiche Piétons de src/data.js ;
 //   film 3 (articulation) : p. 33, « Risque de coincement au niveau de l'articulation du châssis lorsque la machine braque » ;
 //   film 4 (ligne électrique) : p. 17, ne pas travailler près de câbles électriques ; distance de 3 m sous 125 000 V : Code de sécurité pour les travaux de construction, art. 5.2.1 (fiche de src/data.js).
+//   film 5 (camion) : le document ne parle pas de la cabine du camion (p. 53 et 54 : vider au centre de la benne, vérifier que le
+//     camion n'est plus dessous avant d'abaisser) ; « aucune charge au-dessus de la tête des travailleurs » : Code de sécurité pour les
+//     travaux de construction, art. 3.10.4, par. 4 ; godet à côté de la cabine, chauffeur dans sa cabine ou hors de la zone : technique
+//     « Charger à côté de la cabine du camion » de src/data.js (demande 232) ;
+//   film 6 (quitter le poste) : p. 31, « Ne quittez jamais la machine avec le sélecteur de rapport en position de marche AV ou AR avec
+//     moteur tournant » ; commandes jamais abandonnées godet levé : Code de sécurité pour les travaux de construction, art. 3.10.4,
+//     par. 5 ; godet au sol, point mort, frein, commandes verrouillées, moteur arrêté, clé : fiche « Stationner godet au sol, clé
+//     retirée » de src/data.js ; trois points d'appui, face à la machine : p. 15 et 24, et fiche « Monter et descendre face à la machine ».
 //
 // Segment : { id, d (s), intro, in (commandes, ou (ctx) => commandes), cap (légende), cam, end(ctx) (fin anticipée),
 //   every(ctx, h) (à chaque pas de 1/120 s), at(ctx) (au début du segment) }.
@@ -119,6 +127,111 @@ export function lineGap(S) {
   return best;
 }
 const WIRE = (c) => { const g = lineGap(c.S); return g ? g.p : [LINE.x, LINE.low, -25.3]; };
+
+
+// ---------------------------------------------------------------- opérateur qui descend du chargeur (film 6)
+// Repère du châssis arrière (x vers l'avant, z vers la droite ; porte et marches à gauche, -z). Hanche du personnage :
+// 0,92 m au-dessus de ses pieds. Plancher de la cabine : 1,50 m ; dessus des marches : 1,16, 0,80 et 0,44 m (src/loader.js).
+const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+const mix = (a, b, k) => a + (b - a) * k;
+const SEAT = { pos: [-0.98, 1.2, 0], h: Math.PI / 2, feet: [[-0.47, 1.56, 0.13], [-0.47, 1.56, -0.13]] };
+const STAND = [-0.92, 1.5, -0.4], DOOR = [-0.62, 1.5, -0.6];
+// appuis de la descente, face à la machine : y du pied, z du corps, z de la semelle
+const LEVELS = [{ y: 1.5, z: -0.6, f: -0.6 }, { y: 1.16, z: -1.1, f: -1.06 }, { y: 0.8, z: -1.1, f: -1.06 }, { y: 0.44, z: -1.1, f: -1.06 }];
+const T_STAND = 1.3, T_DOOR = 1.0, T_STEP = 0.8;
+export const T_LAND = T_STAND + T_DOOR + LEVELS.length * T_STEP;   // pieds au sol (s)
+// pieds du personnage debout (cap h, repère du parent)
+const under = (p, h, y = p[1]) => [-1, 1].map((s) => [p[0] - s * 0.092 * Math.cos(h), y, p[2] + s * 0.092 * Math.sin(h)]);
+// mains assises : manette du bras et du godet (droite), volant (gauche)
+const SEAT_HANDS = [[-0.8, 2.24, 0.5], [-0.62, 2.43, -0.17]];
+export function opSeat(c, hands = SEAT_HANDS) { c.op.show(true); c.op.set({ ...SEAT, hands }); }
+// geste de la main droite vers une commande (repère du châssis), k de 0 à 1 (aller-retour)
+export function opReach(c, target, k) {
+  const r = Math.sin(Math.PI * Math.max(0, Math.min(1, k)));
+  const p = SEAT_HANDS[0].map((v, i) => mix(v, target[i], r));
+  c.op.set({ ...SEAT, hands: [p, SEAT_HANDS[1]], smooth: 1 });
+}
+// descente : t (s) depuis le début ; ground : hauteur du sol (repère du châssis). Au sol, la personne passe dans le
+// repère de la cour, recule d'un pas, puis s'éloigne de la machine et se retourne vers elle.
+export function opLeave(c, t, door) {
+  const { S, op } = c, st = c.state;
+  door(Math.min(1.25, Math.max(0, (t - 0.9) / 1.0) * 1.25));
+  if (t < T_STAND) {                                         // il se lève et se tourne vers la porte
+    const k = ease(t / T_STAND), h = mix(SEAT.h, 0, k), pos = SEAT.pos.map((v, i) => mix(v, STAND[i], k));
+    const end = under(STAND, 0);
+    const feet = SEAT.feet.map((f, i) => f.map((v, j) => mix(v, end[i][j], k) + (j === 1 ? 0.06 * Math.sin(Math.PI * k) : 0)));
+    op.set({ pos, h, feet, hands: [k < 0.3 ? SEAT_HANDS[0] : null, k < 0.3 ? SEAT_HANDS[1] : null] });
+    return false;
+  }
+  if (t < T_STAND + T_DOOR) {                                // pas de côté vers le seuil de la porte
+    const u = (t - T_STAND) / T_DOOR, k = ease(u), pos = STAND.map((v, i) => mix(v, DOOR[i], k));
+    const a = under(STAND, 0), b = under(DOOR, 0);
+    const feet = [0, 1].map((i) => { const ki = ease((u - i * 0.35) / 0.6); return a[i].map((v, j) => mix(v, b[i][j], ki) + (j === 1 ? 0.06 * Math.sin(Math.PI * ki) : 0)); });
+    op.set({ pos, h: 0, feet, hands: [null, u > 0.4 ? [-0.08, 2.55, -0.8] : null], smooth: 0.08 });
+    return false;
+  }
+  const ground = S.tires ? -S.tires.y : 0;
+  const lv = [...LEVELS, { y: ground, z: -1.75, f: -1.75 }];
+  const tc = t - T_STAND - T_DOOR, j = Math.floor(tc / T_STEP);
+  if (j < LEVELS.length) {                                   // une marche : le pied de tête descend, puis l'autre
+    const A = lv[j], B = lv[j + 1], u = tc / T_STEP - j, e = ease(u / 0.7);
+    const pos = [-0.62, mix(A.y, B.y, e), mix(A.z, B.z, e)];
+    const zOut = j === 0 ? B.f : -1.27;
+    const path = (w) => {                                    // pied : recule hors de la marche, descend, revient
+      const z = w < 0.3 ? mix(A.f, zOut, w / 0.3) : w < 0.7 ? zOut : mix(zOut, B.f, (w - 0.3 - 0.4) / 0.3);
+      const y = w < 0.3 ? A.y + 0.05 * w / 0.3 : w < 0.7 ? mix(A.y + 0.05, B.y, (w - 0.3) / 0.4) : B.y + 0.04 * Math.sin(Math.PI * (w - 0.7) / 0.3);
+      return [z, y];
+    };
+    const lead = j % 2, feet = [];
+    for (let i = 0; i < 2; i++) {
+      const w = i === lead ? Math.min(1, u / 0.7) : Math.max(0, (u - 0.7) / 0.3);
+      let [z, y] = i === lead || u > 0.7 ? path(w) : [A.f, A.y];
+      // le pied ne descend pas plus bas que la jambe tendue
+      const dz = z - pos[2], lim = pos[1] + 0.84 - Math.sqrt(Math.max(0, 0.84 * 0.84 - dz * dz)) + 0.005;
+      y = Math.max(y, Math.min(lim, A.y));
+      feet.push([-0.62 + (i ? 0.092 : -0.092), y, z]);
+    }
+    const sh = pos[1] + 1.43, hy = sh - 0.35;
+    const hands = [[-0.85, Math.min(1.4, hy), -0.98], hy >= 1.95 ? [-0.08, Math.min(2.9, hy), -0.8] : [-0.38, Math.min(1.4, hy), -0.98]];
+    if (j === LEVELS.length - 1 && e > 0.75) { hands[0] = null; hands[1] = null; }
+    op.set({ pos, h: 0, feet, hands, smooth: 0.1 });
+    return false;
+  }
+  // au sol : repère de la cour
+  if (!st.land) { const [x, z] = S.rearPt(-0.62, -1.75); st.land = { x, z, h: S.psi }; }
+  const L = st.land, tw = t - T_LAND;
+  // s'éloigne de 1,8 m sur le côté (gauche de la machine), puis se retourne vers elle
+  const sx = Math.cos(L.h), sz = -Math.sin(L.h);              // vers l'avant de la machine (au moment de descendre)
+  const lx = -Math.sin(L.h), lz = -Math.cos(L.h);             // vers la gauche de la machine
+  const d = Math.min(1.8, Math.max(0, tw - 0.3) * 1.1);
+  const walking = tw > 0.3 && d < 1.8;
+  const x = L.x + lx * d, z = L.z + lz * d;
+  const hWalk = Math.atan2(lx, lz), hFace = Math.atan2(-lx + sx * 0.6, -lz + sz * 0.6);
+  const h = tw < 0.3 ? Math.atan2(-lx, -lz) : walking ? hWalk : hFace;
+  op.walk(x, z, h, walking ? (tw - 0.3) * 6.2 : 0);
+  return true;
+}
+
+// ---------------------------------------------------------------- films 5 et 6 : repères, caméras, aides
+const TRUCK_CAB = (c) => [c.Y.truck.X + 3.6, 3.25, c.Y.truck.Z];
+const FRONT_WHEELS = (c) => { const [x, z] = c.S.frontPt(1.65, -1.2); return [x, c.S.y + 0.8, z]; };
+const CAM_TRUCK = { mode: 'fixed', pos: [22, 8, 25], look: [12.5, 2.4, 12] };
+const CAM_QUIT = { mode: 'fixed', pos: [0.5, 4.5, -20.5], look: [7.5, 1.2, -15.5] };
+const QUIT_Z = -11.4, QUIT_LIFT = 0.25;
+// bout de la lame du godet (z monde)
+const edgeZ = (S) => { const e = S.bucket(1.75, -0.52); return S.frontPt(e.x, 0)[1]; };
+// godet à plat : écart de hauteur entre le talon et la lame (m ; positif = lame plus basse, godet piqué)
+const flatErr = (S) => S.bucket(0.32, -0.45).y - S.bucket(1.75, -0.52).y;
+// un morceau de gravier quitte le dessus de la charge du godet
+function spillChunk(c) {
+  const S = c.S, p = S.bucket(1.25, 0.45), w = (c.rnd() - 0.5) * 2.0, [x, z] = S.frontPt(p.x - 0.3 * c.rnd(), w);
+  c.chunk([x, S.y + p.y, z], [(c.rnd() - 0.5) * 0.6, 0.3 * c.rnd(), (c.rnd() - 0.5) * 0.6]);
+}
+// place libre (m) devant le travailleur jusqu'aux blocs de béton de l'aire de dépôt
+function blockRoom(c, x, z, dir) {
+  for (let d = 0; d < 2; d += 0.05) { const px = x + dir[0] * d, pz = z + dir[1] * d; if (c.Y.blocks.some((b) => b.kind === 'block' && b.contains(px, pz, 0.2))) return d; }
+  return 2;
+}
 
 export const FILMS = [
   // ================================================================ 1. pente
@@ -338,6 +451,131 @@ export const FILMS = [
           { d: 11, in: { throttle: 0.25 }, cap: 'Il garde le godet bas pour passer sous la ligne.', end: (c) => c.S.x > -18.5,
             every(c) { c.state.gap = lineGap(c.S); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Le godet reste à plus de 3 m de la ligne.', every(c) { c.state.gap = lineGap(c.S); } },
+        ],
+      },
+    ],
+  },
+
+  // ================================================================ 5. camion : godet au-dessus de la cabine
+  // Le godet chargé arrive face à la cabine du camion, puis l'opérateur tourne vers la benne : le godet passe
+  // au-dessus de la cabine et du gravier en tombe (morceaux lâchés du dessus de la charge, src/prevention.js).
+  {
+    id: 'camion',
+    title: 'Charger par le côté de la benne',
+    risk: 'chute de matériau sur la cabine du camion',
+    ill: 'camion',
+    replay: true,
+    debris: true,
+    stops: [
+      { seg: 'go', after: 1.2, target: BUCKET, say: 'L\'opérateur arrive en face de la cabine du camion, et non en face de la benne.' },
+      { seg: 'over', after: 0.5, target: BUCKET, say: 'Le godet chargé passe au-dessus de la cabine, où se trouve le chauffeur.' },
+      { when: (c) => (c.state.roofHits || 0) >= 3, target: TRUCK_CAB, kind: 'consequence', say: 'Du gravier tombe du godet sur la cabine du camion.' },
+    ],
+    retenir: 'Chargez le camion par le côté de la benne. Ne passez jamais le godet au-dessus de la cabine.',
+    lesson: [
+      'Du matériau peut tomber d\'un godet chargé. Passez le godet à côté de la cabine du camion, jamais au-dessus d\'une personne.',
+      'Demandez au chauffeur de rester dans sa cabine ou hors de la zone de chargement.',
+    ],
+    phases: [
+      {
+        kind: 'bad',
+        setup(ctx) { base(ctx, { x: 13.8, z: 4.5, psi: -Math.PI / 2, lift: 0.55, load: 3.4 }); },
+        cam: CAM_TRUCK,
+        segments: [
+          { d: 4, intro: true, in: { brake: 1 }, cap: 'Le godet est plein de gravier. Le chauffeur attend dans la cabine du camion.' },
+          { id: 'go', d: 12, in: { throttle: 0.3, lift: 1 }, cap: 'L\'opérateur s\'approche de la cabine du camion, godet levé.', end: (c) => edgeZ(c.S) > 15.2 },
+          { id: 'over', d: 3.2, in: { brake: 1, steer: -1 }, cap: 'Il tourne vers la benne : le godet passe au-dessus de la cabine.',
+            at(c) { for (let i = 0; i < 4; i++) spillChunk(c); },
+            every(c) { c.state.acc = (c.state.acc || 0) + 1; if (c.time < 2.6 && c.state.acc % 9 === 0) spillChunk(c); } },
+          { id: 'fall', d: 2.5, in: { brake: 1 }, cap: 'Du gravier tombe sur la cabine du camion.' },
+        ],
+      },
+      {
+        kind: 'good',
+        setup(ctx) { base(ctx, { x: 9.1, z: 3.0, psi: -Math.PI / 2, lift: 0.06, load: 3.4 }); },
+        cam: CAM_TRUCK,
+        segments: [
+          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même camion, même charge : le chauffeur attend dans sa cabine.' },
+          { d: 12, in: (c) => ({ throttle: 0.3, lift: c.S.bucketLow(c.S.lift, c.S.curl) < 2.9 ? 1 : 0 }), cap: 'L\'opérateur arrive par le côté de la benne. Il lève le godet avant d\'arriver au camion.',
+            end: (c) => c.S.frontPt(2.45, 0)[1] > 12.75 },
+          { d: 5, in: (c) => ({ brake: 1, curl: -0.6 }), cap: 'Il vide le godet lentement, au centre de la benne.', end: (c) => c.S.load < 0.05 && !c.S.pouring },
+          { d: 4, in: (c) => ({ throttle: 0.3, lift: c.time > 1.6 ? -1 : 0, curl: 0.5 }), cap: 'Il recule avant d\'abaisser le godet.', at(c) { c.S.gear = 'AR'; } },
+          { d: 3, in: { brake: 1, lift: -1 }, cap: 'Le godet n\'est jamais passé au-dessus de la cabine.' },
+        ],
+      },
+    ],
+  },
+
+  // ================================================================ 6. quitter le poste
+  // L'opérateur descend, moteur en marche, sélecteur en marche avant, frein de stationnement desserré : dès que
+  // personne ne tient le frein, le convertisseur de couple fait avancer le chargeur au ralenti (src/sim-physics.js).
+  {
+    id: 'quitter',
+    title: 'Immobiliser le chargeur avant de descendre',
+    risk: 'coincement par la machine qui avance seule',
+    ill: 'stationnement',
+    replay: true,
+    stops: [
+      { seg: 'leave', after: 0.7, target: CAB, say: 'L\'opérateur quitte son siège. Le moteur tourne, et le sélecteur de marche reste en marche avant.' },
+      { seg: 'leave', after: 2.8, target: FRONT_WHEELS, say: 'Personne ne tient le frein : le chargeur avance seul, au ralenti.' },
+      { seg: 'go', after: 0.6, target: PERSON, say: 'Le travailleur est devant les blocs de béton, dos au chargeur. Le godet est levé à sa hauteur.' },
+      { seg: 'impact', after: 0.6, target: PERSON, kind: 'consequence', say: 'Le godet pousse le travailleur contre les blocs : il est coincé.' },
+    ],
+    retenir: 'Avant de descendre, posez le godet au sol, serrez le frein, arrêtez le moteur et retirez la clé.',
+    lesson: [
+      'Moteur en marche, un chargeur laissé en marche avant avance seul dès que personne ne tient le frein. Mettez le sélecteur au point mort et serrez le frein de stationnement.',
+      'Verrouillez les commandes hydrauliques. Ainsi, un geste involontaire sur un levier reste sans effet sur le bras.',
+    ],
+    phases: [
+      {
+        kind: 'bad',
+        setup(ctx) {
+          base(ctx, { x: 8, z: QUIT_Z, psi: Math.PI / 2, lift: QUIT_LIFT, curl: 0.35, load: 0 });
+          ctx.person(true, 8, -20.9); face(ctx.W, 8, -30);
+          opSeat(ctx);
+        },
+        cam: CAM_QUIT,
+        segments: [
+          { d: 4, intro: true, in: { brake: 1 }, cap: 'Le moteur tourne et le godet est levé. L\'opérateur va descendre du chargeur.',
+            every(c) { opSeat(c); face(c.W, 8, -30); } },
+          { id: 'leave', d: T_LAND + 0.6, in: (c) => (c.time < 0.8 ? { brake: 1 } : {}), cap: 'Il descend sans serrer le frein de stationnement. Le sélecteur est resté en marche avant.',
+            every(c, h) { c.state.lt = (c.state.lt || 0) + h; opLeave(c, c.state.lt, c.door); face(c.W, 8, -30); } },
+          { id: 'go', d: 10, in: {}, cap: 'Le chargeur avance seul vers le travailleur.',
+            every(c, h) {
+              c.state.lt += h; opLeave(c, c.state.lt, c.door); face(c.W, 8, -30);
+              const { S, W } = c;
+              // le godet touche le dos du travailleur : il le pousse vers les blocs de béton
+              const R = 0.2, hit = [[0, R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [0, 0]].find(([dx, dz]) => S.insideMachine(W.x + dx, W.z + dz));
+              if (hit) {
+                const f = S.frontPt(1, 0), o = S.frontPt(0, 0), n = [f[0] - o[0], f[1] - o[1]];
+                c.strike(W.x, W.z + R, n, (dir) => blockRoom(c, W.x, W.z, dir));
+              }
+            } },
+          { id: 'impact', d: 2.4, in: { brake: 1 }, cap: 'Le godet coince le travailleur contre les blocs de béton.',
+            every(c, h) { c.state.lt += h; opLeave(c, c.state.lt, c.door); } },
+        ],
+      },
+      {
+        kind: 'good',
+        setup(ctx) {
+          base(ctx, { x: 8, z: QUIT_Z, psi: Math.PI / 2, lift: QUIT_LIFT, curl: 0.35, load: 0 });
+          ctx.person(true, 8, -20.9); face(ctx.W, 8, -30);
+          opSeat(ctx);
+        },
+        cam: CAM_QUIT,
+        segments: [
+          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même situation : l\'opérateur doit descendre du chargeur.', every(c) { opSeat(c); face(c.W, 8, -30); } },
+          { d: 5, in: (c) => ({ brake: 1, lift: -1, curl: Math.max(-0.6, Math.min(0.6, flatErr(c.S) * 5)) }), cap: 'Il pose le godet à plat au sol.',
+            end: (c) => c.time > 1 && c.S.lift < 0.005 && Math.abs(flatErr(c.S)) < 0.03,
+            every(c) { opReach(c, [-0.82, 2.2, 0.5], 0); face(c.W, 8, -30); } },
+          { d: 3.5, in: { brake: 1 }, cap: 'Il met le sélecteur de marche au point mort, puis il serre le frein de stationnement.',
+            every(c) { opReach(c, [-1.02, 2.1, 0.47], c.time / 1.4); if (c.time > 0.6) c.S.gear = 'N'; if (c.time > 2.0) c.S.park = true; if (c.time > 1.4) opReach(c, [-1.0, 2.1, 0.56], (c.time - 1.4) / 1.4); } },
+          { d: 3.5, in: { brake: 1 }, cap: 'Il verrouille les commandes, arrête le moteur et retire la clé.',
+            every(c) { opReach(c, c.time < 1.6 ? [-0.98, 2.1, 0.44] : [-0.3, 1.98, 0.3], c.time < 1.6 ? c.time / 1.6 : (c.time - 1.6) / 1.6); } },
+          { d: T_LAND + 2.4, in: {}, cap: 'Il descend face à la machine, avec trois points d\'appui.',
+            every(c, h) { c.state.lt = (c.state.lt || 0) + h; opLeave(c, c.state.lt, c.door); face(c.W, 8, -30); } },
+          { d: 3, in: {}, cap: 'Le chargeur reste immobile, godet au sol.',
+            every(c, h) { c.state.lt += h; opLeave(c, c.state.lt, c.door); } },
         ],
       },
     ],

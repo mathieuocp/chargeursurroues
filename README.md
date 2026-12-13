@@ -19,7 +19,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 |---|---|---|
 | 1 | **Sécurité** | 26 fiches illustrées, comme le chariot : cadre légal (formation et manuel) ; **stabilité** (charge de basculement, charge nominale avec le schéma de côté à régler, godet bas dans les virages et les pentes avec le schéma arrière, poids du godet plein : volume × densité) ; règles de sécurité (messages de sécurité, ÉPI, 3 points d'appui, ceinture, ROPS et FOPS, piétons, articulation, lignes électriques, pentes, hydraulique, stationnement, cadenassage) ; **techniques de travail** (transport, tas, nivellement, camion, surplomb, fourches, bras de manutention, signaux du signaleur avec leur quiz, plein de carburant). Quiz de la section. |
 | 2 | **Le chargeur** | Modèle 3D d'un chargeur articulé d'environ 18 t : 25 pièces (17 essentielles) avec leur rôle et leur règle de sécurité. Boutons pour lever et abaisser le bras, caver et déverser le godet, tourner l'articulation. Catégorie **Poste de conduite** : 28 symboles (voyants d'alerte, témoins et interrupteurs, commandes), couleur, fonction et quoi faire, avec son quiz. Quiz « nommer la pièce ». |
-| 3 | **Prévention** | 4 films joués avec le vrai modèle et la vraie physique du simulateur, comme les démonstrations du chariot : ce qui peut arriver, les moments clés (arrêts sur image), le bon geste, puis « À retenir ». Godet chargé : descendre en marche arrière ; vérifier l'alarme de recul, puis regarder derrière ; rester hors de l'articulation ; godet bas sous une ligne électrique. Quiz des films quand tous sont vus. |
+| 3 | **Prévention** | 6 films joués avec le vrai modèle et la vraie physique du simulateur, comme les démonstrations du chariot : ce qui peut arriver, les moments clés (arrêts sur image), le bon geste, puis « À retenir ». Godet chargé : descendre en marche arrière ; vérifier l'alarme de recul, puis regarder derrière ; rester hors de l'articulation ; godet bas sous une ligne électrique ; charger par le côté de la benne ; immobiliser le chargeur avant de descendre. Quiz des films quand tous sont vus. |
 | 4 | **Révision** | Quiz de révision (questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
 | Pratique | **Simulateur** | Inspection avant usage d'abord (16 cartes : dessin au recto, constat au verso ; une défectuosité est parfois cachée et dessinée), puis le simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
 
@@ -139,6 +139,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.9.21
+
+- **Deux nouveaux films de Prévention** (demande 232), même cadre que les quatre autres (ce qui peut arriver, moments clés, bon geste, « À retenir ») :
+  - **5. Charger par le côté de la benne** (risque : chute de matériau sur la cabine du camion) : le godet chargé passe au-dessus de la cabine et du gravier tombe sur le toit ; bon geste : arriver par le côté de la benne, lever le godet avant d'arriver, vider au centre, reculer avant d'abaisser. Sources : Code de sécurité pour les travaux de construction, art. 3.10.4, par. 4 (aucune charge au-dessus des travailleurs) ; technique « Charger à côté de la cabine du camion ».
+  - **6. Immobiliser le chargeur avant de descendre** (risque : coincement par la machine qui avance seule) : l'opérateur se lève, ouvre la porte et descend les marches face à la machine (personnage commun) ; sélecteur en marche avant, moteur en marche, frein desserré, le chargeur avance seul au ralenti et le godet coince un travailleur contre les blocs. Bon geste : godet au sol, point mort, frein de stationnement, commandes verrouillées, moteur arrêté, clé retirée, puis descente avec trois points d'appui. Sources : document du formateur, p. 31 ; Code de sécurité pour les travaux de construction, art. 3.10.4, par. 5 ; fiche « Stationner godet au sol, clé retirée ».
+  - Deux questions de plus au quiz des films ; les six cartes des films sur une ligne.
 
 ### 0.9.20
 

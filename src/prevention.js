@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { FILMS, FILM_VOICE, filmOpenVoice, retenirVoice, LINE, wireHeight, bucketTop } from './films.js';
 import { ILLUS } from './illustrations.js';
+import { Personnage, DIM } from './personnage.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -23,6 +24,72 @@ const SVG = {
   pause: '<svg class="pv-i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
+
+// ---------------------------------------------------------------- opérateur qui quitte le poste (film 6)
+// Personnage commun (src/personnage.js), posé par cinématique inverse : chaque pied vers un point d'appui (siège et
+// pédales, plancher, marches, sol), chaque main vers une main courante. Sur la machine, il est dans le repère du
+// châssis arrière (x vers l'avant, z vers la droite ; il suit la machine) ; au sol, dans le repère de la cour.
+const LEG1 = DIM.cuisse, LEG2 = DIM.tibia, HIP = DIM.hanche, ANK = DIM.hanche - DIM.cuisse - DIM.tibia;
+class Operator {
+  constructor(app) {
+    this.app = app;
+    this.fig = new Personnage({ role: 'operateur' });
+    this.g = this.fig.g; this.g.visible = false;
+    this.hand = [null, null];
+  }
+  show(on) {
+    const m = this.app.machine;
+    this.g.visible = on;
+    if (m.driver) m.driver.visible = !on;
+    if (!on && this.g.parent) this.g.parent.remove(this.g);
+    this.hand = [null, null];
+  }
+  frame(world) {
+    const p = world ? this.app.drive.yard.g : this.app.machine.rear;
+    if (this.g.parent !== p) p.add(this.g);
+  }
+  // point du parent → repère du personnage (rotation autour de y seulement)
+  local(p) {
+    const g = this.g, h = g.rotation.y, dx = p[0] - g.position.x, dy = p[1] - g.position.y, dz = p[2] - g.position.z;
+    const c = Math.cos(h), s = Math.sin(h);
+    return [dx * c - dz * s, dy, dx * s + dz * c];
+  }
+  // jambe i (0 = droite, côté −x du personnage) : cheville vers le point a (repère du personnage)
+  leg(i, a) {
+    const F = this.fig, dy = HIP - a[1], dz = a[2];
+    const d = Math.min(LEG1 + LEG2 - 1e-4, Math.max(0.25, Math.hypot(dy, dz)));
+    const phi = Math.atan2(dz, dy);
+    const al = Math.acos(Math.min(1, Math.max(-1, (LEG1 * LEG1 + d * d - LEG2 * LEG2) / (2 * LEG1 * d))));
+    const be = Math.acos(Math.min(1, Math.max(-1, (LEG1 * LEG1 + LEG2 * LEG2 - d * d) / (2 * LEG1 * LEG2))));
+    F.legs[i].rotation.set(-(phi + al), 0, 0);
+    F.knees[i].rotation.set(Math.PI - be, 0, 0);
+  }
+  // pose : pos (pieds, repère du parent), h (cap), feet [droit, gauche] (semelles, repère du parent),
+  // hands [droite, gauche] (points du parent, ou null : bras le long du corps), smooth (lissage des mains, 0 à 1)
+  set({ world = false, pos, h, feet, hands = [null, null], smooth = 1 }) {
+    this.frame(world);
+    const g = this.g, F = this.fig;
+    g.position.set(...pos); g.rotation.set(0, h, 0); g.quaternion.setFromEuler(g.rotation);
+    F.repos();
+    feet.forEach((f, i) => { const a = this.local([f[0], f[1] + ANK, f[2]]); a[2] -= 0.0; this.leg(i, a); });
+    hands.forEach((t, i) => {
+      if (!t) { this.hand[i] = null; return; }
+      const prev = this.hand[i], k = prev ? smooth : 1;
+      const p = prev ? prev.map((v, j) => v + (t[j] - v) * k) : t.slice();
+      this.hand[i] = p;
+      const l = this.local(p);
+      F.atteindre(i, new THREE.Vector3(...l));
+    });
+  }
+  // marche au sol (repère de la cour)
+  walk(x, z, h, phase) {
+    this.frame(true);
+    const g = this.g, F = this.fig;
+    F.repos(); this.hand = [null, null];
+    g.position.set(x, 0, z); g.rotation.set(0, h, 0);
+    F.marche(phase, Math.min(1, Math.abs(Math.sin(phase)) * 3));
+  }
+}
 
 export class Prevention {
   constructor(app) {
@@ -112,7 +179,73 @@ export class Prevention {
     const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
     this.gapLine = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: 0xda3a42, dashSize: 0.18, gapSize: 0.12, depthTest: false }));
     this.gapLine.renderOrder = 5; this.gapLine.visible = false; d.yard.g.add(this.gapLine);
+    // film 6 : opérateur qui descend ; porte de la cabine sur charnière (montant arrière gauche)
+    this.op = new Operator(app);
+    this.door = this.doorHinge(app.machine);
+    // film 5 : gravier qui tombe du godet (morceaux)
+    this.debris = []; this.debGeo = new THREE.DodecahedronGeometry(0.09, 0); this.debMat = new THREE.MeshStandardMaterial({ color: 0x7a6f5f, roughness: 1 });
+    this.ray = new THREE.Raycaster();
     this.ready = true;
+  }
+  // porte gauche de la cabine (vitre et poignée) : pivot sur le montant arrière, ouverture vers l'extérieur
+  doorHinge(m) {
+    let glass = null, handle = null;
+    m.rear.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.parameters) return;
+      const P = o.geometry.parameters, q = o.position;
+      if (Math.abs(q.x + 0.82) < 0.01 && Math.abs(q.z + 0.7) < 0.01 && Math.abs(q.y - 2.47) < 0.01 && P.depth < 0.05) glass = o;
+      if (Math.abs(q.x + 0.55) < 0.01 && Math.abs(q.z + 0.73) < 0.01 && Math.abs(q.y - 2.4) < 0.01) handle = o;
+    });
+    if (!glass) return null;
+    const piv = new THREE.Group(); piv.position.set(-1.5, 2.47, -0.7); glass.parent.add(piv);
+    for (const o of [glass, handle]) if (o) { o.parent.remove(o); o.position.sub(piv.position); piv.add(o); }
+    return piv;
+  }
+  setDoor(a) { if (this.door) this.door.rotation.y = a; }
+  clearDebris() { const sc = this.app.drive.yard.g; for (const g of this.debris || []) sc.remove(g); this.debris = []; this.seed = 7; }
+  rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
+  // hauteur où se pose un morceau en (x, z) : toit ou capot du camion, matériau de la benne, sol
+  restHeight(x, z) {
+    const T = this.app.drive.yard.truck;
+    if (T.bed.contains(x, z)) return { y: 1.4 + T.load.scale.y, bed: true };
+    T.g.updateMatrixWorld(true);
+    this.ray.set(new THREE.Vector3(x, 8, z), new THREE.Vector3(0, -1, 0));
+    const hit = this.ray.intersectObject(T.g, true)[0];
+    return hit ? { y: hit.point.y, roof: hit.point.y > 2.2 } : { y: 0 };
+  }
+  // morceau de gravier lâché en p (monde), vitesse v
+  dropChunk(p, v) {
+    const g = new THREE.Mesh(this.debGeo, this.debMat);
+    g.position.set(...p); g.scale.setScalar(0.7 + this.rnd() * 0.9); g.castShadow = true;
+    const t = Math.max(0.1, Math.sqrt(Math.max(0, 2 * p[1] / 9.81)));
+    g.userData = { v: v.slice(), rest: this.restHeight(p[0] + v[0] * t, p[2] + v[2] * t) };
+    this.app.drive.yard.g.add(g); this.debris.push(g);
+  }
+  debrisStep(h) {
+    const ctx = this.ctx, S = ctx.S;
+    // jet du godet qui se vide dans la benne
+    if (S.pouring > 0.05 && S.pourAt && this.film.debris) {
+      this.pourAcc = (this.pourAcc || 0) + h * Math.min(40, S.pouring * 14);
+      const a = S.psi + S.gamma, [du, dy] = S.pourDir || [0, -1];
+      while (this.pourAcc >= 1) {
+        this.pourAcc -= 1;
+        const w = (this.rnd() - 0.5) * 2.3, sp = 0.5 + this.rnd() * 0.6, [x, y, z] = S.pourAt;
+        this.dropChunk([x + Math.sin(a) * w, y, z + Math.cos(a) * w], [Math.cos(a) * Math.max(0, du) * sp * 0.4, Math.min(0, dy * sp), -Math.sin(a) * Math.max(0, du) * sp * 0.4]);
+        // versé dans la benne (la simulation l'a compté dans la benne) : il se pose sur le matériau de la benne
+        if (S.pourInto === 'truck') this.debris[this.debris.length - 1].userData.rest = { y: 1.4 + this.app.drive.yard.truck.load.scale.y, bed: true };
+      }
+    }
+    for (let i = this.debris.length - 1; i >= 0; i--) {
+      const g = this.debris[i], u = g.userData;
+      if (u.done) continue;
+      u.v[1] -= 9.81 * h;
+      g.position.x += u.v[0] * h; g.position.y += u.v[1] * h; g.position.z += u.v[2] * h;
+      if (g.position.y <= u.rest.y + 0.05) {
+        g.position.y = u.rest.y + 0.05; u.done = true;
+        if (u.rest.roof) ctx.state.roofHits = (ctx.state.roofHits || 0) + 1;
+        if (u.rest.bed) { this.app.drive.yard.g.remove(g); this.debris.splice(i, 1); }
+      }
+    }
   }
   // scène du simulateur pour le film ; à la sortie, la scène de l'accueil revient (comme Drive.exit)
   enterScene() {
@@ -128,6 +261,7 @@ export class Prevention {
     const app = this.app, d = app.drive, m = app.machine;
     if (!this.ready) return;
     this.line.visible = false; this.arc.visible = false; this.gapLine.visible = false;
+    this.op.show(false); this.setDoor(0); this.clearDebris();
     const W = d.yard.walker; W.g.quaternion.identity(); W.g.visible = true; W.reset();
     d.yard.g.visible = false; app.site.visible = true;
     d.sim.reset(); d.yard.reset();
@@ -168,6 +302,10 @@ export class Prevention {
         if (on) { W.x = x; W.z = z; W.h = 0; W.phase = 0; W.sync(); }
       },
       powerLine(on) { if (self.line) self.line.visible = on; self.arcAt = null; },
+      op: this.op,                                   // opérateur qui descend (film 6)
+      door: (a) => this.setDoor(a),
+      chunk: (p, v) => this.dropChunk(p, v),          // morceau de gravier qui tombe (film 5)
+      rnd: () => this.rnd(),
       contact(p) { if (self.arcAt) return; self.arcAt = p; this.state.frozen = true; S.v = 0; if (!self.silent) self.zap(); self.jump('contact'); },
       // la personne est heurtée par la machine : elle part et tombe dans le sens de la vitesse du point qui la touche
       // contact : point de la machine qui touche (x, z) et normale n (de la machine vers la personne)
@@ -258,6 +396,7 @@ export class Prevention {
     this.phase = ph; this.kind = run.kind;
     this.ctx = this.makeCtx();
     this.fall = null; this.arcAt = null;
+    this.op.show(false); this.setDoor(0); this.clearDebris(); this.pourAcc = 0;
     ph.setup(this.ctx);
     this.prevPose = null;
     this.segIdx = 0;
@@ -358,6 +497,7 @@ export class Prevention {
     this.runTime += H; this.segT += H; ctx.time += H;
     if (sg.every) sg.every(ctx, H);
     this.personStep();
+    this.debrisStep(H);
     // arrêts sur image (moments clés)
     if (this.stopsIn(this.runs[this.r])) this.checkStop();
     if (this.hold) return;
