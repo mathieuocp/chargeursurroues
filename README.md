@@ -140,6 +140,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.13
+
+- Simulateur, camion : le matériau versé fait réagir la benne. Elle penche d'abord du côté du chargeur, se balance un peu de gauche à droite, puis se stabilise ; la suspension s'enfonce selon la charge (demande 227).
+- Vue du godet : le camion est dessiné selon l'angle réel entre les deux machines. De face, on le voit de l'arrière : pneus jumelés vus de face, benne en coupe avec son matériau. Sa largeur ne change plus en approchant (demande 228).
+- Distance pneu ou godet ↔ camion, chiffrée, sur une bande verte (place), jaune (ralentissez, sous 3 m) ou rouge (arrêtez, sous 1 m) (demande 229).
+- Tableau de bord sans doublons : plus de « Vide » ni de « Godet vide » (la balance et le dessin le montrent) ; distance seulement dans la vue du godet ; messages de fin des missions et des exercices cohérents (demande 230).
+- Technique « Charger à côté de la cabine du camion » : déversez dos au vent, pour éloigner la poussière de la cabine et du moteur et garder la vue sur la benne (demande 231, document du formateur, p. 48).
+
 ### 0.9.11
 
 - **Vue cabine dégagée** (demande 223), d'après des chargeurs récents (modèle générique) : tour du châssis avant plus basse, un seul vérin de cavage presque horizontal au-dessus des bras, levier court près du godet, bras courbés (le vérin reste sur ses axes à toute pose), montants avant minces, pare-brise bombé du plancher au toit, plus de montant milieu à gauche, console basse et écran sur le montant avant droit. En vue cabine, godet au sol, la part libre de l'image passe de 47 % à 59 %.

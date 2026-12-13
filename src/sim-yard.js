@@ -142,6 +142,7 @@ export class Heightfield {
 // rectangle orienté (obstacle) : centre, demi-longueurs, angle (autour de y), hauteur du dessus
 // chemin de sortie du camion (sim-yard.js, setTruckOffset) ; le portail de la clôture est en face (sim-site.js)
 export const TRUCK_PATH = { L1: 4, R: 7 };
+const ROLL_Y = 0.75;   // hauteur du centre de roulis du camion (m)
 
 export class Box2 {
   constructor(cx, cz, hx, hz, ang, top) { Object.assign(this, { cx, cz, hx, hz, ang, top }); }
@@ -222,8 +223,17 @@ export class Yard {
     // matériau dans la benne
     const load = new THREE.Mesh(new THREE.BoxGeometry(5.3, 1, 2.3), M(0x7a6f5f, { r: 1 }));
     load.position.set(-0.9, 1.35, 0); load.visible = false; load.castShadow = true; t.add(load);
+    // partie suspendue (demande 227) : benne, matériau, cabine et châssis ; les roues et les essieux (y = 0,528)
+    // restent au sol. La partie suspendue roule autour de l'axe long du camion (x local du groupe du camion, qui
+    // tourne avec lui), à la hauteur du centre de roulis, et s'enfonce sur ses ressorts.
+    const roll = new THREE.Group(); roll.position.y = ROLL_Y; t.add(roll);
+    const body = new THREE.Group(); body.position.y = -ROLL_Y; roll.add(body);
+    for (const c of [...t.children]) if (c !== porteur && c !== roll) body.add(c);
+    const cab = new THREE.Group(); cab.position.x = porteur.position.x; body.add(cab);
+    for (const c of [...porteur.children]) if (Math.abs(c.position.y - 0.528) > 1e-3) cab.add(c);
     const T = {
       g: t, load, X, Z, vol: 0, cap: 9,          // 9 m³ ≈ 15 t
+      sprung: roll, sway: { phi: 0, dphi: 0, h: 0, dh: 0, fresh: 0, zc: 0 }, rho: 1700, sink: 0,
       bed: new Box2(X - 0.9, Z, 2.7, 1.15, 0, 1.35),
       // obstacles : benne (dessus à 2,45 m), cabine et capot (3,1 m), pare-cabine (3,16 m)
       obstacles: [new Box2(X - 0.9, Z, 2.85, 1.3, 0, 2.5), new Box2(X + 3.79, Z, 1.6, 1.3, 0, 3.1), new Box2(X + 2.2, Z, 0.35, 1.3, 0, 3.16)],
@@ -251,6 +261,45 @@ export class Yard {
     [T.bed, ...T.obstacles].forEach((b, i) => { const o = T.base[i] - T.X; b.cx = x + o * c; b.cz = z - o * s; b.ang = a; });
   }
 
+  // Réaction du camion au matériau versé (demande 227) : roulis amorti autour de l'axe long du camion et
+  // enfoncement de la suspension. pour = { at: [x, y, z] du jet, rho: kg/m³ } pendant le versement, sinon null.
+  // Modèle : ressort amorti du second ordre sur l'angle de roulis φ et sur l'enfoncement h.
+  //  - couple de roulis = (g · m_frais + débit · v_chute) · z_c, où z_c = position du jet en travers du camion
+  //    (z local du camion ; dans la cour, le chargeur arrive du côté -z) ; m_frais = matériau qui vient de tomber de ce côté, il s'étale
+  //    ensuite vers le milieu de la benne (constante de 0,5 s : à la fin du versement, la cible revient vite au
+  //    milieu et la benne dépasse un peu de l'autre côté, d'où le balancement de gauche à droite) ; v_chute = √(2 g × hauteur de chute).
+  //  - signe : rotation.x = φ ; un point à z_c monte de −z_c · sin φ. Le côté qui reçoit la charge (z_c < 0)
+  //    descend donc pour φ < 0 : φ cible = + couple / raideur (même signe que z_c).
+  //  - raideur de roulis choisie pour être visible : 1 t posée à 1 m du milieu penche la benne d'environ 1,2°.
+  //    Fréquence propre 1,1 Hz, amortissement 18 % : deux ou trois oscillations, puis la benne se stabilise.
+  //  - enfoncement : 15 t (benne pleine) enfoncent la suspension de 8 cm, plus le choc du jet ; 1,6 Hz, 25 %.
+  truckSway(dt, pour) {
+    const T = this.truck, W = T.sway, G = 9.81;
+    const dV = T.vol - (W.vol ?? T.vol); W.vol = T.vol;
+    let flow = 0;
+    if (pour && dV > 0 && dt > 0) {
+      if (pour.rho) T.rho = pour.rho;
+      const ang = T.g.rotation.y, dx = pour.at[0] - T.g.position.x, dz = pour.at[2] - T.g.position.z;
+      const m = dV * T.rho, zc = Math.max(-1.15, Math.min(1.15, dx * Math.sin(ang) + dz * Math.cos(ang)));   // z local (Box2.local)
+      W.zc = W.fresh > 1 ? (W.zc * W.fresh + zc * m) / (W.fresh + m) : zc;
+      W.fresh += m;
+      const fall = Math.max(0.2, pour.at[1] - (1.35 + T.load.scale.y));
+      flow = m / dt * Math.sqrt(2 * G * fall);           // force du jet (N)
+    }
+    W.fresh *= Math.exp(-dt / 0.5);
+    const Kphi = 9810 / (1.2 * Math.PI / 180), Kh = 15000 * G / 0.08;
+    const phiT = (G * W.fresh + flow) * W.zc / Kphi;
+    const hT = (G * T.vol * T.rho + flow) / Kh;
+    const wp = 2 * Math.PI * 1.1, zp = 0.18, wh = 2 * Math.PI * 1.6, zh = 0.25, n = Math.max(1, Math.ceil(dt / 0.005)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+      W.dphi += (wp * wp * (phiT - W.phi) - 2 * zp * wp * W.dphi) * h; W.phi += W.dphi * h;
+      W.dh += (wh * wh * (hT - W.h) - 2 * zh * wh * W.dh) * h; W.h += W.dh * h;
+    }
+    T.sprung.rotation.x = W.phi;
+    T.sprung.position.y = ROLL_Y - W.h;
+    T.sink = W.h;
+  }
+
   // matériau versé dans la benne
   setTruckLoad(vol, color) {
     const T = this.truck;
@@ -264,13 +313,15 @@ export class Yard {
 
   reset() {
     for (const p of this.piles) p.reset();
+    Object.assign(this.truck.sway, { phi: 0, dphi: 0, h: 0, dh: 0, fresh: 0, vol: 0 });
     this.zone.reset(); this.setTruckLoad(0); this.hopper.vol = 0; this.walker.reset(); this.targets.set([]); this.truck.away = null; this.setTruckOffset(0);
     for (const c of this.cones) { c.down = false; c.x = c.x0; c.z = c.z0; c.g.position.set(c.x0, 0, c.z0); c.g.rotation.set(0, 0, 0); }
   }
 
   // occupied(pts) : points du chargeur (x, z) ; le camion vide ne recule pas sur le chargeur : il attend
-  update(dt = 0, machinePts = null) {
+  update(dt = 0, machinePts = null, pour = null) {
     const T = this.truck;
+    this.truckSway(dt, pour);
     if (T.away) {
       const A = T.away, D = 45;
       const hits = (off) => {

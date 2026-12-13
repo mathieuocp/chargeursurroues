@@ -73,7 +73,8 @@ export class DataPanel {
       path(box(bk, edge), null, pc > 1.005 ? (blink ? '#ff5a4e' : 'rgba(255,90,78,.35)') : 'rgba(255,255,255,.35)', pc > 1.005 ? 1.8 : 1);
       const [lx, ly] = P(...rot(edge - 0.6, 0, gam));
       font(10.5, 800); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      const lab = compact ? (pc < 0.005 ? '' : `${Math.round(pc * 100)} %`) : pc < 0.005 ? 'Godet vide' : pc > 1.005 ? `Surcharge ${Math.round(pc * 100)} %` : `Godet ${Math.round(pc * 100)} %`;
+      // le pourcentage est déjà sur la balance du godet (panneau Godet) : seule la surcharge s'écrit ici (demande 230)
+      const lab = pc > 1.005 && !compact ? 'Surcharge' : '';
       g.strokeStyle = 'rgba(10,14,18,.85)'; g.lineWidth = 3 * k; g.strokeText(lab, lx, ly);
       g.fillStyle = '#fff'; g.fillText(lab, lx, ly);
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';

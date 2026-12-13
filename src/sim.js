@@ -219,11 +219,14 @@ export class Drive {
     const S = this.sim, ex = this.ex;
     if (!ex) {
       const m = DRIVE_MISSIONS[this.mission];
-      if (!m) return 'Remplissez le godet au tas {T}, puis videz-le dans la benne du camion {G}. Pour voir le bilan, ouvrez la pause {Esc}.';
+      // missions réussies (demande 230) : la suite possible, selon le camion
+      if (!m) return this.yard.truck.away
+        ? 'Attendez le camion vide : il recule à la place du camion plein. Ensuite, continuez à charger pour vous exercer, ou ouvrez le bilan dans la pause {Esc}.'
+        : 'Continuez à charger le camion pour vous exercer, ou ouvrez le bilan dans la pause {Esc}.';
       if (m.id === 'ready') return this.readyTodo(true) || m.d;
       return this.prereq() + m.d;
     }
-    if (this.done) return 'Exercice terminé : lisez le bilan.';
+    if (this.done) return 'Lisez le bilan de l\'exercice.';
     const st = ex.steps[this.step];
     if (st.ready) return this.readyTodo(false) || st.text;
     const t = (st.todo && st.todo(this)) || st.text;
@@ -450,7 +453,7 @@ export class Drive {
     $('#dr-mis-n').textContent = String(Math.min(this.step + 1, N));
     $('#dr-mis-of').textContent = String(N);
     $('#dr-mis-t').textContent = ex.t + '.';
-    $('#dr-mis-d').textContent = this.done ? 'Exercice terminé.' : String(ex.d).split(/(?<=\.)\s/)[0];
+    $('#dr-mis-d').textContent = this.done ? 'Toutes les étapes sont faites.' : String(ex.d).split(/(?<=\.)\s/)[0];
     this.setGoalTitle();
     $('#dr-prog').style.width = `${Math.round((this.done ? N : this.step) / N * 100)}%`;
     this.nowKey = null;
@@ -479,7 +482,9 @@ export class Drive {
     this.app.progressSet('drive');
     $('#dr-over').classList.toggle('win', sc >= 70);
     $('#dr-over-t').textContent = sc >= 70 ? 'Exercice réussi' : 'Exercice terminé';
-    $('#dr-over-p').textContent = sc >= 70 ? 'Exercice réussi. Le bilan montre les points retirés pour chaque écart.' : 'La note est sous 70 points. Lisez le bilan pour voir les écarts, puis recommencez l\'exercice.';
+    $('#dr-over-p').textContent = sc >= 70
+      ? `Toutes les étapes sont faites. La note est de ${sc} points sur 100. Lisez le bilan, puis recommencez pour améliorer la note, ou quittez la conduite.`
+      : `Toutes les étapes sont faites. La note est de ${sc} points sur 100 : il en faut 70 pour réussir. Lisez les écarts dans le bilan, puis recommencez l'exercice.`;
     $('#dr-over-b').innerHTML = this.summaryHTML();
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';
@@ -492,8 +497,8 @@ export class Drive {
     $('#dr-mis-of').textContent = String(DRIVE_MISSIONS.length);
     const N = DRIVE_MISSIONS.length, end = this.mission >= N, m = DRIVE_MISSIONS[Math.min(this.mission, N - 1)];
     $('#dr-mis-n').textContent = String(Math.min(this.mission + 1, N));
-    $('#dr-mis-t').textContent = end ? 'Missions terminées.' : m.t + '.';
-    $('#dr-mis-d').textContent = end ? 'Continuez à charger les camions.' : '';
+    $('#dr-mis-t').textContent = end ? `Les ${N} missions sont réussies.` : m.t + '.';
+    $('#dr-mis-d').textContent = '';
     this.setGoalTitle();
     $('#dr-prog').style.width = `${Math.round(Math.min(this.mission, N) / N * 100)}%`;
     this.nowKey = null;
@@ -576,7 +581,7 @@ export class Drive {
     }
     if (n >= 12) this.acc = 0;
     if (!S.tip) this.time += dt;
-    this.yard.update(dt, () => [...S.bodyPts(), [S.jx, S.jz]]);
+    this.yard.update(dt, () => [...S.bodyPts(), [S.jx, S.jz]], S.pourInto === 'truck' && S.pouring > 0 && S.pourAt ? { at: S.pourAt, rho: S.density() * 1000 } : null);
     if (this.yard.truck.away && this.yard.truck.away.waiting) this.say('truck-blocked', 'Le camion vide attend : dégagez sa place pour qu\'il puisse reculer.', 'info');
     this.yard.walker.update(dt, S);
     this.yard.targets.pulse(this.time, S, Math.max(S.y, 0));
@@ -692,7 +697,10 @@ export class Drive {
     { const f = this.front, el = $('#dr-front'), v = f ? `${f.name}, ${f.gap < 0.05 ? (f.over ? 'sous le godet' : 'contact') : nf(f.gap) + ' m'}` : 'rien à moins de 10 m';
       if (el.textContent !== v) el.textContent = v; }
     const t = S.loadMass() / 1000;
-    $('#dr-load').textContent = S.load < 0.05 ? 'vide' : `${nf(S.load)} m³ · ${nf(t)} t`;
+    // godet vide : le dessin du godet et la balance (0 %) le montrent ; la ligne volume · matériau se masque (demande 230)
+    { const empty = S.load < 0.05, row = $('#dr-load').parentNode;
+      if (row.classList.contains('empty') !== empty) row.classList.toggle('empty', empty);
+      if (!empty) $('#dr-load').textContent = `${nf(S.load)} m³ · ${nf(t)} t`; }
     // aide (niveau Initiation) : le godet est au-dessus de la benne
     $('#dr-bed').classList.toggle('hidden', !(this.level === 'initiation' && S.overBed && S.load > 0.05));
     // balance : poids dans le godet, en % de la charge nominale (vert vide, jaune, rouge plein ; au-delà : surcharge)
@@ -705,7 +713,7 @@ export class Drive {
       $('#bk-gauge-l').textContent = over ? 'Surcharge' : pc > 0.97 ? 'Plein' : 'Charge';
       $('#bk-gauge').classList.toggle('over', over);
       $('#eq-load-t').textContent = `${Math.round(pc * 100)} %`;
-      $('#eq-mat').textContent = S.load < 0.05 ? 'godet vide' : `${MAT_NAME[S.mat && S.mat.name] || 'matériau'} · ${nf(S.density())} t/m³`;
+      if (S.load >= 0.05) $('#eq-mat').textContent = `${MAT_NAME[S.mat && S.mat.name] || 'matériau'} · ${nf(S.density())} t/m³`;
     }
     if (!this.dataPanel) {
       // références des couleurs de pneu : roue avant à la charge nominale, godet en transport ; roue arrière à vide

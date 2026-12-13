@@ -54,8 +54,9 @@ export class Approach {
     if (!on) return;
     this.place();
     const S = this.d.sim, A = this.T, kmh = Math.abs(S.kmh()), low = S.carryHeight(), bs = bucketState(S);
+    // Pas de distance ni d'état du godet ici (demande 230) : la vue du godet, juste à côté, donne la distance
+    // (pneu ou godet ↔ camion, en couleur) et l'état du godet. Ici : seulement les points à vérifier.
     const chips = [];
-    chips.push(['info', 'Distance', A.gap < 0.15 ? 'Contact' : `${nf(A.gap)} m`]);
     if (A.kind === 'pile') {
       chips.push(low < 0.15 ? ['ok', 'Godet', '✓ Au sol'] : ['bad', 'Godet · abaissez', `↓ ${cm(low)} cm`]);
       chips.push(bs.kind === 'flat' || bs.kind === 'pile' ? ['ok', 'Angle', bs.kind === 'pile' ? '✓ Dans le tas' : '✓ À plat'] : ['warn', 'Angle · mettez à plat', bs.txt]);
@@ -63,7 +64,8 @@ export class Approach {
     } else {
       const top = A.kind === 'truck' ? BED_TOP : SITE.hopper.top, m = low - top;
       chips.push(m > 0.1 ? ['ok', 'Hauteur', `✓ ${cm(m)} cm au-dessus`] : ['bad', 'Hauteur · levez', `↑ ${cm(0.1 - m)} cm`]);
-      chips.push(S.load > 0.05 && S.curl < 0.15 ? ['warn', 'Godet', 'Cavez avant'] : ['ok', 'Godet', S.load > 0.05 ? '✓ Cavé' : 'Vide']);
+      // godet chargé, pas assez cavé, avant d'être au-dessus de la benne : le matériau tomberait en levant
+      if (S.load > 0.05 && S.curl < 0.15 && !S.overBed && !(S.pouring > 0)) chips.push(['warn', 'Godet', 'Cavez avant de lever']);
       chips.push(kmh <= 3 ? ['ok', 'Vitesse', '✓ Très lente'] : ['bad', 'Vitesse · ralentissez', `${Math.round(kmh)} km/h`]);
     }
     const html = chips.map(([c, k, v]) => `<div class="ap-chip ${c}"><small>${k}</small><b>${v}</b></div>`).join('');
