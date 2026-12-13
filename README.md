@@ -140,6 +140,12 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.24
+
+- **Sans chronomètre** (demande 244, comme au chariot) : Communication garde la mission (« Mission 1 / 5 ») sans le temps ; le temps reste dans le bilan.
+- **Hauteur de transport** (demande 249) : environ 40 cm, ou la hauteur du manuel de la machine.
+- **Nouvelles consignes** (demande 251, document du formateur p. 25 et 30, présentation diapo 28) : pas de conduite sous l'effet de l'alcool, de médicaments ou de drogues ; porte de la cabine fermée ou bloquée ouverte ; issues de secours ; jamais de personne transportée avec le bras de manutention (et une question de quiz).
+
 ### 0.9.23
 
 - **Écran de conduite sans doublon ni chevauchement** (demande 237, revue visuelle) : la ligne Objectif montre seulement le titre de l'exercice (la description entière reste dans l'infobulle ; « À faire maintenant » donne chaque geste, elle n'est plus coupée par des points de suspension). « Au-dessus de la benne » ne s'affiche plus quand l'aide à l'approche le dit déjà (pastille Hauteur). « Prêt à rouler » est dans la console, en premier, au lieu de flotter sur la scène. Plan : étiquettes Camion et tas entières (jamais coupées au bord, jamais sous une cible numérotée, pas de chevauchement), plan plus large sur téléphone. iPhone à l'horizontale : l'aide à l'approche reste au-dessus du manche et des pédales (son image se réduit, les pastilles restent visibles) ; « Caver » et « Déverser » ne passent plus sous le pommeau du manche.
