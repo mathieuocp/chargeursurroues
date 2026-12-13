@@ -26,12 +26,14 @@ const LIFT_BASE = [0.75, 1.3], LIFT_ROD = [1.7, -0.4];
 // vérins de direction : à l'extérieur des flasques des deux châssis, sous les supports des vérins de levage ;
 // fond sur le châssis arrière, tige sur le châssis avant (x, y, |z|)
 const STEER_REAR = [-1.05, 1.0, 0.66], STEER_FRONT = [0.45, 1.0, 0.66];
-// timonerie en Z basse (demande 223 : vision vers l'avant dégagée, comme les chargeurs récents) : fond du vérin de
-// cavage sur la tour du châssis avant, à la hauteur des axes des bras ; levier (axe à LEVER le long du bras) ;
+// timonerie en Z des chargeurs récents (demande 223, photos de référence du propriétaire) : un seul vérin de
+// cavage, presque horizontal godet au sol, au-dessus des bras ; fond sur le nez de la tour du châssis avant ;
+// levier court en haut d'une chape haute, aux deux tiers du bras, près du godet (axe à LEVER le long du bras) ;
 // bras du levier : r1 vers la biellette (en bas), r2 vers le vérin (en haut) ; biellette de longueur fixe LINK ;
 // axe de la biellette sur le godet : BUCKET_K. Géométrie vérifiée : le levier trouve sa position à toute pose
-// (levée 0 à 1, cavage −0,85 à 0,7), le vérin sort pour caver (course 1,2 à 2,07 m)
-const TILT_BASE = [0.82, 2.26], LEVER = [1.56, 0.375], LINK = 1.2, BUCKET_K = [-0.02, 0.59];
+// (levée 0 à 1, cavage −0,85 à 0,7), le vérin sort pour caver (longueur 1,53 à 2,37 m)
+const TILT_BASE = [1.165, 2.425], LEVER = [1.957, 0.713], LINK = 0.802, BUCKET_K = [0.038, 0.553];
+const LEVER_R = [0.851, 0.642];
 export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
 const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
 
@@ -380,11 +382,12 @@ export class Loader {
   // ---------------------------------------------------------- châssis avant
   buildFront() {
     const F = this.front;
-    // tour basse (comme les chargeurs récents) : le haut des flasques reste juste au-dessus des axes des bras,
-    // bien sous le regard de l'opérateur ; le vérin de cavage s'appuie entre les flasques, à la hauteur des bras
-    for (const z of [-0.45, 0.45]) this.plate([[0.05, 0.78], [2.25, 0.72], [2.45, 0.95], [2.4, 1.12], [1.5, 1.2], [1.2, 2.2], [1.04, 2.35], [0.66, 2.35], [0.45, 2.2], [0.45, 1.5], [0.05, 1.4]], 0.1, C.yel, 'chassisAv', F, z);
+    // tour basse (comme les chargeurs récents) : le haut des flasques reste juste au-dessus des axes des bras ;
+    // un nez à l'avant porte le fond du vérin de cavage, au-dessus des bras
+    for (const z of [-0.45, 0.45]) this.plate([[0.05, 0.78], [2.25, 0.72], [2.45, 0.95], [2.4, 1.12], [1.5, 1.2], [1.32, 2.3], [1.26, 2.5], [1.08, 2.5], [0.98, 2.35], [0.66, 2.35], [0.45, 2.2], [0.45, 1.5], [0.05, 1.4]], 0.1, C.yel, 'chassisAv', F, z);
     this.box(0.3, 0.1, 0.9, C.yel, 'chassisAv', F, 2.3, 1.08, 0);
     this.box(0.28, 0.18, 0.9, C.yel, 'chassisAv', F, 0.6, 2.05, 0);
+    this.box(0.2, 0.16, 0.9, C.yel, 'chassisAv', F, 1.2, 2.3, 0);   // traverse du nez de la tour
     // chape du fond du vérin de cavage (deux oreilles de part et d'autre de l'œil)
     for (const s of [-1, 1]) this.box(0.28, 0.3, 0.05, C.yel, 'chassisAv', F, TILT_BASE[0], TILT_BASE[1] - 0.06, s * 0.15);
     this.cyl(0.045, 0.34, C.steel, 'chassisAv', F, TILT_BASE[0], TILT_BASE[1], 0, 'z', { metalness: 0.6 });
@@ -417,14 +420,15 @@ export class Loader {
     this.front.add(g);
     const L = ARM.len;
     for (const s of [-1, 1]) {
-      this.plate([[-0.18, -0.2], [0.4, -0.24], [1.55, -0.3], [L - 0.2, -0.18], [L + 0.12, -0.08], [L + 0.12, 0.1], [L - 0.2, 0.16], [1.55, 0.32], [0.4, 0.22], [-0.18, 0.2]], 0.12, C.yel, 'bras', g, s * 0.62);
+      // bras courbé (bombé vers le haut au milieu), comme les chargeurs récents
+      this.plate([[-0.18, -0.2], [0.4, -0.22], [1.5, -0.16], [2.3, -0.15], [L - 0.2, -0.18], [L + 0.12, -0.08], [L + 0.12, 0.1], [L - 0.2, 0.16], [2.3, 0.3], [1.5, 0.44], [0.5, 0.32], [-0.18, 0.2]], 0.12, C.yel, 'bras', g, s * 0.62);
       this.cyl(0.11, 0.16, C.steel, 'bras', g, 0, 0, s * 0.62, 'z', { metalness: 0.6 });
       // chape sous le bras : tête de tige du vérin de levage (le vérin reste sous le bras, sans le traverser)
-      this.plate([[LIFT_ROD[0] - 0.2, -0.26], [LIFT_ROD[0] + 0.2, -0.27], [LIFT_ROD[0] + 0.1, LIFT_ROD[1] - 0.1], [LIFT_ROD[0] - 0.1, LIFT_ROD[1] - 0.1]], 0.12, C.yel, 'bras', g, s * 0.62);
+      this.plate([[LIFT_ROD[0] - 0.2, -0.1], [LIFT_ROD[0] + 0.2, -0.1], [LIFT_ROD[0] + 0.1, LIFT_ROD[1] - 0.1], [LIFT_ROD[0] - 0.1, LIFT_ROD[1] - 0.1]], 0.12, C.yel, 'bras', g, s * 0.62);
       this.cyl(0.05, 0.16, C.dark, 'bras', g, LIFT_ROD[0], LIFT_ROD[1], s * 0.62, 'z');
     }
-    this.cyl(0.12, 1.12, C.yel, 'bras', g, 1.6, -0.1, 0, 'z');            // tube transversal, bas entre les bras
-    for (const s of [-1, 1]) this.plate([[LEVER[0] - 0.2, -0.16], [LEVER[0] + 0.2, -0.16], [LEVER[0] + 0.12, LEVER[1] + 0.06], [LEVER[0] - 0.12, LEVER[1] + 0.06]], 0.06, C.yel, 'timonerie', g, s * 0.13);  // chapes du levier
+    this.cyl(0.12, 1.12, C.yel, 'bras', g, LEVER[0], 0, 0, 'z');          // tube transversal entre les bras, sous le levier
+    for (const s of [-1, 1]) this.plate([[LEVER[0] - 0.24, -0.1], [LEVER[0] + 0.24, -0.1], [LEVER[0] + 0.1, LEVER[1] + 0.07], [LEVER[0] - 0.1, LEVER[1] + 0.07]], 0.06, C.yel, 'timonerie', g, s * 0.13);  // chapes hautes du levier
   }
 
   // ---------------------------------------------------------- godet (repère : axe inférieur à l'origine)
@@ -619,12 +623,12 @@ export class Loader {
   buildLinkage() {
     const F = this.front;
     this.crank = new THREE.Group(); F.add(this.crank);
-    this.r1 = 0.73; this.r2 = 0.46; this.Lk = LINK;
+    [this.r1, this.r2] = LEVER_R; this.Lk = LINK;
     this.box(this.r1 + this.r2 + 0.16, 0.18, 0.12, C.yel, 'timonerie', this.crank, (this.r1 - this.r2) / 2, 0, 0);
     this.cyl(0.07, 0.3, C.steel, 'timonerie', this.crank, 0, 0, 0, 'z', { metalness: 0.6 });
     this.link = this.box(1, 0.11, 0.1, C.yel, 'timonerie', F, 0, 0, 0);
     this.liftCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.11, 0.06, 1.3, 'verinLevage', F) }));
-    this.tiltCyl = this.cylinder(0.105, 0.06, 1.2, 'verinCavage', F);
+    this.tiltCyl = this.cylinder(0.1, 0.06, 1.5, 'verinCavage', F);
   }
   buildSteering() {
     this.steerCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.08, 0.045, 0.95, 'verinsDir', this.root) }));
