@@ -11,7 +11,8 @@
 // Appui dans le document de formation « 24Formation Chargeur sur pneus.pdf » (docs/sources/ du chariot ; document de
 // formation, pas une source officielle : en cas d'écart, la CNESST et le RSST priment) :
 //   film 1 (pente) : p. 49, « Pour transporter la charge en descente, roulez en marche arrière » ;
-//   film 2 (recul) : p. 33, autocollant « La machine recule » ; p. 11, klaxon et alarme de marche arrière vérifiés ;
+//   film 2 (recul) : p. 33, autocollant « La machine recule » ; alarme de recul à réenclenchement automatique : Code de sécurité
+//     pour les travaux de construction, art. 3.10.12 (engins de terrassement) ; « regardez derrière » : fiche Piétons de src/data.js ;
 //   film 3 (articulation) : p. 33, « Risque de coincement au niveau de l'articulation du châssis lorsque la machine braque » ;
 //   film 4 (ligne électrique) : p. 17, ne pas travailler près de câbles électriques ; distance de 3 m sous 125 000 V : Code de sécurité pour les travaux de construction, art. 5.2.1 (fiche de src/data.js).
 //
@@ -167,7 +168,7 @@ export const FILMS = [
   // ================================================================ 2. marche arrière
   {
     id: 'recul',
-    title: 'Regarder derrière et klaxonner avant de reculer',
+    title: 'Vérifier l\'alarme de recul, puis regarder derrière',
     risk: 'piéton heurté dans l\'angle mort',
     ill: 'angleMort',
     replay: true,
@@ -175,12 +176,12 @@ export const FILMS = [
     stops: [
       { t: 3.0, target: PERSON, say: 'Un travailleur à pied passe derrière le chargeur, dans la zone que l\'opérateur ne voit pas.' },
       { t: 3.4, target: CAB, say: 'Le chargeur recule. L\'arrière n\'est pas vérifié, ni du regard ni dans les rétroviseurs.' },
-      { t: 3.8, target: CAB, say: 'Le klaxon ne sonne pas avant le recul.' },
+      { t: 3.8, target: CAB, say: 'L\'alarme de recul ne sonne pas : le travailleur n\'est pas averti.' },
       { seg: 'impact', after: 0.7, target: PERSON, kind: 'consequence', say: 'Le contrepoids heurte le travailleur.' },
     ],
-    retenir: 'Avant de reculer, regardez derrière vous et dans les rétroviseurs, puis klaxonnez.',
+    retenir: 'Avant de reculer, vérifiez que l\'alarme de recul fonctionne, puis regardez derrière vous.',
     lesson: [
-      'La zone cachée la plus grande est derrière le chargeur.',
+      'Vérifiez que l\'alarme de recul sonne en marche arrière. Elle avertit les piétons dans la zone cachée derrière le chargeur.',
       'Gardez les piétons hors du rayon d\'action. Si une personne entre dans la zone, arrêtez la machine.',
     ],
     phases: [
@@ -205,6 +206,7 @@ export const FILMS = [
           { id: 'impact', d: 2.2, in: { brake: 1 }, cap: 'Le chargeur heurte le travailleur.' },
         ],
         onContact(ctx) { ctx.jump('impact'); },
+        alarm: false,   // l'alarme de recul ne sonne pas (src/prevention.js, sound)
       },
       {
         kind: 'good',
@@ -216,10 +218,12 @@ export const FILMS = [
         segments: [
           { d: 3, intro: true, in: { brake: 1 }, cap: 'Même situation : l\'opérateur va reculer, et un travailleur arrive par le côté.',
             every(c, h) { walkTo(c.W, -24.6, -22.2, 1.0, h); } },
+          { d: 3, in: { brake: 1 }, cap: 'L\'opérateur vérifie que l\'alarme de recul sonne. Elle avertit les piétons derrière la machine.',
+            at(c) { c.alarm(2.4); },
+            every(c, h) { walkTo(c.W, -24.6, -22.2, 1.0, h); } },
           { d: 4, in: { brake: 1 }, cap: 'Avant de reculer, l\'opérateur regarde derrière lui et dans les rétroviseurs.', cam: { mode: 'cab', back: true },
             every(c, h) { walkTo(c.W, -24.6, -24.0, 0.8, h); } },
-          { d: 3, in: { brake: 1 }, cap: 'Il voit le travailleur et klaxonne. Il attend que le travailleur sorte de la zone.',
-            at(c) { c.horn(1.0); },
+          { d: 3, in: { brake: 1 }, cap: 'Il voit le travailleur. Il attend que le travailleur sorte de la zone.',
             every(c, h) { walkTo(c.W, -24.6, -31, 1.2, h); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Le travailleur est sorti de la zone.', cam: { mode: 'fixed', pos: [-31, 6.5, -14], look: [-21.5, 0.8, -25] },
             every(c, h) { walkTo(c.W, -24.6, -31, 1.2, h); } },
