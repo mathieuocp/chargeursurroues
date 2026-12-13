@@ -140,6 +140,9 @@ export class Heightfield {
 }
 
 // rectangle orienté (obstacle) : centre, demi-longueurs, angle (autour de y), hauteur du dessus
+// chemin de sortie du camion (sim-yard.js, setTruckOffset) ; le portail de la clôture est en face (sim-site.js)
+export const TRUCK_PATH = { L1: 4, R: 7 };
+
 export class Box2 {
   constructor(cx, cz, hx, hz, ang, top) { Object.assign(this, { cx, cz, hx, hz, ang, top }); }
   local(x, z) { const dx = x - this.cx, dz = z - this.cz, c = Math.cos(this.ang), s = Math.sin(this.ang); return [dx * c - dz * s, dx * s + dz * c]; }
@@ -230,13 +233,22 @@ export class Yard {
     return T;
   }
 
-  // benne pleine : le camion part vers l'avant (+x), puis un camion vide recule à sa place
+  // benne pleine : le camion part par le chemin libre (demande 222) : 4 m vers l'avant (+x), virage de 7 m de rayon
+  // vers la clôture du fond (+z), entre les tas, puis sortie par le portail ouvert ; un camion vide revient en
+  // reculant par le même chemin. off = distance parcourue le long du chemin (m).
   truckLeave() { const T = this.truck; if (!T.away) T.away = { t: 0, back: false }; }
+  truckPose(s) {
+    const T = this.truck, L1 = TRUCK_PATH.L1, R = TRUCK_PATH.R, arc = Math.PI / 2 * R;
+    if (s <= L1) return [T.X + s, T.Z, 0];
+    if (s <= L1 + arc) { const f = (s - L1) / R; return [T.X + L1 + R * Math.sin(f), T.Z + R - R * Math.cos(f), -f]; }
+    return [T.X + L1 + R, T.Z + R + (s - L1 - arc), -Math.PI / 2];
+  }
   setTruckOffset(off) {
     const T = this.truck;
     T.off = off;
-    T.g.position.x = T.X + off;
-    [T.bed, ...T.obstacles].forEach((b, i) => { b.cx = T.base[i] + off; });
+    const [x, z, a] = this.truckPose(off), c = Math.cos(a), s = Math.sin(a);
+    T.g.position.set(x, 0, z); T.g.rotation.y = a;
+    [T.bed, ...T.obstacles].forEach((b, i) => { const o = T.base[i] - T.X; b.cx = x + o * c; b.cz = z - o * s; b.ang = a; });
   }
 
   // matériau versé dans la benne

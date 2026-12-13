@@ -6,14 +6,14 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues, avec simulateur 3D : sécurité, stabilité et techniques de travail, pièces du chargeur et poste de conduite, quiz, vérification journalière et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.5">
-<link rel="stylesheet" href="app/style-tech.css?v=0.9.5">
-<link rel="stylesheet" href="app/style.css?v=0.9.5">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.6">
+<link rel="stylesheet" href="app/style-tech.css?v=0.9.6">
+<link rel="stylesheet" href="app/style.css?v=0.9.6">
 <!-- apparences Claire et Nuit (copies du chariot), puis leurs règles pour les sections et les styles du chargeur -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.5">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.5">
-<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.5">
-<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.5">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.6">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.6">
+<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.6">
+<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.6">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -135,7 +135,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="home-intro">
         <div>
           <h2 class="tab-title home-title">Conduite sécuritaire du chargeur sur roues</h2>
-          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève <b>plusieurs tonnes</b>. Cette formation présente les <b>lois et les règlements</b>, la <b>stabilité</b> et les <b>techniques de travail</b>. Elle présente ensuite les <b>pièces du chargeur</b> et le <b>poste de conduite</b>. Des <b>films</b> montrent des situations à risque, puis le bon geste. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous appliquerez ces notions au <b>simulateur</b> : vous remplirez le godet au tas, puis vous chargerez un camion.</p>
+          <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève <b>plusieurs tonnes</b>. Cette formation présente les <b>lois et les règlements</b>, les <b>concepts de stabilité</b> et les <b>techniques de travail</b>. Elle présente ensuite les <b>pièces du chargeur</b> et le <b>poste de conduite</b>. Des <b>films</b> montrent des situations à risque, puis le bon geste. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous appliquerez ces notions au <b>simulateur</b> : vous remplirez le godet au tas, puis vous chargerez un camion.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -517,6 +517,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/chargeur.js?v=0.9.5"></script>
+<script src="app/chargeur.js?v=0.9.6"></script>
 </body>
 </html>

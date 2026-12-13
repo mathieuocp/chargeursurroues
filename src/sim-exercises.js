@@ -136,8 +136,10 @@ export class Minimap {
     rect((R.up + R.top) / 2, (R.z0 + R.z1) / 2, (R.up - R.top) / 2, (R.z1 - R.z0) / 2, '#857e72');
     rect(SITE.hopper.x, SITE.hopper.z, 1.7, 1.7, '#2b7399', '#1d1f22');
     rect(SITE.trailer.x, SITE.trailer.z, SITE.trailer.hx, SITE.trailer.hz, '#e9e6df', '#5a6068');
-    rect(Y.truck.X + 0.9 + Y.truck.off, Y.truck.Z, 4.6, 1.3, '#b5322c', '#1d1f22');
-    rect(Y.truck.X - 0.9 + Y.truck.off, Y.truck.Z, 2.7, 1.15, '#d0574f');
+    if (!Y.truck.away) {   // le camion parti (benne pleine) ou qui revient n'est pas dessiné sur le plan
+      rect(Y.truck.X + 0.9, Y.truck.Z, 4.6, 1.3, '#b5322c', '#1d1f22');
+      rect(Y.truck.X - 0.9, Y.truck.Z, 2.7, 1.15, '#d0574f');
+    }
     rect(8, -17.3, 4.4, 4.4, 'rgba(143,133,116,0.7)', 'rgba(255,255,255,.5)');
     rect(-5, 0, 5, 2.2, null, 'rgba(255,255,255,0.8)');
     rect(SITE.cross.x, (SITE.cross.z0 + SITE.cross.z1) / 2, 1, (SITE.cross.z1 - SITE.cross.z0) / 2, 'rgba(255,255,255,0.75)');
@@ -145,7 +147,7 @@ export class Minimap {
     // noms des tas (lisibles : toujours à l'endroit)
     x.font = '700 10px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
     for (const p of Y.piles) { const [u, v] = P(p.cx, p.cz); if (u < -30 || u > W + 30 || v < -10 || v > H + 10) continue; x.fillStyle = 'rgba(0,0,0,.55)'; const t = PILE_LABEL[p.name] || p.name; const w = x.measureText(t).width + 8; x.fillRect(u - w / 2, v - 7, w, 14); x.fillStyle = '#fff'; x.fillText(t, u, v); }
-    { const [u, v] = P(Y.truck.X + Y.truck.off, Y.truck.Z); if (u > 0 && u < W && v > 0 && v < H) { x.fillStyle = '#fff'; x.fillText('Camion', u, v - 2.6 * sc); } }
+    if (!Y.truck.away) { const [u, v] = P(Y.truck.X, Y.truck.Z); if (u > 0 && u < W && v > 0 && v < H) { x.fillStyle = '#fff'; x.fillText('Camion', u, v - 2.6 * sc); } }
     // chemin vers les deux prochaines cibles
     const T = D.targetList || [];
     if (T.length) {
