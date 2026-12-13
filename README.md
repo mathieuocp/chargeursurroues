@@ -19,7 +19,7 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 |---|---|---|
 | 1 | **Sécurité** | 26 fiches illustrées, comme le chariot : cadre légal (formation et manuel) ; **stabilité** (charge de basculement, charge nominale avec le schéma de côté à régler, godet bas dans les virages et les pentes avec le schéma arrière, poids du godet plein : volume × densité) ; règles de sécurité (messages de sécurité, ÉPI, 3 points d'appui, ceinture, ROPS et FOPS, piétons, articulation, lignes électriques, pentes, hydraulique, stationnement, cadenassage) ; **techniques de travail** (transport, tas, nivellement, camion, surplomb, fourches, bras de manutention, signaux du signaleur avec leur quiz, plein de carburant). Quiz de la section. |
 | 2 | **Le chargeur** | Modèle 3D d'un chargeur articulé d'environ 18 t : 25 pièces (17 essentielles) avec leur rôle et leur règle de sécurité. Boutons pour lever et abaisser le bras, caver et déverser le godet, tourner l'articulation. Catégorie **Poste de conduite** : 28 symboles (voyants d'alerte, témoins et interrupteurs, commandes), couleur, fonction et quoi faire, avec son quiz. Quiz « nommer la pièce ». |
-| 3 | **Prévention** | 4 films joués avec le vrai modèle et la vraie physique du simulateur, comme les démonstrations du chariot : ce qui peut arriver, les moments clés (arrêts sur image), le bon geste, puis « À retenir ». Godet chargé : descendre en marche arrière ; regarder derrière et klaxonner avant de reculer ; rester hors de l'articulation ; godet bas sous une ligne électrique. Quiz des films quand tous sont vus. |
+| 3 | **Prévention** | 4 films joués avec le vrai modèle et la vraie physique du simulateur, comme les démonstrations du chariot : ce qui peut arriver, les moments clés (arrêts sur image), le bon geste, puis « À retenir ». Godet chargé : descendre en marche arrière ; vérifier l'alarme de recul, puis regarder derrière ; rester hors de l'articulation ; godet bas sous une ligne électrique. Quiz des films quand tous sont vus. |
 | 4 | **Révision** | Quiz de révision (questions mêlées, objectif 80 %), 10 règles d'or, « Suis-je prêt ? », la suite. |
 | Pratique | **Simulateur** | Inspection avant usage d'abord (16 cartes : dessin au recto, constat au verso ; une défectuosité est parfois cachée et dessinée), puis le simulateur : cour de gravier avec un tas, un camion à benne, une aire de dépôt et des cônes. Remplir le godet au tas, le transporter bas, le vider dans la benne. Tableau Équilibre (balance du godet, avant, côté, vue de côté et zone de stabilité), conseils de sécurité, renversement. |
 
@@ -140,12 +140,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.11
+### 0.9.12
 
 - Simulateur, camion : le matériau versé fait réagir la benne. Elle penche d'abord du côté du chargeur, se balance un peu de gauche à droite, puis se stabilise ; la suspension s'enfonce selon la charge (demande 227).
 - Vue du godet : le camion est dessiné selon l'angle réel entre les deux machines. De face, on le voit de l'arrière : pneus jumelés vus de face, benne en coupe avec son matériau. Sa largeur ne change plus en approchant (demande 228).
 - Distance pneu ou godet ↔ camion, chiffrée, sur une bande verte (place), jaune (ralentissez, sous 3 m) ou rouge (arrêtez, sous 1 m) (demande 229).
 - Tableau de bord sans doublons : plus de « Vide » ni de « Godet vide » (la balance et le dessin le montrent) ; distance seulement dans la vue du godet ; messages de fin des missions et des exercices cohérents (demande 230).
+
+### 0.9.10
+
+- Prévention : la carte « À retenir » tient dans son cadre sans défiler, même à 150 % (deux colonnes, le cadre grandit au besoin) ; film 4, la distance au moment « moins de 3 m » s'affiche 2,9 m (arrondi vers le bas) ; film 2, « Klaxonnez avant de reculer » (sans source) devient « Vérifiez que l'alarme de recul fonctionne, puis regardez derrière » (CSTC, art. 3.10.12).
 
 ### 0.9.9
 
