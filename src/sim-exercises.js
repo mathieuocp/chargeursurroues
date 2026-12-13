@@ -144,12 +144,9 @@ export class Minimap {
     rect(-5, 0, 5, 2.2, null, 'rgba(255,255,255,0.8)');
     rect(SITE.cross.x, (SITE.cross.z0 + SITE.cross.z1) / 2, 1, (SITE.cross.z1 - SITE.cross.z0) / 2, 'rgba(255,255,255,0.75)');
     rect(-1.4, -9.8, 5.6, 0.75, '#e8c547'); rect(1.4, 7.5, 3.2, 0.7, '#e8c547');
-    // noms des tas (lisibles : toujours à l'endroit)
     x.font = '700 10px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    for (const p of Y.piles) { const [u, v] = P(p.cx, p.cz); if (u < -30 || u > W + 30 || v < -10 || v > H + 10) continue; x.fillStyle = 'rgba(0,0,0,.55)'; const t = PILE_LABEL[p.name] || p.name; const w = x.measureText(t).width + 8; x.fillRect(u - w / 2, v - 7, w, 14); x.fillStyle = '#fff'; x.fillText(t, u, v); }
-    if (!Y.truck.away) { const [u, v] = P(Y.truck.X, Y.truck.Z); if (u > 0 && u < W && v > 0 && v < H) { x.fillStyle = '#fff'; x.fillText('Camion', u, v - 2.6 * sc); } }
     // chemin vers les deux prochaines cibles
-    const T = D.targetList || [];
+    const T = D.targetList || [], marks = [];
     if (T.length) {
       x.setLineDash([5, 4]); x.strokeStyle = '#78b9d9'; x.lineWidth = 2.2;
       x.beginPath(); x.moveTo(...P(S.jx, S.jz)); for (const t of T) x.lineTo(...P(t.x, t.z)); x.stroke(); x.setLineDash([]);
@@ -159,10 +156,19 @@ export class Minimap {
         const m = 9, out = u < m || u > W - m || v < m || v > H - m;
         if (out) { const dx = u - cx0, dy = v - cy0, f = Math.min(Math.abs((W / 2 - m) / (dx || 1e-6)), Math.abs(((dy > 0 ? H - cy0 : cy0) - m) / (dy || 1e-6))); u = cx0 + dx * f; v = cy0 + dy * f; }
         x.fillStyle = k ? '#5a6068' : '#f2c200'; x.strokeStyle = '#1d1f22'; x.lineWidth = 1.2;
-        x.beginPath(); x.arc(u, v, 8, 0, 7); x.fill(); x.stroke();
+        x.beginPath(); x.arc(u, v, 8, 0, 7); x.fill(); x.stroke(); marks.push([u, v, 18]);
         x.fillStyle = k ? '#fff' : '#1d1f22'; x.font = '700 10px Arial'; x.fillText(String(t.label ?? ''), u, v + 0.5);
       });
     }
+    // noms des tas et du camion (lisibles : toujours à l'endroit), écrits après les cibles
+    x.font = '700 10px Arial';
+    // étiquette sur fond sombre, gardée entière dans le plan (jamais coupée au bord, demande 237)
+    // petit plan (téléphone) : une étiquette qui en chevaucherait une autre n'est pas écrite
+    const done = marks.slice();   // jamais sous une cible numérotée
+    const label = (t, u, v) => { const w = x.measureText(t).width + 8; u = Math.max(w / 2 + 1, Math.min(W - w / 2 - 1, u)); v = Math.max(8, Math.min(H - 8, v));
+      if (done.some((r) => Math.abs(r[0] - u) < (r[2] + w) / 2 && Math.abs(r[1] - v) < 15)) return; done.push([u, v, w]); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(u - w / 2, v - 7, w, 14); x.fillStyle = '#fff'; x.fillText(t, u, v); };
+    if (!Y.truck.away) { const [u, v] = P(Y.truck.X, Y.truck.Z); if (u > 0 && u < W && v > 0 && v < H) label('Camion', u, v - 2.6 * sc); }
+    for (const p of Y.piles) { const [u, v] = P(p.cx, p.cz); if (u < -30 || u > W + 30 || v < -10 || v > H + 10) continue; label(PILE_LABEL[p.name] || p.name, u, v); }
     // piéton
     { const [u, v] = P(Y.walker.x, Y.walker.z); x.fillStyle = '#ff7a00'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(u, v, 4.5, 0, 7); x.fill(); x.stroke(); }
     // chargeur : les deux châssis, à l'échelle

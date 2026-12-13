@@ -518,8 +518,10 @@ export class Drive {
     $('#dr-mis-n').textContent = String(Math.min(this.step + 1, N));
     $('#dr-mis-of').textContent = String(N);
     $('#dr-mis-t').textContent = ex.t + '.';
-    $('#dr-mis-d').textContent = this.done ? 'Toutes les étapes sont faites.' : String(ex.d).split(/(?<=\.)\s/)[0];
-    this.setGoalTitle();
+    // objectif : le titre seulement (une ligne, jamais coupée) ; la description complète reste dans l'infobulle,
+    // et « À faire maintenant », juste dessous, donne chaque geste (demande 237 : pas de consigne en double)
+    $('#dr-mis-d').textContent = this.done ? 'Toutes les étapes sont faites.' : '';
+    this.setGoalTitle(this.done ? '' : ex.d);
     $('#dr-prog').style.width = `${Math.round((this.done ? N : this.step) / N * 100)}%`;
     this.nowKey = null;
     const T = [];
@@ -570,8 +572,8 @@ export class Drive {
     this.nowKey = null;
   }
   // objectif sur une ligne : le texte complet reste dans l'infobulle
-  setGoalTitle() {
-    const g = $('#drive .dr-goal-t'); if (g) g.title = `${$('#dr-mis-t').textContent} ${$('#dr-mis-d').textContent}`.trim();
+  setGoalTitle(more = '') {
+    const g = $('#drive .dr-goal-t'); if (g) g.title = `${$('#dr-mis-t').textContent} ${more || $('#dr-mis-d').textContent}`.trim();
   }
   missions() {
     if (this.ex) { this.exercise(); return; }
@@ -771,7 +773,8 @@ export class Drive {
       if (row.classList.contains('empty') !== empty) row.classList.toggle('empty', empty);
       if (!empty) $('#dr-load').textContent = `${nf(S.load)} m³ · ${nf(t)} t`; }
     // aide (niveau Initiation) : le godet est au-dessus de la benne
-    $('#dr-bed').classList.toggle('hidden', !(this.level === 'initiation' && S.overBed && S.load > 0.05));
+    // (sauf si l'aide à l'approche est affichée : sa pastille « Hauteur » le dit déjà, demande 237)
+    $('#dr-bed').classList.toggle('hidden', !(this.level === 'initiation' && S.overBed && S.load > 0.05 && !(this.apr && this.apr.on)));
     // balance : poids dans le godet, en % de la charge nominale (vert vide, jaune, rouge plein ; au-delà : surcharge)
     {
       const kg = S.loadMass(), pc = kg / RATED, el = $('#eq-load');

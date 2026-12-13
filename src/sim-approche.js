@@ -86,14 +86,22 @@ export class Approach {
     const t = this.el.querySelector('.apr-name'); if (t.textContent !== nm) t.textContent = nm;
   }
 
-  // sous le plan du chantier ; s'il manque de place au-dessus des commandes du bas, à gauche du plan
+  // sous le plan du chantier ; s'il manque de place au-dessus des commandes du bas, à gauche du plan. Là aussi, il
+  // reste au-dessus des commandes (téléphone : le manche et les pédales) : son image se réduit, les pastilles restent
+  // entières (demande 237).
   place() {
-    const el = this.el, par = el.offsetParent, map = document.getElementById('dr-map');
+    const el = this.el, par = el.offsetParent, map = document.getElementById('dr-map'), v = this.view;
     if (!par || !map || map.offsetParent === null) return;
-    const P = par.getBoundingClientRect(), m = map.getBoundingClientRect(), h = el.offsetHeight;
-    const low = this.d.floorUnder ? this.d.floorUnder(m.right - el.offsetWidth, m.right) + 10 : innerHeight;
-    let top = m.bottom + 8, right = P.right - m.right;
-    if (top + h > low - 8) { top = m.top; right = P.right - m.left + 8; }
+    const P = par.getBoundingClientRect(), m = map.getBoundingClientRect(), w = el.offsetWidth;
+    const vNat = Math.round(v.offsetWidth * 9 / 16), h = el.offsetHeight - v.offsetHeight + vNat;   // hauteur avec l'image entière
+    const floor = (l, r) => (this.d.floorUnder ? this.d.floorUnder(l, r) + 10 : innerHeight);
+    let top = m.bottom + 8, right = P.right - m.right, vh = '';
+    if (top + h > floor(m.right - w, m.right) - 8) {
+      top = m.top; right = P.right - m.left + 8;
+      const room = floor(P.right - right - w, P.right - right) - 8 - top;
+      if (h > room) vh = `${Math.max(48, vNat - (h - room))}px`;
+    }
+    if (v.style.height !== vh) v.style.height = vh;
     const css = { top: `${Math.round(top - P.top)}px`, right: `${Math.round(right)}px` };
     for (const k in css) if (el.style[k] !== css[k]) el.style[k] = css[k];
   }
