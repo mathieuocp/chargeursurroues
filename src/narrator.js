@@ -28,6 +28,7 @@ export class Narrator {
   constructor() {
     this.synth = typeof window !== 'undefined' && window.speechSynthesis ? window.speechSynthesis : null;
     this.enabled = true;
+    this.kind = 'femme';  // voix choisie (Réglages) : femme (enregistrée) ou appareil
     this.voice = null;
     this.current = null;
     this.pending = null;
@@ -50,8 +51,11 @@ export class Narrator {
     }
   }
 
-  get recordings() { return (typeof window !== 'undefined' && window.VOIX) || {}; }
-  get recordedCount() { return Object.keys(this.recordings).length; }
+  // voix choisie dans les Réglages (comme le chariot) : « femme » = enregistrements (voix fr-CA-Sylvie), puis voix
+  // de l'appareil pour une phrase pas encore enregistrée ; « appareil » = voix de l'appareil seulement
+  setVoice(kind) { this.kind = kind === 'appareil' ? 'appareil' : 'femme'; }
+  get recordings() { return this.kind === 'appareil' ? {} : ((typeof window !== 'undefined' && window.VOIX) || {}); }
+  get recordedCount() { return Object.keys((typeof window !== 'undefined' && window.VOIX) || {}).length; }
   hasRecording(t) { return !!this.recordings[voiceKey(t)]; }
 
   get available() { return !!this.audio || !!this.synth; }
