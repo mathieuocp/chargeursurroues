@@ -278,7 +278,7 @@ body:not(.compact):not(.mobile) .ic-grid.insp-txt { grid-template-columns: repea
 #dr-map .map-ori { display: grid; place-items: center; width: 22px; height: 20px; padding: 0; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .18); background: transparent; color: #cfe8f5; cursor: pointer; }
 #dr-map .map-ori.on { background: rgba(120, 185, 217, .28); border-color: #78b9d9; }
 @media (max-width: 800px), (max-height: 560px) {
-  #dr-map { width: 6.6em; top: calc(6px + 52px); right: calc(6px + env(safe-area-inset-right, 0px)); padding: .25em; }
+  #dr-map { width: 8.4em; top: calc(6px + 52px); right: calc(6px + env(safe-area-inset-right, 0px)); padding: .25em; }
   #dr-map .ptitle { display: none; }
 }
 /* cartes des exercices du simulateur : 4 par rangée (comme les défis du chariot) */
@@ -565,7 +565,7 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 #dr-col.tight2 .dc-load { display: none; }
 
 /* ---- console du bas (comme #hud-dash du chariot) ---- */
-#dr-pad { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: grid; grid-template-columns: auto auto; grid-template-areas: "dash dash" "drive tool"; justify-content: center; align-items: center; gap: .45em 1em; padding: .45em .9em .55em; background: rgba(16, 24, 32, .84); border: 1px solid rgba(255, 255, 255, .12); border-top: 3px solid #78b9d9; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); backdrop-filter: blur(4px); }
+#dr-pad { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; display: grid; grid-template-columns: auto auto; grid-template-areas: "dash dash" "drive tool"; justify-content: center; align-items: center; gap: .45em 1em; padding: .45em .9em .55em; background: rgba(16, 24, 32, .84); border: 1px solid rgba(255, 255, 255, .12); border-top: 3px solid #78b9d9; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); backdrop-filter: blur(4px); }
 #hud-dash { grid-area: dash; position: relative; left: auto; bottom: auto; transform: none; zoom: 1; padding: 0; display: flex; align-items: center; justify-content: center; gap: .7em; }
 #dr-pad .dp-drive { grid-area: drive; }
 #dr-pad .dp-tool { grid-area: tool; display: flex; align-items: center; gap: .9em; }
@@ -625,8 +625,8 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 #dr-pad .dp-brake { min-width: 4.6em; background: #6b2e33; } #dr-pad .dp-brake.on { background: #ff5a4e; }
 #dr-pad .dp-l { font: 700 .6em/1 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #a9b8c4; writing-mode: vertical-rl; transform: rotate(180deg); margin-left: .35em; }
 #dr-pad .dp-bucket button { min-width: 4.4em; }
-/* « Prêt à rouler » (niveau Initiation) : au-dessus de la console, au centre */
-#dr-pad .dp-ready { position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: .45em; min-height: 48px; padding: .35em 1.1em; white-space: nowrap; font: 700 1.02em/1 'Barlow', sans-serif; color: #0f2a3a; background: #78b9d9; border: 1px solid #b9dcee; border-radius: 8px; cursor: pointer; box-shadow: 0 0 0 4px rgba(120, 185, 217, .35); }
+/* « Prêt à rouler » (niveau Initiation) : dans la console, en premier (jamais par-dessus la scène, demande 237) */
+#dr-pad .dp-ready { position: static; flex: none; display: inline-flex; align-items: center; gap: .45em; min-height: 2.6em; padding: .3em .9em; white-space: nowrap; font: 700 1.02em/1 'Barlow', sans-serif; color: #0f2a3a; background: #78b9d9; border: 1px solid #b9dcee; border-radius: 8px; cursor: pointer; box-shadow: 0 0 0 4px rgba(120, 185, 217, .35); }
 #dr-pad .dp-ready svg { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 #dr-pad .dp-ready.hidden { display: none; }
 /* manche du godet (écran tactile) : tirer vers soi = lever, pousser = abaisser, à gauche = caver, à droite = déverser */
@@ -635,11 +635,12 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 #dr-pad .dp-knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: #c4313a; box-shadow: 0 3px 10px rgba(0, 0, 0, .45), inset 0 -4px 0 rgba(0, 0, 0, .2); pointer-events: none; }
 #dr-pad .dp-sl { position: absolute; font: 700 10px/1 'Barlow', sans-serif; color: #cfdbe4; pointer-events: none; text-shadow: 0 1px 2px #000; }
 #dr-pad .s-up { top: 6px; left: 50%; transform: translateX(-50%); } #dr-pad .s-dn { bottom: 6px; left: 50%; transform: translateX(-50%); }
-#dr-pad .s-l { left: 6px; top: 50%; transform: translateY(-50%); } #dr-pad .s-r { right: 4px; top: 50%; transform: translateY(-50%); }
+/* gauche et droite : un peu au-dessus du centre, hors du pommeau (sinon il cache « Déverser », demande 237) */
+#dr-pad .s-l { left: 6px; top: 22%; } #dr-pad .s-r { right: 5px; top: 22%; }
 @media (prefers-reduced-motion: reduce) { #hud-dash .dv.todo-on, #hud-dash .dd-gear button.todo-on, #hud-dash .dv.blink svg { animation: none; } }
 
 /* ---- écran tactile : console au centre, articulation dans le coin gauche, pédales et manche dans le coin droit ---- */
-body.touch #dr-pad { left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); transform: none; display: block; height: 0; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; pointer-events: none; }
+body.touch #dr-pad { left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); transform: none; width: auto; max-width: none; display: block; height: 0; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; pointer-events: none; }
 body.touch #dr-pad > * { pointer-events: auto; }
 body.touch #dr-pad .dp-g { position: absolute; bottom: 0; display: flex; gap: 6px; padding: 8px; background: rgba(16, 24, 32, .7); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; }
 body.touch #dr-pad .dp-drive { left: 0; }
@@ -657,7 +658,7 @@ body.touch #dr-pad .dp-pedals { align-items: flex-end; }
 body.touch #dr-pad .dp-pedals button { min-width: 60px; padding: .3em .4em; }
 body.touch #dr-pad .dp-brake { min-height: 104px; }
 body.touch #dr-pad .dp-thr { min-height: 128px; writing-mode: vertical-rl; transform: rotate(180deg); }
-body.touch #dr-pad .dp-ready { min-height: 52px; }
+body.touch #dr-pad .dp-ready { min-height: 44px; }
 @media (min-width: 900px) and (min-height: 600px) {
   body.touch #dr-pad .dp-g button { min-height: 60px; min-width: 60px; font-size: 18px; }
   body.touch #dr-pad .dp-steer button { min-width: 100px; min-height: 80px; }

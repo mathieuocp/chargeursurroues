@@ -269,7 +269,7 @@ const HELPERS = () => {
       __run(0.2, {});
       const tg = D.yard.targets.items.filter((t) => t.t.visible).length;
       const c = document.querySelector('#dr-map-c'), px = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3];
-      out.ex.push({ id: ex.id, title: document.querySelector('#dr-mis-t').textContent, step: document.querySelector('#dr-mis-d').textContent, tg, map: px, contact: D.sim.contact });
+      out.ex.push({ id: ex.id, title: document.querySelector('#dr-mis-t').textContent, step: document.querySelector('#dr-now-t').textContent, tg, map: px, contact: D.sim.contact });
     }
     // exercice 1 : prêt à rouler : on passe à l'étape 2 (l'inspection avant usage se fait avant, avec les cartes)
     D.start(app.EXERCISES[0]); __run(0.2, {});
