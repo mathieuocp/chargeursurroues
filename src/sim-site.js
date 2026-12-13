@@ -8,8 +8,7 @@
 // - cibles au sol des exercices (seulement les deux prochaines).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { addFace } from './face.js';
-import { makeHardHat } from './hardhat.js';
+import { Personnage } from './personnage.js';
 
 // ---- plan du chantier (m) : utilisé par la physique, le plan (minicarte) et les exercices
 export const SITE = {
@@ -242,34 +241,16 @@ export function buildSite(Y, { Heightfield, Box2 }) {
   Y.targets = new Targets(g);
 }
 
-// Piéton en dossard (style « bonhomme jouet » du chariot) : va de la roulotte à l'abri du signaleur et revient.
+// Piéton en dossard (personnage commun du chariot) : va de la roulotte à l'abri du signaleur et revient.
 // Il attend au bord du passage tant qu'un chargeur en mouvement en est à moins de 9 m (il ne traverse pas devant
 // une machine qui roule) ; il traverse quand le chargeur est loin ou arrêté.
 export class Walker {
   constructor(parent, path) {
-    const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
-    const g = this.g = new THREE.Group(); parent.add(g);
-    const vest = mat(0xff7a00, { emissive: 0xff7a00, emissiveIntensity: 0.15 });
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.7, 12), vest); body.position.y = 1.15; g.add(body);
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), vest); sh.scale.y = 0.45; sh.position.y = 1.5; g.add(sh);
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.19, 0.06, 12), mat(0xeeeeee, { emissive: 0x777777 })); st.position.y = 1.05; g.add(st);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), mat(0xd9a37a)); head.position.y = 1.65; g.add(head);
-    const hat = makeHardHat(0.13, 0xffffff); hat.position.y = 1.65; g.add(hat);
-    const face = new THREE.Group(); face.position.y = 1.65; addFace(face, 0.13); g.add(face);
-    this.legs = [];
-    for (const lx of [-0.09, 0.09]) {
-      const leg = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.8, 0.14, 3, 0.05), mat(0x223355)); leg.geometry.translate(0, -0.4, 0);
-      leg.position.set(lx, 0.8, 0); leg.castShadow = true; g.add(leg); this.legs.push(leg);
-    }
-    this.arms = [];
-    for (const ax of [-0.25, 0.25]) {
-      const arm = new THREE.Group(); arm.position.set(ax, 1.46, 0);
-      const sl = new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.3, 0.1, 3, 0.04), vest); sl.position.y = -0.14;
-      const fa = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.28, 0.09, 3, 0.035), mat(0x34495e)); fa.position.y = -0.42;
-      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 9), mat(0xd9a37a)); hd.position.y = -0.6;
-      arm.add(sl, fa, hd); g.add(arm); this.arms.push(arm);
-    }
-    body.castShadow = head.castShadow = true;
+    // personnage commun des formations (src/personnage.js)
+    const f = this.fig = new Personnage({ role: 'pieton' });
+    const g = this.g = f.g; parent.add(g);
+    this.legs = f.legs;
+    this.arms = f.arms;
     this.path = path;
     this.reset();
   }
@@ -305,8 +286,8 @@ export class Walker {
   }
   sync() {
     this.g.position.set(this.x, 0, this.z); this.g.rotation.y = this.h;
-    const s = Math.sin(this.phase) * 0.5;
-    this.legs[0].rotation.x = s; this.legs[1].rotation.x = -s; this.arms[0].rotation.x = -s * 0.8; this.arms[1].rotation.x = s * 0.8;
+    // amplitude tirée de la phase : immobile (phase ramenée à 0) = jambes droites ; les films pilotent la phase
+    this.fig.marche(this.phase, Math.min(1, Math.abs(Math.sin(this.phase)) * 3));
   }
 }
 
