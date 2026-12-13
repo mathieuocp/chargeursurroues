@@ -22,7 +22,7 @@ import { startTypo } from './typo.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEME_OF, THEME_MERGED, themeOfCard, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
-  WELCOME_VOICE, HOME_MARKS, WELCOME_CHOICES, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
+  WELCOME_VOICE, HOME_MARKS, WELCOME_CHOICES, WELCOME_CHOICES_CLASSE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
 } from './data.js';
 
@@ -41,7 +41,8 @@ const store = {
 // texte lu à l'ouverture d'une étape (narration des pages)
 export const pageVoice = (t) => (t === 'home' ? WELCOME_VOICE : (stepOf(t) || {}).voice);
 // voix d'une page, en parties (accueil : présentation, puis les deux choix)
-const pageVoices = (t) => (t === 'home' ? [WELCOME_VOICE, WELCOME_CHOICES] : [pageVoice(t)]);
+// accueil : la 2e phrase dépend du mode (individuel : les deux choix ; classe : WELCOME_CHOICES_CLASSE, demande 238)
+const pageVoices = (t, solo = true) => (t === 'home' ? [WELCOME_VOICE, solo ? WELCOME_CHOICES : WELCOME_CHOICES_CLASSE] : [pageVoice(t)]);
 // paliers de la taille du texte (boutons A− / A+ de la barre du haut)
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (comme le chariot)
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
@@ -287,7 +288,7 @@ class App {
     if (t === 'discover') this.todoClear('discover');
     this.syncSteps();
     this.narrator.stop();
-    if (st) this.speakPage(...pageVoices(t));
+    if (st) this.speakPage(...pageVoices(t, !!this.settings.student));
   }
   setNavOpen(on) {
     document.body.classList.toggle('nav-open', on);
@@ -383,7 +384,7 @@ class App {
   speakCurrent() {
     const t = this.mode === 'explore' ? 'discover' : this.currentTab || 'home';
     if (DECKS[t] && this.mode === 'menu') { this.speakPage(...this.slideVoice(t, this.deckIdx[t])); return; }
-    this.speakPage(...pageVoices(t));
+    this.speakPage(...pageVoices(t, !!this.settings.student));
   }
   setNarrSlides(on) {
     this.settings.narrSlides = on; store.set('settings', this.settings);
@@ -468,7 +469,7 @@ class App {
   buildMenu() {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
-    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><span class="lv-pic" aria-hidden="true"><svg class="sec-ico"><use href="#ic-chargeur"/></svg><i class="lv-badge">${l.badge}</i></span><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b><i class="lv-badge" aria-hidden="true">${l.badge}</i>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     document.querySelectorAll('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     // accueil : image fixe seulement si la 3D est impossible ou trop lente (comme le chariot)
@@ -1344,7 +1345,12 @@ class App {
     const p = $('#level-path'), go = $('#level-go');
     // reprise (progression mémorisée sur le poste) : première section pas encore terminée
     const r = this.resumeStep(), a = this.afterPlacement();
-    if (p) p.textContent = a ? a.sum : l ? l.path.replace('{n}', this.placeN) : 'Choisissez votre parcours.';
+    // mode classe (demande 238) : les deux choix sont désactivés ; une mention dit comment passer au mode individuel
+    const cls = !this.settings.student;
+    $$('#level-row [data-level]').forEach((b) => { b.disabled = cls; b.setAttribute('aria-disabled', String(cls)); });
+    $$('.level-pick').forEach((e) => e.classList.toggle('lv-class', cls));
+    if (p && cls) p.innerHTML = '<b>Mode classe activé.</b> Toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. <button type="button" class="lv-link" data-act="mode-toggle" title="Aussi dans le menu : bouton En classe">Passer au mode individuel</button>';
+    else if (p) p.textContent = a ? a.sum : l ? l.path.replace('{n}', this.placeN) : 'Choisissez votre parcours.';
     if (go) go.textContent = a ? a.text : r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
   }
@@ -1368,7 +1374,8 @@ class App {
     return { sum, text: 'Ouvrir le Simulateur', go: () => this.selectTab('drive') };
   }
   levelGo() {
-    if (!this.settings.level || this.settings.level === 'enseignant') { if (!this.settings.level) this.setLevel('decouvre'); }
+    if (!this.settings.student) { this.selectTab('theory'); return; }
+    if (!this.settings.level) this.setLevel('decouvre');
     const a = this.afterPlacement();
     if (a) { a.go(); return; }
     const r = this.resumeStep();
@@ -1382,7 +1389,7 @@ class App {
     const t = this.mode === 'explore' ? 'discover' : this.currentTab || 'home', st = stepOf(t) || {};
     const sec = [];
     const pv = pageVoice(t);
-    if (pv) sec.push({ h: st.title || 'Accueil', p: pageVoices(t) });
+    if (pv) sec.push({ h: st.title || 'Accueil', p: pageVoices(t, !!this.settings.student) });
     if (DECKS[t]) DECKS[t].slides.forEach((x) => sec.push({ h: x.t, p: [x.d, ...x.p] }));
     if (t === 'discover') PARTS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.r] }));
     if (t === 'discover') { sec.push({ h: 'Poste de conduite', p: [DASH_VOICE] }); SYMBOLS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.act] })); }
