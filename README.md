@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.19
+
+- Pièces, vérins de direction : la tige reste dans le corps du vérin, même en braquage maximal (demande 242).
+
 ### 0.9.18
 
 - **Accueil, mode classe** (demande 238) : les choix « Je découvre » et « J'utilise déjà » sont désactivés, avec la mention « Mode classe activé » et le lien « Passer au mode individuel » ; la narration de l'accueil suit le mode. En mode individuel : « Je découvre » commence par la section 1, « J'utilise déjà » par le test de classement.
