@@ -124,8 +124,8 @@ export function installPhoneUI(app, o) {
   // feuille d'options, fond, barre d'onglets, coin de la narration
   const practiceIco = (() => { const b = $(`.tabs button[data-tab="${o.practice}"] .ico`); return b ? b.innerHTML : icon('gamepad'); })();
   const tbIco = (n) => `<svg class="sec-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SPRITE[n]}</svg>`;
-  body.insertAdjacentHTML('beforeend', `<div id="narr-dock" class="narr-dock" role="toolbar" aria-label="Narration"></div>
-<div id="m-scrim" class="m-scrim" aria-hidden="true"></div>
+  if (!$('#narr-dock')) body.insertAdjacentHTML('beforeend', '<div id="narr-dock" class="narr-dock" role="toolbar" aria-label="Narration"></div>');
+  body.insertAdjacentHTML('beforeend', `<div id="m-scrim" class="m-scrim" aria-hidden="true"></div>
 <div id="m-sheet" class="m-sheet" role="dialog" aria-modal="true" aria-labelledby="ms-title" hidden>
   <div class="ms-grip" aria-hidden="true"></div>
   <header class="ms-head"><h2 id="ms-title">Options</h2><button type="button" class="ms-close" data-sheet-close>OK</button></header>

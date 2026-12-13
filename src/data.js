@@ -16,7 +16,7 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 45,
     lead: 'Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail.',
-    voice: "Section 1 : la sécurité. Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation." },
+    voice: "Section 1 : la sécurité. Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail. Les vignettes du haut de l'écran ouvrent neuf thèmes. Les cinq premières sont Loi, Charge, Stabilité, Cabine et Piétons. Les quatre suivantes sont Distances, Chargement, Manutention et Arrêt. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation." },
   { tab: 'discover', n: 2, title: 'Le chargeur', icon: 'chargeur', goal: 'Connaître ses pièces', min: 30,
     lead: 'Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite.',
     voice: "Section 2 : le chargeur. Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
@@ -583,6 +583,8 @@ export const QUIZ = [
 // questions des fiches regroupées : r = thème ; ro = fiche d'origine (le test de classement en garde une ou deux par fiche)
 QUIZ.forEach((q) => { if (q.r && q.r.startsWith('theory:')) { const o = q.r.slice(7); q.ro = q.r; q.r = 'theory:' + (THEME_OF[o] || o); } });
 
+// phrase d'essai du choix de la voix (Réglages, bouton Écouter)
+export const VOICE_ESSAI = 'Bienvenue dans cette formation sur l\'utilisation sécuritaire du chargeur sur roues.';
 export const QUIZ_INVITE = 'Vous avez vu toutes les vignettes de la section. Faites maintenant le quiz pour vérifier ce que vous avez retenu.';
 
 // ------------------------------------------------------------------ Étape 6 : règles d'or
