@@ -1,0 +1,411 @@
+// Démonstration d'une mission (bouton « Démonstration » de l'exercice, modèle : src/pilote.js du chariot élévateur,
+// demande 237) : un pilote automatique conduit le vrai chargeur dans le vrai exercice. Il écrit dans les mêmes
+// entrées qu'un joueur (accélérateur, frein, articulation, bras, godet) et passe par les mêmes actions (ceinture,
+// frein de stationnement, sélecteur de marche, klaxon). Les étapes se valident comme pour l'apprenant et les règles
+// notées s'appliquent. De courtes phrases expliquent les gestes sécuritaires ; la voix les dit pendant le geste.
+// Rythme (comme le chariot) : la phrase s'affiche et se dit, la machine repart après une courte respiration (LEAD).
+// Une phrase attend seulement la fin de la précédente.
+//
+// Plan : liste d'actions, jouées dans l'ordre (voir DEMO_PLANS) :
+//   { cap: 'phrase', say, kb, target }   explication (cadre de l'interface éclairé) ; say : ce que dit la voix ;
+//                                        kb : même phrase, touches du clavier nommées
+//   { act: 'belt' | 'park' | 'gear-AV' | 'gear-N' | 'gear-AR' | 'horn' }   geste au poste (comme la touche)
+//   { arm: { lift, curl, h } }           bras (0 à 1), godet (rad, + = cavé), ou hauteur du godet h (m), à l'arrêt
+//   { path: [[x, z], …], v, rev, tol, h } suivre un trajet (point suivi : l'articulation) ; v en m/s ; rev : marche
+//                                        arrière ; h : hauteur du godet gardée pendant le trajet
+//   { arc: { g, psi, v, rev }, h }      tourner à articulation fixe g (rad) jusqu'au cap psi (degrés)
+//   { fill: [x, z], to }                 remplir le godet au tas (entrée en ligne droite, godet à plat, cavage)
+//   { dump: true }                       vider le godet (déverser jusqu'à ce qu'il soit vide, puis caver)
+//   { stop: true } · { wait: s }
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const L = 1.65;                 // articulation – essieu (m), comme src/sim-physics.js
+const GMAX = 0.69;              // articulation visée au plus (rad), un peu moins que la butée de 40°
+// direction (cos ψ, −sin ψ) → cap ψ
+const headingTo = (dx, dz) => Math.atan2(-dz, dx);
+
+// ------------------------------------------------------------------ Plans des missions
+// Positions (m) : départ dans la case « P » (articulation en −2,85 ; 0), tas de gravier centré en (23 ; 0),
+// benne du camion centrée en (9,1 ; 15), ligne jaune d'arrêt en z = 12,8 (src/sim-yard.js, src/sim-exercises.js).
+const START = [
+  { cap: 'Il boucle sa ceinture et desserre le frein.', say: "L'opérateur boucle sa ceinture et desserre le frein de stationnement. Il choisit la marche avant, puis il klaxonne avant de partir.", kb: "L'opérateur boucle sa ceinture, touche B, et desserre le frein de stationnement, touche P. Il choisit la marche avant, touche E, puis il klaxonne, touche H.", target: '#hud-dash' },
+  { act: 'belt' }, { wait: 0.4 }, { act: 'park' }, { wait: 0.4 }, { act: 'gear-AV' }, { wait: 0.3 }, { act: 'horn' }, { wait: 0.6 },
+];
+// passer en marche arrière, chargeur arrêté (le sélecteur passe par le point mort), puis klaxonner
+const REVERSE = (say) => [
+  { stop: true },
+  { act: 'gear-N' }, { act: 'gear-AR' },
+  ...(say ? [{ cap: 'Avant de reculer, il regarde derrière et klaxonne.', say: 'Avant de reculer, il regarde derrière lui et dans les rétroviseurs, puis il klaxonne. Un piéton peut être dans l\'angle mort.', kb: 'Avant de reculer, il choisit la marche arrière, touche Q. Il regarde derrière lui et dans les rétroviseurs, puis il klaxonne, touche H.' }] : []),
+  { act: 'horn' }, { wait: 0.5 },
+];
+const FORWARD = [{ stop: true }, { act: 'gear-N' }, { act: 'gear-AV' }, { wait: 0.3 }];
+// remplir le godet au tas de gravier (pied du tas vers x = 16,8 sur l'axe z = 0)
+const FILL = (first, approach, aim = [23, 0]) => [
+  ...(first ? [{ cap: 'Il abaisse le godet à plat, au sol.', say: 'Avant le tas, il abaisse le godet à plat, au sol. Il entre dans le tas lentement, en ligne droite.', kb: 'Avant le tas, il abaisse le godet à plat, au sol, touche F. Il entre dans le tas lentement, en ligne droite.', target: '#dr-col' }] : []),
+  { path: approach, v: 1.2, h: 0.45, tol: 0.4 },
+  { stop: true },
+  { arm: { lift: 0, curl: -0.015 } },
+  ...(first ? [{ cap: 'Il pousse et cave le godet.', say: 'Il pousse dans le tas et cave le godet en même temps. Il remplit le godet sans dépasser la charge nominale.', kb: 'Il pousse dans le tas et cave le godet en même temps, touche T. Il remplit le godet sans dépasser la charge nominale.', target: '#bk-gauge' }] : []),
+  { fill: aim, to: first ? 2.3 : 2.75 },
+  { stop: true },
+  { arm: { curl: 0.62 } },
+  { arm: { h: 0.45 } },
+];
+// du tas au camion : marche arrière en tournant (le chargeur se place face au camion), puis en avant jusqu'au camion
+const TO_TRUCK = (first) => [
+  ...(first ? [{ cap: 'Il recule en tournant, godet cavé et bas.', say: 'Le godet est plein. Il le garde cavé et bas, à environ 40 centimètres du sol, pour voir devant lui et garder le chargeur stable.', target: '#dr-col' }] : []),
+  ...REVERSE(first),
+  { arc: { g: 0.66, psi: -90, v: 0.9, rev: true }, h: 0.45 },
+  ...FORWARD,
+  { path: [[9.1, 3.5], [9.1, 7.2]], v: 1.0, h: 0.45, tol: 0.25 },
+  { stop: true },
+  ...(first ? [{ cap: 'Il lève le godet à l\'arrêt, plus haut que la benne.', say: 'Il s\'arrête avant le camion. Chargeur immobile, il lève le godet plus haut que les rebords de la benne.', kb: 'Il s\'arrête avant le camion. Chargeur immobile, il lève le godet plus haut que les rebords de la benne, touche R.', target: '#dr-col' }] : []),
+  { arm: { lift: 0.97 } },
+  ...(first ? [{ cap: 'Il avance très lentement jusqu\'à la ligne jaune.', say: 'Il avance très lentement jusqu\'à la ligne jaune. Le godet passe au-dessus de la benne, sans toucher le camion.' }] : []),
+  { path: [[9.1, 10.95]], v: 0.45, tol: 0.12 },
+  { stop: true },
+  ...(first ? [{ cap: 'Il vide le godet au centre de la benne.', say: 'Il vide le godet doucement, au centre de la benne. Le matériau ne tombe pas à côté.', kb: 'Il vide le godet doucement, au centre de la benne, touche G.' }] : []),
+  { dump: true },
+  // recul en ligne droite, godet encore levé, puis godet abaissé à l'arrêt
+  ...REVERSE(false),
+  { path: [[9.1, 7.0]], v: 0.5, rev: true, tol: 0.3 },
+  { stop: true },
+  ...(first ? [{ cap: 'Il abaisse le godet avant de rouler.', say: 'Loin du camion, il s\'arrête et abaisse le godet. Il roule ensuite avec le godet bas.', kb: 'Loin du camion, il s\'arrête et abaisse le godet, touche F. Il roule ensuite avec le godet bas.' }] : []),
+  { arm: { curl: 0.5 } },
+  { arm: { h: 0.45 } },
+];
+const PARK = [
+  { cap: 'Il stationne : godet au sol, frein serré, point mort.', say: 'Dans la case, il pose le godet à plat au sol, serre le frein de stationnement et met le sélecteur au point mort. Le chargeur ne peut pas bouger.', kb: 'Dans la case, il pose le godet à plat au sol, touche F. Il serre le frein de stationnement, touche P, et met le sélecteur au point mort, touche X.', target: '#hud-dash' },
+  { arm: { lift: 0, curl: -0.015 } },
+  { act: 'park' }, { wait: 0.3 }, { act: 'gear-N' }, { wait: 0.5 },
+];
+
+export const DEMO_PLANS = {
+  // Départ et stationnement : rouler au point 1, revenir en marche arrière dans la case « P », stationner
+  depart: () => [
+    ...START,
+    { cap: 'Il roule godet bas, à environ 40 cm du sol.', say: 'Il roule avec le godet bas, à environ 40 centimètres du sol. Il regarde dans la direction de la marche.', target: '#dr-col' },
+    { arm: { h: 0.4 } },
+    { path: [[12, 0]], v: 1.4, h: 0.4, tol: 0.4 },
+    ...REVERSE(true),
+    { path: [[-2.85, 0]], v: 1.0, rev: true, h: 0.4, tol: 0.3 },
+    { stop: true },
+    ...PARK,
+  ],
+  // Charger le camion : deux godets de gravier dans la benne, puis retour au stationnement
+  truck: () => [
+    ...START,
+    ...FILL(true, [[11, 0]]),
+    ...TO_TRUCK(true),
+    // retour au tas : marche arrière en tournant, puis en avant vers le tas
+    ...REVERSE(false),
+    { path: [[9.1, 3.8]], v: 0.9, rev: true, h: 0.45, tol: 0.3 },
+    { arc: { g: -0.66, psi: -45, v: 0.8, rev: true }, h: 0.45 },
+    ...FORWARD,
+    { arc: { g: 0.66, psi: 0, v: 0.9 }, h: 0.45 },
+    ...FILL(false, [[13.4, 1.5]], [23, 1.5]),
+    ...TO_TRUCK(false),
+    { cap: 'Il retourne au stationnement en marche arrière.', say: 'Il retourne au stationnement en marche arrière, godet bas. Il regarde derrière lui pendant toute la manœuvre.' },
+    ...REVERSE(false),
+    { path: [[9.1, 6.9]], v: 0.8, rev: true, h: 0.45, tol: 0.3 },
+    { arc: { g: -0.66, psi: 0, v: 0.8, rev: true }, h: 0.45 },
+    { path: [[-2.85, 0]], v: 1.0, rev: true, h: 0.45, tol: 0.3 },
+    { stop: true },
+    ...PARK,
+  ],
+};
+
+export const hasDemo = (ex) => !!(ex && DEMO_PLANS[ex.id]);
+export const pilotTexts = () => [...new Set(Object.values(DEMO_PLANS).flatMap((f) => f().filter((a) => a.cap).flatMap((a) => [a.cap, a.say, a.kb].filter(Boolean))))]
+  .concat(PED_SAY, END_SAY);
+// phrase dite quand un piéton s'approche pendant la démonstration
+const PED = 'Un piéton approche : il s\'arrête et attend.';
+const PED_SAY = 'Un piéton approche. L\'opérateur arrête le chargeur et attend que le piéton s\'éloigne.';
+export const END_SAY = 'Démonstration terminée.';
+
+// ------------------------------------------------------------------ Pilote
+export class Pilot {
+  constructor(drive) {
+    this.d = drive;
+    this.plan = DEMO_PLANS[drive.ex.id]();
+    this.i = -1; this.done = false; this.hornT = 0; this.pedT = 0;
+    this.next();
+  }
+
+  next() {
+    this.i++; this.t = 0; this.idx = 0; this.from = null; this.still = 0; this.phase = 0; this.prev = undefined; this.stall = 0;
+    this.a = this.plan[this.i];
+    if (!this.a) { this.done = true; return; }
+    const a = this.a;
+    if (a.cap) { this.shown = false; this.showCap(); return; }
+    if (a.act) {
+      // geste au poste : la conduite ignore les commandes de la personne pendant la démonstration
+      this.d.autoActing = true;
+      try { this.d.action(a.act); } finally { this.d.autoActing = false; }
+      this.next();
+    }
+  }
+
+  // phrase affichée dès que la précédente est finie (voix ou temps de lecture)
+  showCap() {
+    if (this.shown || this.busy()) return;
+    this.caption(this.a);
+    this.shown = true; this.t = 0;
+  }
+
+  // Continuer : la démonstration enchaîne sans attendre la fin de la phrase
+  release() {
+    const N = this.d.app.narrator; if (N) N.stop();
+    this.capHide();
+    if (this.a && this.a.cap && this.shown) this.next();
+  }
+
+  // ---------------------------------------------------------------- phrase à l'écran et voix
+  caption(a) {
+    const D = this.d;
+    let el = document.getElementById('auto-cap');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status');
+      el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" data-dact="demo-stop">Arrêter</button><button type="button" data-dact="demo-go" class="primary">Continuer</button></div><i class="auto-cap-bar"></i>';
+      document.getElementById('drive').appendChild(el);
+    }
+    document.querySelectorAll('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
+    if (a.target) { const t = document.querySelector(a.target); if (t && t.offsetParent) t.classList.add('auto-hl'); }
+    el.querySelector('#auto-cap-t').textContent = a.cap;
+    // en haut, entre la colonne de gauche et le plan : le chargeur reste visible
+    const box = (s) => { const e = document.querySelector(s); return e && e.offsetParent ? e.getBoundingClientRect() : null; };
+    const Lb = box('#dr-left'), Rb = box('#dr-map');
+    let x0 = Lb ? Lb.right + 10 : 20, x1 = Rb ? Rb.left - 10 : innerWidth - 20;
+    if (x1 - x0 < 280) { x0 = 20; x1 = innerWidth - 20; }
+    const w = Math.min(640, x1 - x0);
+    const top = box('#dr-top');
+    el.style.left = `${Math.round((x0 + x1) / 2)}px`;
+    el.style.width = `${Math.round(w)}px`;
+    el.style.top = `${Math.round(Math.max(56, top && top.bottom < innerHeight / 3 && top.left < (x0 + x1) / 2 + w / 2 && top.right > (x0 + x1) / 2 - w / 2 ? top.bottom + 8 : 56))}px`;
+    el.classList.toggle('narrow', w < 440);
+    el.classList.remove('hidden', 'run'); void el.offsetWidth;
+    // temps de lecture (son coupé) : environ 15 caractères par seconde
+    const dur = navigator.webdriver ? 0.2 : Math.max(1.8, a.cap.length / 15);
+    const now = performance.now();
+    this.capEnd = now + dur * 1000;
+    // la voix dit le commentaire (say) ; au clavier, elle nomme aussi les touches (kb)
+    const spoken = (D.dev() === 'kb' && a.kb) || a.say || a.cap;
+    this.capMax = now + (Math.max(dur, spoken.length / 12) + 8) * 1000;   // filet : une voix qui ne finit pas ne bloque rien
+    this.capIdle = 0;
+    el.style.setProperty('--auto-dur', `${dur}s`);
+    el.classList.add('run');
+    // conduite : la voix parle même si la narration des pages est coupée ; le bouton Son la coupe
+    const N = D.app.narrator;
+    if (!D.muted && N && !navigator.webdriver) { N.prepare([spoken]); N.sayAll([spoken]); }
+  }
+
+  // la phrase en cours est-elle encore dite ou lue ? Une fois finie, elle s'efface un peu plus tard.
+  busy() {
+    const el = document.getElementById('auto-cap');
+    if (!el || el.classList.contains('hidden')) return false;
+    const now = performance.now(), N = this.d.app.narrator;
+    const b = now < this.capMax && (now < this.capEnd || !!(N && N.speaking && !this.d.muted));
+    if (b) this.capIdle = 0;
+    else if (!this.capIdle) this.capIdle = now;
+    else if (now - this.capIdle > 1500) this.capHide();
+    return b;
+  }
+
+  capHide() {
+    this.capEnd = this.capMax = 0;
+    const el = document.getElementById('auto-cap');
+    if (el) el.classList.add('hidden');
+    document.querySelectorAll('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
+  }
+
+  // ---------------------------------------------------------------- commandes
+  // la valeur commandée ne bouge plus depuis 0,4 s (butée, godet au sol)
+  stalled(v, dt, eps) {
+    this.stall = this.prev !== undefined && Math.abs(v - this.prev) < eps * dt ? this.stall + dt : 0;
+    this.prev = v;
+    return this.stall > 0.4;
+  }
+
+  // vitesse visée (m/s, signe = sens) : accélérateur ou frein ; le convertisseur avance seul à environ 0,42 m/s
+  speed(inp, vt) {
+    const S = this.d.sim, v = S.v, a = Math.abs(vt), sv = Math.abs(v);
+    if (a < 0.01) { inp.brake = sv > 0.05 ? clamp(0.25 + sv * 0.3, 0, 0.55) : 0.6; inp.throttle = 0; return; }
+    if (v * vt < 0 && sv > 0.05) { inp.brake = 0.5; return; }
+    const vmax = (S.initiation() ? 6 : S.range === 2 ? (S.maxKmh || 13) : 7) / 3.6;
+    inp.throttle = clamp((a - 0.42) / (vmax - 0.42) + (a - sv) * 0.6, 0, 1);
+    if (sv > a + 0.06) { inp.throttle = 0; inp.brake = clamp((sv - a) * 0.9, 0.05, 0.45); }
+  }
+
+  // articulation visée → commande (vitesse d'articulation)
+  steerTo(inp, gd) {
+    const g = this.d.sim.gamma;
+    inp.steer = clamp((clamp(gd, -GMAX, GMAX) - g) * 5, -1, 1);
+  }
+
+  // poursuite (pure pursuit) sur l'essieu arrière : courbure 2 sin α / Ld ; articulation γ = 2 atan(L κ)
+  pursue(inp, tx, tz, rev) {
+    const S = this.d.sim;
+    const dir = rev ? S.psi + Math.PI : S.psi;
+    const al = wrap(headingTo(tx - S.x, tz - S.z) - dir);
+    const Ld = Math.max(2.2, Math.hypot(tx - S.x, tz - S.z));
+    const k = 2 * Math.sin(al) / Ld;
+    this.steerTo(inp, (rev ? -1 : 1) * 2 * Math.atan(L * k));
+    return al;
+  }
+
+  // hauteur du godet gardée pendant le trajet
+  holdH(inp, h) {
+    if (h === null || h === undefined) return;
+    const e = h - this.d.sim.carryHeight();
+    inp.lift = Math.abs(e) < 0.04 ? 0 : clamp(e * 3, -1, 1);
+  }
+
+  // piéton près de la machine, ou derrière en marche arrière : arrêt et attente (comme l'opérateur)
+  pedestrian(rev) {
+    const D = this.d, S = D.sim, W = D.yard.walker;
+    let dmin = 99;
+    for (const [x, z] of S.bodyPts()) dmin = Math.min(dmin, Math.hypot(x - W.x, z - W.z));
+    { const b = S.bucket(1.75, -0.52), [bx, bz] = S.frontPt(b.x, 0); dmin = Math.min(dmin, Math.hypot(bx - W.x, bz - W.z) - 1.4); }
+    if (dmin < 4.6) return true;
+    if (W.crossing && W.crossing() && dmin < 7.5) return true;
+    if (rev) {
+      const [rx, rz] = S.rearPt(-3.5, 0), c = Math.cos(S.psi), sn = Math.sin(S.psi);
+      const du = (W.x - rx) * c - (W.z - rz) * sn, dw = (W.x - rx) * sn + (W.z - rz) * c;
+      if (du < 0 && du > -11 && Math.abs(dw) < 4) return true;
+    }
+    return false;
+  }
+
+  // piéton : arrêt et attente, avec une phrase la première fois
+  waitPed(inp) {
+    this.speed(inp, 0);
+    if (!this.pedSaid && !this.busy()) { this.pedSaid = true; this.caption({ cap: PED, say: PED_SAY }); }
+  }
+
+  // départ en marche arrière, chargeur arrêté depuis un moment (piéton) : un coup de klaxon avant de repartir
+  hornBefore(inp, rev) {
+    const D = this.d;
+    if (!rev || Math.abs(D.sim.v) > 0.04 || D.time - D.hornT < 5) return false;
+    this.d.autoActing = true;
+    try { D.action('horn'); } finally { this.d.autoActing = false; }
+    this.speed(inp, 0);
+    return true;
+  }
+
+  input(dt) {
+    const D = this.d, S = D.sim;
+    const inp = { throttle: 0, brake: 0, steer: 0, lift: 0, curl: 0 };
+    this.busy();   // efface la phrase finie
+    if (this.done) { inp.brake = 1; return inp; }
+    const a = this.a;
+    this.t += dt;
+    if (a.cap) {
+      this.speed(inp, 0);
+      this.showCap();
+      if (this.shown && this.t >= (a.lead !== undefined ? a.lead : Pilot.LEAD)) this.next();
+      return inp;
+    }
+    if (a.wait !== undefined) { this.speed(inp, 0); if (this.t >= a.wait) this.next(); return inp; }
+    if (a.stop) { this.speed(inp, 0); if (Math.abs(S.v) < 0.03 && this.t > 0.3) this.next(); return inp; }
+    if (a.arm) {
+      this.speed(inp, 0);
+      const { lift, curl, h } = a.arm;
+      let busy = false;
+      if (curl !== undefined) {
+        const e = curl - S.curl;
+        if (Math.abs(e) > 0.015 && !(this.t > 0.5 && this.stalled(S.curl, dt, 0.02))) { inp.curl = clamp(e * 4, -1, 1); if (Math.abs(inp.curl) < 0.3) inp.curl = Math.sign(e) * 0.3; busy = true; }
+      }
+      if (lift !== undefined) {
+        const e = lift - S.lift;
+        // bras arrêté (godet au sol) depuis 0,4 s : on passe à la suite
+        this.lst = this.pl !== undefined && Math.abs(S.lift - this.pl) < 0.02 * dt ? (this.lst || 0) + dt : 0;
+        this.pl = S.lift;
+        if (Math.abs(e) > 0.004 && !(this.t > 0.5 && this.lst > 0.4)) { inp.lift = clamp(e * 8, -1, 1); if (Math.abs(inp.lift) < 0.3) inp.lift = Math.sign(e) * 0.3; busy = true; }
+      }
+      if (h !== undefined) { this.holdH(inp, h); if (inp.lift) busy = true; }
+      if (!busy || this.t > 14) { this.pl = undefined; this.lst = 0; this.next(); }
+      return inp;
+    }
+    if (a.fill) {
+      // 0 : entrer dans le tas en ligne droite, godet à plat au sol ; 1 : pousser et caver ; fin : godet assez plein
+      const [tx, tz] = a.fill;
+      this.pursue(inp, tx, tz, false);
+      if (!S.inPile && this.phase === 0) { this.speed(inp, 0.55); if (this.t > 25) this.next(); return inp; }
+      // dans le tas : pousser godet à plat, puis caver et lever un peu en poussant
+      if (this.phase === 0) { this.phase = 1; this.t1 = 0; }
+      this.t1 += dt;
+      inp.throttle = 0.5; inp.brake = 0;
+      const slow = Math.abs(S.v) < 0.08;
+      this.slowT = slow ? (this.slowT || 0) + dt : 0;
+      if (S.load > 1.2 || this.slowT > 0.8 || this.phase === 2) { this.phase = 2; inp.curl = 0.35; inp.lift = 0.25; }
+      if (S.load >= (a.to || 2.2) || S.curl > 0.66 || this.t1 > 30) { inp.throttle = 0; inp.brake = 0.6; inp.curl = 0; inp.lift = 0; this.slowT = 0; this.next(); }
+      return inp;
+    }
+    if (a.dump) {
+      this.speed(inp, 0);
+      if (this.phase === 0) {
+        inp.curl = -0.55;
+        if (S.load < 0.03 || S.curl <= -0.84 || this.t > 15) { this.phase = 1; this.t = 0; }
+      } else {
+        // godet vide : le cavage le remet en position, sans toucher la benne
+        inp.curl = 1;
+        if (S.curl >= 0.3 || this.t > 4) this.next();
+      }
+      return inp;
+    }
+    if (a.arc) {
+      const { g, psi, v, rev } = a.arc, target = psi * Math.PI / 180;
+      this.holdH(inp, a.h);
+      if (this.phase === 1) {
+        // fin du virage : chargeur arrêté, articulation redressée (les deux châssis pivotent : le cap visé est atteint)
+        this.speed(inp, 0);
+        if (Math.abs(S.v) < 0.03) this.steerTo(inp, 0);
+        if ((Math.abs(S.gamma) < 0.01 && Math.abs(S.v) < 0.03) || this.t > 8) this.next();
+        return inp;
+      }
+      // cap une fois l'articulation redressée à l'arrêt : ψ + tan(γ / 2)
+      const e = wrap(target - (S.psi + Math.tan(S.gamma / 2)));
+      if (this.e0 === undefined) this.e0 = e;
+      if (Math.sign(e) !== Math.sign(this.e0) || Math.abs(e) < 0.01 || this.t > 40) { this.e0 = undefined; this.phase = 1; this.t = 0; return inp; }
+      if (this.pedestrian(rev)) { this.waitPed(inp); return inp; }
+      if (this.hornBefore(inp, rev)) return inp;
+      this.steerTo(inp, g);
+      // articulation pas encore en place : on avance au pas
+      const vt = Math.abs(S.gamma - g) > 0.15 ? 0.3 : (Math.abs(e) < 0.25 ? 0.5 : v);
+      this.speed(inp, rev ? -vt : vt);
+      return inp;
+    }
+    if (a.path) {
+      const pts = a.path, rev = !!a.rev;
+      const px = S.jx, pz = S.jz;
+      // prochain point (on passe au suivant à 1,6 m, sauf le dernier)
+      while (this.idx < pts.length - 1 && Math.hypot(pts[this.idx][0] - px, pts[this.idx][1] - pz) < 1.6) this.idx++;
+      const [tx, tz] = pts[this.idx], d = Math.hypot(tx - px, tz - pz), last = this.idx === pts.length - 1;
+      // point dépassé : projection sur la direction de marche du châssis arrière
+      const dir = rev ? S.psi + Math.PI : S.psi, hx = Math.cos(dir), hz = -Math.sin(dir);
+      const ahead = (tx - px) * hx + (tz - pz) * hz;
+      this.holdH(inp, a.h);
+      this.still = Math.abs(S.v) < 0.03 ? this.still + dt : 0;
+      if (last && (d < (a.tol || 0.35) || ahead < 0) && this.t > 0.3) { this.next(); return inp; }
+      // piéton : arrêt et attente, avec une phrase la première fois
+      if (this.pedestrian(rev)) { this.waitPed(inp); return inp; }
+      if (this.hornBefore(inp, rev)) return inp;
+      // cible de la poursuite : sur le dernier segment, un point 4 m plus loin dans son prolongement (ligne droite
+      // jusqu'à la cible, sans coup de volant à l'arrivée)
+      if (!this.from) this.from = [px, pz];
+      const [fx, fz] = this.idx > 0 ? pts[this.idx - 1] : this.from, sl = Math.hypot(tx - fx, tz - fz) || 1;
+      const al = last ? this.pursue(inp, tx + (tx - fx) / sl * 4, tz + (tz - fz) / sl * 4, rev) : this.pursue(inp, tx, tz, rev);
+      let vt = (a.v || 1) * clamp(last ? d / 2 + 0.2 : 1, 0.25, 1) * (Math.abs(al) > 0.5 ? 0.7 : 1);
+      // godet levé : très lentement
+      if (S.carryHeight() > 1) vt = Math.min(vt, 0.5);
+      this.speed(inp, rev ? -vt : vt);
+      return inp;
+    }
+    this.next();
+    return inp;
+  }
+}
+// respiration entre une phrase et le geste qu'elle annonce (s)
+Pilot.LEAD = 0.5;

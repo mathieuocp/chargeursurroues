@@ -140,6 +140,12 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.22
+
+- **Visite de l'écran de conduite** (demande 237, comme au chariot) : six étapes au plus, dans l'ordre de l'écran (À faire maintenant, Commandes, Godet et équilibre, Console, Plan, Aide à l'approche montrée avec un exemple). Elle s'ouvre au début de chaque conduite jusqu'à « Ne plus afficher » ; le bouton « Visite de l'écran » de la pause la relance. La voix porte les explications ; le bouton Son de la carte la coupe.
+- **Démonstration d'une mission** (`src/pilote.js`, plans dans `DEMO_PLANS`) : bouton « Démonstration » sous « Départ et stationnement » et « Charger le camion ». Le pilote automatique écrit dans les mêmes commandes qu'un joueur : ceinture, frein, klaxon avant de reculer, godet bas, remplissage au tas, deux godets vidés dans la benne, retour dans la case P. La voix explique chaque geste de sécurité ; à la fin : « Revoir » ou « À vous de conduire ». Test : `npm run test:visite`.
+- Apparence Nuit : fin d'exercice et pause sur carte foncée (le texte était illisible sur fond blanc).
+
 ### 0.9.21
 
 - **Deux nouveaux films de Prévention** (demande 232), même cadre que les quatre autres (ce qui peut arriver, moments clés, bon geste, « À retenir ») :

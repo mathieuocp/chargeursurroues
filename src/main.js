@@ -13,6 +13,7 @@ import { Explorer } from './explore.js';
 import { Drive, driveKeysHTML, driveTouchHTML } from './sim.js';
 import { padIconsSVG, padCardHTML } from './manette.js';
 import { EXERCISES, exercisePlanSVG } from './sim-exercises.js';
+import { hasDemo } from './pilote.js';
 import { HomeTurntable } from './home3d.js';
 import { Prevention } from './prevention.js';
 import { inspectionArt } from './inspection-art.js';
@@ -1022,10 +1023,12 @@ class App {
     <p class="note dr-ex-note">Chaque exercice donne ses consignes une étape à la fois. Les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piétons, angle mort, charge et inspection. Chaque écart retire des points. L'exercice est réussi à 70 points ou plus.</p>
     <div class="dr-ex-cards">${EXERCISES.map((ex, i) => {
       const best = (store.get('driveEx', {}) || {})[ex.id];
-      return `<button class="card vcard" data-act="drive-ex" data-ex="${i}">
+      // démonstration (pilote automatique, src/pilote.js) : bouton sous la carte, comme au chariot
+      const card = `<button class="card vcard" data-act="drive-ex" data-ex="${i}">
         <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.id}.jpg?v=${VERSION}" alt="" loading="lazy">${exercisePlanSVG(ex)}</span>
         <h3>${i + 1}. ${esc(ex.t)}</h3><span class="ex-d">${esc(ex.d)}</span>
         <span class="meta"><span class="tag">${esc(ex.dur)}</span><span class="tag">${esc(ex.level)}</span>${best !== undefined ? `<span class="tag best">Meilleure note : ${best}</span>` : ''}</span></button>`;
+      return hasDemo(ex) ? `<div class="ex-cell">${card}<button type="button" class="ex-demo" data-act="drive-demo" data-ex="${i}" title="Le chargeur fait l'exercice seul. La voix explique chaque geste."><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Démonstration</button></div>` : card;
     }).join('')}</div>
     <details class="fold drive-fold"><summary>Commandes : clavier, manette et écran tactile</summary>
     <div class="drive-keys-wrap"><div class="pad-draw">${padIconsSVG()}${padCardHTML()}</div><table class="keys drive-keys">${driveKeysHTML()}</table>
@@ -1425,6 +1428,7 @@ class App {
       case 'inspection': this.ensure3D(); this.startInspection(null); break;
       case 'drive-start': this.openDrive(null); break;
       case 'drive-ex': this.openDrive(EXERCISES[+el.dataset.ex]); break;
+      case 'drive-demo': this.ensure3D(); this.insp = null; this.drive.start(EXERCISES[+el.dataset.ex], null, { demo: true }); break;
       case 'level-go': this.levelGo(); break;
       case 'font-up': this.stepScale(1); break;
       case 'font-down': this.stepScale(-1); break;
