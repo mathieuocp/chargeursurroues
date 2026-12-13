@@ -140,12 +140,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.9
+### 0.9.10
 
 - **Vue cabine dégagée** (demande 223), d'après des chargeurs récents (modèle générique) : tour du châssis avant plus basse, un seul vérin de cavage presque horizontal au-dessus des bras, levier court près du godet, bras courbés (le vérin reste sur ses axes à toute pose), montants avant minces, pare-brise bombé du plancher au toit, plus de montant milieu à gauche, console basse et écran sur le montant avant droit. En vue cabine, godet au sol, la part libre de l'image passe de 47 % à 59 %.
 - **Sélecteur de marche** (demande 225) : de l'avant à l'arrière, il passe par le point mort ; un second appui choisit le sens demandé, à l'arrêt seulement.
 - **Godet planté** (demande 226) : dents plantées dans le sol, le chargeur s'arrête au ralenti ; avec l'accélérateur, il racle lentement (plus le godet est piqué, plus il résiste). Godet à plat : nivellement normal.
 - Bas de l'accueil : une seule taille de texte, pas de ligne vide sous la licence (demande 218, les quatre formations).
+
+### 0.9.9
+
+- **Manette dessinée**, comme au chariot élévateur (demande 224) : chaque manche, gâchette et bouton porte le dessin de sa fonction (accélérateur, frein, articulation, sélecteur de marche AV → N → AR, rapports, bras, godet, ceinture, frein de stationnement, klaxon, vue, caméra, aide-mémoire, pause). Affichée dans le panneau Commandes de la conduite (la commande demandée clignote), dans l'aide-mémoire, dans les Réglages et sur la page du simulateur.
 
 ### 0.9.8
 
