@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.9
+
+- **Manette dessinée**, comme au chariot élévateur (demande 224) : chaque manche, gâchette et bouton porte le dessin de sa fonction (accélérateur, frein, articulation, sélecteur de marche AV → N → AR, rapports, bras, godet, ceinture, frein de stationnement, klaxon, vue, caméra, aide-mémoire, pause). Affichée dans le panneau Commandes de la conduite (la commande demandée clignote), dans l'aide-mémoire, dans les Réglages et sur la page du simulateur.
+
 ### 0.9.8
 
 - **Personnage commun des quatre formations** (demande 214) : le piéton du chantier, le conducteur en cabine et les travailleurs des films de Prévention sont le même personnage que dans le chariot (`src/personnage.js`), avec un casque de sécurité de type casquette (CSA Z94.1) : visière courte au-dessus des yeux, bandeau sous le bord, serre-nuque et molette à l'arrière.

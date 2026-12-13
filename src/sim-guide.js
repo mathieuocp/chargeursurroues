@@ -7,6 +7,8 @@
 // Les touches et les boutons sont ceux de src/sim-input.js (KEY_ACTIONS, PAD_ACTIONS, manches, gâchettes).
 // Le panneau Commandes (toujours affiché pendant la conduite) met en évidence la commande demandée.
 
+import { padIconsSVG } from './manette.js';
+
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // Pastilles de la manette (classes du style du chariot : .pb, .pb-face, .pb-a…)
@@ -81,25 +83,11 @@ const KB_ROWS = [
   ['Vue · tourner la caméra', K(['C', 'C']) + ' ' + K(['J'], ['L']), 'KeyC KeyJ KeyL'],
   ['Aide · pause', K(['Tabulation']) + ' ' + K(['Échap', 'Esc']), 'Tab Escape'],
 ];
-const P = (mark, name, tok) => chip(mark, name, tok);
-const PAD_ROWS = [
-  ['Accélérer', P('RT', 'Gâchette droite (RT)', 'W')],
-  ['Freiner', P('LT', 'Gâchette gauche (LT)', 'S')],
-  ['Articuler (diriger)', P('G', 'Manche gauche') + '<small>manche gauche</small>'],
-  ['Sélecteur : cran AV · AR', P('RB', 'Bouton supérieur droit (RB)', 'E X') + P('LB', 'Bouton supérieur gauche (LB)', 'Q X')],
-  ['Rapport 1 · 2', P('✛', 'Pavé directionnel', '1 2') + '<small>↓ · ↑</small>'],
-  ['Bras : lever · abaisser', P('D', 'Manche droit', 'R F') + '<small>tirer · pousser</small>'],
-  ['Godet : caver · déverser', P('D', 'Manche droit', 'T G') + '<small>gauche · droite</small>'],
-  ['Frein de stationnement', P('X', 'Bouton gauche (X)', 'P')],
-  ['Ceinture', P('B', 'Bouton droit (B)', 'B')],
-  ['Klaxon', P('A', 'Bouton du bas (A)', 'H')],
-  ['Vue · tourner la caméra', P('Y', 'Bouton du haut (Y)', 'C') + P('✛', 'Pavé directionnel') + '<small>← →</small>'],
-  ['Aide · pause', P('⧉', 'Bouton Affichage ⧉') + P('☰', 'Bouton Menu ☰', 'Esc')],
-];
 const TOKS = (html) => [...new Set([...html.matchAll(/data-tok="([^"]+)"/g)].flatMap((m) => m[1].split(' ')))].join(' ');
 
 // contenu du panneau selon l'appareil ('kb' ou 'pad')
 export function commandsHTML(dev) {
-  if (dev === 'pad') return PAD_ROWS.map(([l, h]) => `<div class="crow" data-tok="${TOKS(h)}"><span>${esc(l)}</span><span class="cr-pad">${h}</span></div>`).join('');
+  // manette : le dessin (modèle du chariot) ; chaque commande porte la fonction du chargeur et celle à utiliser clignote
+  if (dev === 'pad') return `<div class="crow pad-crow" data-tok="${TOKS(padIconsSVG())}">${padIconsSVG()}</div>`;
   return KB_ROWS.map(([l, h, codes]) => `<div class="crow" data-tok="${TOKS(h)}" data-codes="${codes}"><span>${esc(l)}</span><span>${h}</span></div>`).join('');
 }
