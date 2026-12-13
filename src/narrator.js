@@ -7,6 +7,7 @@
 // phrase en cours (seule la plus récente est gardée en attente).
 
 import { clean, forVoice, voiceKey } from './voice-text.js';
+import { alignVoice, charAt } from './voice-align.js';
 
 export const VOICE_RATE = 1.1;
 export const NARR_RATES = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // vitesses offertes (1 = vitesse normale)
@@ -115,6 +116,30 @@ export class Narrator {
 
   changed() { if (this.onchange) this.onchange(); }
 
+  // Avancement de la partie en cours (0 à 1) : temps de l'enregistrement, ou caractères déjà dits par la voix
+  // de l'ordinateur ; sert à éclairer ce que le narrateur nomme (sections de l'accueil, comme le chariot)
+  progress() {
+    if (!this.current) return 0;
+    if (this.webLen) return Math.min(1, (this.webPos || 0) / this.webLen);
+    const a = this.audio;
+    // enregistrement aligné sur son texte (pauses de la voix = ponctuation) : position exacte dans le texte
+    if (a && this.curUrl && !(this.aligns && this.curUrl in this.aligns)) this.alignRecording(this.curUrl, this.curText || '');
+    const al = this.aligns && this.aligns[this.curUrl];
+    if (a && al && al.marks) return Math.min(1, charAt(al.marks, a.currentTime) / al.len);
+    return a && a.duration > 0 && isFinite(a.duration) ? a.currentTime / a.duration : 0;
+  }
+
+  // Analyse d'un enregistrement (une seule fois) : repères temps ↔ caractères
+  alignRecording(url, txt) {
+    this.aligns = this.aligns || {};
+    if (url in this.aligns || typeof fetch === 'undefined' || typeof OfflineAudioContext === 'undefined') return;
+    this.aligns[url] = null;
+    fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('voix'))))
+      .then((buf) => new OfflineAudioContext(1, 1, 22050).decodeAudioData(buf))
+      .then((ab) => { this.aligns[url] = { marks: alignVoice(ab.getChannelData(0), ab.sampleRate, txt), len: txt.length || 1 }; })
+      .catch(() => {});
+  }
+
   start(t) {
     const token = {};
     this.current = token;
@@ -126,11 +151,13 @@ export class Narrator {
       if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else if (this.queue.length) { this.idx++; this.start(this.queue.shift()); } else this.changed();
     };
     const k = voiceKey(t);
+    this.webLen = 0; this.curUrl = null; this.curText = forVoice(t); this.curClean = t;
     if (this.audio && this.recordings[k]) {
       const fallback = () => { if (this.current === token) this.speakWeb(t, done); };
       this.audio.onended = done;
       this.audio.onerror = fallback;
       this.audio.src = DIR + k + '.mp3';
+      this.curUrl = this.audio.src;
       this.audio.playbackRate = this.rate;
       this.audio.defaultPlaybackRate = this.rate;
       this.audio.volume = this.volume;
@@ -146,15 +173,20 @@ export class Narrator {
     if (!this.synth) { done(); return; }
     const token = this.current;
     const parts = forVoice(t).match(/[^.!?…:;]+[.!?…:;]*\s*/g) || [forVoice(t)];
+    this.webLen = forVoice(t).length; this.webPos = 0;
+    let base = 0;
     const next = () => {
       if (this.current !== token) return;
       const p = parts.shift();
+      if (p) { this.webPos = base; base += p.length; }
       if (!p || !p.trim()) { if (!parts.length) done(); else next(); return; }
       const u = new SpeechSynthesisUtterance(p.trim());
       u.lang = this.voice ? this.voice.lang : 'fr-CA';
       if (this.voice) u.voice = this.voice;
       u.rate = VOICE_RATE * this.rate;
       u.volume = this.volume;
+      const from = this.webPos;
+      u.onboundary = (e) => { if (this.current === token) this.webPos = from + (e.charIndex || 0); };
       u.onend = () => (parts.length ? next() : done());
       u.onerror = done;
       this.synth.speak(u);

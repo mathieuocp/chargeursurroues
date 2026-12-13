@@ -140,6 +140,17 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.18
+
+- **Accueil, mode classe** (demande 238) : les choix « Je découvre » et « J'utilise déjà » sont désactivés, avec la mention « Mode classe activé » et le lien « Passer au mode individuel » ; la narration de l'accueil suit le mode. En mode individuel : « Je découvre » commence par la section 1, « J'utilise déjà » par le test de classement.
+- Plus de dessin du chargeur sur ces deux cartes (il ressemblait à une dépanneuse) ; la pastille 1 / ✓ reste devant le titre (demande 239). Style du chariot synchronisé.
+- Mention de l'auteur (Réglages) : en collaboration avec Gilbert Michaud, formateur (demande 241).
+
+### 0.9.15
+
+- **Accueil** (demande 234) : quand la narration lit la présentation, chaque section nommée par la voix s'éclaire dans le menu de gauche au moment où elle est nommée (Sécurité, Le chargeur, Prévention, Révision, Simulateur), comme au chariot élévateur ; aussi dans le menu rentré.
+- Narration : CNESST se dit lettre par lettre, le E se dit « e », jamais « é » (demande 235).
+
 ### 0.9.14
 
 - Bas de l'accueil : la mention de l'auteur et de la licence est seulement dans les Réglages ; le texte sur l'outil prend toute la largeur, avec les liens Code source et Sources et licence (demande 233).
