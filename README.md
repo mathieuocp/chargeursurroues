@@ -140,10 +140,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.14
+### 0.9.15
 
 - **Bouton Son pendant la conduite** (demande 237) : en haut à droite, à côté de la zone piétons. Il coupe ou remet les bruits du chargeur (moteur, klaxon, alarme de recul), comme la touche M ; même réglage que « Bruits du simulateur ».
 - **Tests automatiques** portés du chariot : débordements des pages et des fenêtres (`npm run test:debordements`) et place de la commande de la narration (`npm run test:narration`), ajoutés à `npm test` et au flux « Tests ».
+
+### 0.9.14
+
+- Bas de l'accueil : la mention de l'auteur et de la licence est seulement dans les Réglages ; le texte sur l'outil prend toute la largeur, avec les liens Code source et Sources et licence (demande 233).
 
 ### 0.9.13
 
