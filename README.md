@@ -140,9 +140,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.8
+### 0.9.9
 
 - Prévention : la carte « À retenir » tient dans son cadre sans défiler, même à 150 % (deux colonnes, le cadre grandit au besoin) ; film 4, la distance au moment « moins de 3 m » s'affiche 2,9 m (arrondi vers le bas) ; film 2, « Klaxonnez avant de reculer » (sans source) devient « Vérifiez que l'alarme de recul fonctionne, puis regardez derrière » (CSTC, art. 3.10.12).
+
+### 0.9.8
+
+- **Personnage commun des quatre formations** (demande 214) : le piéton du chantier, le conducteur en cabine et les travailleurs des films de Prévention sont le même personnage que dans le chariot (`src/personnage.js`), avec un casque de sécurité de type casquette (CSA Z94.1) : visière courte au-dessus des yeux, bandeau sous le bord, serre-nuque et molette à l'arrière.
 
 ### 0.9.7
 
