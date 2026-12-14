@@ -349,6 +349,7 @@ export class Loader {
     rbx(0.26, 0.16, 0.4, 0.06, pants).position.set(-1.0, 2.11, 0);                 // bassin
     // buste et tête du personnage commun (src/personnage.js), tournés vers l'avant de la cabine (+x)
     const torso = makeTorse(0xff7a00); torso.position.set(-1.09, 2.17, 0); torso.rotation.set(-0.06, Math.PI / 2, 0, 'YXZ'); g.add(torso);
+    this.driverTorso = torso;
     rbx(0.05, 0.06, 0.44, 0.02, M(C.red)).position.set(-0.93, 2.16, 0);           // ceinture de sécurité bouclée
     const head = new THREE.Group(); head.position.set(-1.0, 2.82, 0); head.rotation.y = Math.PI / 2; g.add(head);
     head.add(makeHead(0.12));

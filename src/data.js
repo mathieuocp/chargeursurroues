@@ -408,7 +408,7 @@ export const SYMBOLS = [
   { id: 'levage', g: 2, c: 'cmd', n: 'Levier de levage', d: "Le levier de levage a quatre positions : lever, neutre, abaisser et flottement.", act: "Le levier revient au neutre quand vous le relâchez, sauf en position de flottement." },
   { id: 'cavage', g: 2, c: 'cmd', n: 'Levier de cavage', d: "Le levier de cavage a trois positions : caver vers l'arrière, neutre et déverser vers l'avant.", act: "Déversez lentement : un godet levé et trop cavé peut verser le matériau vers la cabine." },
   { id: 'kickdown', g: 2, c: 'cmd', n: 'Bouton de rétrogradation', d: "Ce bouton sur le levier fait passer la transmission au premier rapport. Il donne ainsi plus de force dans le tas.", act: "Utilisez-le en entrant dans le tas à basse vitesse. Le premier rapport donne plus de force, et la basse vitesse évite le choc." },
-  { id: 'avar', g: 2, c: 'cmd', n: 'Sélecteur de marche', d: "Le sélecteur de marche choisit le sens de marche : marche avant, point mort ou marche arrière. La lettre F indique la marche avant, N le point mort et R la marche arrière.", act: "Arrêtez la machine avant de changer de sens. Sinon, la transmission subit un choc, et la charge peut tomber du godet. Pour démarrer et pour stationner, mettez le sélecteur au point mort." },
+  { id: 'avar', g: 2, c: 'cmd', n: 'Sélecteur de marche', d: "Le sélecteur de marche choisit le sens de marche : marche avant, point mort ou marche arrière. La lettre F indique la marche avant, N le point mort et R la marche arrière.", act: "Ralentissez et relâchez l'accélérateur avant de changer de sens. Un changement brusque secoue la machine, et la charge peut tomber du godet. Pour démarrer et pour stationner, mettez le sélecteur au point mort." },
   { id: 'klaxon', g: 2, c: 'cmd', n: 'Klaxon', d: "Le klaxon avertit les personnes autour de la machine.", act: "Klaxonnez avant de démarrer et avant de bouger près des piétons." },
   { id: 'cle', g: 2, c: 'cmd', n: 'Clé de contact', d: "La clé de contact a trois positions : arrêt, contact et démarrage.", act: "Au contact, tous les voyants s'allument quelques secondes : c'est le test des voyants. Vérifiez que chacun s'allume." },
 ];
@@ -678,7 +678,7 @@ export const DRIVE_RULES = [
   "Transportez la charge avec le godet **bas**, à environ 40 cm du sol. Le centre de gravité reste alors bas, et vous voyez devant. Le manuel de votre machine peut indiquer une autre hauteur : suivez-le.",
   "Levez le godet **seulement près du camion**, chargeur arrêté ou à très basse vitesse. Godet levé, freinez en douceur : un freinage brusque peut faire basculer le chargeur vers l'avant.",
   "Un virage rapide avec le godet levé peut renverser le chargeur sur le côté. Ralentissez **avant** le virage.",
-  "Arrêtez le chargeur avant de **changer de sens de marche**. Sinon, la charge peut tomber du godet. En marche arrière, regardez derrière vous.",
+  "Ralentissez avant de **changer de sens de marche**. Un changement brusque peut faire tomber la charge du godet. En marche arrière, regardez derrière vous.",
 ];
 // commandes : [clavier, manette (disposition Xbox standard), action]
 export const DRIVE_KEYS = [
