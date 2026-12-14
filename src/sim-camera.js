@@ -134,7 +134,14 @@ export class SimCamera {
     const gz = Math.atan2(5 * Math.sin(S.gamma), 1.28 + 5 * Math.cos(S.gamma)) * (1 + 0.15 * clamp(Math.abs(S.v) / 1.5, 0, 1));
     this.gaze = this.snap ? gz : damp(this, 'gazeS', gz, 0.08, Math.min(dt, 0.1));
     if (this.snap) this.gazeS = gz;
-    if (head) head.rotation.y = Math.PI / 2 + clamp(this.gaze, -0.9, 0.9);
+    // marche arrière (consigne du propriétaire, 14 déc.) : l'opérateur se tourne et regarde derrière lui, par-dessus
+    // l'épaule droite (buste tourné, tête tournée) ; la vue de la cabine suit son regard. Retour vers l'avant à la marche avant.
+    const backT = S.gear === 'AR' && !S.park ? 1 : 0;
+    this.back = this.snap ? backT : damp(this, 'backS', backT, 0.35, Math.min(dt, 0.1));
+    if (this.snap) this.backS = backT;
+    const torso = this.d.app.machine.driverTorso;
+    if (torso) torso.rotation.y = Math.PI / 2 - 0.55 * this.back;
+    if (head) head.rotation.y = Math.PI / 2 + clamp(this.gaze, -0.9, 0.9) * (1 - this.back) - 2.2 * this.back;
     cam.up.set(0, 1, 0);
     if (this.tour) { if (head) head.visible = true; this.tourShot(cam, F, Math.min(dt, 0.1)); }
     else if (mode === 'cab') this.cab(cam, F);
@@ -174,7 +181,7 @@ export class SimCamera {
     cam.fov = 75; cam.near = 0.05;
     cam.position.copy(eye); cam.lookAt(look);
     const u = this.u;
-    const g = (this.gaze || 0) + u.yaw * 1.3;
+    const g = (this.gaze || 0) * (1 - (this.back || 0)) - 2.7 * (this.back || 0) + u.yaw * 1.3;
     if (g) cam.rotateOnWorldAxis(UP, g);
     if (u.pitch) cam.rotateX(-u.pitch * 0.6);
   }

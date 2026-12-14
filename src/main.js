@@ -1389,7 +1389,7 @@ class App {
     $$('#level-row [data-level]').forEach((b) => { b.disabled = cls; b.setAttribute('aria-disabled', String(cls)); });
     $$('.level-pick').forEach((e) => e.classList.toggle('lv-class', cls));
     if (p && cls) p.innerHTML = '<b>Mode classe activé.</b> Toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. <button type="button" class="lv-link" data-act="mode-toggle" title="Aussi dans le menu : bouton En classe">Passer au mode individuel</button>';
-    else if (p) p.textContent = a ? a.sum : l ? l.path.replace('{n}', this.placeN) : 'Choisissez votre parcours.';
+    else if (p) p.textContent = a ? a.sum : l ? '' : 'Choisissez votre parcours.';  // le parcours choisi n'est pas répété sous les cartes (consigne du propriétaire, 14 déc.)
     if (go) go.textContent = a ? a.text : r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
     document.body.dataset.level = lv || '';
   }

@@ -36,6 +36,8 @@ const STEP = 1 / 120;
 const LEVEL_NAME = { initiation: 'Initiation', normal: 'Normal' };
 // noms des commandes selon l'appareil : jetons {B}, {P}, {E}… (src/sim-guide.js). Sur écran tactile : aucun nom de touche.
 // dangers du moment : affichés chaque fois (avec un délai), comptés dans le bilan
+// vitesse au-dessus de laquelle le simulateur refuse un changement de sens (m/s, environ 5 km/h)
+const REVERSE_VMAX = 1.4;
 const DANGER = /^(turn-fast|front|wheel-lift|rear-lift|hit-|bucket-|park-moving|reverse-moving|pedestrian|ped-cross|blind|speed)/;
 // fautes graves (bilan) : contacts avec le camion ou les blocs, cônes renversés ; le renversement arrête le parcours
 const GRAVE = /^(hit-|bucket-|cone|pedestrian|ped-cross|blind)/;
@@ -424,14 +426,14 @@ export class Drive {
   }
   setGear(g) {
     const S = this.sim;
-    // AV ↔ AR : on passe toujours par le point mort (demande 225). Le premier appui met N, le second le sens demandé.
-    if (g !== 'N' && S.gear !== 'N' && g !== S.gear) {
-      S.gear = 'N';
-      if (Math.abs(S.v) > 0.3) this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad');
-      else this.say('gear-neutral', g === 'AR' ? 'Le sélecteur de marche est au point mort. Choisissez maintenant la marche arrière {Q}.' : 'Le sélecteur de marche est au point mort. Choisissez maintenant la marche avant {E}.', 'info');
+    // AV ↔ AR (demande 225, puis consigne du propriétaire du 14 déc.) : le sélecteur passe par le point mort au passage,
+    // en un seul geste. Le changement de sens se fait à basse vitesse, sans arrêt complet (« Lors des changements de sens
+    // de marche, il convient de réduire la vitesse de marche et le régime moteur. » : 24Formation Chargeur sur pneus, p. 30) ;
+    // la transmission freine la machine, puis la fait repartir dans l'autre sens.
+    if (g !== 'N' && S.gear !== 'N' && g !== S.gear && Math.abs(S.v) > REVERSE_VMAX) {
+      this.say('reverse-moving', 'Ralentissez avant de changer de sens de marche {S}.', 'bad');
       return;
     }
-    if (g !== S.gear && g !== 'N' && Math.abs(S.v) > 0.3) { this.say('reverse-moving', 'Arrêtez le chargeur {S} avant de changer de sens de marche.', 'bad'); if (Math.sign(S.v) !== (g === 'AV' ? 1 : -1)) return; }
     S.gear = g;
     if (g === 'AR') this.say('reverse', 'En marche arrière, regardez derrière vous et dans les rétroviseurs.', 'info');
   }
@@ -932,7 +934,7 @@ export class Drive {
   camera(dt) {
     this.cams.update(dt); this.sunFollow();
     // rétroviseurs : image réfléchie en vue Cabine
-    (this.mirrors || (this.mirrors = new Mirrors(this.app))).setOn(this.cams.mode === 'cab' && !this.cams.tour);
+    (this.mirrors || (this.mirrors = new Mirrors(this.app))).setOn(this.cams.mode === 'cab' && !this.cams.tour && !((this.cams.back || 0) > 0.5));
     // aide à l'approche (tas, benne, trémie) : panneau à droite avec une vue de côté du godet
     if (!this.apr) this.apr = new Approach(this);
     this.apr.update(dt, this.app.mode === 'drive' && !this.paused && !this.cams.tour);
