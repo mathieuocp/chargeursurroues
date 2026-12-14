@@ -140,6 +140,16 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.28
+
+- **Voix du narrateur** (demande 259) : homme par défaut, vitesse 1× ; un choix fait dans les Réglages est gardé. Voix au choix : homme, femme, neutre ou voix de l'ordinateur (voix du Québec enregistrées).
+
+### 0.9.27
+
+- **Changement de sens** (demandes 256, 225) : à basse vitesse, sans arrêt complet ; un seul geste passe de l'avant à l'arrière, le sélecteur traverse le point mort. Au-dessus d'environ 5 km/h, le simulateur demande de ralentir (formation Chargeur sur pneus, p. 30 : « réduire la vitesse de marche et le régime moteur »).
+- **Marche arrière** (demande 257) : l'opérateur se retourne et regarde derrière lui ; la vue Cabine suit son regard.
+- **Accueil** (demande 258) : le parcours choisi n'est plus répété sous les cartes de niveau.
+
 ### 0.9.25
 
 - **Sans chronomètre** (demande 244, comme au chariot) : Communication garde la mission (« Mission 1 / 5 ») sans le temps ; le temps reste dans le bilan.

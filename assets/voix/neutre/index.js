@@ -1,0 +1,1 @@
+window.VOIX_NEUTRE = {};

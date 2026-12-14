@@ -1143,9 +1143,11 @@ class App {
     $('#opt-narr-slides').checked = S.narrSlides; $('#opt-narr-slides').onchange = (e) => this.setNarrSlides(e.target.checked);
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!S.student; r.onchange = () => this.setStudent(r.value === 'student'); });
     // choix de la voix (comme le chariot) : une seule voix est enregistrée ici (femme), sinon la voix de l'appareil
+    // voix par défaut : homme, vitesse 1× (demande 259, comme le chariot) ; un choix fait dans les Réglages est gardé
+    if (!S.voixChosen) S.voix = 'homme';
     this.narrator.setVoice(S.voix);
-    $('#opt-voix').value = S.voix === 'appareil' ? 'appareil' : 'femme';
-    $('#opt-voix').onchange = (e) => { S.voix = e.target.value; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_ESSAI, true); };
+    $('#opt-voix').value = this.narrator.kind;
+    $('#opt-voix').onchange = (e) => { S.voix = e.target.value; S.voixChosen = true; save(); this.narrator.setVoice(S.voix); this.syncVoiceInfo(); this.narrator.say(VOICE_ESSAI, true); };
     $('#opt-voix-test').onclick = () => this.narrator.say(VOICE_ESSAI, true);
     this.syncVoiceInfo();
     this.syncMode();

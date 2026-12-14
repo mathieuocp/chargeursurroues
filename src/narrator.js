@@ -11,12 +11,23 @@ import { alignVoice, charAt } from './voice-align.js';
 
 export const VOICE_RATE = 1.1;
 export const NARR_RATES = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // vitesses offertes (1 = vitesse normale)
-const DIR = 'assets/voix/';
+// Voix offertes (comme le chariot) : enregistrements (dossier, liste dans la page) ; « appareil » = voix de l'ordinateur seulement
+export const VOICES = {
+  femme: { dir: 'assets/voix/', list: 'VOIX', label: 'Femme' },
+  homme: { dir: 'assets/voix/homme/', list: 'VOIX_HOMME', label: 'Homme' },
+  neutre: { dir: 'assets/voix/neutre/', list: 'VOIX_NEUTRE', label: 'Neutre' },
+  appareil: { dir: '', list: null, label: "Voix de l'ordinateur" },
+};
+const MALE = /antoine|jean|thierry|claude|paul|henri|guillaume|thomas|nicolas|daniel|r[ée]my|j[ée]r[ôo]me|fabrice|male\b|homme/i;
+const FEMALE = /sylvie|am[ée]lie|caroline|julie|denise|hortense|[ée]lo[iï]se|vivienne|audrey|aur[ée]lie|marie|chantal|female|femme/i;
 
 // Note d'une voix du navigateur : français du Québec, puis voix neuronale / en ligne, puis voix locale
-function score(v) {
+function score(v, kind) {
   if (!/^fr/i.test(v.lang)) return -1;
   let s = 0;
+  // voix de l'ordinateur du même genre que la voix choisie, si possible
+  if (kind === 'homme' && MALE.test(v.name)) s += 40;
+  if ((kind === 'femme' || kind === 'neutre') && FEMALE.test(v.name)) s += 40;
   if (/natural|neural|online/i.test(v.name)) s += 20;
   else if (/google/i.test(v.name)) s += 10;
   if (/fr[-_]CA/i.test(v.lang)) s += 5;
@@ -28,8 +39,8 @@ export class Narrator {
   constructor() {
     this.synth = typeof window !== 'undefined' && window.speechSynthesis ? window.speechSynthesis : null;
     this.enabled = true;
-    this.kind = 'femme';  // voix choisie (Réglages) : femme (enregistrée) ou appareil
     this.voice = null;
+    this.kind = 'homme';  // voix choisie (VOICES) ; par défaut : homme (demande 259)
     this.current = null;
     this.pending = null;
     this.queue = [];      // suite du texte de la page, lue phrase après phrase
@@ -42,20 +53,21 @@ export class Narrator {
     this.audio = typeof Audio !== 'undefined' ? new Audio() : null;
     if (this.audio) this.audio.preload = 'auto';
     if (this.synth) {
-      const pick = () => {
-        const vs = this.synth.getVoices().filter((v) => score(v) >= 0).sort((a, b) => score(b) - score(a));
+      this.pickWeb = () => {
+        const vs = this.synth.getVoices().filter((v) => score(v, this.kind) >= 0).sort((a, b) => score(b, this.kind) - score(a, this.kind));
         this.voice = vs[0] || null;
       };
-      pick();
-      this.synth.addEventListener?.('voiceschanged', pick);
+      this.pickWeb();
+      this.synth.addEventListener?.('voiceschanged', this.pickWeb);
     }
   }
 
-  // voix choisie dans les Réglages (comme le chariot) : « femme » = enregistrements (voix fr-CA-Sylvie), puis voix
-  // de l'appareil pour une phrase pas encore enregistrée ; « appareil » = voix de l'appareil seulement
-  setVoice(kind) { this.kind = kind === 'appareil' ? 'appareil' : 'femme'; }
-  get recordings() { return this.kind === 'appareil' ? {} : ((typeof window !== 'undefined' && window.VOIX) || {}); }
-  get recordedCount() { return Object.keys((typeof window !== 'undefined' && window.VOIX) || {}).length; }
+  // Choix de la voix (Réglages) : femme, homme, neutre ou voix de l'ordinateur ; anciens choix : « enregistree » = femme
+  setVoice(kind) { this.kind = VOICES[kind] ? kind : kind === 'enregistree' ? 'femme' : 'homme'; if (this.pickWeb) this.pickWeb(); }
+  get device() { return this.kind === 'appareil'; }
+  get recordings() { const v = VOICES[this.kind] || VOICES.homme; return (v.list && typeof window !== 'undefined' && window[v.list]) || {}; }
+  get dir() { return (VOICES[this.kind] || VOICES.homme).dir; }
+  get recordedCount() { return Object.keys(this.recordings).length; }
   hasRecording(t) { return !!this.recordings[voiceKey(t)]; }
 
   get available() { return !!this.audio || !!this.synth; }
@@ -68,7 +80,7 @@ export class Narrator {
     if (!this.enabled || typeof Audio === 'undefined') return;
     for (const t of texts) {
       const k = voiceKey(t);
-      if (this.recordings[k]) { const a = new Audio(); a.preload = 'auto'; a.src = DIR + k + '.mp3'; }
+      if (this.recordings[k]) { const a = new Audio(); a.preload = 'auto'; a.src = this.dir + k + '.mp3'; }
     }
   }
 
@@ -160,7 +172,7 @@ export class Narrator {
       const fallback = () => { if (this.current === token) this.speakWeb(t, done); };
       this.audio.onended = done;
       this.audio.onerror = fallback;
-      this.audio.src = DIR + k + '.mp3';
+      this.audio.src = this.dir + k + '.mp3';
       this.curUrl = this.audio.src;
       this.audio.playbackRate = this.rate;
       this.audio.defaultPlaybackRate = this.rate;
