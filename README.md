@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.29
+
+- **Narration** (demande 255) : bouton « Écouter la narration » à l'accueil, discret, sans l'imposer.
+- **Téléphone** (demande 254) : « Tout décocher » devient une petite icône ronde en haut à droite de la Sécurité.
+
 ### 0.9.28
 
 - **Voix du narrateur** (demande 259) : homme par défaut, vitesse 1× ; un choix fait dans les Réglages est gardé. Voix au choix : homme, femme, neutre ou voix de l'ordinateur (voix du Québec enregistrées).
