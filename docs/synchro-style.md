@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `77f2d0e` — 2026-12-13
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `ac5267a` — 2026-12-14
 
 Fichiers copiés tels quels :
 
@@ -14,21 +14,16 @@ _aucun_
 
 _aucun_
 
-## Sélecteurs ajoutés (7)
+## Sélecteurs ajoutés (3)
 
-- `.disclaimer .lic-line a`
-- `.level-pick .lv-link`
-- `.level-pick.lv-class .level-btn`
-- `.level-pick.lv-class .level-btn::after`
-- `.level-pick.lv-class .level-path b`
-- `body .level-pick .lv-link:hover`
-- `body:not(.phone-ui) .level-btn > span`
+- `#hud #g-dir[hidden]`
+- `body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path`
+- `body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions`
 
-## Sélecteurs retirés (2)
+## Sélecteurs retirés (0)
 
-- `.lv-pic`
-- `.lv-pic .sec-ico`
+_aucun_
 
-## Classes disparues du chariot mais utilisées ici (1)
+## Classes disparues du chariot mais utilisées ici (0)
 
-- `.lv-pic` : à remplacer ou à redéfinir dans `app/style.css`
+_aucune : rien à adapter_
