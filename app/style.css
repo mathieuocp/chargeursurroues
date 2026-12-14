@@ -499,7 +499,7 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 #dr-cmd .ptitle { margin-bottom: .3em; align-items: center; }
 #dr-cmd.collapsed .ptitle { margin-bottom: 0; border-bottom: 0; padding-bottom: 0; }
 #dr-cmd.collapsed #dr-cmd-body { display: none; }
-#dr-cmd-body { font-size: .86em; }
+#dr-cmd-body { font-size: .86em; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 #dr-cmd .crow { padding: 2px 5px; line-height: 1.35; }
 #dr-cmd .crow:nth-child(odd) { background: rgba(255, 255, 255, .04); }
 #dr-cmd .crow > span:first-child { color: #dce4ea; }
@@ -514,7 +514,6 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 /* rétroviseur droit (vue cabine) : à gauche de la colonne du plan et des commandes */
 #drive.with-cmd #dr-retro-d { right: calc(24px + 16.5em); }
 @media (max-height: 560px) {
-  #dr-cmd { display: none !important; }
   #dr-goal .dr-goal-t small { display: none; }
   .dr-now { margin: .2em 0 0; padding: .2em .5em .3em; }
   .dr-now small { display: none; }

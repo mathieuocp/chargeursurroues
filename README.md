@@ -140,6 +140,12 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.30
+
+- **Démonstrations** : les six exercices du simulateur ont leur démonstration (pilote automatique, voix) : parcours de cônes, trémie, rampe et piéton ajoutés. Chacune réussit à 100 points (tests/visite-demo.js).
+- **Exercices corrigés** : slalom du parcours de cônes adouci (portes décalées de 1 m, faisable avec le rayon de virage du chargeur) ; points mal placés déplacés : Piéton, point 2 hors de la porte 1 des cônes ; Trémie, point 2 sur l'axe libre entre les cônes de départ, point 4 hors de la porte 2.
+- **Commandes** : à 911 × 512, le panneau reste affiché et sa liste défile (texte réduit à 85 % au plus).
+
 ### 0.9.29
 
 - **Narration** (demande 255) : bouton « Écouter la narration » à l'accueil, discret, sans l'imposer.

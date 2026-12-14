@@ -233,7 +233,7 @@ export function buildSite(Y, { Heightfield, Box2 }) {
   // ---- cônes : entrée de la rampe et coin de la trémie
   for (const [x, z] of [[-11, 15.8], [-11, 24.2], [-21.5, -13.6], [-26.5, -13.6]]) Y.addCone(x, z);
   // portes du parcours de cônes (exercice 2) : deux cônes par porte, 5,4 m entre les cônes
-  for (const [x, z] of [[-18, -3], [-25, 3], [-32, -3], [-27, 9]]) { Y.addCone(x, z - 2.7); Y.addCone(x, z + 2.7); }
+  for (const [x, z] of [[-18, -1], [-25, 1], [-32, -1], [-27, 9]]) { Y.addCone(x, z - 2.7); Y.addCone(x, z + 2.7); }
 
   // ---- piéton
   Y.walker = new Walker(g, Wk);
