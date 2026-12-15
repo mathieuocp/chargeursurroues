@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `ac5267a` — 2026-12-14
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `a72a280` — 2026-12-15
 
 Fichiers copiés tels quels :
 
@@ -14,11 +14,20 @@ _aucun_
 
 _aucun_
 
-## Sélecteurs ajoutés (3)
+## Sélecteurs ajoutés (12)
 
-- `#hud #g-dir[hidden]`
-- `body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path`
-- `body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions`
+- `.home-voice`
+- `.home-voice svg`
+- `.home-voice.off .hv-w`
+- `.home-voice:hover`
+- `.home-voice[aria-pressed="true"]`
+- `body.phone-ui .sec-head`
+- `body.phone-ui .sec-head .sec-reset`
+- `body.phone-ui .sec-head .sec-reset svg`
+- `body.phone-ui .sec-head > .sec-tools:not(:has(> :not(.sec-reset)))`
+- `body.phone-ui .sec-head > div:not(.sec-tools):not(.sec-actions)`
+- `body:not(.still-illus) .home-voice.off svg`
+- `keyframes hv-hint`
 
 ## Sélecteurs retirés (0)
 
