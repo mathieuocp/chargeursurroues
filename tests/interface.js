@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'index.html');
 const OUT = path.join(__dirname, 'captures');
-const ALL = [[1920, 1080], [1366, 768], [2560, 1440], [3840, 2160], [1024, 768, true], [768, 1024, true]];
+const ALL = [[1920, 1080], [1366, 768], [911, 512], [2560, 1440], [3840, 2160], [1024, 768, true], [768, 1024, true]];
 // serveur GitHub (rendu 3D logiciel, lent) : un écran de bureau, le téléviseur 4K et l'iPad portrait
 const SIZES = process.env.CI ? ALL.filter(([w, h]) => [1920, 3840, 768].includes(w)) : ALL;
 fs.mkdirSync(OUT, { recursive: true });

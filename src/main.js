@@ -487,6 +487,15 @@ class App {
     $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt}. Cliquez pour changer la vitesse.`; });
   }
   syncVoiceBtn() {
+    // accueil : invitation à écouter la narration (demande 255, comme le pont) : visible, sans obligation ; une touche l'active ou la coupe
+    const hv = document.getElementById('home-voice');
+    if (hv) {
+      const on = !!this.settings.narrSlides;
+      hv.classList.toggle('off', !on);
+      hv.setAttribute('aria-pressed', String(on));
+      hv.querySelector('span').textContent = on ? 'Narration activée' : 'Écouter la narration';
+      hv.title = on ? 'La voix lit chaque page. Touchez pour la couper.' : 'Une voix lit chaque page. Vous pouvez la couper à tout moment.';
+    }
     const b = $('#voice-btn');
     if (b) {
       const on = !!this.settings.narrSlides;
@@ -510,7 +519,7 @@ class App {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button type="button" class="sec-prev" data-act="slide-prev" title="Vignette précédente (flèche gauche)">${icon('back')} Précédent</button><button type="button" class="sec-next primary" data-act="slide-next" title="Vignette suivante (flèche droite)">Suivant ${icon('forward')}</button><button class="sec-reset" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button type="button" class="sec-prev" data-act="slide-prev" title="Vignette précédente (flèche gauche)">${icon('back')} Précédent</button><button type="button" class="sec-next primary" data-act="slide-next" title="Vignette suivante (flèche droite)">Suivant ${icon('forward')}</button><button class="sec-reset" aria-label="Tout décocher" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       head.classList.toggle('slim', !!st.practice);
       head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;

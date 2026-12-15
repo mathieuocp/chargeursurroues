@@ -347,7 +347,7 @@ export class Drive {
     if (over()) col.classList.add('tight2');
   }
   // place le panneau sous le plan (et sous l'aide à l'approche), au-dessus des boutons de conduite, et réduit son
-  // contenu pour tenir sans ascenseur ; s'il reste trop peu de place, seules les commandes demandées restent
+  // contenu (85 % au plus) ; s'il reste trop peu de place, seules les commandes demandées restent, et la liste défile
   fitCmd() {
     const box = $('#dr-cmd');
     if (box.classList.contains('hidden') || box.offsetParent === null) return;
@@ -367,7 +367,7 @@ export class Drive {
     body.classList.remove('tight'); body.style.zoom = 1;
     let nat = body.scrollHeight;
     if (nat * 0.72 > avail && body.querySelector('.crow.hl')) { body.classList.add('tight'); nat = body.scrollHeight; }
-    body.style.zoom = nat > avail ? Math.max(0.6, avail / nat).toFixed(3) : 1;
+    body.style.zoom = nat > avail ? Math.max(0.85, avail / nat).toFixed(3) : 1;   // en deçà : la liste défile
   }
 
   action(a) {

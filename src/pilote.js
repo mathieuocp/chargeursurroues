@@ -13,10 +13,12 @@
 //   { arm: { lift, curl, h } }           bras (0 à 1), godet (rad, + = cavé), ou hauteur du godet h (m), à l'arrêt
 //   { path: [[x, z], …], v, rev, tol, h } suivre un trajet (point suivi : l'articulation) ; v en m/s ; rev : marche
 //                                        arrière ; h : hauteur du godet gardée pendant le trajet
+//   { line: [[x, z], …], v, look, tol, h } suivre une ligne lissée (points serrés) : poursuite d'un point situé
+//                                        look m plus loin sur la ligne (4 m) ; fin au dernier point
 //   { arc: { g, psi, v, rev }, h }      tourner à articulation fixe g (rad) jusqu'au cap psi (degrés)
 //   { fill: [x, z], to }                 remplir le godet au tas (entrée en ligne droite, godet à plat, cavage)
 //   { dump: true }                       vider le godet (déverser jusqu'à ce qu'il soit vide, puis caver)
-//   { stop: true } · { wait: s }
+//   { stop: true } · { wait: s } · { until: (D) => vrai, max }   rester arrêté jusqu'à la condition (max : s)
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -24,6 +26,11 @@ const L = 1.65;                 // articulation – essieu (m), comme src/sim-ph
 const GMAX = 0.69;              // articulation visée au plus (rad), un peu moins que la butée de 40°
 // direction (cos ψ, −sin ψ) → cap ψ
 const headingTo = (dx, dz) => Math.atan2(-dz, dx);
+// ligne lissée : points tous les 0,5 m environ entre a et b, z = f(x)
+const curve = (x0, x1, f, step = 0.5) => { const n = Math.max(1, Math.round(Math.abs(x1 - x0) / step)), out = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; out.push([x, f(x)]); } return out; };
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+// demi-cercle de centre (cx, cz), de rayon r, de l'angle a0 à a1 (rad ; 0 = +x, π/2 = +z)
+const arcPts = (cx, cz, r, a0, a1, step = 0.5) => { const n = Math.max(2, Math.round(Math.abs(a1 - a0) * r / step)), out = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; out.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); } return out; };
 
 // ------------------------------------------------------------------ Plans des missions
 // Positions (m) : départ dans la case « P » (articulation en −2,85 ; 0), tas de gravier centré en (23 ; 0),
@@ -111,6 +118,92 @@ export const DEMO_PLANS = {
     { path: [[9.1, 6.9]], v: 0.8, rev: true, h: 0.45, tol: 0.3 },
     { arc: { g: -0.66, psi: 0, v: 0.8, rev: true }, h: 0.45 },
     { path: [[-2.85, 0]], v: 1.0, rev: true, h: 0.45, tol: 0.3 },
+    { stop: true },
+    ...PARK,
+  ],
+  // Parcours de cônes : trois portes en slalom, demi-tour au bout de la cour, retour par la porte 5
+  cones: () => [
+    ...START,
+    { cap: 'Il passe au centre de chaque porte, lentement.', say: 'Il roule lentement, godet bas. Il passe au centre de chaque porte et regarde loin devant, vers la porte suivante.', target: '#dr-map' },
+    { arm: { h: 0.4 } },
+    // slalom doux : centre de la porte 1 (z = −1), de la porte 2 (z = +1), de la porte 3 (z = −1)
+    { line: [...curve(-10.3, -18, (x) => -smooth((-10.3 - x) / 7.7)), ...curve(-18.5, -34, (x) => -Math.cos(Math.PI * (-18 - x) / 7))], v: 1.0, h: 0.4, tol: 0.6 },
+    { cap: 'Il ralentit avant le demi-tour.', say: 'Avant le demi-tour, il ralentit. Un virage rapide peut renverser le chargeur sur le côté.' },
+    { line: [...arcPts(-34, 4.25, 5.25, -Math.PI / 2, -3 * Math.PI / 2), ...curve(-33.5, -16, (x) => 9.5 - 0.5 * smooth((x + 33.5) / 5))], v: 0.8, h: 0.4, tol: 0.4 },
+    { stop: true },
+    ...PARK,
+  ],
+  // Alimenter la trémie : godet de sable, traversée de la cour (passage pour piétons), vidage dans la trémie
+  hopper: () => [
+    ...START,
+    ...FILL(true, [[19, -8.6]], [32, -17]),
+    { cap: 'Il recule en tournant, godet bas.', say: 'Le godet est plein. Il recule en tournant, godet bas, puis il roule vers la trémie. Il regarde derrière lui avant de reculer.', target: '#dr-col' },
+    ...REVERSE(false),
+    { arc: { g: 0.66, psi: -20, v: 0.8, rev: true }, h: 0.45 },
+    { path: [[16.4, -12.6]], v: 0.9, rev: true, h: 0.45, tol: 0.4 },
+    ...FORWARD,
+    { arc: { g: -0.66, psi: 180, v: 0.8 }, h: 0.45 },
+    // vers l'ouest sur l'axe libre (entre les cônes), puis virage vers la trémie après la porte de cônes
+    { line: [[13, -0.6], ...curve(12, -18, (x) => -smooth((12 - x) / 10))], v: 1.3, h: 0.45, tol: 0.5 },
+    { line: [...arcPts(-18, -7, 6, Math.PI / 2, Math.PI), [-24, -8]], v: 0.8, h: 0.45, tol: 0.4 },
+    { stop: true },
+    { cap: 'Il lève le godet à l\'arrêt, plus haut que le bord de la trémie.', say: 'Il s\'arrête avant la trémie. Chargeur immobile, il lève le godet plus haut que le bord de la trémie.', kb: 'Il s\'arrête avant la trémie. Chargeur immobile, il lève le godet plus haut que le bord de la trémie, touche R.', target: '#dr-col' },
+    { arm: { lift: 0.97 } },
+    { line: [[-24, -8], [-24, -11.8]], v: 0.4, tol: 0.15 },
+    { stop: true },
+    { cap: 'Il vide le godet au centre de la trémie.', say: 'Il vide le godet doucement, au centre de la trémie. Le sable ne tombe pas à côté.', kb: 'Il vide le godet doucement, au centre de la trémie, touche G.' },
+    { dump: true },
+    ...REVERSE(false),
+    { line: [[-24, -11.8], [-24, -8.6]], v: 0.5, rev: true, tol: 0.3 },
+    { stop: true },
+    { cap: 'Il abaisse le godet avant de rouler.', say: 'Loin de la trémie, il s\'arrête et abaisse le godet. Il roule ensuite avec le godet bas.', kb: 'Loin de la trémie, il s\'arrête et abaisse le godet, touche F. Il roule ensuite avec le godet bas.' },
+    { arm: { curl: 0.5 } },
+    { arm: { h: 0.45 } },
+    { line: [[-24, -8.6], [-24, -6.5]], v: 0.8, rev: true, h: 0.45, tol: 0.3 },
+    { stop: true },
+    ...PARK,
+  ],
+  // Rampe avec le godet chargé : godet de pierre, montée en marche avant, descente en marche arrière, puis dépôt
+  ramp: () => [
+    ...START,
+    ...FILL(true, [[24, 17]], [33, 17]),
+    ...REVERSE(false),
+    { arc: { g: -0.66, psi: 180, v: 0.8, rev: true }, h: 0.45 },
+    ...FORWARD,
+    { line: [...curve(24, 14, (x) => 25 - 5 * smooth((24 - x) / 9)), ...curve(13.5, -8.5, () => 20)], v: 1.3, h: 0.45, tol: 0.5 },
+    { cap: 'Il monte la pente en marche avant, godet bas.', say: 'Avec le godet plein, il monte la pente en marche avant, lentement. Le godet chargé reste du côté du haut de la pente : le chargeur reste stable.', target: '#dr-col' },
+    { line: curve(-8.5, -25, () => 20), v: 0.8, h: 0.45, tol: 0.4 },
+    { stop: true },
+    ...REVERSE(false),
+    { cap: 'Il descend en marche arrière, lentement.', say: 'Pour descendre, il recule lentement. Le godet chargé reste encore du côté du haut de la pente. Il regarde derrière lui pendant toute la descente.' },
+    { line: curve(-25, -6, () => 20), v: 0.6, rev: true, h: 0.45, tol: 0.4 },
+    { stop: true },
+    // vers l'aire de dépôt : recul jusqu'au-delà du camion, puis en avant, à l'ouest du tas de gravier
+    { line: curve(-6, 14, () => 20), v: 1.3, rev: true, h: 0.45, tol: 0.5 },
+    { arc: { g: 0.66, psi: 90, v: 0.8, rev: true }, h: 0.45 },
+    ...FORWARD,
+    { line: [...curve(24.5, 16, (z) => 18.5).map(([z, x]) => [x, z]), ...curve(15.5, 7, (z) => 18.5 - 5.5 * smooth((15.5 - z) / 8.5)).map(([z, x]) => [x, z]),
+      ...curve(6.5, -1.5, () => 13).map(([z, x]) => [x, z]), ...curve(-2, -9, (z) => 13 - 4.5 * smooth((-2 - z) / 7)).map(([z, x]) => [x, z])], v: 1.1, h: 0.45, tol: 0.5 },
+    { line: [[8.5, -9], [8.5, -9.6], [8.5, -11]], v: 0.5, h: 0.45, tol: 0.2 },
+    { stop: true },
+    { cap: 'Il vide le godet dans l\'aire de dépôt.', say: 'Chargeur arrêté, il lève un peu le godet, puis il le vide entre les blocs de béton.', kb: 'Chargeur arrêté, il lève un peu le godet, touche R, puis il le vide entre les blocs de béton, touche G.', target: '#dr-col' },
+    { arm: { h: 1.8 } },
+    { dump: true },
+    ...PARK,
+  ],
+  // Piéton et marche arrière : arrêt avant le passage, priorité au piéton, puis recul dans la case « P »
+  pedestrian: () => [
+    ...START,
+    { arm: { h: 0.4 } },
+    { cap: 'Il s\'arrête avant le passage pour piétons.', say: 'Il roule lentement, godet bas. Il s\'arrête avant les bandes blanches du passage pour piétons.', target: '#dr-goal' },
+    { path: [[10.4, -1.5]], v: 1.2, h: 0.4, tol: 0.3 },
+    { stop: true },
+    { cap: 'Il laisse passer le piéton.', say: 'Le piéton a la priorité. L\'opérateur reste arrêté jusqu\'à ce que le piéton soit de l\'autre côté du passage.' },
+    { until: (D) => D.yard.walker.i >= 3 && !D.yard.walker.crossing(), max: 90 },
+    { path: [[-11.5, 0]], v: 1.4, h: 0.4, tol: 0.4 },
+    { stop: true },
+    ...REVERSE(true),
+    { path: [[-5.6, 0]], v: 1.0, rev: true, h: 0.4, tol: 0.3 },
     { stop: true },
     ...PARK,
   ],
@@ -308,6 +401,7 @@ export class Pilot {
       return inp;
     }
     if (a.wait !== undefined) { this.speed(inp, 0); if (this.t >= a.wait) this.next(); return inp; }
+    if (a.until) { this.speed(inp, 0); if ((this.t > 0.3 && a.until(D)) || this.t > (a.max || 60)) this.next(); return inp; }
     if (a.stop) { this.speed(inp, 0); if (Math.abs(S.v) < 0.03 && this.t > 0.3) this.next(); return inp; }
     if (a.arm) {
       this.speed(inp, 0);
@@ -374,6 +468,31 @@ export class Pilot {
       this.steerTo(inp, g);
       // articulation pas encore en place : on avance au pas
       const vt = Math.abs(S.gamma - g) > 0.15 ? 0.3 : (Math.abs(e) < 0.25 ? 0.5 : v);
+      this.speed(inp, rev ? -vt : vt);
+      return inp;
+    }
+    if (a.line) {
+      const pts = a.line, rev = !!a.rev, px = S.jx, pz = S.jz;
+      // point de la ligne le plus proche de l'articulation (on ne revient jamais en arrière)
+      let k = this.idx, best = 1e9;
+      for (let i = this.idx; i < Math.min(pts.length, this.idx + 30); i++) { const d = Math.hypot(pts[i][0] - px, pts[i][1] - pz); if (d < best) { best = d; k = i; } }
+      this.idx = k;
+      const [ex, ez] = pts[pts.length - 1], [qx, qz] = pts[Math.max(0, pts.length - 2)];
+      const dEnd = Math.hypot(ex - px, ez - pz), sl = Math.hypot(ex - qx, ez - qz) || 1;
+      const past = (px - ex) * (ex - qx) / sl + (pz - ez) * (ez - qz) / sl > 0;
+      this.holdH(inp, a.h);
+      if (k >= pts.length - 3 && (dEnd < (a.tol || 0.35) || past) && this.t > 0.3) { this.next(); return inp; }
+      if (this.pedestrian(rev)) { this.waitPed(inp); return inp; }
+      if (this.hornBefore(inp, rev)) return inp;
+      // point visé : look m plus loin sur la ligne ; au-delà du dernier point, dans le prolongement
+      const Ld = a.look || 4;
+      let j = k, acc = 0;
+      while (j < pts.length - 1 && acc < Ld) { acc += Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]); j++; }
+      let [tx, tz] = pts[j];
+      if (acc < Ld) { tx += (ex - qx) / sl * (Ld - acc); tz += (ez - qz) / sl * (Ld - acc); }
+      this.pursue(inp, tx, tz, rev);
+      let vt = (a.v || 1) * clamp(dEnd / 2 + 0.2, 0.25, 1);
+      if (S.carryHeight() > 1) vt = Math.min(vt, 0.5);
       this.speed(inp, rev ? -vt : vt);
       return inp;
     }
