@@ -185,3 +185,12 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
   Le titre d'une fiche = le titre de ce qu'elle montre.
 - Avant de publier, relire chaque texte affiché : peut-il devenir une image ? peut-il perdre la moitié
   de ses mots ?
+
+## Corrections de texte des formateurs (demande 274, les quatre formations)
+
+`app/correcteur.js` : **copie exacte** du module du chariot (le modifier au chariot, puis le recopier dans les quatre). Réglages › Avancé
+(camion : Réglages) › « Corriger les textes » : le formateur touche un texte, le corrige, puis exporte un fichier
+`corrections-<dépôt>-<version>-<date>.md` (formation, version, endroit, Avant, Après ; mêmes données en JSON à la fin).
+Pour appliquer un fichier reçu : chercher chaque texte « Avant » dans `src/` (ou `index.html`) ; s'il a changé depuis la version
+indiquée, ajuster la correction au texte actuel (garder l'intention du formateur) ; respecter les règles de rédaction ; puis
+`npm run build`, tests, textes et narration, et publier. Signaler au propriétaire toute correction non appliquée et pourquoi.
