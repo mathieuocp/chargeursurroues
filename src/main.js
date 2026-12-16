@@ -24,7 +24,7 @@ import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } f
 import {
   STEPS, THEORY_STEPS, stepOf, THEME_OF, THEME_MERGED, themeOfCard, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
   WELCOME_VOICE, HOME_MARKS, WELCOME_CHOICES, WELCOME_CHOICES_CLASSE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
-  LEVELS, levelOf, DRIVE_RULES, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
+  LEVELS, levelOf, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
 } from './data.js';
 
 // icône « retourner la carte » (cartes de l'inspection, comme le chariot)
@@ -48,6 +48,14 @@ const pageVoices = (t, solo = true) => (t === 'home' ? [WELCOME_VOICE, solo ? WE
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (comme le chariot)
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
 const NARR_RATES = [0.8, 1, 1.15, 1.3, 1.5];        // vitesses de la narration (bouton 1×)
+// Étoiles des défis (comme le chariot, demande 123) : d'après la meilleure note de l'exercice (store 'driveEx') ;
+// 3 étoiles à 95 et plus, 2 à 85 et plus, 1 à la réussite (70 et plus), 0 sous la réussite ou jamais fait
+const PASS = 70;
+const starsFor = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : score >= PASS ? 1 : 0);
+const defiStars = (id) => { const v = (store.get('driveEx', {}) || {})[id]; return typeof v === 'number' ? starsFor(v) : 0; };
+const starRow = (k) => [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join('');
+// fiche de départ : la notation (déjà dite sur l'ancienne page du Simulateur)
+const BRIEF_SCORE = `Chaque écart retire des points. L'exercice est réussi à **${PASS} points** ou plus, sur 100.`;
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // texte d'une fiche (Sécurité, Techniques) : titre, danger, alinéas
 // data-pt = numéro du point (0 = le risque, puis chaque alinéa) ; th-risk = risque d'une fiche regroupée dans le thème (⚠, sans lettre)
@@ -231,7 +239,8 @@ class App {
   }
   syncNav() {
     const drv = this.mode === 'drive';
-    document.body.classList.toggle('with-nav', !drv);
+    // fiche de départ d'un exercice : plein écran, sans le menu (comme le chariot)
+    document.body.classList.toggle('with-nav', !drv && this.mode !== 'brief');
     document.body.classList.toggle('in-play', drv);
     document.body.classList.toggle('driving', drv);
     document.body.classList.remove('demo');
@@ -280,6 +289,7 @@ class App {
     this.fitHome();
     this.enterStep(t);
     if (t === 'demo' && this.prev) this.prev.open();
+    if (t === 'drive') this.markDefis();
     requestAnimationFrame(() => { if (DECKS[t]) this.fitSlideText(); this.fitPage(); });
   }
   enterStep(t) {
@@ -970,7 +980,7 @@ class App {
     this.ensure3D();
     this.driveEx = ex;
     if (this.settings.inspection !== false) this.startInspection(ex);
-    else { this.insp = null; this.drive.start(ex); }
+    else { this.insp = null; this.showBrief(); }
   }
   startInspection(ex) {
     if (ex !== undefined) this.driveEx = ex;
@@ -1045,7 +1055,7 @@ class App {
       flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
     });
     $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);
-    $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? 'Prendre les commandes' : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
+    $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? (this.driveEx ? 'Suivant' : 'Prendre les commandes') : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
     $('#insp-cancel').innerHTML = I.page === 0 || I.page === last ? 'Menu' : `${icon('back')} Retour`;
     $('#insp-list').scrollTop = 0;
     this.fitInsp();
@@ -1066,7 +1076,7 @@ class App {
   // bouton principal : page suivante, puis résultat, puis la conduite
   submitInspection() {
     const I = this.insp, last = this.inspPages().length - 1;
-    if (I.page === last) { this.drive.start(this.driveEx || null, this.inspOutcome()); return; }
+    if (I.page === last) { this.showBrief(); return; }
     I.page++;
     if (I.page === last) this.gradeInspection();
     this.renderInspection();
@@ -1112,37 +1122,114 @@ class App {
     return msg + `<div class="insp-recap-cols">${recap}</div>`;
   }
 
-  // ------------------------------------------------------------- pratique : conduite libre (simulateur)
+  // ------------------------------------------------------------- page Simulateur (comme le chariot, demande 266)
+  // En haut, 4 cartes : Regarder d'abord (démonstration), 1 · Découvrir (visite de l'écran), 2 · Apprendre (défis),
+  // 3 · Pratiquer (conduite libre). Dessous, les défis (exercices notés) regroupés par niveau, avec leurs étoiles.
+  // Aucun long texte sur la page : les consignes d'un exercice sont dans sa fiche de départ (showBrief).
   buildDrive() {
     const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
     // manette dessinée (demande 224) : Réglages et aide-mémoire de la conduite
     for (const id of ['drive-pad', 'dr-help-pad']) { const el = document.getElementById(id); if (el) el.innerHTML = padIconsSVG() + padCardHTML(); }
-    $('#drive-body').innerHTML = `<div class="ex-top">
-      <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
-        <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur est devant le tas de gravier et son panneau. Le tas de pierre est au fond. Le camion à benne est à droite, et le passage pour piétons est en bas." loading="lazy"></span>
-        <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
-        <span class="free-d">Remplissez le godet au tas, puis videz-le dans la benne, la trémie ou l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
-        <span class="free-go">Prendre les commandes ▶</span></span></button></div>
-      <div class="ex-welcome"><h3>Avant de prendre les commandes</h3>
-        <ul class="rules-list drive-rules">${DRIVE_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
-        <p class="note">Ensuite, vous conduirez un vrai chargeur avec votre formateur. Ses commandes peuvent être différentes : lisez son manuel.</p></div>
-    </div>
-    <h3 class="sec-title">Exercices notés</h3>
-    <p class="note dr-ex-note">Chaque exercice donne ses consignes une étape à la fois. Les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piétons, angle mort, charge et inspection. Chaque écart retire des points. L'exercice est réussi à 70 points ou plus.</p>
-    <div class="dr-ex-cards">${EXERCISES.map((ex, i) => {
-      const best = (store.get('driveEx', {}) || {})[ex.id];
-      // démonstration (pilote automatique, src/pilote.js) : bouton sous la carte, comme au chariot
-      const card = `<button class="card vcard" data-act="drive-ex" data-ex="${i}">
-        <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.id}.jpg?v=${VERSION}" alt="" loading="lazy">${exercisePlanSVG(ex)}</span>
-        <h3>${i + 1}. ${esc(ex.t)}</h3><span class="ex-d">${esc(ex.d)}</span>
-        <span class="meta"><span class="tag">${esc(ex.dur)}</span><span class="tag">${esc(ex.level)}</span>${best !== undefined ? `<span class="tag best">Meilleure note : ${best}</span>` : ''}</span></button>`;
-      return hasDemo(ex) ? `<div class="ex-cell">${card}<button type="button" class="ex-demo" data-act="drive-demo" data-ex="${i}" title="Le chargeur fait l'exercice seul. La voix explique chaque geste."><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Démonstration</button></div>` : card;
-    }).join('')}</div>
-    <details class="fold drive-fold"><summary>Commandes : clavier, manette et écran tactile</summary>
-    <div class="drive-keys-wrap"><div class="pad-draw">${padIconsSVG()}${padCardHTML()}</div><table class="keys drive-keys">${driveKeysHTML()}</table>
-    <p class="note">La manette suit la disposition Xbox standard. Le bouton Menu ☰ met la conduite en pause.</p>
-    <table class="keys drive-keys">${driveTouchHTML()}</table>
-    <p class="note">Sur téléphone et sur tablette, le pouce gauche commande la direction, et le pouce droit les pédales et le godet. Sur téléphone, tournez l'appareil à l'horizontale.</p></div></details>`;
+    const won = (ex) => defiStars(ex.id);
+    const card = (ex, i) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-act="drive-ex" data-ex="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.id}.jpg?v=${VERSION}" alt="" loading="lazy"><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
+      <h3>${esc(ex.t)}</h3>
+      <span class="meta"><span class="tag">${esc(ex.dur)}</span></span></button>`;
+    const choice = (attrs, img, kick, title, d, go, cls = '') => `<button class="card vcard choice-card ${cls}" ${attrs}>
+        <span class="vcard-pic"><img class="vcard-img" src="${img}?v=${VERSION}" alt="" loading="lazy"><span class="seen-mark" aria-label="Visite faite">✓</span></span>
+        <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
+        <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
+    const di = EXERCISES.findIndex((e) => hasDemo(e));
+    $('#ex-free').innerHTML = `<div class="choice3${di >= 0 ? ' choice4' : ''}">
+      ${di >= 0 ? choice('data-act="mission-demo"', `assets/cartes/ex-${EXERCISES[di].id}.jpg`, 'Regarder d\'abord', 'Démonstration d\'une mission', 'Le pilote automatique conduit. La voix explique chaque geste.', 'Regarder', 'auto-card') : ''}
+      ${choice('data-act="discover-sim"', 'assets/cartes/ex-inspect.jpg', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-act="goto-defis"', 'assets/cartes/ex-truck.jpg', '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
+      ${choice('data-act="drive-start"', 'assets/conduite.jpg', '3 · Pratiquer', 'Conduite libre', 'Cycles de chargement du camion. Bilan à la fin.', 'Simulateur')}
+    </div>`;
+    // défis, par niveau (voir defiGroups)
+    const group = (cls, t, n, w, html) => `<div class="lvl-group${n && w === n ? ' lvl-full' : ''}"><h4 class="lvl-t ${cls}">${t}${n ? `<span>★ ${w} / ${n}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
+    $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.items.length * 3, g.items.reduce((t, [ex]) => t + won(ex), 0), g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
+  }
+  // Défis (exercices notés), dans l'ordre de EXERCISES, regroupés par niveau : Débutant, Intermédiaire, Avancé
+  defiGroups() {
+    return ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({
+      t: lv, k: k + 1, items: EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.level === lv),
+    })).filter((g) => g.items.length);
+  }
+  // étoiles et crochets des défis, mis à jour sans reconstruire la liste (retour au menu après un exercice)
+  markDefis() {
+    $$('#ex-list .defi-card').forEach((b) => {
+      const k = defiStars((EXERCISES[+b.dataset.ex] || {}).id);
+      b.classList.toggle('seen', k > 0);
+      const st = b.querySelector('.defi-stars'); if (st) { st.innerHTML = starRow(k); st.setAttribute('aria-label', `${k} étoile${k > 1 ? 's' : ''} sur 3`); }
+    });
+    $$('#ex-list .lvl-group').forEach((g) => {
+      const cards = [...g.querySelectorAll('.defi-card')], n = cards.length * 3;
+      const w = cards.reduce((t, b) => t + defiStars((EXERCISES[+b.dataset.ex] || {}).id), 0);
+      const sp = g.querySelector('.lvl-t span'); if (sp) sp.textContent = `★ ${w} / ${n}`;
+      g.classList.toggle('lvl-full', n > 0 && w === n);
+    });
+    $$('.discover-card').forEach((c) => c.classList.toggle('seen', !!store.get('tourSeen', false)));
+  }
+  // carte « 2 · Apprendre » : la liste des défis, au premier défi
+  gotoDefis() {
+    const f = $('#ex-list .defi-card');
+    (f ? f.closest('.lvl-group') : $('#ex-defis')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
+  }
+  // carte « Regarder d'abord » : démonstration du premier exercice (pilote automatique), sans inspection ;
+  // à la fin, « À vous de conduire » ouvre le même exercice (inspection, puis fiche de départ)
+  startMissionDemo() {
+    const ex = EXERCISES.find((e) => hasDemo(e));
+    if (!ex) return;
+    this.ensure3D(); this.insp = null; this.discovery = false;
+    this.drive.start(ex, null, { demo: true });
+  }
+  // carte « 1 · Découvrir » : conduite libre, sans inspection, avec la visite guidée de l'écran (src/tour.js) ;
+  // la visite écoutée jusqu'au bout ouvre le premier défi (comme le chariot, demande 58)
+  startDiscovery() {
+    this.ensure3D(); this.insp = null; this.driveEx = null;
+    this.drive.start(null, null, { tour: true });
+    this.discovery = true;
+  }
+  openFirstChallenge() {
+    this.discovery = false;
+    if (this.drive) this.drive.exit();
+    this.openDrive(EXERCISES[0]);
+  }
+
+  // Fiche de départ d'un exercice (comme le chariot) : titre, niveau et durée, consigne, plan de la cour, rappels et
+  // notation ; puis Commencer (ou Démonstration). Affichée après l'inspection (si elle est activée).
+  showBrief() {
+    const ex = this.driveEx;
+    if (!ex) { this.drive.start(null, this.inspOutcome()); return; }
+    this.mode = 'brief';
+    this.showScreen('#brief');
+    $('#brief-title').textContent = ex.t;
+    $('#brief-meta').textContent = `Niveau : ${ex.level} · Durée : ${ex.dur}`;
+    $('#brief-text').innerHTML = `<p>${strong(ex.d)}</p><figure class="brief-plan">${exercisePlanSVG(ex)}</figure>`;
+    $('#brief-goals').innerHTML = [...(ex.notes || []), BRIEF_SCORE].map((g) => `<li>${strong(g)}</li>`).join('');
+    $('#brief-demo').hidden = !hasDemo(ex);
+    $('#brief-go').focus({ preventScroll: true });
+    requestAnimationFrame(() => this.fitBrief());
+  }
+  // tout tient dans la fenêtre, sans ascenseur (bureau, téléviseur), comme au chariot
+  fitBrief() {
+    const m = $('#brief .modal');
+    if (!m) return;
+    m.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.65, hi = 1;
+    for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; m.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    m.style.zoom = String(lo);
+  }
+  briefGo(demo = false) {
+    const ex = this.driveEx;
+    if (!ex) return;
+    if (demo) { this.drive.start(ex, null, { demo: true }); return; }
+    this.drive.start(ex, this.inspOutcome());
   }
 
   buildSynth() {
@@ -1225,6 +1312,9 @@ class App {
     this.syncVoiceInfo();
     this.syncMode();
     $('#insp-cancel').onclick = () => this.backInspection();
+    $('#brief-go').onclick = () => this.briefGo();
+    $('#brief-demo').onclick = () => this.briefGo(true);
+    $('#brief-back').onclick = () => this.backToMenu('drive');
     $('#insp-submit').onclick = () => this.submitInspection();
     // inspection avant usage au début de chaque activité du simulateur (comme le chariot)
     $('#opt-inspection').checked = S.inspection !== false; $('#opt-inspection').onchange = (e) => { S.inspection = e.target.checked; save(); };
@@ -1508,7 +1598,6 @@ class App {
     if (t === 'discover') PARTS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.r] }));
     if (t === 'discover') { sec.push({ h: 'Poste de conduite', p: [DASH_VOICE] }); SYMBOLS.forEach((x) => sec.push({ h: x.n, p: [x.d, x.act] })); }
     if (t === 'synth') sec.push({ h: "Les 10 règles d'or", p: GOLDEN_RULES.map((g) => g.v) });
-    if (t === 'drive') sec.push({ h: 'Avant de prendre les commandes', p: DRIVE_RULES });
     return { title: st.n && !st.practice ? `${st.n}. ${st.title}` : (st.title || 'Accueil'), sections: sec };
   }
   openNarrSheet() {
@@ -1537,8 +1626,11 @@ class App {
       case 'quiz-theory': case 'quiz-tech': case 'quiz-stab': case 'quiz-dash': case 'quiz-review': case 'quiz-signals':
         this.startQuiz(act.slice(5), from); break;
       case 'inspection': this.ensure3D(); this.startInspection(null); break;
-      case 'drive-start': this.openDrive(null); break;
-      case 'drive-ex': this.openDrive(EXERCISES[+el.dataset.ex]); break;
+      case 'drive-start': this.discovery = false; this.openDrive(null); break;
+      case 'drive-ex': this.discovery = false; this.openDrive(EXERCISES[+el.dataset.ex]); break;
+      case 'mission-demo': this.startMissionDemo(); break;
+      case 'discover-sim': this.startDiscovery(); break;
+      case 'goto-defis': this.gotoDefis(); break;
       case 'drive-demo': this.ensure3D(); this.insp = null; this.drive.start(EXERCISES[+el.dataset.ex], null, { demo: true }); break;
       case 'level-go': this.levelGo(); break;
       case 'font-up': this.stepScale(1); break;

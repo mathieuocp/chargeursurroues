@@ -26,9 +26,9 @@ export const STEPS = [
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 25,
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
     voice: "Section 4 : la révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur." },
-  { tab: 'drive', n: 5, title: 'Simulateur', head: 'Simulateur de conduite sécuritaire', icon: 'conduite', practice: true, goal: 'Inspecter, puis pratiquer le cycle de chargement', min: 45,
+  { tab: 'drive', n: 5, title: 'Simulateur', icon: 'conduite', practice: true, goal: 'Inspecter, puis pratiquer le cycle de chargement', min: 45,
     lead: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
-    voice: "Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. Avant de conduire, faites l'inspection avant usage du chargeur. Ensuite, dans la cour, remplissez le godet au tas de gravier. Transportez la charge avec le godet bas. Videz-le ensuite dans la benne du camion ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur pendant le travail. Le simulateur vous prépare à la pratique. Ensuite, vous conduirez un vrai chargeur avec votre formateur." },
+    voice: "Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d'un vrai chargeur s'apprend en pratique supervisée, avec votre formateur. Regardez d'abord la démonstration d'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle présente l'écran et les commandes, puis vous mène aux défis. Faites les défis dans l'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. La conduite libre présente un bilan à la fin." },
 ];
 
 // Niveaux d'expérience (choix à l'accueil) : deux choix, comme le chariot. Le contenu est le même pour tous :
@@ -682,16 +682,6 @@ export const INSPECTION = [
 ];
 
 // ------------------------------------------------------------------ Pratique : conduite libre (simulateur)
-// Règles affichées avant la conduite et rappelées par les messages du simulateur.
-export const DRIVE_RULES = [
-  "Bouclez la **ceinture**, puis desserrez le **frein de stationnement**.",
-  "Approchez le tas **en ligne droite**, le godet **à plat**, à basse vitesse.",
-  "Dans le tas, **cavez** par petits coups pour remplir le godet : un godet trop à plat laisse déborder le matériau.",
-  "Transportez la charge godet **bas**, à environ 40 cm du sol ou selon le manuel : le chargeur reste stable et vous voyez devant.",
-  "Levez le godet **seulement près du camion**, à très basse vitesse. Godet levé, freinez en douceur : le chargeur peut basculer vers l'avant.",
-  "Ralentissez **avant** un virage : godet levé, un virage rapide peut renverser le chargeur sur le côté.",
-  "Ralentissez avant de **changer de sens de marche** : un changement brusque peut faire tomber la charge. En marche arrière, regardez derrière vous.",
-];
 // commandes : [clavier, manette (disposition Xbox standard), action]
 export const DRIVE_KEYS = [
   ['W ou ↑', 'Gâchette droite (RT)', 'Accélérateur'],

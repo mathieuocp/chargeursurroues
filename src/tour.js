@@ -215,6 +215,13 @@ export class GuidedTour {
     this.list = this.steps();
     this.i = 0;
     if (D.apr) D.apr.demo(false);   // montrée seulement à sa propre étape (elle couvre les Commandes)
+    // aucun panneau à l'écran (téléphone en portrait : la conduite attend que l'appareil soit tourné) : la visite
+    // de la carte « Découverte du simulateur » commence dès que les panneaux s'affichent
+    if (!this.list.length) {
+      this.on = false;
+      if (this.app.discovery) setTimeout(() => { if (this.app.mode === 'drive' && this.app.discovery && !this.on) this.start(); }, 800);
+      return;
+    }
     document.body.classList.add('tour-on');   // un seul bouton Son à l'écran : celui de la carte
     this.el.classList.remove('hidden');
     this.el.querySelector('#tour-off').checked = !!this.store.get('tourOff', false);
@@ -226,7 +233,16 @@ export class GuidedTour {
   go(d) {
     const n = this.i + d;
     if (n < 0) return;
-    if (n >= this.list.length) { this.store.set('tourSeen', true); this.close(); return; }
+    if (n >= this.list.length) {
+      // visite écoutée jusqu'au bout : crochet sur la carte « Découverte du simulateur » ; lancée par cette carte,
+      // elle ouvre ensuite le premier défi (comme le chariot, demande 58)
+      this.store.set('tourSeen', true);
+      document.querySelectorAll('.discover-card').forEach((c) => c.classList.add('seen'));
+      const first = !!this.app.discovery;
+      this.close();
+      if (first && this.app.openFirstChallenge) this.app.openFirstChallenge();
+      return;
+    }
     this.i = n; this.show();
   }
 
@@ -444,6 +460,7 @@ export class GuidedTour {
   close() {
     if (!this.on) return;
     this.on = false; this.tok = null;
+    this.app.discovery = false;
     document.body.classList.remove('tour-on');
     this.el.classList.add('hidden');
     this.unhide();
