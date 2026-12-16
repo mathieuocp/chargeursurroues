@@ -6,14 +6,14 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues, avec simulateur 3D : sécurité, stabilité et techniques de travail, pièces du chargeur et poste de conduite, quiz, vérification journalière et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.36">
-<link rel="stylesheet" href="app/style-tech.css?v=0.9.36">
-<link rel="stylesheet" href="app/style.css?v=0.9.36">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.37">
+<link rel="stylesheet" href="app/style-tech.css?v=0.9.37">
+<link rel="stylesheet" href="app/style.css?v=0.9.37">
 <!-- apparences Claire et Nuit (copies du chariot), puis leurs règles pour les sections et les styles du chargeur -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.36">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.36">
-<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.36">
-<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.36">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.37">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.37">
+<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.37">
+<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.37">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -142,8 +142,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <p class="level-path" id="level-path" aria-live="polite"></p>
           </div>
           <div class="home-actions">
-            <button class="primary big" id="level-go" data-act="level-go">Débuter la section 1</button>
-            <button type="button" class="home-voice off" id="home-voice" data-act="voice" aria-pressed="false" title="Une voix lit chaque page. Vous pouvez la couper à tout moment."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="hv-w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Écouter la narration</span></button>
+            <button class="primary big" id="level-go" data-act="level-go">Débuter</button>
           </div>
         </div>
         <figure class="home-fig" id="home-fig" title="Le chargeur sur roues de la formation, en 3D">
@@ -162,7 +161,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <header class="sec-head"></header>
       <div class="ex-top"><div id="ex-free"></div></div>
       <h3 class="sec-title" id="ex-defis">Défis</h3>
-      <div id="ex-list"></div>
+      <div id="ex-list" class="lvl-cols"></div>
     </section>
     <section id="tab-demo" class="tab">
       <header class="sec-head"></header>
@@ -544,6 +543,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/chargeur.js?v=0.9.36"></script>
+<script src="app/chargeur.js?v=0.9.37"></script>
 </body>
 </html>

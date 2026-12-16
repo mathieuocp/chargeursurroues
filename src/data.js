@@ -37,14 +37,14 @@ export const STEPS = [
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: 'Commencez par la section 1, une section à la fois.', badge: '1',
     path: "Les sections se suivent dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.",
-    start: 'Débuter la section 1' },
+    start: 'Débuter' },
   { id: 'experimente', t: "J'utilise déjà", d: 'Commencez par le test de classement.', badge: '✓',
     path: 'Un test couvre toute la matière : {n} questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   { id: 'connais', hidden: true, t: "J'utilise déjà", d: '', path: 'Un test couvre toute la matière : {n} questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.', start: 'Débuter le test' },
   { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: "J'anime la formation en classe.",
     path: 'Toutes les sections sont ouvertes.',
-    start: 'Débuter la section 1' },
+    start: 'Débuter' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const THEORY_STEPS = 3;

@@ -1142,7 +1142,7 @@ class App {
     const di = EXERCISES.findIndex((e) => hasDemo(e));
     $('#ex-free').innerHTML = `<div class="choice3${di >= 0 ? ' choice4' : ''}">
       ${di >= 0 ? choice('data-act="mission-demo"', `assets/cartes/ex-${EXERCISES[di].id}.jpg`, 'Regarder d\'abord', 'Démonstration d\'une mission', 'Le pilote automatique conduit. La voix explique chaque geste.', 'Regarder', 'auto-card') : ''}
-      ${choice('data-act="discover-sim"', 'assets/cartes/ex-inspect.jpg', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-act="discover-sim"', 'assets/cartes/commandes.svg', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
       ${choice('data-act="goto-defis"', 'assets/cartes/ex-truck.jpg', '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${choice('data-act="drive-start"', 'assets/conduite.jpg', '3 · Pratiquer', 'Conduite libre', 'Cycles de chargement du camion. Bilan à la fin.', 'Simulateur')}
     </div>`;
@@ -1555,7 +1555,7 @@ class App {
     $$('.level-pick').forEach((e) => e.classList.toggle('lv-class', cls));
     if (p && cls) p.innerHTML = '<b>Mode classe activé.</b> Toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. <button type="button" class="lv-link" data-act="mode-toggle" title="Aussi dans le menu : bouton En classe">Passer au mode individuel</button>';
     else if (p) p.textContent = a ? a.sum : l ? '' : 'Choisissez votre parcours.';  // le parcours choisi n'est pas répété sous les cartes (consigne du propriétaire, 14 déc.)
-    if (go) go.textContent = a ? a.text : r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter la section 1';
+    if (go) go.textContent = a ? a.text : r ? `Reprendre la section ${r.n} : ${r.title}` : l ? l.start : 'Débuter';
     document.body.dataset.level = lv || '';
   }
   resumeStep() {
