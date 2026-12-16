@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.32
+
+- Sceau de l'accueil : « En attente de révision par un formateur » (horloge) au lieu de « Révisé et approuvé ». Avertissement : le contenu doit d'abord être vu en classe, sous la supervision d'un formateur ; en cas d'écart, les consignes du formateur ont priorité (demande 261, les quatre formations).
+
 ### 0.9.31
 
 - **Démonstrations** : les six exercices du simulateur ont leur démonstration (pilote automatique, voix) : parcours de cônes, trémie, rampe et piéton ajoutés. Chacune réussit à 100 points (tests/visite-demo.js).
