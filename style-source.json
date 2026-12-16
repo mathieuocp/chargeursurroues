@@ -1,13 +1,13 @@
 {
   "repo": "mathieuocp/chariotelevateur",
   "branch": "main",
-  "commit": "a72a280b73ac74b3d15c5af3b040db4bc709144d",
-  "checkedAt": "2026-12-15T07:41:34.550Z",
+  "commit": "261ce5d34b244ecdd0358dadb7a91a3758ef29c9",
+  "checkedAt": "2026-12-16T04:37:50.354Z",
   "files": [
     {
       "src": "app/style.css",
       "dest": "app/style-chariot.css",
-      "sha256": "38bd8aab28da38ea835800d5a3ec38c9cc6082de84500d4ff908be660668fbc2"
+      "sha256": "71335e358bd3a26605202df128f2a537d5082c9573eb260adda14fd5a4e3c1a1"
     },
     {
       "src": "assets/logo-pavillon-avenir.png",
