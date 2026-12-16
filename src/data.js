@@ -15,20 +15,20 @@ export const COURSE_TITLE = 'Conduite sécuritaire du chargeur sur roues';
 export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 45,
-    lead: 'Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail.',
-    voice: "Section 1 : la sécurité. Vous apprendrez à reconnaître les risques du chargeur sur roues et à appliquer les règles de prévention. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail. Les vignettes du haut de l'écran ouvrent neuf thèmes. Les cinq premières sont Loi, Charge, Stabilité, Cabine et Piétons. Les quatre suivantes sont Distances, Chargement, Manutention et Arrêt. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation." },
+    lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.',
+    voice: "Section 1 : la sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail. Les vignettes du haut de l'écran ouvrent neuf thèmes. Les cinq premières sont Loi, Charge, Stabilité, Cabine et Piétons. Les quatre suivantes sont Distances, Chargement, Manutention et Arrêt. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation." },
   { tab: 'discover', n: 2, title: 'Le chargeur', icon: 'chargeur', goal: 'Connaître ses pièces', min: 30,
-    lead: 'Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite.',
-    voice: "Section 2 : le chargeur. Vous apprendrez à nommer les pièces clés du chargeur sur roues et à expliquer leur rôle. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
+    lead: 'Objectif : identifier les pièces du chargeur et leur rôle dans la sécurité.',
+    voice: "Section 2 : le chargeur. Objectif : identifier les pièces du chargeur et leur rôle dans la sécurité. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes', min: 20,
-    lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: "Section 3 : la prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque film se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez un film parmi les cartes du haut." },
+    lead: 'Objectif : relever les gestes à risque et retenir le bon geste.',
+    voice: "Section 3 : la prévention. Objectif : relever les gestes à risque et retenir le bon geste. Chaque film se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez un film parmi les cartes du haut." },
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 25,
-    lead: "Vous réviserez toute la matière et retiendrez les règles d'or avant la pratique. Le seuil de réussite est de 80 %.",
-    voice: "Section 4 : la révision. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur." },
+    lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
+    voice: "Section 4 : la révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur." },
   { tab: 'drive', n: 5, title: 'Simulateur', head: 'Simulateur de conduite sécuritaire', icon: 'conduite', practice: true, goal: 'Inspecter, puis pratiquer le cycle de chargement', min: 45,
-    lead: "Vous ferez d'abord l'inspection avant usage. Ensuite, vous pratiquerez le cycle de travail au simulateur. Vous remplirez le godet au tas, le transporterez bas et le viderez dans le camion.",
-    voice: "Simulateur de conduite sécuritaire. Avant de conduire, faites l'inspection avant usage du chargeur. Ensuite, dans la cour, remplissez le godet au tas de gravier. Transportez la charge avec le godet bas. Videz-le ensuite dans la benne du camion ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur pendant le travail. Le simulateur vous prépare à la pratique. Ensuite, vous conduirez un vrai chargeur avec votre formateur." },
+    lead: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
+    voice: "Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. Avant de conduire, faites l'inspection avant usage du chargeur. Ensuite, dans la cour, remplissez le godet au tas de gravier. Transportez la charge avec le godet bas. Videz-le ensuite dans la benne du camion ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur pendant le travail. Le simulateur vous prépare à la pratique. Ensuite, vous conduirez un vrai chargeur avec votre formateur." },
 ];
 
 // Niveaux d'expérience (choix à l'accueil) : deux choix, comme le chariot. Le contenu est le même pour tous :
@@ -51,7 +51,7 @@ export const THEORY_STEPS = 3;
 // narration d'une fiche : titre et danger, puis chaque alinéa (l'alinéa lu est mis en évidence)
 export const slideVoiceParts = (s) => [`${s.t}. ${s.d}`, ...s.p];
 // fin d'une fiche (sauf la dernière de la série) : la voix invite à passer à la suivante (bouton Suivant)
-export const SLIDE_NEXT = 'Appuyez sur Suivant pour continuer.';
+export const SLIDE_NEXT = 'Pour continuer, appuyez sur la flèche de droite, sous la fiche.';
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 
 // voix d'accueil = le titre, puis le texte affiché sur la page d'accueil (index.html), comme le chariot
@@ -672,13 +672,13 @@ export const INSPECTION = [
 // ------------------------------------------------------------------ Pratique : conduite libre (simulateur)
 // Règles affichées avant la conduite et rappelées par les messages du simulateur.
 export const DRIVE_RULES = [
-  "Avant de rouler, bouclez la **ceinture** et desserrez le **frein de stationnement**. Choisissez ensuite le sens de marche.",
-  "Approchez le tas **en ligne droite**, le godet **à plat** au sol, à basse vitesse.",
-  "Un godet trop à plat laisse déborder le matériau. Dans le tas, **cavez** donc le godet par petits coups pour le remplir.",
-  "Transportez la charge avec le godet **bas**, à environ 40 cm du sol. Le centre de gravité reste alors bas, et vous voyez devant. Le manuel de votre machine peut indiquer une autre hauteur : suivez-le.",
-  "Levez le godet **seulement près du camion**, chargeur arrêté ou à très basse vitesse. Godet levé, freinez en douceur : un freinage brusque peut faire basculer le chargeur vers l'avant.",
-  "Un virage rapide avec le godet levé peut renverser le chargeur sur le côté. Ralentissez **avant** le virage.",
-  "Ralentissez avant de **changer de sens de marche**. Un changement brusque peut faire tomber la charge du godet. En marche arrière, regardez derrière vous.",
+  "Bouclez la **ceinture**, puis desserrez le **frein de stationnement**.",
+  "Approchez le tas **en ligne droite**, le godet **à plat**, à basse vitesse.",
+  "Dans le tas, **cavez** par petits coups pour remplir le godet : un godet trop à plat laisse déborder le matériau.",
+  "Transportez la charge godet **bas**, à environ 40 cm du sol ou selon le manuel : le chargeur reste stable et vous voyez devant.",
+  "Levez le godet **seulement près du camion**, à très basse vitesse. Godet levé, freinez en douceur : le chargeur peut basculer vers l'avant.",
+  "Ralentissez **avant** un virage : godet levé, un virage rapide peut renverser le chargeur sur le côté.",
+  "Ralentissez avant de **changer de sens de marche** : un changement brusque peut faire tomber la charge. En marche arrière, regardez derrière vous.",
 ];
 // commandes : [clavier, manette (disposition Xbox standard), action]
 export const DRIVE_KEYS = [

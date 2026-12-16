@@ -18,7 +18,7 @@ const texts = [
   ...SIGNALS.map((g) => `${g.t}. ${g.d}`),
   QUIZ_INVITE,
   VOICE_ESSAI,   // Réglages : essai du choix de la voix
-  SLIDE_NEXT,   // fin de fiche : « Appuyez sur Suivant pour continuer. »
+  SLIDE_NEXT,   // fin de fiche : « Pour continuer, appuyez sur la flèche de droite, sous la fiche. »
   ...GOLDEN_RULES.map((g) => g.v),
   ...PARTS.map(partVoice),
   ...PARTS.filter((p) => p.s && p.id !== 'chargeur').map(touchVoice),

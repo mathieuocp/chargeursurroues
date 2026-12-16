@@ -674,7 +674,7 @@ export class Explorer {
     const p = PARTS[this.idx];
     const nav = `<div class="xs-nav"><div class="xs-pn"><button data-act="xp-prev" aria-label="Pièce précédente">${icon('back')} Précédente</button><span>${esc($('#xp-count').textContent)}</span><button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ${icon('forward')}</button></div></div>`;
     if (!p) {
-      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chargeur sur roues articulé</h2>${INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
+      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chargeur sur roues articulé</h2><p class="xs-goal">${esc(stepOf('discover').lead)}</p>${INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
       ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du chargeur : elle s'allume.</p></div>${nav}</div>`;
       this.placeSide();
       this.fitSheet();
