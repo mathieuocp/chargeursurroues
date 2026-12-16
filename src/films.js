@@ -10,16 +10,16 @@
 // Aucun chiffre qui ne vient pas d'une fiche (règle 187 du chariot).
 // Appui dans le document de formation « 24Formation Chargeur sur pneus.pdf » (docs/sources/ du chariot ; document de
 // formation, pas une source officielle : en cas d'écart, la CNESST et le RSST priment) :
-//   film 1 (pente) : p. 49, « Pour transporter la charge en descente, roulez en marche arrière » ;
-//   film 2 (recul) : p. 33, autocollant « La machine recule » ; alarme de recul à réenclenchement automatique : Code de sécurité
+//   film 2 (pente) : p. 49, « Pour transporter la charge en descente, roulez en marche arrière » ;
+//   film 1 (recul) : p. 33, autocollant « La machine recule » ; alarme de recul à réenclenchement automatique : Code de sécurité
 //     pour les travaux de construction, art. 3.10.12 (engins de terrassement) ; « regardez derrière » : fiche Piétons de src/data.js ;
-//   film 3 (articulation) : p. 33, « Risque de coincement au niveau de l'articulation du châssis lorsque la machine braque » ;
-//   film 4 (ligne électrique) : p. 17, ne pas travailler près de câbles électriques ; distance de 3 m sous 125 000 V : Code de sécurité pour les travaux de construction, art. 5.2.1 (fiche de src/data.js).
-//   film 5 (camion) : le document ne parle pas de la cabine du camion (p. 53 et 54 : vider au centre de la benne, vérifier que le
+//   film 4 (articulation) : p. 33, « Risque de coincement au niveau de l'articulation du châssis lorsque la machine braque » ;
+//   film 3 (ligne électrique) : p. 17, ne pas travailler près de câbles électriques ; distance de 3 m sous 125 000 V : Code de sécurité pour les travaux de construction, art. 5.2.1 (fiche de src/data.js).
+//   film 6 (camion) : le document ne parle pas de la cabine du camion (p. 53 et 54 : vider au centre de la benne, vérifier que le
 //     camion n'est plus dessous avant d'abaisser) ; « aucune charge au-dessus de la tête des travailleurs » : Code de sécurité pour les
 //     travaux de construction, art. 3.10.4, par. 4 ; godet à côté de la cabine, chauffeur dans sa cabine ou hors de la zone : technique
 //     « Charger à côté de la cabine du camion » de src/data.js (demande 232) ;
-//   film 6 (quitter le poste) : p. 31, « Ne quittez jamais la machine avec le sélecteur de rapport en position de marche AV ou AR avec
+//   film 5 (quitter le poste) : p. 31, « Ne quittez jamais la machine avec le sélecteur de rapport en position de marche AV ou AR avec
 //     moteur tournant » ; commandes jamais abandonnées godet levé : Code de sécurité pour les travaux de construction, art. 3.10.4,
 //     par. 5 ; godet au sol, point mort, frein, commandes verrouillées, moteur arrêté, clé : fiche « Stationner godet au sol, clé
 //     retirée » de src/data.js ; trois points d'appui, face à la machine : p. 15 et 24, et fiche « Monter et descendre face à la machine ».
@@ -103,7 +103,7 @@ export function tireContact(S, x, z) {
   return { p: [px, pz], n: [(x - px) / d, (z - pz) / d] };
 }
 
-// ---------------------------------------------------------------- ligne électrique (film 4)
+// ---------------------------------------------------------------- ligne électrique (film 3)
 // Ligne en travers de la cour, sur deux poteaux ; les fils pendent un peu entre les poteaux (point le plus bas au
 // milieu). Plus bas point : 5,7 m. Godet levé au maximum : le haut du godet monte à environ 6,1 m.
 export const LINE = { x: -20, z0: -31.0, z1: -19.6, top: 7.0, low: 5.7, wires: [-0.75, 0, 0.75] };
@@ -129,7 +129,7 @@ export function lineGap(S) {
 const WIRE = (c) => { const g = lineGap(c.S); return g ? g.p : [LINE.x, LINE.low, -25.3]; };
 
 
-// ---------------------------------------------------------------- opérateur qui descend du chargeur (film 6)
+// ---------------------------------------------------------------- opérateur qui descend du chargeur (film 5)
 // Repère du châssis arrière (x vers l'avant, z vers la droite ; porte et marches à gauche, -z). Hanche du personnage :
 // 0,92 m au-dessus de ses pieds. Plancher de la cabine : 1,50 m ; dessus des marches : 1,16, 0,80 et 0,44 m (src/loader.js).
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
@@ -212,7 +212,7 @@ export function opLeave(c, t, door) {
   return true;
 }
 
-// ---------------------------------------------------------------- films 5 et 6 : repères, caméras, aides
+// ---------------------------------------------------------------- films Camion et Quitter le poste : repères, caméras, aides
 const TRUCK_CAB = (c) => [c.Y.truck.X + 3.6, 3.25, c.Y.truck.Z];
 const FRONT_WHEELS = (c) => { const [x, z] = c.S.frontPt(1.65, -1.2); return [x, c.S.y + 0.8, z]; };
 const CAM_TRUCK = { mode: 'fixed', pos: [22, 8, 25], look: [12.5, 2.4, 12] };
@@ -233,52 +233,9 @@ function blockRoom(c, x, z, dir) {
   return 2;
 }
 
+// ordre d'importance (demande 264) : le heurt d'une personne d'abord, puis basculement, électrisation, coincement
 export const FILMS = [
-  // ================================================================ 1. pente
-  {
-    id: 'pente',
-    title: 'Godet chargé : descendre en marche arrière',
-    risk: 'basculement vers l\'avant',
-    ill: 'pente',
-    replay: true,
-    reprise: { de: 2.8, a: 6.4 },   // demande 213 : descente, freinage, roues arrière qui décollent
-    stops: [
-      { seg: 'go', after: 2.85, target: BUCKET, say: 'Le godet est chargé et levé : le centre de gravité est haut.' },
-      { when: (c) => c.S.pitch < -0.12, target: MACHINE, say: 'Le chargeur descend en marche avant : le godet, le côté lourd, est du côté du bas.' },
-      { seg: 'brake', after: 0.15, target: CAB, say: 'L\'opérateur descend vite, puis il freine fort.' },
-      { when: (c) => c.S.pitchTip > 0.06 && c.S.pitchVel <= 0, target: REAR_WHEELS, kind: 'consequence', say: 'Les roues arrière quittent le sol : le chargeur bascule vers l\'avant.' },
-    ],
-    retenir: 'Godet chargé, descendez la pente en marche arrière, avec le godet bas.',
-    lesson: [
-      'Gardez toujours le côté lourd de la machine du côté du haut de la pente. Sinon, elle peut basculer vers le bas.',
-      'Godet chargé, le godet est le côté lourd : montez en marche avant et descendez en marche arrière.',
-    ],
-    phases: [
-      {
-        kind: 'bad',
-        setup(ctx) { base(ctx, { x: -21.3, z: 20, psi: Math.PI, lift: 0.75, load: 3.4, kmh: 16 }); },
-        cam: { mode: 'track', off: [1.5, 7.2, 32.5], look: [-1, 1.4, 0] },
-        segments: [
-          { d: 4, intro: true, in: { brake: 1 }, cap: 'Le godet est plein de gravier. L\'opérateur va descendre la rampe.' },
-          { id: 'go', d: 7, in: { throttle: 1 }, cap: 'Il descend vite, en marche avant, avec le godet levé.', end: (c) => c.S.x < -31.2 },
-          { id: 'brake', d: 4, in: { brake: 1 }, cap: 'Il freine fort dans la descente.', end: (c) => c.state.tipT !== undefined && c.time - c.state.tipT > 2.2,
-            every(c) { if (c.S.pitchTip > 0.01 && c.state.tipT === undefined) c.state.tipT = c.time; } },
-        ],
-      },
-      {
-        kind: 'good',
-        setup(ctx) { base(ctx, { x: -27.5, z: 20, psi: 0, lift: 0.06, load: 3.4, gear: 'AR' }); },
-        cam: { mode: 'track', off: [1.5, 7.2, 32.5], look: [-1, 1.4, 0] },
-        segments: [
-          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même pente, même charge : le godet chargé est bas, et il reste du côté du haut.' },
-          { d: 12, in: { throttle: 0.3 }, cap: 'L\'opérateur descend en marche arrière, lentement.', end: (c) => c.S.x < -40.5 },
-          { d: 3, in: { brake: 1 }, cap: 'Le chargeur reste stable sur ses quatre roues.' },
-        ],
-      },
-    ],
-  },
-
-  // ================================================================ 2. marche arrière
+  // ================================================================ 1. marche arrière
   {
     id: 'recul',
     title: 'Vérifier l\'alarme de recul, puis regarder derrière',
@@ -347,7 +304,96 @@ export const FILMS = [
     ],
   },
 
-  // ================================================================ 3. articulation
+  // ================================================================ 2. pente
+  {
+    id: 'pente',
+    title: 'Godet chargé : descendre en marche arrière',
+    risk: 'basculement vers l\'avant',
+    ill: 'pente',
+    replay: true,
+    reprise: { de: 2.8, a: 6.4 },   // demande 213 : descente, freinage, roues arrière qui décollent
+    stops: [
+      { seg: 'go', after: 2.85, target: BUCKET, say: 'Le godet est chargé et levé : le centre de gravité est haut.' },
+      { when: (c) => c.S.pitch < -0.12, target: MACHINE, say: 'Le chargeur descend en marche avant : le godet, le côté lourd, est du côté du bas.' },
+      { seg: 'brake', after: 0.15, target: CAB, say: 'L\'opérateur descend vite, puis il freine fort.' },
+      { when: (c) => c.S.pitchTip > 0.06 && c.S.pitchVel <= 0, target: REAR_WHEELS, kind: 'consequence', say: 'Les roues arrière quittent le sol : le chargeur bascule vers l\'avant.' },
+    ],
+    retenir: 'Godet chargé, descendez la pente en marche arrière, avec le godet bas.',
+    lesson: [
+      'Gardez toujours le côté lourd de la machine du côté du haut de la pente. Sinon, elle peut basculer vers le bas.',
+      'Godet chargé, le godet est le côté lourd : montez en marche avant et descendez en marche arrière.',
+    ],
+    phases: [
+      {
+        kind: 'bad',
+        setup(ctx) { base(ctx, { x: -21.3, z: 20, psi: Math.PI, lift: 0.75, load: 3.4, kmh: 16 }); },
+        cam: { mode: 'track', off: [1.5, 7.2, 32.5], look: [-1, 1.4, 0] },
+        segments: [
+          { d: 4, intro: true, in: { brake: 1 }, cap: 'Le godet est plein de gravier. L\'opérateur va descendre la rampe.' },
+          { id: 'go', d: 7, in: { throttle: 1 }, cap: 'Il descend vite, en marche avant, avec le godet levé.', end: (c) => c.S.x < -31.2 },
+          { id: 'brake', d: 4, in: { brake: 1 }, cap: 'Il freine fort dans la descente.', end: (c) => c.state.tipT !== undefined && c.time - c.state.tipT > 2.2,
+            every(c) { if (c.S.pitchTip > 0.01 && c.state.tipT === undefined) c.state.tipT = c.time; } },
+        ],
+      },
+      {
+        kind: 'good',
+        setup(ctx) { base(ctx, { x: -27.5, z: 20, psi: 0, lift: 0.06, load: 3.4, gear: 'AR' }); },
+        cam: { mode: 'track', off: [1.5, 7.2, 32.5], look: [-1, 1.4, 0] },
+        segments: [
+          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même pente, même charge : le godet chargé est bas, et il reste du côté du haut.' },
+          { d: 12, in: { throttle: 0.3 }, cap: 'L\'opérateur descend en marche arrière, lentement.', end: (c) => c.S.x < -40.5 },
+          { d: 3, in: { brake: 1 }, cap: 'Le chargeur reste stable sur ses quatre roues.' },
+        ],
+      },
+    ],
+  },
+
+  // ================================================================ 3. ligne électrique
+  {
+    id: 'ligne',
+    title: 'Godet bas sous une ligne électrique',
+    risk: 'électrisation',
+    ill: 'ligne',
+    replay: true,
+    reprise: { de: 5.6, a: 9.9 },   // demande 213 : le godet monte à moins de 3 m, puis touche la ligne
+    showGap: true,
+    stops: [
+      { t: 5.7, target: BUCKET, say: 'L\'opérateur lève le godet en roulant vers la ligne.' },
+      { when: (c) => { const g = lineGap(c.S); return g && g.d < 3; }, target: WIRE, say: 'Le godet est à moins de 3 m de la ligne.' },
+      { seg: 'contact', after: 0.3, target: WIRE, kind: 'consequence', say: 'Le godet touche la ligne : le courant passe dans la machine et dans le sol autour d\'elle.' },
+    ],
+    retenir: 'Gardez le godet bas, à 3 m ou plus d\'une ligne de moins de 125 000 volts.',
+    lesson: [
+      'Plus la tension est haute, plus la distance est grande.',
+      'Si la machine touche une ligne, restez dans la cabine. Le sol autour de la machine est sous tension : gardez les personnes loin de la machine, du godet et des câbles.',
+    ],
+    phases: [
+      {
+        kind: 'bad',
+        setup(ctx) { base(ctx, { x: -35, z: -25.3, psi: 0, lift: 0.06, load: 2.6 }); ctx.powerLine(true); },
+        cam: { mode: 'fixed', pos: [-32, 4.5, -15], look: [-26.5, 3.6, -25.3], fov: 60 },
+        segments: [
+          { d: 4.5, intro: true, in: { brake: 1 }, cap: 'Une ligne électrique de moins de 125 000 volts traverse la cour. La distance minimale est de 3 m.' },
+          { id: 'go', d: 12, in: { throttle: 0.25, lift: 1, curl: 0.3 }, cap: 'L\'opérateur lève le godet en roulant vers la ligne.',
+            every(c) { const g = lineGap(c.S); c.state.gap = g; if (g && g.hit) c.contact(g.p); } },
+          { id: 'contact', d: 2.6, in: { brake: 1 }, cap: 'Le godet touche la ligne.' },
+        ],
+      },
+      {
+        kind: 'good',
+        setup(ctx) { base(ctx, { x: -35, z: -25.3, psi: 0, lift: 0.06, load: 2.6 }); ctx.powerLine(true); },
+        cam: { mode: 'fixed', pos: [-32, 4.5, -15], look: [-26.5, 3.6, -25.3], fov: 60 },
+        segments: [
+          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même trajet : l\'opérateur repère la ligne avant de s\'approcher.' },
+          { d: 11, in: { throttle: 0.25 }, cap: 'Il garde le godet bas pour passer sous la ligne.', end: (c) => c.S.x > -18.5,
+            every(c) { c.state.gap = lineGap(c.S); } },
+          { d: 3.5, in: { brake: 1 }, cap: 'Le godet reste à plus de 3 m de la ligne.', every(c) { c.state.gap = lineGap(c.S); } },
+        ],
+      },
+    ],
+  },
+
+  // ================================================================ 4. articulation
   // Machine arrêtée, volant tourné : les deux châssis pivotent à l'articulation, chacun de la moitié de l'angle.
   // Le pneu avant balaie l'espace entre les roues et heurte la personne qui s'y tient (calcul du modèle : à
   // 40°, l'espace entre les pneus ne se ferme pas tout à fait ; c'est le pneu qui frappe et pousse).
@@ -411,102 +457,7 @@ export const FILMS = [
     ],
   },
 
-  // ================================================================ 4. ligne électrique
-  {
-    id: 'ligne',
-    title: 'Godet bas sous une ligne électrique',
-    risk: 'électrisation',
-    ill: 'ligne',
-    replay: true,
-    reprise: { de: 5.6, a: 9.9 },   // demande 213 : le godet monte à moins de 3 m, puis touche la ligne
-    showGap: true,
-    stops: [
-      { t: 5.7, target: BUCKET, say: 'L\'opérateur lève le godet en roulant vers la ligne.' },
-      { when: (c) => { const g = lineGap(c.S); return g && g.d < 3; }, target: WIRE, say: 'Le godet est à moins de 3 m de la ligne.' },
-      { seg: 'contact', after: 0.3, target: WIRE, kind: 'consequence', say: 'Le godet touche la ligne : le courant passe dans la machine et dans le sol autour d\'elle.' },
-    ],
-    retenir: 'Gardez le godet bas, à 3 m ou plus d\'une ligne de moins de 125 000 volts.',
-    lesson: [
-      'Plus la tension est haute, plus la distance est grande.',
-      'Si la machine touche une ligne, restez dans la cabine. Le sol autour de la machine est sous tension : gardez les personnes loin de la machine, du godet et des câbles.',
-    ],
-    phases: [
-      {
-        kind: 'bad',
-        setup(ctx) { base(ctx, { x: -35, z: -25.3, psi: 0, lift: 0.06, load: 2.6 }); ctx.powerLine(true); },
-        cam: { mode: 'fixed', pos: [-32, 4.5, -15], look: [-26.5, 3.6, -25.3], fov: 60 },
-        segments: [
-          { d: 4.5, intro: true, in: { brake: 1 }, cap: 'Une ligne électrique de moins de 125 000 volts traverse la cour. La distance minimale est de 3 m.' },
-          { id: 'go', d: 12, in: { throttle: 0.25, lift: 1, curl: 0.3 }, cap: 'L\'opérateur lève le godet en roulant vers la ligne.',
-            every(c) { const g = lineGap(c.S); c.state.gap = g; if (g && g.hit) c.contact(g.p); } },
-          { id: 'contact', d: 2.6, in: { brake: 1 }, cap: 'Le godet touche la ligne.' },
-        ],
-      },
-      {
-        kind: 'good',
-        setup(ctx) { base(ctx, { x: -35, z: -25.3, psi: 0, lift: 0.06, load: 2.6 }); ctx.powerLine(true); },
-        cam: { mode: 'fixed', pos: [-32, 4.5, -15], look: [-26.5, 3.6, -25.3], fov: 60 },
-        segments: [
-          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même trajet : l\'opérateur repère la ligne avant de s\'approcher.' },
-          { d: 11, in: { throttle: 0.25 }, cap: 'Il garde le godet bas pour passer sous la ligne.', end: (c) => c.S.x > -18.5,
-            every(c) { c.state.gap = lineGap(c.S); } },
-          { d: 3.5, in: { brake: 1 }, cap: 'Le godet reste à plus de 3 m de la ligne.', every(c) { c.state.gap = lineGap(c.S); } },
-        ],
-      },
-    ],
-  },
-
-  // ================================================================ 5. camion : godet au-dessus de la cabine
-  // Le godet chargé arrive face à la cabine du camion, puis l'opérateur tourne vers la benne : le godet passe
-  // au-dessus de la cabine et du gravier en tombe (morceaux lâchés du dessus de la charge, src/prevention.js).
-  {
-    id: 'camion',
-    title: 'Charger par le côté de la benne',
-    risk: 'chute de matériau sur la cabine du camion',
-    ill: 'camion',
-    replay: true,
-    debris: true,
-    stops: [
-      { seg: 'go', after: 1.2, target: BUCKET, say: 'L\'opérateur arrive en face de la cabine du camion, et non en face de la benne.' },
-      { seg: 'over', after: 0.5, target: BUCKET, say: 'Le godet chargé passe au-dessus de la cabine, où se trouve le chauffeur.' },
-      { when: (c) => (c.state.roofHits || 0) >= 3, target: TRUCK_CAB, kind: 'consequence', say: 'Du gravier tombe du godet sur la cabine du camion.' },
-    ],
-    retenir: 'Chargez le camion par le côté de la benne. Ne passez jamais le godet au-dessus de la cabine.',
-    lesson: [
-      'Du matériau peut tomber d\'un godet chargé. Passez le godet à côté de la cabine du camion, jamais au-dessus d\'une personne.',
-      'Demandez au chauffeur de rester dans sa cabine ou hors de la zone de chargement.',
-    ],
-    phases: [
-      {
-        kind: 'bad',
-        setup(ctx) { base(ctx, { x: 13.8, z: 4.5, psi: -Math.PI / 2, lift: 0.55, load: 3.4 }); },
-        cam: CAM_TRUCK,
-        segments: [
-          { d: 4, intro: true, in: { brake: 1 }, cap: 'Le godet est plein de gravier. Le chauffeur attend dans la cabine du camion.' },
-          { id: 'go', d: 12, in: { throttle: 0.3, lift: 1 }, cap: 'L\'opérateur s\'approche de la cabine du camion, godet levé.', end: (c) => edgeZ(c.S) > 15.2 },
-          { id: 'over', d: 3.2, in: { brake: 1, steer: -1 }, cap: 'Il tourne vers la benne : le godet passe au-dessus de la cabine.',
-            at(c) { for (let i = 0; i < 4; i++) spillChunk(c); },
-            every(c) { c.state.acc = (c.state.acc || 0) + 1; if (c.time < 2.6 && c.state.acc % 9 === 0) spillChunk(c); } },
-          { id: 'fall', d: 2.5, in: { brake: 1 }, cap: 'Du gravier tombe sur la cabine du camion.' },
-        ],
-      },
-      {
-        kind: 'good',
-        setup(ctx) { base(ctx, { x: 9.1, z: 3.0, psi: -Math.PI / 2, lift: 0.06, load: 3.4 }); },
-        cam: CAM_TRUCK,
-        segments: [
-          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même camion, même charge : le chauffeur attend dans sa cabine.' },
-          { d: 12, in: (c) => ({ throttle: 0.3, lift: c.S.bucketLow(c.S.lift, c.S.curl) < 2.9 ? 1 : 0 }), cap: 'L\'opérateur arrive par le côté de la benne. Il lève le godet avant d\'arriver au camion.',
-            end: (c) => c.S.frontPt(2.45, 0)[1] > 12.75 },
-          { d: 5, in: (c) => ({ brake: 1, curl: -0.6 }), cap: 'Il vide le godet lentement, au centre de la benne.', end: (c) => c.S.load < 0.05 && !c.S.pouring },
-          { d: 4, in: (c) => ({ throttle: 0.3, lift: c.time > 1.6 ? -1 : 0, curl: 0.5 }), cap: 'Il recule avant d\'abaisser le godet.', at(c) { c.S.gear = 'AR'; } },
-          { d: 3, in: { brake: 1, lift: -1 }, cap: 'Le godet n\'est jamais passé au-dessus de la cabine.' },
-        ],
-      },
-    ],
-  },
-
-  // ================================================================ 6. quitter le poste
+  // ================================================================ 5. quitter le poste
   // L'opérateur descend, moteur en marche, sélecteur en marche avant, frein de stationnement desserré : dès que
   // personne ne tient le frein, le convertisseur de couple fait avancer le chargeur au ralenti (src/sim-physics.js).
   {
@@ -521,7 +472,7 @@ export const FILMS = [
       { seg: 'go', after: 0.6, target: PERSON, say: 'Le travailleur est devant les blocs de béton, dos au chargeur. Le godet est levé à sa hauteur.' },
       { seg: 'impact', after: 0.6, target: PERSON, kind: 'consequence', say: 'Le godet pousse le travailleur contre les blocs : il est coincé.' },
     ],
-    retenir: 'Avant de descendre, posez le godet au sol, serrez le frein, arrêtez le moteur et retirez la clé.',
+    retenir: 'Avant de descendre, posez le godet au sol, mettez le point mort, serrez le frein, verrouillez les commandes, arrêtez le moteur et retirez la clé.',
     lesson: [
       'Moteur en marche, un chargeur laissé en marche avant avance seul dès que personne ne tient le frein. Mettez le sélecteur au point mort et serrez le frein de stationnement.',
       'Verrouillez les commandes hydrauliques. Ainsi, un geste involontaire sur un levier reste sans effet sur le bras.',
@@ -580,6 +531,56 @@ export const FILMS = [
       },
     ],
   },
+  // ================================================================ 6. camion : godet au-dessus de la cabine
+  // Le godet chargé arrive face à la cabine du camion, puis l'opérateur tourne vers la benne : le godet passe
+  // au-dessus de la cabine et du gravier en tombe (morceaux lâchés du dessus de la charge, src/prevention.js).
+  {
+    id: 'camion',
+    title: 'Charger par le côté de la benne',
+    risk: 'chute de matériau sur la cabine du camion',
+    ill: 'camion',
+    replay: true,
+    debris: true,
+    stops: [
+      { seg: 'go', after: 1.2, target: BUCKET, say: 'L\'opérateur arrive en face de la cabine du camion, et non en face de la benne.' },
+      { seg: 'over', after: 0.5, target: BUCKET, say: 'Le godet chargé passe au-dessus de la cabine, où se trouve le chauffeur.' },
+      { when: (c) => (c.state.roofHits || 0) >= 3, target: TRUCK_CAB, kind: 'consequence', say: 'Du gravier tombe du godet sur la cabine du camion.' },
+    ],
+    retenir: 'Chargez le camion par le côté de la benne. Ne passez jamais le godet au-dessus de la cabine.',
+    lesson: [
+      'Du matériau peut tomber d\'un godet chargé. Passez le godet à côté de la cabine du camion, jamais au-dessus d\'une personne.',
+      'Demandez au chauffeur de rester dans sa cabine ou hors de la zone de chargement.',
+    ],
+    phases: [
+      {
+        kind: 'bad',
+        setup(ctx) { base(ctx, { x: 13.8, z: 4.5, psi: -Math.PI / 2, lift: 0.55, load: 3.4 }); },
+        cam: CAM_TRUCK,
+        segments: [
+          { d: 4, intro: true, in: { brake: 1 }, cap: 'Le godet est plein de gravier. Le chauffeur attend dans la cabine du camion.' },
+          { id: 'go', d: 12, in: { throttle: 0.3, lift: 1 }, cap: 'L\'opérateur s\'approche de la cabine du camion, godet levé.', end: (c) => edgeZ(c.S) > 15.2 },
+          { id: 'over', d: 3.2, in: { brake: 1, steer: -1 }, cap: 'Il tourne vers la benne : le godet passe au-dessus de la cabine.',
+            at(c) { for (let i = 0; i < 4; i++) spillChunk(c); },
+            every(c) { c.state.acc = (c.state.acc || 0) + 1; if (c.time < 2.6 && c.state.acc % 9 === 0) spillChunk(c); } },
+          { id: 'fall', d: 2.5, in: { brake: 1 }, cap: 'Du gravier tombe sur la cabine du camion.' },
+        ],
+      },
+      {
+        kind: 'good',
+        setup(ctx) { base(ctx, { x: 9.1, z: 3.0, psi: -Math.PI / 2, lift: 0.06, load: 3.4 }); },
+        cam: CAM_TRUCK,
+        segments: [
+          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même camion, même charge : le chauffeur attend dans sa cabine.' },
+          { d: 12, in: (c) => ({ throttle: 0.3, lift: c.S.bucketLow(c.S.lift, c.S.curl) < 2.9 ? 1 : 0 }), cap: 'L\'opérateur arrive par le côté de la benne. Il lève le godet avant d\'arriver au camion.',
+            end: (c) => c.S.frontPt(2.45, 0)[1] > 12.75 },
+          { d: 5, in: (c) => ({ brake: 1, curl: -0.6 }), cap: 'Il vide le godet lentement, au centre de la benne.', end: (c) => c.S.load < 0.05 && !c.S.pouring },
+          { d: 4, in: (c) => ({ throttle: 0.3, lift: c.time > 1.6 ? -1 : 0, curl: 0.5 }), cap: 'Il recule avant d\'abaisser le godet.', at(c) { c.S.gear = 'AR'; } },
+          { d: 3, in: { brake: 1, lift: -1 }, cap: 'Le godet n\'est jamais passé au-dessus de la cabine.' },
+        ],
+      },
+    ],
+  },
+
 ];
 
 // Phrases fixes des films (comme le chariot)

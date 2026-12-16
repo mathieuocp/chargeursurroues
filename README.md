@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.35
+
+- Ordre d'importance (demandes 264 et 265) : fiches et points de la Sécurité dans l'ordre du risque (ceinture et piétons d'abord, ÉPI et plein à la fin) ; phrase clé de chaque thème dans la barre du bas, comme au chariot ; pièces, voyants et films de Prévention réordonnés ; environ 12 phrases corrigées, textes de loi inchangés.
+
 ### 0.9.34
 
 - Parité de l'expérience (demande 263) : l'objectif de chaque section sous son titre, avec un verbe d'action ; titres au même endroit sur toutes les pages. Mode En classe par défaut, sans les cartes « Je découvre / J'utilise déjà » (elles reviennent en mode Individuel) ; accueil centré en hauteur. Menu rentré : narration, taille du texte, plein écran, réglages. Sécurité : barre du bas pour passer d'un point à l'autre et tuile Quiz. Prévention : en-tête et tuile Quiz. Révision : quiz en tête, règles d'or et « Suis-je prêt ? » ouverts, en images. Prévention : « Lancer la situation ». Page « Le chargeur » : en-tête « 02 » avec l'objectif. Simulateur sur téléphone : texte « Avant de prendre les commandes » raccourci.
