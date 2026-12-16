@@ -1140,7 +1140,6 @@ body.theme-nuit .disclaimer .aib-human.aib-pending { color: #f0b85a; }
 /* ===== Parité de l'expérience, série 1 (demande 263) ===== */
 /* Objectif sous le titre de chaque section : toujours visible, à toutes les tailles (la fiche serrée ne le cache plus) */
 #tab-theory.sec-tight .sec-head .lead, .sec-head .lead { display: block !important; }
-.xs-goal { margin: 2px 0 10px; font-weight: 600; color: var(--text-2, #36505f); }
 /* En classe (par défaut) : pas de choix « Je découvre / J'utilise déjà » à l'accueil ; il revient en mode Individuel */
 body:not(.student) #tab-home .level-pick { display: none !important; }
 /* Prévention : tuile Quiz au bout des cartes des films (comme le pont roulant) */
@@ -1171,3 +1170,10 @@ body:not(.student) #tab-home .level-pick { display: none !important; }
 body.mobile:not(.xp-catalog) #xp-side .xp-guide { display: block; padding: 6px 2px 2px; }
 body.mobile:not(.xp-catalog) #xp-side .xp-guide .xp-steps { display: none; }
 body.mobile #xp-side .xp-guide .xp-goal { margin: 0; font-size: 15px; line-height: 1.35; color: var(--text-2); }
+/* Le chargeur : en-tête de la section (#xp-head, .page-head du chariot) au-dessus des catégories, sur grand écran
+   seulement (placé par layoutCatalog) ; ailleurs, l'objectif reste en tête de la liste des pièces */
+body:not(.xp-catalog) #xp-head { display: none !important; }
+body.mobile:not(.xp-catalog) #xp-list .xp-goal { display: block; }
+#xp-head .tab-title { line-height: 1; }
+/* fenêtre basse : le numéro garde la taille de celui des autres sections (le titre reste au même endroit) */
+#xp-head.page-head.one-line .step-num { font-size: 3.4em !important; }
