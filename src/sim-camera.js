@@ -7,7 +7,11 @@
 //   à l'approche d'un tas, du camion ou de la trémie (avant le contact), de côté et vers l'avant : on voit
 //   l'espace entre le godet et l'obstacle se fermer ;
 //   dans la rampe, de côté (on voit la pente) ; un piéton proche : la caméra recule et le montre aussi.
-//   Défi : la prochaine destination (cible au sol) reste dans l'image avec le chargeur (demande 273).
+//   Défi : la prochaine destination (cible au sol) reste dans l'image quand elle est devant (léger recul, demandes
+//   273 et 277) ; les flèches et les chevrons au sol montrent le chemin, la caméra ne tourne pas vers elle.
+// - Plan « Objectif » (demande 277) : au début d'un défi et à chaque nouvelle destination, en vue extérieure, un
+//   plan d'environ 3 s cadre ensemble le chargeur, ce qu'il doit déplacer et la destination, dans la zone libre de
+//   l'écran ; puis la caméra revient en 1 s à son plan de conduite. Toute commande de conduite l'interrompt.
 // - Arrière : derrière le chargeur, dans l'axe moyen des deux châssis.
 // - Cabine : œil de l'opérateur, juste derrière sa tête (poste de conduite, volant et mains visibles).
 // - Godet : de côté, à la hauteur du godet (remplissage, hauteur au-dessus de la benne).
@@ -27,6 +31,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+// plan « Objectif » : entrée en fondu (s), tenue (s), retour au plan de conduite (s)
+const OBJ_IN = 0.9, OBJ_HOLD = 3, OBJ_OUT = 1;
+// éléments affichés par-dessus la 3D pendant la conduite : la zone libre se calcule sur leurs rectangles réels
+const COVER = '#drive .panel, #dr-top, #dr-pad > *, #dr-pad .dp-g, #dr-msgs > *, #hud-dash, #dr-ready, .dr-retro, #dr-bed, #tour .tour-card, #auto-cap, #m-tabbar, #narr-dock';
 
 // amortissement critique de s[k] vers target ; time ≈ temps de réponse (s)
 function damp(s, k, target, time, dt) {
@@ -61,7 +69,12 @@ export class SimCamera {
     for (const ev of ['pointerup', 'pointercancel']) el.addEventListener(ev, (e) => { ptr.delete(e.pointerId); pinch = 0; });
     el.addEventListener('wheel', (e) => { if (drive.app.mode === 'drive') this.zoomBy(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: true });
   }
-  reset() { this.s = {}; this.off = null; this.gazeS = 0; this.gazeSV = 0; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.blend = null; this.snap = true; this.tour = null; }
+  reset() { this.s = {}; this.off = null; this.gazeS = 0; this.gazeSV = 0; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1; this.blend = null; this.snap = true; this.tour = null; this.obj = null; }
+  // plan « Objectif » : pts = chargeur, objet à déplacer et destination (points du monde)
+  showObjective(pts) { this.obj = pts && pts.length ? { pts, t: 0, w: 0, out: null } : null; }
+  // toute commande de conduite : retour au plan de conduite (1 s, depuis la position atteinte)
+  stopObjective() { const O = this.obj; if (O && !O.out) O.out = { t: 0, w: O.w }; }
+  get objectiveOn() { return !!(this.obj && !this.obj.out); }
   // tour du chargeur (inspection avant usage) : dur secondes, n points nommés (onIndex), puis onEnd
   startTour(dur, onIndex, onEnd, n) {
     const cam = this.d.app.camera;
@@ -88,12 +101,13 @@ export class SimCamera {
   next() { this.set((this.i + 1) % CAMS.length); }
   set(i) {
     if (i === this.i) return;
+    this.obj = null;
     const cam = this.d.app.camera;
     this.blend = { t: 0, p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov };
     this.i = i; this.s = {}; this.u = { yaw: 0, pitch: 0, idle: 99 }; this.zoom = 1;
   }
-  drag(dx, dy) { const u = this.u; u.yaw = wrap(u.yaw - dx * 0.006); u.pitch = clamp(u.pitch + dy * 0.004, -0.5, 1.0); u.idle = 0; }
-  zoomBy(k) { this.zoom = clamp(this.zoom * k, 0.55, 1.9); this.u.idle = 0; }
+  drag(dx, dy) { this.stopObjective(); const u = this.u; u.yaw = wrap(u.yaw - dx * 0.006); u.pitch = clamp(u.pitch + dy * 0.004, -0.5, 1.0); u.idle = 0; }
+  zoomBy(k) { this.stopObjective(); this.zoom = clamp(this.zoom * k, 0.55, 1.9); this.u.idle = 0; }
 
   // repères du chargeur : centre (articulation), axe moyen des châssis, godet dans le monde
   frame() {
@@ -162,15 +176,50 @@ export class SimCamera {
         cam.up.set(0, 1, 0);
       }
     }
+    // plan « Objectif » (vues extérieures), mêlé au plan de conduite selon son poids w
+    const touring = this.d.tour && this.d.tour.on;
+    const ob = this.obj && !this.tour && (mode === 'operator' || mode === 'chase') ? this.objective(cam, F, this.snap || touring ? 0 : Math.min(dt, 0.1)) : null;
     // centre optique : centre de la zone libre en vue Caméraman, centre de l'écran ailleurs (fondu)
     const A = mode === 'operator' && !this.tour ? this.zone : null;
-    const ox = A ? innerWidth / 2 - A.cx : 0, oy = A ? innerHeight / 2 - A.cy : 0;
+    let ox = A ? innerWidth / 2 - A.cx : 0, oy = A ? innerHeight / 2 - A.cy : 0;
+    if (ob) { ox = lerp(ox, ob.ox, ob.w); oy = lerp(oy, ob.oy, ob.w); }
     const o = this.off || (this.off = { x: ox, y: oy });
     const kk = this.snap ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) / 0.3);
     o.x += (ox - o.x) * kk; o.y += (oy - o.y) * kk;
     this.snap = false;
     cam.updateProjectionMatrix();
     this.applyOffset();
+  }
+
+  // Plan « Objectif » : pose calculée une fois (plan fixe, stable), en hauteur derrière le chargeur, tournée vers
+  // l'objectif ; les points tiennent dans la zone libre (mesurée sur les éléments affichés, visite guidée comprise).
+  objective(cam, F, dt) {
+    const O = this.obj;
+    // la pose se calcule à la première image où la conduite avance (après la visite guidée et la fiche de départ)
+    if (!O.pose && !dt) return null;
+    if (!O.pose) {
+      const A = this.freeArea(0), pts = O.pts, c = new THREE.Vector3();
+      for (const q of pts) c.add(q);
+      c.multiplyScalar(1 / pts.length);
+      // regard horizontal : du chargeur vers le centre de l'objectif (devant lui si l'objectif est sur lui)
+      const h = new THREE.Vector3(c.x - F.c.x, 0, c.z - F.c.z);
+      if (h.length() < 4) h.copy(F.f); h.normalize();
+      const f = h.multiplyScalar(Math.cos(0.72)).setY(-Math.sin(0.72)).normalize();
+      const fov = 50, Fit = this.fit(pts, f, fov, cam.aspect, A, { fill: 0.82, dMin: 12, dMax: 75, d0: 24 });
+      const p = this.keep(Fit.T.clone().addScaledVector(f, -Fit.D));
+      const m = new THREE.Matrix4().lookAt(p, Fit.T, UP);
+      O.pose = { p, q: new THREE.Quaternion().setFromRotationMatrix(m), fov, ox: innerWidth / 2 - A.cx, oy: innerHeight / 2 - A.cy };
+    }
+    O.t += dt;
+    if (!O.out && O.t >= OBJ_IN + OBJ_HOLD) O.out = { t: 0, w: O.w };
+    if (O.out) { O.out.t += dt; O.w = O.out.w * (1 - ease(O.out.t / OBJ_OUT)); }
+    else O.w = ease(O.t / OBJ_IN);
+    const P = O.pose, w = O.w;
+    if (O.out && O.out.t >= OBJ_OUT) { this.obj = null; return null; }
+    cam.position.lerp(P.p, w);
+    cam.quaternion.slerp(P.q, w);
+    cam.fov = lerp(cam.fov, P.fov, w);
+    return { w, ox: P.ox, oy: P.oy };
   }
 
   cab(cam, F) {
@@ -341,12 +390,18 @@ export class SimCamera {
     }
     // prochaine destination d'un défi (cible au sol, demande 273) : elle reste dans l'image avec le chargeur, quel que
     // soit le plan ; elle compte parmi les points essentiels et la caméra peut reculer un peu plus pour la garder
-    const dest = G && G.kind === 'target' && name !== 'remplissage' && name !== 'deversement' ? Math.hypot(G.x - S.jx, G.z - S.jz) : Infinity;
+    // demande 277 : seulement quand elle est devant (dans le sens de la marche), avec au plus un léger recul ;
+    // la caméra ne tourne jamais vers elle (les flèches et les chevrons montrent le chemin)
+    let dest = G && G.kind === 'target' && name !== 'remplissage' && name !== 'deversement' ? Math.hypot(G.x - S.jx, G.z - S.jz) : Infinity;
+    if (dest < 45) {
+      const dir = S.gear === 'AR' ? -1 : 1, fwd = ((G.x - S.jx) * F.f.x + (G.z - S.jz) * F.f.z) * dir;
+      if (fwd < -2) dest = Infinity;
+    }
     if (dest < 45) {
       for (const q of G.pts) if (!pts.includes(q)) pts.push(q);
       // marche arrière vers la cible : la caméra monte un peu, la cible derrière le chargeur n'est pas cachée par lui
       if (name === 'recul') o.pitch = Math.max(o.pitch, 0.68);
-      o.dMax = Math.max(o.dMax, Math.min(40, dest * 1.2 + 8));
+      o.dMax = Math.max(o.dMax, Math.min(o.dMax + 8, dest + 6));
     }
     // piéton à moins de 14 m : il entre dans le cadre (machine, piéton et l'espace entre eux)
     // les points essentiels (chargeur, espace devant, piéton, destination) passent avant le but quand tout ne tient pas
@@ -450,7 +505,7 @@ export class SimCamera {
     if (this.faT <= 0 || !this.faRaw || this.faW !== W || this.faH !== H) {
       this.faT = 0.25; this.faW = W; this.faH = H;
       const boxes = [];
-      document.querySelectorAll('#drive .panel, #dr-top, #dr-pad > *, #dr-pad .dp-g').forEach((e) => {
+      document.querySelectorAll(COVER).forEach((e) => {
         if (e.classList.contains('hidden') || e.closest('.hidden')) return;
         const cs = getComputedStyle(e);
         if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return;
@@ -470,6 +525,20 @@ export class SimCamera {
         else if (q.top > H * 0.55) b = Math.min(b, q.top);
       }
       if (b - t < H * 0.3) { t = 0; b = H; }
+      // demande 277 : tout autre élément encore dans la zone (bulle de la visite guidée, message, boutons du bas…)
+      // la rogne par le côté qui garde la plus grande aire (zone de 30 % × 25 % de l'écran au moins)
+      for (let pass = 0; pass < 3; pass++) {
+        let cut = false;
+        for (const q of boxes) {
+          if (q.right <= l + 2 || q.left >= r - 2 || q.bottom <= t + 2 || q.top >= b - 2) continue;
+          const opts = [[q.right, r, t, b], [l, q.left, t, b], [l, r, q.bottom, b], [l, r, t, q.top]]
+            .filter(([L, Rr, T, B]) => Rr - L >= W * 0.3 && B - T >= H * 0.25);
+          if (!opts.length) continue;
+          [l, r, t, b] = opts.reduce((m, o) => ((o[1] - o[0]) * (o[3] - o[2]) > (m[1] - m[0]) * (m[3] - m[2]) ? o : m));
+          cut = true;
+        }
+        if (!cut) break;
+      }
       this.faRaw = { l: l + 8, r: r - 8, t: t + 8, b: b - 8 };
     }
     const R = this.faRaw, S = this.faS || (this.faS = { ...R });

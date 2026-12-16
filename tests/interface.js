@@ -163,11 +163,18 @@ async function wide(p) {
     const pg = await p.evaluate(() => {
       const keep = localStorage.getItem('chargeur-driveEx');
       localStorage.setItem('chargeur-driveEx', JSON.stringify({ depart: 96, cones: 60 }));
-      app.selectTab('drive');
+      const wasSt = app.settings.student;
+      // mode Classe (demande 276) : aucune étoile ni compte affiché
+      app.settings.student = false; document.body.classList.remove('student'); app.selectTab('drive');
+      const vis = (el) => !!el && getComputedStyle(el).display !== 'none';
+      const clsStars = vis(document.querySelector('#ex-list .defi-stars')) || vis(document.querySelector('#ex-list .lvl-t span'));
+      // mode Individuel : étoiles (1 pour un défi fait, sans seuil, demande 275)
+      app.settings.student = true; document.body.classList.add('student'); app.selectTab('drive');
       const q = (s) => document.querySelector(s);
       const r = { cards: document.querySelectorAll('#ex-free .choice-card').length, groups: [...document.querySelectorAll('#ex-list .lvl-t')].map((h) => h.firstChild.textContent.trim()),
         defis: document.querySelectorAll('#ex-list .defi-card').length, stars: [...document.querySelectorAll('#ex-list .defi-card')].slice(0, 2).map((c) => c.querySelectorAll('.defi-stars i.on').length),
-        count: q('#ex-list .lvl-t span') && q('#ex-list .lvl-t span').textContent };
+        count: q('#ex-list .lvl-t span') && q('#ex-list .lvl-t span').textContent, clsStars };
+      app.settings.student = wasSt; document.body.classList.toggle('student', !!wasSt); app.selectTab('drive');
       if (keep === null) localStorage.removeItem('chargeur-driveEx'); else localStorage.setItem('chargeur-driveEx', keep);
       app.settings.inspection = false;
       q('#ex-list .defi-card[data-ex="2"]').click();
@@ -181,7 +188,7 @@ async function wide(p) {
     await p.waitForFunction(() => app.drive.tour.on, null, { timeout: 8000 }).catch(() => {});
     // portrait étroit : la conduite attend que l'appareil soit tourné, la visite aussi
     pg.tour = await p.evaluate(() => { const on = !!app.drive.tour.on || (innerWidth <= 800 && innerHeight > innerWidth); app.drive.exit(); return on; });
-    if (pg.cards !== 4 || pg.groups.join() !== 'Débutant,Intermédiaire,Avancé' || pg.defis !== 6 || pg.stars.join() !== '3,0' || pg.count !== '★ 3 / 6'
+    if (pg.cards !== 4 || pg.groups.join() !== 'Débutant,Intermédiaire,Avancé' || pg.defis !== 6 || pg.stars.join() !== '3,1' || pg.count !== '★ 4 / 6' || pg.clsStars
       || pg.brief !== 'brief' || pg.title !== 'Charger le camion' || !pg.plan || !pg.demoBtn || pg.go !== 'drive' || pg.ex !== 'truck' || pg.demo !== 'depart' || !pg.disc || !pg.tour) fail(`${tag} : page Simulateur : ${JSON.stringify(pg)}`);
     ok(`${tag} : vue 3D, quiz et inspection avant usage`);
     // conduite libre : le simulateur démarre, le chargeur roule et tourne à gauche, le godet se remplit au tas

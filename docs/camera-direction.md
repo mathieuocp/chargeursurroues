@@ -72,6 +72,19 @@ de la littérature sur la cinématographie virtuelle et les caméras de jeux vid
 | Arrêt, point mort, frein serré | Neutre | ≈ 30° | moyenne | chargeur au centre |
 | Arrêt prolongé (> 4 s), renversement | Large | ≈ 45° | haute | chargeur, but |
 | Piéton à moins de 14 m (tous plans) | + piéton | tourne vers la vue de côté de la ligne chargeur–piéton | plongée ≤ 20° | piéton ajouté |
+| Défi : destination devant (tous plans sauf remplissage et déversement) | + destination | aucun changement d'angle | — | cible ajoutée, recul de 8 m au plus ; destination derrière : rien |
+
+## Plan « Objectif » (demande 277)
+
+Au début d'un défi et à chaque étape qui donne une nouvelle destination, en vue Caméraman ou Arrière : un plan fixe
+en hauteur, derrière le chargeur et tourné vers l'objectif, cadre ensemble le chargeur, ce qu'il doit déplacer (le tas
+à prendre, ou le godet chargé) et la destination (benne, trémie, aire, case). Fondu d'entrée 0,9 s, tenue 3 s, retour
+en 1 s au plan de conduite. Toute commande de conduite (et tout geste sur la caméra) l'interrompt : retour en 1 s.
+Il attend la fin de la visite guidée et ne joue pas si la personne conduit déjà au changement d'étape.
+
+Zone libre (`freeArea`) : rectangles réels de tous les éléments affichés (panneaux, boutons, messages, console,
+bulle de la visite guidée, légende de la démonstration, barre du téléphone). Après les colonnes de gauche et de
+droite, chaque élément qui reste dans la zone la rogne par le côté qui garde la plus grande aire.
 
 ## Transitions
 

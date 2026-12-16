@@ -727,7 +727,7 @@ export class Explorer {
   askQuiz() {
     const Q = this.quiz;
     if (Q.k >= Q.pool.length) {
-      const app = this.app, pct = Math.round((Q.good / Q.pool.length) * 100), ok = pct >= 80;
+      const app = this.app, st = !!app.settings.student || !!app.placeParts;
       // un quiz ne bloque jamais (A4) : l'étape est franchie ; une pièce manquée va dans « À revoir »
       app.progressSet('partsQuiz');
       const keys = Q.missed.map((x) => 'part:' + x.id);
@@ -739,8 +739,8 @@ export class Explorer {
       const nx = !place && app.nextSection ? app.nextSection('discover') : null;
       const sim = place && !todo.length;
       $('#xq-body').innerHTML = `<div class="xq-head">${place ? 'Test de classement · Partie 2 : les pièces' : (app.settings.student ? 'Quiz' : 'Quiz en classe') + ' · Identification des pièces'}</div>
-        <h2>${place || app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
-        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
+        <h2>${place || st ? 'Votre résultat' : 'Quiz terminé'}</h2>${place || st ? `<div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>` : ''}
+        ${place ? '' : `<p>${keys.length ? 'Les pièces manquées sont marquées « À revoir ».' : 'Toutes les réponses sont bonnes.'}</p>`}
         ${place ? `<p>${todo.length ? `Notions à revoir : ${todo.length}. Ouvrez-les une à une : le simulateur s'ouvre quand elles sont revues.` : 'Toutes vos réponses sont bonnes. Le simulateur est ouvert.'}</p>` : ''}
         ${app.todoHTML(todo)}
         <div class="modal-actions">${place ? '' : '<button id="xq-again">Recommencer</button>'}<button id="xq-end"${nx || sim ? '' : ' class="primary"'}>Terminer</button>${nx ? `<button id="xq-next-sec" class="primary">Section suivante : ${esc(nx.title)} ▶</button>` : ''}${sim ? '<button id="xq-sim" class="primary">Simulateur ▶</button>' : ''}</div>`;
@@ -757,7 +757,7 @@ export class Explorer {
       this.overview();
       $('#xp-label').style.display = 'none';
       this.hideLabel = true;
-      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student ? ` · Score : ${Q.good}` : ''}</div>
         <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(p.n)}</span></h2>
         <p class="note">Touchez-la directement sur le chargeur. Glissez pour tourner autour du chargeur, et utilisez la molette pour zoomer.</p>
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div><div id="xq-fb"></div>`;
@@ -769,7 +769,7 @@ export class Explorer {
     $('#xp-label').style.display = 'none';
     this.hideLabel = true;
     const opts = shuffle([p, ...shuffle(PARTS.filter((x) => x !== p && x.id !== 'chargeur')).slice(0, 3)]);
-    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.placeParts ? 'Test de classement' : this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.placeParts ? 'Test de classement' : this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student || this.app.placeParts ? ` · Score : ${Q.good}` : ''}</div>
       <p class="xq-q">Quelle est la pièce allumée en bleu&nbsp;?</p>
       <div class="xq-opts quiz-a">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.n)}</button>`).join('')}</div><div id="xq-fb"></div>`;
     $$('#xq-body [data-xq]').forEach((b) => b.addEventListener('click', () => {

@@ -1191,10 +1191,16 @@ body:not(.mobile) #brief .modal.ch-brief { display: block; width: min(1280px, ca
 .ka-leg svg.wide { width: 42px; }
 @media (max-width: 900px) { .ch-brief .pb-body { grid-template-columns: 1fr; } .ka-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* inspection (comme le chariot et le pont) : la fenêtre défile au besoin, les boutons Retour / Suivant restent visibles ;
-   cartes d'un cinquième de la largeur au plus (comme le chariot) ; une rangée de 6 (fitInsp, écran bas) les rétrécit */
-body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-cols, 5), minmax(0, calc((100% - 48px) / 5))); }
+   demande 278 : rangées pleines ou équilibrées (6 → 3 + 3), cartes petites et centrées, avec de l'air autour :
+   un cinquième de la largeur (comme le chariot), 185 px à l'écran au plus (dessin d'environ 170 px), quelle que soit la taille du texte */
+body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-cols, 5), minmax(0, min(calc(185px / var(--ui-scale, 1)), calc((100% - 48px) / 5)))); justify-content: center; gap: 14px 22px; margin: 6px auto 0; }
 #inspection .modal { overflow: auto; max-height: 100%; padding-bottom: 0; }
 #inspection .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
 
 /* Défis en colonnes étroites : un titre de carte peut se couper (police plus large sur certains postes) */
 body:not(.phone-ui) #ex-list.lvl-cols .card h3 { overflow-wrap: anywhere; hyphens: auto; }
+
+/* Demande 276 : en mode Classe, aucun point ni étoile (seulement le crochet du défi fait) */
+body:not(.student) #ex-list .defi-stars, body:not(.student) #ex-list .lvl-t span { display: none; }
+/* demande 278 : cartes d'inspection plus petites ; « Non conforme » passe sur deux lignes plutôt que d'être coupé */
+#inspection .ic .choice button { white-space: normal; text-overflow: clip; overflow-wrap: normal; line-height: 1.15; }

@@ -65,7 +65,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Critères de parité 269 à 273 (déc. 2026) : démonstrations (films de Prévention, `src/pilote.js`) qui attendent la fin de la
   phrase dite (garde-fou 25 s), sans ralenti ; inspection en cartes dessinées (rangées pleines ou équilibrées : 4, 3 + 3) et
   fiche de départ d'un défi en images (`showBrief` : image, plan, consigne, commandes dessinées de `src/commandes-art.js`) ;
-  **aucun score affiché** au simulateur (la note de `score()` reste interne : réussi / à reprendre et étoiles des défis) ;
+  **aucun score affiché** au simulateur (la note de `score()` reste interne : étoiles des défis en mode Individuel seulement, demande 276 ; le bilan n’a pas de verdict, il donne la liste « À améliorer », demande 275) ;
   la prochaine destination reste dans l'image (`shotSpec`, `src/sim-camera.js`) avec sa flèche et 3 chevrons au sol (`Targets`).
 - Axes du modèle 3D : x vers l'avant (origine à l'articulation centrale), y vers le haut, z vers la droite de
   l'opérateur (porte et marches à gauche, -z). Pose : `lift` 0 à 1, `curl` en radians (+ = cavé), `steer` en radians.
