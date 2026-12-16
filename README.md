@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.38
+
+- Dessin « Démarrer » (ceinture) : la ceinture bouclée est sur le siège, ancrée de chaque côté, et non devant.
+
 ### 0.9.37
 
 - Page Simulateur : la carte Découvrir montre une manette, un clavier et une souris (les deux façons de piloter). Accueil : le bouton « Écouter la narration » est retiré ; « Débuter la section 1 » devient « Débuter ». Défis : une colonne par niveau, cartes de la taille de celles du chariot.

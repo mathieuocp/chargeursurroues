@@ -209,7 +209,8 @@ export const ILLUS = {
 
   ceinture: () => svg(`<rect x="60" y="14" width="120" height="132" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>
     <path d="M94 40 Q90 22 120 22 Q150 22 146 40 L150 98 L90 98 Z" fill="#3c4148" stroke="${INK}" stroke-width="1.2"/><path d="M84 98 H156 L152 126 H88 Z" fill="#3c4148" stroke="${INK}" stroke-width="1.2"/>
-    <path class="ce-belt" d="M90 104 Q120 116 150 104" stroke="${RED}" stroke-width="6" pathLength="100" stroke-dasharray="100"/><rect class="ce-buckle" x="113" y="104" width="14" height="9" fill="${STEEL}" stroke="${INK}"/>
+    <rect x="84" y="86" width="8" height="12" rx="1.5" fill="${STEEL}" stroke="${INK}"/><rect x="148" y="86" width="8" height="12" rx="1.5" fill="${STEEL}" stroke="${INK}"/>
+    <path class="ce-belt" d="M90 92 Q120 106 150 92" stroke="${RED}" stroke-width="6" pathLength="100" stroke-dasharray="100" fill="none"/><rect class="ce-buckle" x="113" y="94" width="14" height="9" fill="${STEEL}" stroke="${INK}"/>
     ${ok(206, 34)}${txt(206, 52, 'Ceinture', { size: 6, anchor: 'middle' })}
     <g transform="translate(26 70)"><g class="ce-n"><rect x="-14" y="-24" width="28" height="48" fill="${WHT}" stroke="${INK}"/>${txt(0, -12, 'F', { size: 8, anchor: 'middle', weight: 800 })}${txt(0, 3, 'N', { size: 9, anchor: 'middle', weight: 800, fill: BLU })}${txt(0, 18, 'R', { size: 8, anchor: 'middle', weight: 800 })}<rect x="-9" y="-6" width="18" height="12" fill="none" stroke="${BLU}" stroke-width="1.6"/></g></g>${txt(26, 104, 'Point mort', { size: 6, anchor: 'middle' })}
     <g transform="translate(210 100)"><g class="ce-p"><circle r="12" fill="${WHT}" stroke="${RED}" stroke-width="2"/>${txt(0, 4, 'P', { size: 11, anchor: 'middle', weight: 800, fill: RED })}</g></g>${txt(210, 124, 'Frein serré', { size: 6, anchor: 'middle' })}`),
