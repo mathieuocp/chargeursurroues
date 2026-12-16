@@ -107,7 +107,10 @@ export class Prevention {
     strip.innerHTML = FILMS.map((f, i) => `<button type="button" class="pv-card" data-film="${i}" aria-label="Film ${i + 1} : ${esc(f.title)}. Risque : ${esc(f.risk)}">
       <span class="pv-pic" aria-hidden="true">${ILLUS[f.ill] ? ILLUS[f.ill]() : ''}</span>
       <span class="pv-word"><b>${i + 1}</b> ${esc(f.title)}</span><span class="pv-risk">Risque : ${esc(f.risk)}</span>
-      <i class="pv-seen" aria-hidden="true">${SVG.check}</i></button>`).join('');
+      <i class="pv-seen" aria-hidden="true">${SVG.check}</i></button>`).join('')
+      // tuile Quiz au bout des cartes (comme le pont roulant et le camion-grue)
+      + `<button type="button" class="pv-card pv-quiz" title="Quiz de prévention"><span class="pv-ico" aria-hidden="true"><svg class="sec-ico big"><use href="#ic-quiz"/></svg></span><span class="pv-word">Quiz</span></button>`;
+    strip.querySelector('.pv-quiz').addEventListener('click', () => { this.app.narrator.stop(); this.close(); this.app.startQuiz('demo', 'demo'); });
     strip.querySelectorAll('[data-film]').forEach((b) => b.addEventListener('click', () => { this.app.narrator.stop(); this.load(+b.dataset.film); this.play(); }));
     $('#pv-tl').innerHTML = `<span class="pv-trans">
         <button type="button" class="pv-btn" data-pv="replay" title="Revoir le film depuis le début" aria-label="Revoir depuis le début">${SVG.replay}</button>

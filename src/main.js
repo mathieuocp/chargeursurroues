@@ -519,7 +519,7 @@ class App {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button type="button" class="sec-prev" data-act="slide-prev" title="Vignette précédente (flèche gauche)">${icon('back')} Précédent</button><button type="button" class="sec-next primary" data-act="slide-next" title="Vignette suivante (flèche droite)">Suivant ${icon('forward')}</button><button class="sec-reset" aria-label="Tout décocher" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = DECKS[st.tab] ? `<div class="sec-tools"><button class="sec-reset" aria-label="Tout décocher" data-reset="${st.tab}" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       head.classList.toggle('slim', !!st.practice);
       head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.head || st.title}</h2><p class="lead">${st.lead}</p></div>${extra}`;
@@ -543,7 +543,14 @@ class App {
         <span class="th-mini">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
         <button class="sec-thumb sec-quiz" data-act="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="${k === 'theory' ? 'sec-slide' : 'sec-slide-' + k}"></div>
+      <div class="sec-foot"${k === 'theory' ? ' id="sec-foot"' : ''}>
+        <button type="button" class="sf-btn sf-prev" aria-label="Point précédent" title="Point précédent (flèche gauche)">${icon('back')}</button>
+        <div class="sf-body"><div class="sf-pos"></div><p class="sf-text" aria-live="polite"></p></div>
+        <button type="button" class="sf-btn sf-next primary" aria-label="Point suivant" title="Point suivant (flèche droite)">${icon('forward')}</button>
+      </div>
     </div>`;
+    $(`#${k} .sf-prev`).addEventListener('click', () => this.deckStep(k, -1));
+    $(`#${k} .sf-next`).addEventListener('click', () => this.deckStep(k, 1));
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, +b.dataset.slide); }));
     // toucher un point : il est mis en évidence, le dessin montre sa scène ; la narration lit à partir de ce point
     $(`#${k} .sec-slide`).addEventListener('click', (e) => {
@@ -560,22 +567,37 @@ class App {
     $$(`#${k} .sec-thumb[data-slide]`).forEach((x) => x.classList.remove('read'));
     this.showSlide(k, this.deckIdx[k]);
   }
-  showSlide(k, i, silent = false) {
+  showSlide(k, i, silent = false, pt = 0) {
     const slides = DECKS[k].slides, n = slides.length;
     i = (i + n) % n;
     this.deckIdx[k] = i;
     const s = slides[i], box = $(`#${k} .sec-slide`);
     box.innerHTML = `<figure class="th-fig"></figure><div class="sec-text">${slideTextHtml(s)}</div>`;
     this.figPart = null;
-    this.setPoint(k, 0, { open: true });
+    const p0 = pt < 0 ? s.p.length : pt;
+    this.setPoint(k, p0, { open: true, mark: p0 > 0 });
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => { const on = +b.dataset.slide === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     const th = $(`#${k} .sec-thumb[data-slide="${i}"]`);
     if (th && !silent) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (!silent) this.markRead(k, s);
     requestAnimationFrame(() => this.fitSlideText());
-    $$(`#tab-${k} .sec-prev`).forEach((b) => { b.disabled = i === 0; });
-    $$(`#tab-${k} .sec-next`).forEach((b) => { b.disabled = i === n - 1; });
-    if (this.deckUser && !silent) this.speakPage(...this.slideVoice(k, i));
+    if (this.deckUser && !silent) this.speakPage(...this.slideVoice(k, i).slice(p0));
+  }
+  // Barre du bas (comme le chariot) : point suivant / précédent ; au bout de la fiche, premier point de la
+  // suivante (dernier point de la précédente)
+  deckStep(k, d) {
+    const D = DECKS[k];
+    if (!D) return;
+    const i = this.deckIdx[k], s = D.slides[i], n = (this.slidePt || 0) + d;
+    this.deckUser = true;
+    if (n >= 0 && n <= s.p.length) {
+      this.setPoint(k, n, { mark: true });
+      if (this.settings.narrSlides) this.speakPage(...this.slideVoice(k, i).slice(n));
+      return;
+    }
+    const j = i + d;
+    if (j < 0 || j >= D.slides.length) return;
+    this.showSlide(k, j, false, d > 0 ? 0 : -1);
   }
   // ouvre le thème d'une ancienne fiche (titre d'origine), au premier point de cette fiche (tests, liens)
   openCard(t) {
@@ -603,8 +625,25 @@ class App {
     box.querySelectorAll('.sec-text [data-pt]').forEach((e) => {
       const on = mark && +e.dataset.pt === n;
       e.classList.toggle('pt-on', on);
-      if (on) requestAnimationFrame(() => requestAnimationFrame(() => { const t = box.querySelector('.sec-text'), eb = e.getBoundingClientRect(), tb = t.getBoundingClientRect(); if (eb.top < tb.top || eb.bottom > tb.bottom) e.scrollIntoView({ block: 'nearest' }); }));
+      if (on) requestAnimationFrame(() => requestAnimationFrame(() => {
+        const t = box.querySelector('.sec-text'), eb = e.getBoundingClientRect(), tb = t.getBoundingClientRect();
+        // la page défile (Claire, fiche empilée) : le point reste visible au-dessus de la barre du bas, collée en bas (comme le chariot)
+        if (t.scrollHeight <= t.clientHeight + 1 && !document.body.classList.contains('phone-ui')) {
+          const f = $(`#${k} .sec-foot`);
+          e.style.scrollMarginBottom = ((f ? f.offsetHeight : 0) + 16) + 'px';
+          e.style.scrollMarginTop = '16px';
+          e.scrollIntoView({ block: 'nearest' });
+        } else if (eb.top < tb.top || eb.bottom > tb.bottom) e.scrollIntoView({ block: 'nearest' });
+      }));
     });
+    const foot = $(`#${k} .sec-foot`);
+    if (foot) {
+      const N = s.p.length + 1, i = this.deckIdx[k];
+      foot.querySelector('.sf-pos').innerHTML = `<b>${esc(s.t)}</b><span>${n + 1}&nbsp;/&nbsp;${N}</span>`;
+      foot.querySelector('.sf-text').innerHTML = strong(n ? s.p[n - 1] : s.d);
+      foot.querySelector('.sf-prev').disabled = i === 0 && n === 0;
+      foot.querySelector('.sf-next').disabled = i === DECKS[k].slides.length - 1 && n === N - 1;
+    }
     const { part, local } = pointPart(s, n), P = s.parts ? s.parts[part] : s;
     let fig = box.querySelector(':scope > .th-fig'), fresh = false;
     if (this.figPart !== part || !fig || fig.dataset.part === undefined) {
@@ -668,7 +707,7 @@ class App {
       if (wait) this.illusGo = setTimeout(go, wait); else go();
     });
   }
-  // narration d'une fiche : titre et risque, chaque alinéa, puis « Appuyez sur Suivant… » (sauf la dernière fiche)
+  // narration d'une fiche : titre et risque, chaque alinéa, puis « Pour continuer… » (sauf la dernière fiche)
   slideVoice(k, i) {
     const slides = DECKS[k].slides;
     return [...slideVoiceParts(slides[i]), ...(i < slides.length - 1 ? [SLIDE_NEXT] : [])];
@@ -681,7 +720,8 @@ class App {
       const sl = $(`#${k} .sec-slide`), t = sl && sl.querySelector('.sec-text');
       if (!t || t.offsetParent === null) continue;
       const tab = $('#tab-' + k);
-      const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); sl.classList.remove('fit-fig', 'sec-hug'); const c = sl.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = sl.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; };
+      const ft = $(`#${k} .sf-text`);
+      const unfit = () => { tab.classList.remove('sec-tight', 'sec-tight2'); if (ft) ft.style.minHeight = ''; t.style.fontSize = ''; t.style.removeProperty('--read'); sl.classList.remove('fit-fig', 'sec-hug'); const c = sl.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = sl.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; };
       if (sl.classList.contains('sig-slide')) requestAnimationFrame(() => this.fitSignals(sl));
       if (innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); continue; }
       const z0 = this.uiScale || 1;
@@ -700,22 +740,49 @@ class App {
       const fits = () => t.scrollHeight <= t.clientHeight + 1;
       const setAll = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); if (cap) cap.style.fontSize = (18 * 0.88 * Math.min(1, z + 0.1)).toFixed(1) + 'px'; fitFig(); };
       const key = `${innerWidth}x${innerHeight}@${z0}`;
+      // barre du bas (comme le chariot) : hauteur du point le plus long de la série (elle ne saute pas d'un point à l'autre)
+      const footFit = () => {
+        if (!ft) return;
+        if (ft.offsetParent === null) { ft.style.minHeight = ''; return; }
+        const fk = `${key}:${document.body.className}:${tab.className}`;
+        this.secFoot = this.secFoot || {};
+        if (!this.secFoot[k] || this.secFoot[k].key !== fk) {
+          const keep = ft.innerHTML;
+          ft.style.minHeight = '';
+          let h = 0;
+          for (const x of DECKS[k].slides) for (const q of [x.d, ...x.p]) { ft.innerHTML = strong(q); h = Math.max(h, ft.scrollHeight); }
+          ft.innerHTML = keep;
+          this.secFoot[k] = { key: fk, h };
+        }
+        const mx = parseFloat(getComputedStyle(ft).maxHeight);
+        ft.style.minHeight = (mx > 0 ? Math.min(this.secFoot[k].h, mx) : this.secFoot[k].h) + 'px';
+      };
       this.secFit = this.secFit || {};
       if (!this.secFit[k] || this.secFit[k].key !== key) {
         const keep = t.innerHTML, slides = DECKS[k].slides.filter((x) => x.ill !== 'signaux');
         const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); } return z; };
         const each = () => Math.min(...slides.map((x) => { t.innerHTML = slideTextHtml(x); return need(); }));
-        tab.classList.remove('sec-tight');
-        let tight = false, z = each();
-        if (z < 1) { tab.classList.add('sec-tight'); tight = true; z = each(); }
+        // fenêtre basse, par paliers (comme le chariot) : 1) en-tête et vignettes aplatis ; 2) seulement si la fiche
+        // garde moins de la moitié de la hauteur : la barre du bas garde la navigation (le point se lit, surligné, dans la liste)
+        const deck = sl.parentElement;
+        let tight = 0, z = 1;
+        for (; tight <= 2; tight++) {
+          tab.classList.toggle('sec-tight', tight >= 1); tab.classList.toggle('sec-tight2', tight >= 2);
+          footFit(); z = each();
+          if (z >= 1 || (tight === 1 && sl.offsetHeight >= deck.clientHeight * 0.5)) break;
+        }
+        tight = Math.min(tight, 2);
         t.innerHTML = keep;
         this.secFit[k] = { key, z, tight };
       }
-      tab.classList.toggle('sec-tight', this.secFit[k].tight);
+      tab.classList.toggle('sec-tight', this.secFit[k].tight >= 1);
+      tab.classList.toggle('sec-tight2', this.secFit[k].tight >= 2);
+      footFit();
       let z = this.secFit[k].z;
       setAll(z);
       while (!fits() && z - 0.04 >= this.slideZMin()) { z -= 0.04; setAll(z); }
-      sl.classList.add('sec-hug');
+      // la fiche tient : le cadre se resserre sur son contenu ; sinon la liste défile (la barre du bas reste visible)
+      sl.classList.toggle('sec-hug', fits());
     }
   }
   // Vignette « Signaux » : la grille des signaux se réduit pour tenir dans la fiche
@@ -1053,11 +1120,11 @@ class App {
       <div id="ex-free"><button class="card vcard free-card" data-act="drive-start">
         <span class="vcard-pic"><img class="vcard-img" src="assets/conduite.jpg?v=${VERSION}" alt="Le chargeur est devant le tas de gravier et son panneau. Le tas de pierre est au fond. Le camion à benne est à droite, et le passage pour piétons est en bas." loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Simulateur</span><h3>Conduite libre</h3>
-        <span class="free-d">La cour du chantier compte trois tas : gravier, sable et pierre. Elle a aussi un camion à benne, une trémie, une rampe, une aire de dépôt et une zone piétonne. Remplissez le godet au tas, puis videz-le dans la benne, dans la trémie ou dans l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
+        <span class="free-d">Remplissez le godet au tas, puis videz-le dans la benne, la trémie ou l'aire de dépôt. Le tableau Équilibre montre la stabilité du chargeur.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button></div>
       <div class="ex-welcome"><h3>Avant de prendre les commandes</h3>
         <ul class="rules-list drive-rules">${DRIVE_RULES.map((r) => `<li>${strong(r)}</li>`).join('')}</ul>
-        <p class="note">Le simulateur montre les principes. Ensuite, vous conduirez un vrai chargeur avec votre formateur. Les commandes de votre machine peuvent être différentes : lisez son manuel.</p></div>
+        <p class="note">Ensuite, vous conduirez un vrai chargeur avec votre formateur. Ses commandes peuvent être différentes : lisez son manuel.</p></div>
     </div>
     <h3 class="sec-title">Exercices notés</h3>
     <p class="note dr-ex-note">Chaque exercice donne ses consignes une étape à la fois. Les cibles au sol et le plan du chantier montrent où aller. Le simulateur vérifie les règles : vitesse, piétons, angle mort, charge et inspection. Chaque écart retire des points. L'exercice est réussi à 70 points ou plus.</p>
@@ -1083,10 +1150,6 @@ class App {
       $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === b));
       this.speakPage(GOLDEN_RULES[+b.dataset.gold].v);
     }));
-    // volet des règles d'or (comme le chariot) : à l'ouverture, la narration les lit
-    $('#fold-gold').addEventListener('toggle', (e) => {
-      if (e.target.open && this.currentTab === 'synth') this.speakPage(...GOLDEN_RULES.map((g) => g.v));
-    });
     const ready = store.get('ready', {}) || {};
     $('#ready-list').innerHTML = READY.map((r, i) => `<li><button class="ready${ready[i] ? ' yes' : ''}" data-ready="${i}" aria-pressed="${!!ready[i]}"><span class="box"></span>${esc(r.s)}</button><button class="ready-back" data-goto-step="${r.tab}">Revoir</button></li>`).join('');
     $$('#ready-list .ready').forEach((b) => b.addEventListener('click', () => {
@@ -1113,7 +1176,7 @@ class App {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const d = e.key === 'ArrowLeft' ? -1 : 1;
       if (this.mode === 'explore' && !this.explorer.quiz) { this.explorer.step(d); return; }
-      if (this.mode === 'menu' && DECKS[this.currentTab]) { this.deckUser = true; this.showSlide(this.currentTab, this.deckIdx[this.currentTab] + d); }
+      if (this.mode === 'menu' && DECKS[this.currentTab]) { e.preventDefault(); this.deckStep(this.currentTab, d); }
     });
     $('#nav-toggle').addEventListener('click', () => this.setNavOpen(!document.body.classList.contains('nav-open')));
     this.narrator.onchange = () => { this.syncNarrCtl(); this.syncReading(); };

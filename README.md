@@ -140,6 +140,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.34
+
+- Parité de l'expérience (demande 263) : l'objectif de chaque section sous son titre, avec un verbe d'action ; titres au même endroit sur toutes les pages. Mode En classe par défaut, sans les cartes « Je découvre / J'utilise déjà » (elles reviennent en mode Individuel) ; accueil centré en hauteur. Menu rentré : narration, taille du texte, plein écran, réglages. Sécurité : barre du bas pour passer d'un point à l'autre et tuile Quiz. Prévention : en-tête et tuile Quiz. Révision : quiz en tête, règles d'or et « Suis-je prêt ? » ouverts, en images. Prévention : « Lancer la situation ». Page « Le chargeur » : en-tête « 02 » avec l'objectif. Simulateur sur téléphone : texte « Avant de prendre les commandes » raccourci.
+
+### 0.9.33
+
+- Style synchronisé avec le simulateur de chariot (publication automatique).
+
 ### 0.9.32
 
 - Sceau de l'accueil : « En attente de révision par un formateur » (horloge) au lieu de « Révisé et approuvé ». Avertissement : le contenu doit d'abord être vu en classe, sous la supervision d'un formateur ; en cas d'écart, les consignes du formateur ont priorité (demande 261, les quatre formations).

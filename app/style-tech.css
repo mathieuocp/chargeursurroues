@@ -113,7 +113,7 @@ body:not(.sec-stack) #dash .sec-slide .th-fig {display: flex; flex-direction: co
 body:not(.sec-stack) #dash .sec-slide .th-fig figcaption {flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;}
 #tab-dash.sec-tight2 #dash .sf-text {display: none;}
 #tab-dash.sec-tight2 #dash .sf-pos {font-size: 17px; justify-content: center;}
-#tab-dash.sec-tight .sec-head .lead {display: none;}
+#tab-dash.sec-tight .sec-head .lead {line-height: 1.15;}
 body:not(.phone-ui) #dash .sec-foot {position: sticky; bottom: 0; z-index: 3;}
 #dash .sec-text.more-b {-webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent);}
 #dash .sec-text.more-t {-webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px);}

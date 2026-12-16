@@ -155,6 +155,9 @@ export class Explorer {
     const top = $('#xp-top');
     if (!top) return;
     const nKey = PARTS.filter((p) => p.s).length;
+    // en-tête de la section (numéro, titre, objectif) au-dessus des catégories, comme le chariot (#xp-head)
+    const st = stepOf('discover'), head = $('#xp-head');
+    if (head) { head.classList.toggle('teal', st.n % 2 === 0); head.innerHTML = `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><h2 class="tab-title">${esc(st.title)}</h2><p class="lead">${esc(st.lead)}</p></div>`; }
     top.querySelector('.xt-cats').innerHTML = PART_GROUPS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
       + `<button class="xt-cat xt-dash" role="tab" data-dash-cat="1"><span class="xt-pic">${DASH_ART()}</span><span class="xt-word">Poste de conduite</span><span class="xt-n"></span></button>`
       + `<button class="xt-cat xt-qz" data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi quatre noms."><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz : nommer la pièce</span></button>`
@@ -611,7 +614,7 @@ export class Explorer {
     document.body.classList.toggle('xp-catalog', on);
     if (!on) {
       if (this.layoutKey) {
-        ['#xp-sheet', '#xp-view', '#xp-foot', '#xp-top', '#xp-moves'].forEach((sel) => { const e = $(sel); if (e) e.removeAttribute('style'); });
+        ['#xp-sheet', '#xp-view', '#xp-foot', '#xp-top', '#xp-head', '#xp-moves'].forEach((sel) => { const e = $(sel); if (e) e.removeAttribute('style'); });
         this.layoutKey = null;
       }
       return;
@@ -625,10 +628,19 @@ export class Explorer {
     const mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
     const x1 = navR + mx, rest = W - x1 - mx;
     const put = (sel, l, t, w, h) => Object.assign($(sel).style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
+    // en-tête de la section (numéro, titre, objectif), puis la barre des catégories (comme le chariot)
+    const head = $('#xp-head');
+    head.classList.toggle('one-line', H / k < 600);   // fenêtre basse : titre et objectif sur une ligne
+    // même taille de titre et d'objectif que l'en-tête des autres sections (texte de la page, qui suit l'écran)
+    const ref = $('#tab-theory .sec-head'), refLead = ref && ref.querySelector('.lead'), lead = head.querySelector('.lead');
+    if (ref) head.style.fontSize = getComputedStyle(ref).fontSize;
+    if (refLead && lead) lead.style.fontSize = getComputedStyle(refLead).fontSize;
+    Object.assign(head.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px` });
+    const headH = Math.round(head.getBoundingClientRect().height);
     const top = $('#xp-top');
-    Object.assign(top.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px`, height: 'auto' });
+    Object.assign(top.style, { left: `${x1 / k}px`, top: `${(mt + headH + g) / k}px`, width: `${rest / k}px`, height: 'auto' });
     const barH = Math.round(top.getBoundingClientRect().height);
-    const y1 = mt + g + barH, avail = H - y1 - mb;
+    const y1 = mt + headH + g + g + barH, avail = H - y1 - mb;
     const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * 0.7);
     put('#xp-sheet', x1, y1, sheetW, upH);
     put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
