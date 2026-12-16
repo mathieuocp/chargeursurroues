@@ -22,6 +22,7 @@ import { LoaderSim, BALANCE, AXLE_STOP } from './sim-physics.js';
 import { SimInput } from './sim-input.js';
 import { DRIVE_KEYS, DRIVE_TOUCH, DRIVE_MISSIONS, STAB_EXAMPLE, TOOL_RATIO } from './data.js';
 import { SimCamera } from './sim-camera.js';
+import { SITE } from './sim-site.js';
 import { EngineSound } from './sim-son.js';
 import { EXERCISES, Minimap } from './sim-exercises.js';
 import { guideText, guideHTML, plainText, tokensOf, commandsHTML } from './sim-guide.js';
@@ -228,6 +229,8 @@ export class Drive {
     this.syncMissions();
     this.syncLevel();
     this.sync(0);
+    this.objKey = null;
+    this.objective();
     // la consigne de départ est dans le panneau Communication (« À faire maintenant »)
   }
   // appareil utilisé : clavier, manette ou écran tactile (pour nommer les commandes)
@@ -386,6 +389,8 @@ export class Drive {
       else if (a === 'horn' && i >= 0) btns[i].click();
       return;
     }
+    // commande de conduite (marche, frein, ceinture, klaxon…) : le plan « Objectif » laisse la place à la conduite
+    if (!['camera', 'mute', 'pause', 'resume', 'esc', 'help', 'help-pause', 'quit', 'restart', 'map-heading', 'map-north', 'blind', 'cmd-fold', 'pad-on', 'pad-off', 'demo-go', 'demo-stop', 'tour'].includes(a) && !this.autoActing) this.cams.stopObjective();
     switch (a) {
       case 'gear-AV': case 'gear-N': case 'gear-AR': this.setGear(a.slice(5)); break;
       case 'gear-up': this.setGear(S.gear === 'AR' ? 'N' : 'AV'); break;
@@ -478,8 +483,7 @@ export class Drive {
     const ex = this.ex ? `<p class="dr-sum"><b>${esc(this.ex.t)}</b> · étape ${Math.min(this.step + 1, this.ex.steps.length)} sur ${this.ex.steps.length}</p>` : '';
     return `${ex}<p class="dr-sum">Temps ${mmss(this.time)} · Camion ${nf(D.truck)} t · Aire ${nf(D.zone)} t${D.hopper ? ` · Trémie ${nf(D.hopper)} t` : ''} · Échappé ${nf(D.spilt)} t</p>
       ${this.ex ? '' : `<ol class="dr-mis dr-mis-sum">${mis}</ol>`}
-      ${grave.length ? `<h3>Écarts graves</h3><ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}
-      ${tips.length ? `<h3>Conseils</h3><ul class="dr-faults">${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p class="dr-sum">Aucun écart jusqu\'ici.</p>')}`;
+      ${F.length ? `<h3>À améliorer</h3>${grave.length ? `<ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}${tips.length ? `<ul class="dr-faults">${tips.map(li).join('')}</ul>` : ''}` : '<p class="dr-sum">Aucun écart jusqu\'ici.</p>'}`;
   }
 
   // ------------------------------------------------------------- démonstration (src/pilote.js)
@@ -509,7 +513,7 @@ export class Drive {
 
   // ------------------------------------------------------------- missions courtes
   // note interne de l'exercice : 100 points, moins les fautes (au plus 3 fois par sujet). Jamais affichée (pas de
-  // score au simulateur, demande 271) : elle décide seulement « réussi » ou « à reprendre » et les étoiles des défis.
+  // score au simulateur, demande 271) ; pas de seuil (demande 275) : elle donne seulement les étoiles du mode Individuel.
   score() {
     let p = 100;
     for (const f of Object.values(this.faults)) p -= (f.grave ? COST.grave : COST.tip) * Math.min(3, f.n);
@@ -543,21 +547,63 @@ export class Drive {
     if (this.step >= ex.steps.length) { this.finish(); return; }
     this.beep(880, 0.12, 0.06);
     this.syncStep();
+    // nouvelle destination : plan « Objectif », sauf si la personne conduit déjà (elle sait où elle va)
+    const I = this.lastRaw || {};
+    if (this.auto || !Object.values(I).some((v) => Math.abs(v) > 0.05)) this.objective();
+  }
+  // Plan « Objectif » (demande 277) : le chargeur, ce qu'il doit déplacer et la destination de l'étape.
+  // Étape de remplissage (destination au tas) : le tas, puis la destination suivante (où va le matériau) ;
+  // godet chargé : le godet (sur le chargeur) et la destination (benne, trémie, aire de dépôt).
+  objective() {
+    const ex = this.ex;
+    if (!ex || this.done) return;
+    const V = THREE.Vector3, Y = this.yard, S = this.sim, pts = [];
+    const spot = (d) => {
+      const y = d.y || 0;
+      pts.push(new V(d.x, y, d.z), new V(d.x, y + 2.2, d.z), new V(d.x + 2.3, y, d.z), new V(d.x - 2.3, y, d.z), new V(d.x, y, d.z + 2.3), new V(d.x, y, d.z - 2.3));
+      const T = Y.truck, b = T && !T.away && T.bed;
+      if (b && Math.hypot(d.x - b.cx, d.z - b.cz) < 8) for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pts.push(new V(b.cx + i * b.hx, 2.45, b.cz + j * b.hz));
+      const H = SITE.hopper;
+      if (Math.hypot(d.x - H.x, d.z - H.z) < 8) pts.push(new V(H.x, H.top + 0.4, H.z), new V(H.x, 0, H.z));
+      for (const p of Y.piles) if (Math.hypot(d.x - p.cx, d.z - p.cz) < 9 && p.height(p.cx, p.cz) > 0.4) return p;
+      return null;
+    };
+    // première étape à venir qui a une destination (les premières étapes préparent le départ, sur place)
+    let k = this.step;
+    while (k < ex.steps.length && !ex.steps[k].dest) k++;
+    const d = ex.steps[k] && ex.steps[k].dest(this);
+    // même destination que le plan précédent (étape de préparation franchie) : pas de nouveau plan
+    if (!d || this.objKey === k) return;
+    this.objKey = k;
+    const pile = spot(d);
+    if (pile) {
+      pts.push(new V(pile.cx, pile.height(pile.cx, pile.cz), pile.cz));
+      const nx = ex.steps[k + 1], d2 = nx && nx.dest && nx.dest(this);
+      if (d2 && S.load < 0.4) spot(d2);
+    }
+    // le chargeur (et le godet, chargé ou non)
+    const [fx, fz] = S.frontPt(2.6, 0), [rx, rz] = S.rearPt(-3.4, 0), y0 = S.y || 0;
+    pts.push(new V(fx, y0, fz), new V(fx, y0 + 2, fz), new V(rx, y0, rz), new V(rx, y0 + 3.3, rz));
+    this.cams.showObjective(pts);
   }
   finish() {
     this.done = true;
     this.syncStep();
     if (this.auto) { this.demoEnd(); return; }
-    const sc = this.score(), best = this.app.store.get('driveEx', {}) || {};
-    const prev = best[this.ex.id];
-    if (prev === undefined || sc > prev) { best[this.ex.id] = sc; this.app.store.set('driveEx', best); }
+    // évaluation formative (demande 275) : pas de seuil ni de verdict ; défi fait, puis « À améliorer ».
+    // Mode Individuel seulement (demande 276) : la meilleure note interne donne les étoiles du défi.
+    const student = !!this.app.settings.student, done = this.app.store.get('driveDone', {}) || {};
+    done[this.ex.id] = true; this.app.store.set('driveDone', done);
+    if (student) {
+      const sc = this.score(), best = this.app.store.get('driveEx', {}) || {};
+      const prev = best[this.ex.id];
+      if (prev === undefined || sc > prev) { best[this.ex.id] = sc; this.app.store.set('driveEx', best); }
+    }
     this.app.progressSet('drive');
-    const ok = sc >= 70, clean = !Object.keys(this.faults).length;
-    $('#dr-over').classList.toggle('win', ok);
-    $('#dr-over-t').textContent = ok ? 'Exercice réussi' : 'Exercice à reprendre';
-    $('#dr-over-p').textContent = ok
-      ? (clean ? 'Félicitations. Toutes les étapes sont faites, sans écart.' : 'Toutes les étapes sont faites. Lisez les écarts ci-dessous : vous pouvez recommencer pour les corriger.')
-      : 'Toutes les étapes sont faites. Lisez les écarts ci-dessous, puis recommencez l\'exercice.';
+    const clean = !Object.keys(this.faults).length;
+    $('#dr-over').classList.add('win');
+    $('#dr-over-t').textContent = 'Défi terminé';
+    $('#dr-over-p').textContent = clean ? 'Félicitations. Toutes les étapes sont faites, sans écart.' : 'Toutes les étapes sont faites. Lisez les points à améliorer ci-dessous.';
     $('#dr-over-b').innerHTML = this.summaryHTML();
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';
@@ -570,7 +616,7 @@ export class Drive {
     $('#dr-mis-of').textContent = String(DRIVE_MISSIONS.length);
     const N = DRIVE_MISSIONS.length, end = this.mission >= N, m = DRIVE_MISSIONS[Math.min(this.mission, N - 1)];
     $('#dr-mis-n').textContent = String(Math.min(this.mission + 1, N));
-    $('#dr-mis-t').textContent = end ? `Les ${N} missions sont réussies.` : m.t + '.';
+    $('#dr-mis-t').textContent = end ? `Les ${N} missions sont faites.` : m.t + '.';
     $('#dr-mis-d').textContent = '';
     this.setGoalTitle();
     $('#dr-prog').style.width = `${Math.round(Math.min(this.mission, N) / N * 100)}%`;
@@ -644,11 +690,16 @@ export class Drive {
     const help = !$('#dr-help').classList.contains('hidden');
     const over = !$('#dr-over').classList.contains('hidden');
     const touring = this.tour && this.tour.on;
-    if (this.paused || help || over || touring || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(0); this.engine.stop(); return; }
+    // visite guidée : la conduite attend, mais la caméra garde le chargeur et la destination dans la zone libre,
+    // à côté de la bulle de la visite (demande 277)
+    if (this.paused || help || over || touring || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(touring ? Math.min(dt, 0.1) : 0); this.engine.stop(); return; }
     this.acc += dt;
     let n = 0;
     // démonstration : le pilote écrit dans les mêmes entrées qu'un joueur (src/pilote.js)
     const raw = this.input.get();
+    this.lastRaw = raw;
+    // plan « Objectif » : toute commande de conduite de la personne l'interrompt (demande 277)
+    if (this.cams.objectiveOn && Object.values(raw).some((v) => Math.abs(v) > 0.05)) this.cams.stopObjective();
     const inp = this.auto ? this.auto.input(Math.min(dt, 0.1)) : raw;
     this.lastInp = inp;
     while (this.acc >= STEP && n < 12) {
@@ -864,12 +915,13 @@ export class Drive {
     if (S.tip && S.tip.down > 0.8 && $('#dr-over').classList.contains('hidden')) this.over(S.tip.kind);
   }
 
+  // règle d'arrêt (demande 275) : le titre dit le fait, le texte donne le bon geste
   over(kind) {
     $('#dr-over-b').innerHTML = '';
     $('#dr-over').classList.remove('win');
     const T = {
-      pedestrian: ['Arrêtez-vous près des piétons', "Le chargeur a touché un piéton. Le piéton était dans la zone de travail du chargeur. Ralentissez près des zones piétonnes et arrêtez-vous au passage pour piétons. Si une personne approche, arrêtez le chargeur et attendez qu'elle s'éloigne. En marche arrière, regardez derrière vous."], side: ['Ralentissez avant le virage, godet bas', "Le chargeur s'est renversé sur le côté. La vitesse en virage était trop grande pour la hauteur de la charge. Avec le godet levé et chargé, le centre de gravité monte, et le chargeur se renverse plus facilement. Ralentissez avant le virage et transportez la charge avec le godet bas. Si le chargeur se renverse, restez dans la cabine, ceinture bouclée."],
-      front: ['Gardez la charge basse et près de la machine', "Le chargeur a basculé vers l'avant. Les roues arrière ont quitté le sol. La charge était trop loin devant, ou le freinage trop brusque avec le godet levé. Gardez la charge basse et près de la machine, et freinez en douceur."] }[kind];
+      pedestrian: ['Exercice arrêté : piéton heurté', "Le chargeur a touché un piéton. Le piéton était dans la zone de travail du chargeur. Ralentissez près des zones piétonnes et arrêtez-vous au passage pour piétons. Si une personne approche, arrêtez le chargeur et attendez qu'elle s'éloigne. En marche arrière, regardez derrière vous."], side: ['Exercice arrêté : renversement sur le côté', "Le chargeur s'est renversé sur le côté. La vitesse en virage était trop grande pour la hauteur de la charge. Avec le godet levé et chargé, le centre de gravité monte, et le chargeur se renverse plus facilement. Ralentissez avant le virage et transportez la charge avec le godet bas. Si le chargeur se renverse, restez dans la cabine, ceinture bouclée."],
+      front: ['Exercice arrêté : basculement vers l\'avant', "Le chargeur a basculé vers l'avant. Les roues arrière ont quitté le sol. La charge était trop loin devant, ou le freinage trop brusque avec le godet levé. Gardez la charge basse et près de la machine, et freinez en douceur."] }[kind];
     $('#dr-over-t').textContent = T[0];
     $('#dr-over-p').textContent = T[1] + (this.sim.belt || kind === 'pedestrian' ? '' : ' La ceinture n\'était pas bouclée. Bouclez-la avant de rouler : elle vous garde dans l\'espace protégé de la cabine.');
     $('#dr-over').classList.remove('hidden');

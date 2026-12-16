@@ -50,10 +50,11 @@ const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (comme le cha
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
 const NARR_RATES = [0.8, 1, 1.15, 1.3, 1.5];        // vitesses de la narration (bouton 1×)
 // Étoiles des défis (comme le chariot, demande 123) : d'après la meilleure note de l'exercice (store 'driveEx') ;
-// 3 étoiles à 95 et plus, 2 à 85 et plus, 1 à la réussite (70 et plus), 0 sous la réussite ou jamais fait
-const PASS = 70;
-const starsFor = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : score >= PASS ? 1 : 0);
+// 3 étoiles à 95 et plus, 2 à 85 et plus, 1 pour un défi fait, 0 jamais fait. Pas de seuil de réussite (demande 275) ;
+// étoiles en mode Individuel seulement (demande 276 : en classe, seulement le crochet du défi fait, store 'driveDone').
+const starsFor = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : 1);
 const defiStars = (id) => { const v = (store.get('driveEx', {}) || {})[id]; return typeof v === 'number' ? starsFor(v) : 0; };
+const defiDone = (id) => !!(store.get('driveDone', {}) || {})[id] || defiStars(id) > 0;
 const starRow = (k) => [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join('');
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // texte d'une fiche (Sécurité, Techniques) : titre, danger, alinéas
@@ -314,10 +315,10 @@ class App {
     const allRead = (k) => DECKS[k].slides.every((s) => this.read[k][s.t]);
     // J'utilise déjà : le test de classement fait remplace la lecture complète des sections
     if (this.usesAlready() && p.placement && tab !== 'drive') return { done: true, text: '' };
-    if (tab === 'theory') return { done: allRead('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et réussir le quiz de sécurité' };
-    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et réussir le quiz des pièces' };
+    if (tab === 'theory') return { done: allRead('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et faire le quiz de sécurité' };
+    if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et faire le quiz des pièces' };
     if (tab === 'demo') return { done: !!(this.prev && this.prev.allSeen()), text: 'regarder tous les films' };
-    if (tab === 'synth') return { done: !!p.review, text: 'réussir le quiz de révision' };
+    if (tab === 'synth') return { done: !!p.review, text: 'faire le quiz de révision' };
     if (tab === 'drive') return { done: !!p.drive, text: 'charger le camion au simulateur' };
     return { done: true, text: '' };
   }
@@ -336,7 +337,7 @@ class App {
     for (const st of STEPS) {
       const b = $(`.tabs button[data-tab="${st.tab}"]`);
       if (!b) continue;
-      // Simulateur (pratique) : coché seulement quand l'exercice est réussi, dans les deux modes
+      // Simulateur (pratique) : coché quand l'exercice est fait, dans les deux modes
       const done = st.n && st.tab !== 'home' && (this.settings.student || st.practice ? this.stepReq(st.tab).done : (this.stepsSeen || {})[st.tab]);
       b.classList.toggle('done', !!done);
       b.classList.toggle('visited', !!done);
@@ -1069,13 +1070,12 @@ class App {
     const m = $('#inspection .insp-modal'), list = $('#insp-list');
     if (!m || !list) return;
     list.style.zoom = '';
-    const g = list.querySelector('.ic-grid'), n = g ? g.children.length : 0;
+    const g = list.querySelector('.ic-grid');
     if (g) g.style.setProperty('--ic-cols', g.dataset.cols);
     if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
     const fits = () => m.scrollHeight <= m.clientHeight + 1;
     if (fits()) return;
-    // deux rangées trop hautes pour l'écran (6 points : 3 + 3) : une seule rangée de cartes plus étroites
-    if (g && n > +g.dataset.cols && n <= 6) { g.style.setProperty('--ic-cols', n); if (fits()) return; }
+    // 6 points : toujours 3 + 3 (demande 278) ; les cartes sont déjà petites, le contenu se réduit au besoin
     // le dessin reste lisible : réduit de 15 % au plus ; sinon la fenêtre défile (boutons toujours visibles)
     const FLOOR = 0.85;
     let lo = FLOOR, hi = 1;
@@ -1142,8 +1142,8 @@ class App {
     // manette dessinée (demande 224) : Réglages et aide-mémoire de la conduite
     for (const id of ['drive-pad', 'dr-help-pad']) { const el = document.getElementById(id); if (el) el.innerHTML = padIconsSVG() + padCardHTML(); }
     const won = (ex) => defiStars(ex.id);
-    const card = (ex, i) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-act="drive-ex" data-ex="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.id}.jpg?v=${VERSION}" alt="" loading="lazy"><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
+    const card = (ex, i) => `<button class="card vcard defi-card${defiDone(ex.id) ? ' seen' : ''}" data-act="drive-ex" data-ex="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${ex.id}.jpg?v=${VERSION}" alt="" loading="lazy"><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span><span class="seen-mark" aria-label="Défi fait">✓</span></span>
       <h3>${esc(ex.t)}</h3>
       <span class="meta"><span class="tag">${esc(ex.dur)}</span></span></button>`;
     const choice = (attrs, img, kick, title, d, go, cls = '') => `<button class="card vcard choice-card ${cls}" ${attrs}>
@@ -1158,7 +1158,7 @@ class App {
       ${choice('data-act="drive-start"', 'assets/conduite.jpg', '3 · Pratiquer', 'Conduite libre', 'Cycles de chargement du camion. Bilan à la fin.', 'Simulateur')}
     </div>`;
     // défis, par niveau (voir defiGroups)
-    const group = (cls, t, n, w, html) => `<div class="lvl-group${n && w === n ? ' lvl-full' : ''}"><h4 class="lvl-t ${cls}">${t}${n ? `<span>★ ${w} / ${n}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
+    const group = (cls, t, n, w, html) => `<div class="lvl-group${n && w === n && this.settings.student ? ' lvl-full' : ''}"><h4 class="lvl-t ${cls}">${t}${n ? `<span>★ ${w} / ${n}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
     $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.items.length * 3, g.items.reduce((t, [ex]) => t + won(ex), 0), g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
   }
   // Défis (exercices notés), dans l'ordre de EXERCISES, regroupés par niveau : Débutant, Intermédiaire, Avancé
@@ -1170,15 +1170,15 @@ class App {
   // étoiles et crochets des défis, mis à jour sans reconstruire la liste (retour au menu après un exercice)
   markDefis() {
     $$('#ex-list .defi-card').forEach((b) => {
-      const k = defiStars((EXERCISES[+b.dataset.ex] || {}).id);
-      b.classList.toggle('seen', k > 0);
+      const id = (EXERCISES[+b.dataset.ex] || {}).id, k = defiStars(id);
+      b.classList.toggle('seen', defiDone(id));
       const st = b.querySelector('.defi-stars'); if (st) { st.innerHTML = starRow(k); st.setAttribute('aria-label', `${k} étoile${k > 1 ? 's' : ''} sur 3`); }
     });
     $$('#ex-list .lvl-group').forEach((g) => {
       const cards = [...g.querySelectorAll('.defi-card')], n = cards.length * 3;
       const w = cards.reduce((t, b) => t + defiStars((EXERCISES[+b.dataset.ex] || {}).id), 0);
       const sp = g.querySelector('.lvl-t span'); if (sp) sp.textContent = `★ ${w} / ${n}`;
-      g.classList.toggle('lvl-full', n > 0 && w === n);
+      g.classList.toggle('lvl-full', n > 0 && w === n && !!this.settings.student);
     });
     $$('.discover-card').forEach((c) => c.classList.toggle('seen', !!store.get('tourSeen', false)));
   }
@@ -1726,16 +1726,17 @@ class App {
   renderQuiz() {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
-      const pct = Math.round((Q.good / Q.qs.length) * 100), ok = pct >= 80;
       const from = this.quizFrom || 'synth', nextSt = from === 'synth' || from === 'home' ? null : this.nextSection(from);
       // un quiz ne bloque jamais (A4) : fait = étape franchie ; une question manquée ajoute la notion « À revoir »
       this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', demo: 'demoQuiz', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
       const keys = [...new Set(Q.missed.map((m) => m.r).filter(Boolean))];
       this.todoAdd(keys);
       if (this.quizKind === 'placement') { this.placementResult(Q, keys); return; }
-      body.innerHTML = `<h2>${this.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
-        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        ${ok && !keys.length ? '' : `<p>${ok ? 'Ouvrez d\'abord les notions marquées « À revoir ».' : `Les notions manquées sont marquées « À revoir » dans les sections. ${this.settings.student ? 'Revoyez-les' : 'Revoyez-les ensemble'}, puis refaites le quiz.`}</p>`}
+      // évaluation formative (demande 275) : pas d'objectif ni de verdict ; le résultat (N / M) en mode Individuel
+      // seulement (demande 276) : en classe, aucun point, seulement les notions à revoir
+      const st = !!this.settings.student;
+      body.innerHTML = `<h2>${st ? 'Votre résultat' : 'Quiz terminé'}</h2>${st ? `<div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>` : ''}
+        <p>${keys.length ? `Les notions manquées sont marquées « À revoir » dans les sections. ${st ? 'Revoyez-les' : 'Revoyez-les ensemble'}, puis refaites le quiz.` : 'Toutes les réponses sont bonnes.'}</p>
         ${Q.missed.length ? `<h4>À revoir</h4><ul class="quiz-missed">${Q.missed.map((m) => `<li><b>${esc(m.q === 'Quel est ce signal ?' ? 'Signal : ' + m.a[m.c] : m.q === 'Que signale ce symbole ?' ? 'Symbole : ' + m.a[m.c] : m.q)}</b><br>${strong(m.e || '')}</li>`).join('')}</ul>` : ''}
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : '<button id="qz-close" class="primary">Terminer</button>'}</div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, this.quizFrom);

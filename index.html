@@ -6,14 +6,14 @@
 <title>Conduite sécuritaire du chargeur sur roues</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues, avec simulateur 3D : sécurité, stabilité et techniques de travail, pièces du chargeur et poste de conduite, quiz, vérification journalière et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.40">
-<link rel="stylesheet" href="app/style-tech.css?v=0.9.40">
-<link rel="stylesheet" href="app/style.css?v=0.9.40">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.41">
+<link rel="stylesheet" href="app/style-tech.css?v=0.9.41">
+<link rel="stylesheet" href="app/style.css?v=0.9.41">
 <!-- apparences Claire et Nuit (copies du chariot), puis leurs règles pour les sections et les styles du chargeur -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.40">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.40">
-<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.40">
-<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.40">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.41">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.41">
+<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.41">
+<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.41">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -186,7 +186,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <!-- le quiz de révision en haut -->
       <div class="review-row">
         <button class="card vcard review-card" data-act="quiz-review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
-          <h3>Quiz de révision</h3><span class="meta"><span class="tag">12 questions mêlées</span><span class="tag">objectif 80 %</span></span></button>
+          <h3>Quiz de révision</h3><span class="meta"><span class="tag">12 questions mêlées</span></span></button>
         <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord chacun de votre côté, puis discutez en groupe avant de regarder la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
       </div>
       <!-- comme le pont roulant et le camion-grue : les règles d'or en images et « Suis-je prêt ? », ouverts -->
@@ -213,7 +213,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <tr><td>1. Sécurité</td><td>Reconnaître les risques et respecter la charge nominale</td><td>60–90 min</td><td>Présentez une vignette à la fois. Faites décrire l'image avant de lire le texte. Aux fiches de stabilité, faites prédire le résultat avant de déplacer un curseur ; utilisez les valeurs de la fiche technique de la machine du milieu. Aux techniques, reliez chaque vignette au travail du milieu : gravier, neige, chargement de camions. Faites répéter les signaux debout. Quand le groupe a vu toutes les vignettes, faites le quiz de la section.</td></tr>
           <tr><td>2. Le chargeur</td><td>Connaître ses pièces et lire les voyants</td><td>45–60 min</td><td>Faites nommer la pièce allumée. Faites bouger le bras, le godet et l'articulation avec les boutons. Insistez sur les pièces clés ★. Faites le quiz « Nommer la pièce » et le « Quiz 3D : trouver la pièce ». Au poste de conduite, montrez un symbole et faites dire sa couleur et l'action. Comparez avec le manuel de la machine du milieu : les symboles et leur place changent selon le fabricant.</td></tr>
           <tr><td>3. Prévention</td><td>Reconnaître une situation à risque et retenir le bon geste</td><td>20 min</td><td>Arrêtez le film après « Ce qui peut arriver ». Demandez au groupe ce qui a mené à la situation, puis regardez les moments clés et le bon geste.</td></tr>
-          <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Chaque personne répond seule, puis le groupe discute avant de voir la réponse. Visez 80 %.</td></tr>
+          <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25 min</td><td>Chaque personne répond seule, puis le groupe discute avant de voir la réponse.</td></tr>
           <tr><td>Simulateur</td><td>Inspecter, puis pratiquer le cycle de chargement</td><td>45 min</td><td>Faites l'inspection avant usage en groupe, au début du simulateur. Faites ensuite la vraie vérification autour d'un chargeur, avec la liste du fabricant. Un participant conduit pendant que le groupe observe le tableau Équilibre. Faites remplir le godet au tas, puis charger le camion. Demandez pourquoi le godet reste bas pendant le transport. Rappelez que la pratique se fait ensuite sur un vrai chargeur.</td></tr>
         </table>
       </details>
@@ -553,6 +553,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/correcteur.js" data-formation="Chargeur sur roues" defer></script>
-<script src="app/chargeur.js?v=0.9.40"></script>
+<script src="app/chargeur.js?v=0.9.41"></script>
 </body>
 </html>

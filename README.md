@@ -140,6 +140,13 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.41
+
+- Évaluation formative (demande 275) : le bilan dit « Défi terminé », puis « À améliorer » ; plus de seuil aux quiz.
+- Étoiles et notes seulement en mode Individuel (demande 276) ; en mode Classe, un crochet vert marque le défi fait.
+- Plan « Objectif » (demande 277) : la caméra montre le chargeur, ce qu'il déplace et la destination, puis revient au plan de conduite ; elle ne tourne plus vers la destination pendant la conduite.
+- Cartes d'inspection plus petites, toujours 3 + 3 (demande 278).
+
 ### 0.9.40
 
 - Simulateur sans score (demande 271) : le bilan dit « Exercice réussi » ou « Exercice à reprendre », avec les écarts graves et les conseils.
