@@ -97,7 +97,7 @@ export class Drive {
   // ------------------------------------------------------------- entrer / sortir
   // ex : exercice noté (src/sim-exercises.js) ; sans exercice : conduite libre
   // insp : résultat de l'inspection en pages faite avant la conduite (main.js) : { done, missed, falsePos } ou null
-  // opts.demo : démonstration de l'exercice (pilote automatique, src/pilote.js)
+  // opts.demo : démonstration de l'exercice (pilote automatique, src/pilote.js) ; opts.tour : visite guidée forcée
   start(ex = null, insp = null, opts = {}) {
     this.preInsp = insp;
     this.demo = !!(opts && opts.demo) && hasDemo(ex);
@@ -124,7 +124,8 @@ export class Drive {
     this.restart();
     this.syncNow();
     // visite guidée de l'écran (sauf « Ne plus afficher ») : après la première image de la conduite
-    if (!this.demo) requestAnimationFrame(() => requestAnimationFrame(() => { if (this.app.mode === 'drive') this.tour.maybeStart(); }));
+    // opts.tour : carte « 1 · Découvrir » de la page Simulateur : la visite démarre toujours
+    if (!this.demo) requestAnimationFrame(() => requestAnimationFrame(() => { if (this.app.mode !== 'drive') return; if (opts && opts.tour) this.tour.start(); else this.tour.maybeStart(); }));
   }
   // bouton Son (#mute-btn, touche M) : coupe ou remet les bruits ; même réglage que « Bruits du simulateur » (Réglages)
   setMuted(m) {

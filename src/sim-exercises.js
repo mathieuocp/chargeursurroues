@@ -1,5 +1,6 @@
 // Simulateur de conduite : exercices notés (adaptés des défis du simulateur de chariot élévateur).
 // Chaque exercice : position de départ, puis une suite d'étapes validées automatiquement (check).
+// Fiche de départ (main.js, showBrief) : t, level, dur, d (consigne), plan de la cour, notes (rappels propres à l'exercice).
 // dest(D) : cible au sol de l'étape (anneau, colonne de lumière, numéro) ; seules les deux prochaines sont affichées.
 // D = Drive (src/sim.js) : D.sim (physique), D.yard (cour), D.base (valeurs au début de l'étape).
 // Le plan (minicarte) montre la cour, le chargeur, le piéton et le chemin vers les deux prochaines cibles.
@@ -53,6 +54,7 @@ export const EXERCISES = [
   },
   {
     id: 'truck', t: 'Charger le camion', dur: '5 min', level: 'Intermédiaire',
+    notes: ['Godet levé, freinez **en douceur** : le chargeur peut basculer vers l\'avant.'],
     d: 'Remplissez le godet au tas de gravier, puis videz-le dans la benne du camion. Faites-le deux fois, en gardant le godet bas pendant le transport.',
     steps: [
       READY,
@@ -66,6 +68,7 @@ export const EXERCISES = [
   },
   {
     id: 'hopper', t: 'Alimenter la trémie', dur: '5 min', level: 'Intermédiaire',
+    notes: ['Godet levé, freinez **en douceur** : le chargeur peut basculer vers l\'avant.'],
     d: 'Prenez du sable au tas, traversez la cour et videz le godet dans la trémie. Cédez le passage au piéton.',
     start: { x: 12, z: -5, psi: 0 },
     steps: [

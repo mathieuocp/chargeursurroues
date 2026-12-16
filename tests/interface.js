@@ -133,7 +133,7 @@ async function wide(p) {
     // inspection avant usage, dans le simulateur (comme le chariot) : Pourquoi inspecter ? → Tour visuel →
     // Essais au poste → Résultat, puis la conduite commence (inspection faite)
     const shot = (n) => p.screenshot({ path: path.join(OUT, `${tag}-inspection-${n}.png`) });
-    await p.evaluate(() => { app.selectTab('drive'); document.querySelector('#drive-body [data-act="drive-start"]').click(); });
+    await p.evaluate(() => { app.selectTab('drive'); document.querySelector('#ex-free [data-act="drive-start"]').click(); });
     await p.waitForTimeout(300);
     const i0 = await p.evaluate(() => ({ mode: app.mode, steps: document.querySelectorAll('#insp-steps li').length, page: app.insp && app.insp.page }));
     if (i0.mode !== 'inspection' || i0.steps !== 4 || i0.page !== 0) fail(`${tag} : l'inspection ne s'ouvre pas avant la conduite : ${JSON.stringify(i0)}`);
@@ -158,6 +158,31 @@ async function wide(p) {
     // réglage : sans inspection, la conduite commence tout de suite
     const skip = await p.evaluate(() => { app.settings.inspection = false; app.openDrive(null); const m = app.mode; app.drive.exit(); app.settings.inspection = true; return m; });
     if (skip !== 'drive') fail(`${tag} : réglage « sans inspection » : mode ${skip}`);
+    // page Simulateur (demande 266, comme le chariot) : 4 cartes (démonstration, découverte, défis, conduite libre),
+    // défis par niveau avec étoiles ; un défi ouvre sa fiche de départ, puis l'exercice
+    const pg = await p.evaluate(() => {
+      const keep = localStorage.getItem('chargeur-driveEx');
+      localStorage.setItem('chargeur-driveEx', JSON.stringify({ depart: 96, cones: 60 }));
+      app.selectTab('drive');
+      const q = (s) => document.querySelector(s);
+      const r = { cards: document.querySelectorAll('#ex-free .choice-card').length, groups: [...document.querySelectorAll('#ex-list .lvl-t')].map((h) => h.firstChild.textContent.trim()),
+        defis: document.querySelectorAll('#ex-list .defi-card').length, stars: [...document.querySelectorAll('#ex-list .defi-card')].slice(0, 2).map((c) => c.querySelectorAll('.defi-stars i.on').length),
+        count: q('#ex-list .lvl-t span') && q('#ex-list .lvl-t span').textContent };
+      if (keep === null) localStorage.removeItem('chargeur-driveEx'); else localStorage.setItem('chargeur-driveEx', keep);
+      app.settings.inspection = false;
+      q('#ex-list .defi-card[data-ex="2"]').click();
+      r.brief = app.mode; r.title = q('#brief-title').textContent; r.plan = !!q('#brief .ex-plan'); r.demoBtn = !q('#brief-demo').hidden;
+      q('#brief-go').click(); r.go = app.mode; r.ex = app.drive.ex && app.drive.ex.id; app.drive.exit();
+      q('#ex-free [data-act="mission-demo"]').click(); r.demo = !!app.drive.auto && app.drive.ex && app.drive.ex.id; app.drive.exit();
+      app.settings.inspection = true;
+      q('#ex-free [data-act="discover-sim"]').click(); r.disc = app.mode === 'drive' && !app.drive.ex && !!app.discovery;
+      return r;
+    });
+    await p.waitForFunction(() => app.drive.tour.on, null, { timeout: 8000 }).catch(() => {});
+    // portrait étroit : la conduite attend que l'appareil soit tourné, la visite aussi
+    pg.tour = await p.evaluate(() => { const on = !!app.drive.tour.on || (innerWidth <= 800 && innerHeight > innerWidth); app.drive.exit(); return on; });
+    if (pg.cards !== 4 || pg.groups.join() !== 'Débutant,Intermédiaire,Avancé' || pg.defis !== 6 || pg.stars.join() !== '3,0' || pg.count !== '★ 3 / 6'
+      || pg.brief !== 'brief' || pg.title !== 'Charger le camion' || !pg.plan || !pg.demoBtn || pg.go !== 'drive' || pg.ex !== 'truck' || pg.demo !== 'depart' || !pg.disc || !pg.tour) fail(`${tag} : page Simulateur : ${JSON.stringify(pg)}`);
     ok(`${tag} : vue 3D, quiz et inspection avant usage`);
     // conduite libre : le simulateur démarre, le chargeur roule et tourne à gauche, le godet se remplit au tas
     // et se vide dans la benne ; les panneaux du tableau de bord ne se chevauchent pas

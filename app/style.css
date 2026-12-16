@@ -281,18 +281,6 @@ body:not(.compact):not(.mobile) .ic-grid.insp-txt { grid-template-columns: repea
   #dr-map { width: 8.4em; top: calc(6px + 52px); right: calc(6px + env(safe-area-inset-right, 0px)); padding: .25em; }
   #dr-map .ptitle { display: none; }
 }
-/* cartes des exercices du simulateur : 4 par rangée (comme les défis du chariot) */
-#drive-body .dr-ex-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
-#drive-body .dr-ex-cards .vcard { text-align: left; }
-#drive-body .dr-ex-cards .vcard-pic { aspect-ratio: 16 / 11; background: #e9e6df; }
-#drive-body .dr-ex-cards .vcard-img { width: 100%; height: 100%; display: block; object-fit: cover; }
-#drive-body .dr-ex-cards .ex-plan { position: absolute; right: 6px; bottom: 6px; height: 88%; width: auto; border: 2px solid #fff; border-radius: 3px; box-shadow: 0 1px 5px rgba(0, 0, 0, .45); }
-#drive-body .dr-ex-cards h3 { font-size: 1.05em; margin: .45em .7em .2em; }
-#drive-body .dr-ex-cards .ex-d { display: block; margin: 0 .7em .4em; font-size: .9em; line-height: 1.4; color: var(--text-2); }
-#drive-body .dr-ex-cards .meta { margin: 0 .7em .7em; display: flex; gap: 6px; flex-wrap: wrap; }
-#drive-body .dr-ex-cards .tag.best { background: #1E516D; color: #fff; }
-@media (max-width: 1100px) { #drive-body .dr-ex-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { #drive-body .dr-ex-cards { grid-template-columns: 1fr; } }
 .dr-pause-box { width: min(40em, 94vw); border-top-color: var(--sae-marine, #1e516d); }
 .dr-pause-box h2 { margin: 0 0 .3em; color: var(--sae-marine, #1e516d); }
 .dr-pause-box h3 { margin: .7em 0 .2em; font-size: .95em; }
@@ -331,9 +319,7 @@ body.touch #dr-help .help-keys { display: none; }
 .dr-help-tip { margin: .6em 0 0; font-size: .85em; color: #c9d6e0; }
 .dr-msg { display: flex; align-items: center; gap: .4em; }
 .dr-msg .i { width: 1.2em; height: 1.2em; flex: none; }
-/* page « Conduite libre » du menu */
-.drive-rules li { margin-bottom: 6px; }
-.drive-keys-wrap { background: #fff; border: 1px solid var(--line); padding: 10px 14px; }
+/* tableau des commandes (Réglages, aide-mémoire) */
 .drive-keys { width: 100%; border-collapse: collapse; }
 .drive-keys td, .drive-keys th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 #tab-help #drive-keys th, #tab-help #drive-keys td { text-align: left; padding: 4px 6px; }
@@ -407,11 +393,6 @@ body.nav-tags .nav-foot > small, body.nav-tags #side-nav .brand-sae small { disp
 @media (max-width: 1000px) { .pg-in .pg-lab { grid-template-columns: 1fr; } }
 /* peu de vignettes (4 ou 5) : vignettes moins hautes, la page garde la place */
 #tab-stab .sec-strip .th-mini, #tab-dash .sec-strip .th-mini { aspect-ratio: 3 / 1; }
-/* Conduite : règles plus serrées (la page tient dans l'écran) */
-#drive-body .drive-rules li { padding-top: 5px; padding-bottom: 5px; margin: 4px 0; line-height: 1.4; }
-#drive-body .free-card .vcard-img { width: 100%; height: 100%; object-fit: cover; }
-#drive-body .ex-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-@media (max-width: 1000px) { #drive-body .ex-top { grid-template-columns: minmax(0, 1fr); } }
 
 /* Stabilité et Le poste : texte toujours à la taille de lecture ; la page défile si elle dépasse */
 body:not(.phone-ui) #tab-stab.active, body:not(.phone-ui) #tab-dash.active { height: auto; }
@@ -1094,11 +1075,6 @@ body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path, body.bi
 .level-pick .lv-link { text-align: left; }
 
 /* Visite guidée de l'écran de conduite (src/tour.js) et démonstration d'un exercice (src/pilote.js), demande 237 */
-#drive-body .dr-ex-cards .ex-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-#drive-body .dr-ex-cards .ex-cell > .vcard { flex: 1; }
-#drive-body .ex-demo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; font: 700 1em Barlow, system-ui, sans-serif; border: 2px solid var(--sae-marine); background: #fff; color: var(--sae-marine); border-radius: 4px; cursor: pointer; }
-#drive-body .ex-demo svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
-#drive-body .ex-demo:hover, #drive-body .ex-demo:focus-visible { background: var(--sae-marine); color: #fff; }
 #dr-over .dm-only { display: none; }
 #dr-over.demo .dm-only { display: inline-flex; align-items: center; }
 #dr-over.demo .nd-only { display: none; }
@@ -1177,3 +1153,11 @@ body.mobile:not(.xp-catalog) #xp-list .xp-goal { display: block; }
 #xp-head .tab-title { line-height: 1; }
 /* fenêtre basse : le numéro garde la taille de celui des autres sections (le titre reste au même endroit) */
 #xp-head.page-head.one-line .step-num { font-size: 3.4em !important; }
+
+/* Page Simulateur (demande 266, comme le chariot) : 4 cartes, puis les défis par niveau (classes du chariot) ;
+   fiche de départ d'un exercice (#brief) : consigne et plan de la cour à gauche, rappels et notation à droite */
+.defi-card .vcard-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+#brief-text p { margin: 0 0 10px; }
+#brief .brief-plan { margin: 0; }
+#brief .brief-plan .ex-plan { display: block; width: auto; height: min(30vh, 260px); border: 2px solid #fff; border-radius: 3px; box-shadow: 0 1px 5px rgba(0, 0, 0, .35); }
+#brief-goals li { margin: 0 0 6px; }

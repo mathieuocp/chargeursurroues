@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.36
+
+- Page d'entrée du Simulateur (demande 266) : la même que dans les quatre formations. Titre « Simulateur » et objectif ; quatre cartes (Regarder d'abord, Découvrir, Apprendre, Pratiquer) ; défis regroupés par niveau, avec étoiles. Les longs textes sont retirés de la page ; les consignes se lisent dans la fiche de départ de chaque défi. Les cartes passent sur deux colonnes quand le texte est grand (texte coupé à 150 % sur 1366 × 768). Une fiche de départ s'ouvre avant chaque défi.
+
 ### 0.9.35
 
 - Ordre d'importance (demandes 264 et 265) : fiches et points de la Sécurité dans l'ordre du risque (ceinture et piétons d'abord, ÉPI et plein à la fin) ; phrase clé de chaque thème dans la barre du bas, comme au chariot ; pièces, voyants et films de Prévention réordonnés ; environ 12 phrases corrigées, textes de loi inchangés.
