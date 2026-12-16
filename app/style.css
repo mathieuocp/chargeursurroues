@@ -1161,3 +1161,6 @@ body.mobile:not(.xp-catalog) #xp-list .xp-goal { display: block; }
 #brief .brief-plan { margin: 0; }
 #brief .brief-plan .ex-plan { display: block; width: auto; height: min(30vh, 260px); border: 2px solid #fff; border-radius: 3px; box-shadow: 0 1px 5px rgba(0, 0, 0, .35); }
 #brief-goals li { margin: 0 0 6px; }
+
+/* Défis en colonnes étroites : un titre de carte peut se couper (police plus large sur certains postes) */
+body:not(.phone-ui) #ex-list.lvl-cols .card h3 { overflow-wrap: anywhere; hyphens: auto; }
