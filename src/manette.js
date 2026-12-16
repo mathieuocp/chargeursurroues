@@ -5,7 +5,7 @@
 // Chaque commande porte aussi data-tok (jetons de src/sim-guide.js) : la commande demandée clignote.
 
 // Icônes des fonctions (grille 24 × 24, trait blanc ; .f = forme pleine)
-const IC = {
+export const IC = {
   // accélérateur : la pédale enfoncée par le pied
   thr: '<path d="M8.2 2.5h7.6l2.2 15.5H6z" class="f"/><path d="M9.5 6.5h5M9.2 9.5h5.6M8.9 12.5h6.2" stroke="#23824c" stroke-width="1.5"/><path d="M4 21h16" stroke-width="2.6"/><path d="M12 18v3"/>',
   brake: '<circle cx="12" cy="12" r="5.5"/><path d="M5 5.5a9.5 9.5 0 0 0 0 13M19 5.5a9.5 9.5 0 0 1 0 13M12 9v3.2M12 14.6v.4"/>',

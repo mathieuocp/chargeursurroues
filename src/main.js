@@ -17,6 +17,7 @@ import { hasDemo } from './pilote.js';
 import { HomeTurntable } from './home3d.js';
 import { Prevention } from './prevention.js';
 import { inspectionArt } from './inspection-art.js';
+import { controlsArt } from './commandes-art.js';
 import { clean as cleanVoice, forVoice } from './voice-text.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
@@ -54,8 +55,6 @@ const PASS = 70;
 const starsFor = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : score >= PASS ? 1 : 0);
 const defiStars = (id) => { const v = (store.get('driveEx', {}) || {})[id]; return typeof v === 'number' ? starsFor(v) : 0; };
 const starRow = (k) => [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join('');
-// fiche de départ : la notation (déjà dite sur l'ancienne page du Simulateur)
-const BRIEF_SCORE = `Chaque écart retire des points. L'exercice est réussi à **${PASS} points** ou plus, sur 100.`;
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // texte d'une fiche (Sécurité, Techniques) : titre, danger, alinéas
 // data-pt = numéro du point (0 = le risque, puis chaque alinéa) ; th-risk = risque d'une fiche regroupée dans le thème (⚠, sans lettre)
@@ -168,6 +167,8 @@ class App {
       this.fitHome();
       this.fitSlideText();
       this.fitPage();
+      if (this.mode === 'inspection') this.fitInsp();
+      if (this.mode === 'brief') this.fitBrief();
     });
   }
 
@@ -239,8 +240,8 @@ class App {
   }
   syncNav() {
     const drv = this.mode === 'drive';
-    // fiche de départ d'un exercice : plein écran, sans le menu (comme le chariot)
-    document.body.classList.toggle('with-nav', !drv && this.mode !== 'brief');
+    // inspection et fiche de départ d'un exercice : plein écran, sans le menu (comme le chariot)
+    document.body.classList.toggle('with-nav', !drv && this.mode !== 'brief' && this.mode !== 'inspection');
     document.body.classList.toggle('in-play', drv);
     document.body.classList.toggle('driving', drv);
     document.body.classList.remove('demo');
@@ -1015,7 +1016,7 @@ class App {
         <div class="insp-how"><b>Utilisation des cartes</b>
           <ol>
             <li>Chaque carte montre <b>le dessin</b> d'un des ${INSPECTION.length} points à vérifier, tel que vous le voyez sur la machine.</li>
-            <li>Regardez le dessin de près : <b>il montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Défectueux</b>.</li>
+            <li>Regardez le dessin de près : <b>il montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Non conforme</b>.</li>
             <li>Si le dessin vous semble flou, <b>cliquez sur la carte</b> pour lire le constat écrit au verso. Cliquez de nouveau pour revenir au dessin.</li>
           </ol>
         </div>
@@ -1024,16 +1025,18 @@ class App {
     } else if (I.page < last) {
       const cat = INSPECTION_CATS[I.page - 1], items = INSPECTION.filter((p) => p.cat === cat.k);
       // cartes : dessin au recto (la défectuosité est dessinée, pas nommée), constat écrit au verso
-      html = `<p class="insp-lead">${esc(cat.lead)} Regardez chaque dessin, puis choisissez <b>Conforme</b> ou <b>Défectueux</b>.</p>
+      // cartes à la taille de celles du chariot, en rangées pleines ou équilibrées (4 → 4, 6 → 3 + 3, 8 → 4 + 4)
+      const n = items.length, cols = n <= 4 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4;
+      html = `<p class="insp-lead">${esc(cat.lead)} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
         <p class="flip-hint">${FLIP}<span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne le constat écrit.</span></p>
-        <div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${Math.ceil(items.length / 2)}">${items.map((p) => {
+        <div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${cols}" data-cols="${cols}">${items.map((p) => {
         const a = I.answers[p.k], bad = p.k === I.defect, n = `${INSPECTION.indexOf(p) + 1}. ${esc(p.t)}`;
         return `<div class="ic${a ? ' answered' : ''}" data-k="${p.k}">
           <div class="ic-flip" role="button" tabindex="0" title="Cliquer pour retourner la carte" aria-label="${esc(p.t)} : retourner la carte"><div class="ic-in">
             <div class="ic-face ic-front">${inspectionArt(p.art[I.v[p.k]], bad)}<b>${n}</b><span class="ic-turn">${FLIP}Retourner</span></div>
             <div class="ic-face ic-back"><b>${n}</b><p>${esc(bad ? p.bad[I.v[p.k]] : p.ok)}</p><span class="ic-turn">${FLIP}Voir le dessin</span></div>
           </div></div>
-          <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Défectueux</button></div></div>`;
+          <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Non conforme</button></div></div>`;
       }).join('')}</div>`;
     } else {
       html = this.inspResultHtml();
@@ -1066,11 +1069,19 @@ class App {
     const m = $('#inspection .insp-modal'), list = $('#insp-list');
     if (!m || !list) return;
     list.style.zoom = '';
+    const g = list.querySelector('.ic-grid'), n = g ? g.children.length : 0;
+    if (g) g.style.setProperty('--ic-cols', g.dataset.cols);
     if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
     const fits = () => m.scrollHeight <= m.clientHeight + 1;
     if (fits()) return;
-    let lo = 0.5, hi = 1;
-    for (let k = 0; k < 8; k++) { const z = (lo + hi) / 2; list.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    // deux rangées trop hautes pour l'écran (6 points : 3 + 3) : une seule rangée de cartes plus étroites
+    if (g && n > +g.dataset.cols && n <= 6) { g.style.setProperty('--ic-cols', n); if (fits()) return; }
+    // le dessin reste lisible : réduit de 15 % au plus ; sinon la fenêtre défile (boutons toujours visibles)
+    const FLOOR = 0.85;
+    let lo = FLOOR, hi = 1;
+    list.style.zoom = String(FLOOR);
+    if (!fits()) return;
+    for (let k = 0; k < 6; k++) { const z = (lo + hi) / 2; list.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
     list.style.zoom = String(lo);
   }
   // bouton principal : page suivante, puis résultat, puis la conduite
@@ -1107,7 +1118,7 @@ class App {
     else if (def) msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(defBad)} »<br>Ce chargeur devait rester arrêté. Pour la conduite, vous utilisez un chargeur conforme.</div>`;
     else msg = `<div class="insp-verdict good"><b>${icon('check')} Le chargeur est conforme aujourd'hui.</b> Vous pouvez l'utiliser.</div>`;
     const fp = I.falsePos.length;
-    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'points conformes signalés' : 'point conforme signalé'} comme défectueux.</p>`;
+    if (fp) msg += `<p class="note">${fp > 1 ? `${fp} points conformes signalés comme non conformes` : '1 point conforme signalé comme non conforme'}.</p>`;
     if (I.skipped) msg += `<p class="note">${I.skipped} ${I.skipped > 1 ? 'points non vérifiés' : 'point non vérifié'}.</p>`;
     let recap = '';
     for (const cat of INSPECTION_CATS) {
@@ -1115,7 +1126,7 @@ class App {
       for (const p of INSPECTION.filter((x) => x.cat === cat.k)) {
         const isBad = p.k === I.defect, said = I.answers[p.k];
         const right = (isBad && said === 'bad') || (!isBad && said === 'ok');
-        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${icon(right ? 'check' : 'x')}</span>${esc(p.t)}<em>${said === 'bad' ? 'défectueux' : said === 'ok' ? 'conforme' : 'non vérifié'}${isBad ? ' · défectuosité' : ''}</em></li>`;
+        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${icon(right ? 'check' : 'x')}</span>${esc(p.t)}<em>${said === 'bad' ? 'non conforme' : said === 'ok' ? 'conforme' : 'non vérifié'}${isBad ? ' · défectuosité' : ''}</em></li>`;
       }
       recap += '</ul>';
     }
@@ -1198,8 +1209,10 @@ class App {
     this.openDrive(EXERCISES[0]);
   }
 
-  // Fiche de départ d'un exercice (comme le chariot) : titre, niveau et durée, consigne, plan de la cour, rappels et
-  // notation ; puis Commencer (ou Démonstration). Affichée après l'inspection (si elle est activée).
+  // Fiche de départ d'un exercice, en images (demande 270, comme le chariot et le pont) : à gauche l'image du défi,
+  // le plan de la cour, la consigne courte et les rappels ; à droite les commandes de l'appareil utilisé, dessinées
+  // (src/commandes-art.js). Pas de tableau de touches ni de score (demande 271). Puis Commencer (ou Démonstration).
+  // Affichée après l'inspection (si elle est activée).
   showBrief() {
     const ex = this.driveEx;
     if (!ex) { this.drive.start(null, this.inspOutcome()); return; }
@@ -1207,23 +1220,31 @@ class App {
     this.showScreen('#brief');
     $('#brief-title').textContent = ex.t;
     $('#brief-meta').textContent = `Niveau : ${ex.level} · Durée : ${ex.dur}`;
-    $('#brief-text').innerHTML = `<p>${strong(ex.d)}</p><figure class="brief-plan">${exercisePlanSVG(ex)}</figure>`;
-    $('#brief-goals').innerHTML = [...(ex.notes || []), BRIEF_SCORE].map((g) => `<li>${strong(g)}</li>`).join('');
+    $('#brief-img').src = `assets/cartes/ex-${ex.id}.jpg?v=${VERSION}`;
+    $('#brief-plan').innerHTML = exercisePlanSVG(ex);
+    $('#brief-text').innerHTML = strong(ex.d);
+    const notes = ex.notes || [];
+    $('#brief-goals').innerHTML = notes.map((g) => `<li>${strong(g)}</li>`).join('');
+    $('#brief-goals').hidden = $('#brief-goals-t').hidden = !notes.length;
+    $('#brief-keys').innerHTML = controlsArt(this.drive ? this.drive.dev() : 'kb');
     $('#brief-demo').hidden = !hasDemo(ex);
     $('#brief-go').focus({ preventScroll: true });
     requestAnimationFrame(() => this.fitBrief());
   }
   // tout tient dans la fenêtre, sans ascenseur (bureau, téléviseur), comme au chariot
+  // la fiche tient dans la fenêtre : le contenu se réduit un peu (15 % au plus), sinon la fiche défile (boutons visibles)
   fitBrief() {
-    const m = $('#brief .modal');
-    if (!m) return;
-    m.style.zoom = '';
+    const m = $('#brief .modal'), body = $('#brief .pb-body');
+    if (!m || !body) return;
+    body.style.zoom = '';
     if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
     const fits = () => m.scrollHeight <= m.clientHeight + 1;
     if (fits()) return;
-    let lo = 0.65, hi = 1;
-    for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; m.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
-    m.style.zoom = String(lo);
+    let lo = 0.85, hi = 1;
+    body.style.zoom = '0.85';
+    if (!fits()) return;
+    for (let k = 0; k < 6; k++) { const z = (lo + hi) / 2; body.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    body.style.zoom = String(lo);
   }
   briefGo(demo = false) {
     const ex = this.driveEx;

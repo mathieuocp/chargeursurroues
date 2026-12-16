@@ -56,6 +56,8 @@ body:where(.theme-nuit).theme-cahier #xp-view .xv-views button.xv-all { color: h
 :where(body.theme-nuit) .dr-pause-box h2 { color: var(--sae-marine, #1e516d); }
 :where(body.theme-nuit) .dr-level button span { color: rgb(74, 90, 104); }
 :where(body.theme-nuit) .dr-level button.on { border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; background-image: initial; background-color: rgb(234, 243, 248); }
+:where(body.theme-nuit) .dr-level button.on,
+:where(body.theme-nuit) .dr-level button.on b { color: rgb(22, 34, 46); }
 :where(body.theme-nuit) .dr-pause-actions button:focus-visible,
 :where(body.theme-nuit) .dr-level button:focus-visible { outline-color: rgb(43, 115, 153); }
 :where(body.theme-nuit) .dr-mis-sum li.ok { background-image: initial; background-color: rgb(227, 245, 234); color: rgb(31, 107, 62); border-top-color: rgb(159, 212, 180); border-right-color: rgb(159, 212, 180); border-bottom-color: rgb(159, 212, 180); border-left-color: rgb(159, 212, 180); }

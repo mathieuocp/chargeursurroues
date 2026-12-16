@@ -4,7 +4,8 @@
 // frein de stationnement, sélecteur de marche, klaxon). Les étapes se valident comme pour l'apprenant et les règles
 // notées s'appliquent. De courtes phrases expliquent les gestes sécuritaires ; la voix les dit pendant le geste.
 // Rythme (comme le chariot) : la phrase s'affiche et se dit, la machine repart après une courte respiration (LEAD).
-// Une phrase attend seulement la fin de la précédente.
+// Une phrase attend la fin de la précédente : la machine reste arrêtée tant que la voix dit la phrase de l'étape
+// d'avant (demande 269 ; sans voix : le temps de la lire ; garde-fou : 25 s). Pas de ralenti : vitesse réelle.
 //
 // Plan : liste d'actions, jouées dans l'ordre (voir DEMO_PLANS) :
 //   { cap: 'phrase', say, kb, target }   explication (cadre de l'interface éclairé) ; say : ce que dit la voix ;
@@ -285,7 +286,8 @@ export class Pilot {
     this.capEnd = now + dur * 1000;
     // la voix dit le commentaire (say) ; au clavier, elle nomme aussi les touches (kb)
     const spoken = (D.dev() === 'kb' && a.kb) || a.say || a.cap;
-    this.capMax = now + (Math.max(dur, spoken.length / 12) + 8) * 1000;   // filet : une voix qui ne finit pas ne bloque rien
+    // filet : une voix qui ne finit pas ne bloque rien (25 s au plus, demande 269)
+    this.capMax = now + Math.min(25, Math.max(dur, spoken.length / 12) + 8) * 1000;
     this.capIdle = 0;
     el.style.setProperty('--auto-dur', `${dur}s`);
     el.classList.add('run');

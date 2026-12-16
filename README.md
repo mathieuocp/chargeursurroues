@@ -140,6 +140,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.40
+
+- Simulateur sans score (demande 271) : le bilan dit « Exercice réussi » ou « Exercice à reprendre », avec les écarts graves et les conseils.
+- Inspection en images comme au chariot : rangées équilibrées, fenêtre sans débordement à 150 %, « Non conforme ». Fiche de départ d'un défi : image, plan, consigne courte et commandes dessinées.
+- Caméra : la prochaine destination reste dans l'image ; trois chevrons au sol vers la destination, comme au chariot.
+- Démonstrations : la suite attend la fin de la phrase dite (garde-fou de 25 s).
+- Pause, apparence Nuit : le niveau choisi est lisible.
+
 ### 0.9.39
 
 - Corriger les textes (formateur) : dans les Réglages, « Corriger les textes » permet de toucher un texte et de le corriger dans la page. Les corrections restent dans le navigateur ; « Exporter » crée un fichier (formation, version, avant, après) à transmettre.

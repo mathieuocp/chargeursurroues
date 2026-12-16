@@ -65,7 +65,7 @@ export function tourSteps(dev) {
   // 5. Plan et boutons du haut
   steps.push({ id: 'map', title: 'Plan', text: 'Les cibles numérotées montrent où aller.', img: null, sel: ['#dr-map', '#dr-top'], segs: [
     S('#dr-map-c', 'À droite, le plan montre le chargeur, le piéton et les prochaines cibles.'),
-    S('#dr-top .dt-pause', 'La pause donne le bilan : les écarts et les points.'),
+    S('#dr-top .dt-pause', 'La pause donne le bilan : les écarts et les conseils.'),
   ] });
   // 6. Aide à l'approche (montrée avec un exemple pendant la visite : Approach.demo)
   steps.push({ id: 'ap', title: "Aide à l'approche", text: 'Hauteur, angle, vitesse.', img: null, sel: '#dr-apr', segs: [

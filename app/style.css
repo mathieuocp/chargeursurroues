@@ -291,6 +291,7 @@ body:not(.compact):not(.mobile) .ic-grid.insp-txt { grid-template-columns: repea
 .dr-level button { text-align: left; padding: .5em .7em; border: 2px solid var(--line, #c9d3dc); border-radius: 8px; background: #fff; color: inherit; cursor: pointer; min-height: 44px; }
 .dr-level button b { display: block; } .dr-level button span { font-size: .85em; color: #4a5a68; }
 .dr-level button.on { border-color: var(--sae-marine, #1e516d); background: #eaf3f8; }
+.dr-level button.on, .dr-level button.on b { color: #16222e; }
 .dr-pause-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .dr-pause-actions button { min-height: 44px; }
 .dr-pause-actions button.primary { background: var(--sae-marine, #1e516d); border-color: var(--sae-marine, #1e516d); color: #fff; }
@@ -1155,12 +1156,45 @@ body.mobile:not(.xp-catalog) #xp-list .xp-goal { display: block; }
 #xp-head.page-head.one-line .step-num { font-size: 3.4em !important; }
 
 /* Page Simulateur (demande 266, comme le chariot) : 4 cartes, puis les défis par niveau (classes du chariot) ;
-   fiche de départ d'un exercice (#brief) : consigne et plan de la cour à gauche, rappels et notation à droite */
+   fiche de départ d'un exercice (#brief, demande 270, comme le pont) : à gauche l'image du défi et le plan de la cour,
+   la consigne et les rappels ; à droite les commandes dessinées (src/commandes-art.js). La fiche défile au besoin :
+   les boutons restent visibles. */
 .defi-card .vcard-img { width: 100%; height: 100%; display: block; object-fit: cover; }
-#brief-text p { margin: 0 0 10px; }
-#brief .brief-plan { margin: 0; }
-#brief .brief-plan .ex-plan { display: block; width: auto; height: min(30vh, 260px); border: 2px solid #fff; border-radius: 3px; box-shadow: 0 1px 5px rgba(0, 0, 0, .35); }
-#brief-goals li { margin: 0 0 6px; }
+#brief .modal { overflow: auto; max-height: 100%; padding-bottom: 0; }
+#brief .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 14px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
+body:not(.mobile) #brief .modal.ch-brief { display: block; width: min(1280px, calc(94vw / var(--ui-scale, 1))); max-width: none; }
+#brief .ch-brief #brief-title { margin: 0 0 2px; }
+#brief .ch-brief #brief-meta { margin: 0 0 10px; }
+.ch-brief .pb-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ch-brief .pb-left, .ch-brief .pb-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ch-brief .pb-pics { display: flex; gap: 10px; height: min(calc(30vh / var(--ui-scale, 1)), 300px); }
+.ch-brief .pb-img { display: block; flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+#brief .brief-plan { margin: 0; flex: none; height: 100%; }
+#brief .brief-plan .ex-plan { display: block; width: auto; height: 100%; border: 2px solid #fff; border-radius: 3px; box-shadow: 0 1px 5px rgba(0, 0, 0, .35); }
+#brief .pb-body h4 { margin: 4px 0 0; }
+#brief .pb-body p, #brief .pb-body ul { margin: 0; }
+#brief-goals { padding-left: 1.1em; } #brief-goals li { margin: 0 0 3px; }
+/* commandes dessinées : clavier (chaque touche porte le dessin de sa fonction), manette, légende */
+.ka-card { margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.ka-svg { display: block; width: 100%; height: auto; max-height: calc(28vh / var(--ui-scale, 1)); color: var(--text); }
+.ka-card .pad-icons { max-width: 560px; max-height: calc(28vh / var(--ui-scale, 1)); margin: 0 auto; }
+.ka-key rect { fill: var(--surface-2, #eef1f4); stroke: currentColor; stroke-opacity: .45; stroke-width: 1.5; }
+.ka-kn { font: 600 12px 'Barlow', system-ui, sans-serif; fill: currentColor; opacity: .7; }
+.ka-ic, .ka-leg svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ka-ic .f, .ka-leg svg .f { fill: currentColor; stroke: none; }
+.ka-ar { font: 700 15px 'Barlow', system-ui, sans-serif; fill: currentColor; stroke: none; text-anchor: middle; }
+.ka-w { font: 800 17px 'Barlow', system-ui, sans-serif; fill: currentColor; stroke: none; text-anchor: middle; }
+.ka-w.ka-sm { font-size: 14px; }
+.ka-leg { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5em, 1fr)); gap: 2px 10px; font-size: 14px; line-height: 1.15; }
+.ka-leg li { display: flex; align-items: center; gap: 6px; }
+.ka-leg svg { width: 24px; height: 24px; flex: none; color: var(--text); }
+.ka-leg svg.wide { width: 42px; }
+@media (max-width: 900px) { .ch-brief .pb-body { grid-template-columns: 1fr; } .ka-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* inspection (comme le chariot et le pont) : la fenêtre défile au besoin, les boutons Retour / Suivant restent visibles ;
+   cartes d'un cinquième de la largeur au plus (comme le chariot) ; une rangée de 6 (fitInsp, écran bas) les rétrécit */
+body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-cols, 5), minmax(0, calc((100% - 48px) / 5))); }
+#inspection .modal { overflow: auto; max-height: 100%; padding-bottom: 0; }
+#inspection .modal-actions { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 10px 0 14px; background: inherit; border-top: 1px solid var(--line); }
 
 /* Défis en colonnes étroites : un titre de carte peut se couper (police plus large sur certains postes) */
 body:not(.phone-ui) #ex-list.lvl-cols .card h3 { overflow-wrap: anywhere; hyphens: auto; }

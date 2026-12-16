@@ -7,6 +7,7 @@
 //   à l'approche d'un tas, du camion ou de la trémie (avant le contact), de côté et vers l'avant : on voit
 //   l'espace entre le godet et l'obstacle se fermer ;
 //   dans la rampe, de côté (on voit la pente) ; un piéton proche : la caméra recule et le montre aussi.
+//   Défi : la prochaine destination (cible au sol) reste dans l'image avec le chargeur (demande 273).
 // - Arrière : derrière le chargeur, dans l'axe moyen des deux châssis.
 // - Cabine : œil de l'opérateur, juste derrière sa tête (poste de conduite, volant et mains visibles).
 // - Godet : de côté, à la hauteur du godet (remplissage, hauteur au-dessus de la benne).
@@ -213,7 +214,8 @@ export class SimCamera {
   goal(F) {
     const D = this.d, Y = D.yard, S = F.S, V = THREE.Vector3, bk = F.bk;
     const T = D.targetList && D.targetList[0];
-    if (T && T.x != null) return { kind: 'target', x: T.x, z: T.z, pts: [new V(T.x, 0, T.z), new V(T.x, 1.8, T.z)] };
+    // cible : l'anneau au sol et son numéro (4,3 m) ; la flèche au-dessus peut sortir du cadre
+    if (T && T.x != null) return { kind: 'target', x: T.x, z: T.z, pts: [new V(T.x, 0, T.z), new V(T.x, 1.8, T.z), new V(T.x, 4.6, T.z)] };
     const Tr = Y.truck;
     if ((S.load > 0.4 || S.lift > 0.55) && !Tr.away) {
       const b = Tr.bed, near = Math.sign(bk.z - b.cz) || -1, zN = b.cz + near * b.hz, zF = b.cz - near * b.hz;
@@ -337,9 +339,18 @@ export class SimCamera {
         o = { a: 0.55, pitch: 0.4, fov: 50, fill: 0.8, dMin: 10, dMax: 22 };
       }
     }
+    // prochaine destination d'un défi (cible au sol, demande 273) : elle reste dans l'image avec le chargeur, quel que
+    // soit le plan ; elle compte parmi les points essentiels et la caméra peut reculer un peu plus pour la garder
+    const dest = G && G.kind === 'target' && name !== 'remplissage' && name !== 'deversement' ? Math.hypot(G.x - S.jx, G.z - S.jz) : Infinity;
+    if (dest < 45) {
+      for (const q of G.pts) if (!pts.includes(q)) pts.push(q);
+      // marche arrière vers la cible : la caméra monte un peu, la cible derrière le chargeur n'est pas cachée par lui
+      if (name === 'recul') o.pitch = Math.max(o.pitch, 0.68);
+      o.dMax = Math.max(o.dMax, Math.min(40, dest * 1.2 + 8));
+    }
     // piéton à moins de 14 m : il entre dans le cadre (machine, piéton et l'espace entre eux)
-    // les points essentiels (chargeur, espace devant, piéton) passent avant le but quand tout ne tient pas
-    o.core = name === 'remplissage' || name === 'deversement' ? pts : [...M, ...pts.slice(M.length).filter((q) => !G || !G.pts.includes(q))];
+    // les points essentiels (chargeur, espace devant, piéton, destination) passent avant le but quand tout ne tient pas
+    o.core = name === 'remplissage' || name === 'deversement' ? pts : [...M, ...pts.slice(M.length).filter((q) => !G || dest < 45 || !G.pts.includes(q))];
     if (wd < 14) {
       const P = [new V(W.x, 0, W.z), new V(W.x, 1.8, W.z)];
       pts.push(...P); if (o.core !== pts) o.core.push(...P);
