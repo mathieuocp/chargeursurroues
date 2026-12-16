@@ -317,10 +317,15 @@ export class Targets {
       }
       return { t, ring, col, cv, tex, sp, arrow, label: null };
     });
-    // flèche au sol devant le chargeur, tournée vers la prochaine cible (visible quand la cible est à plus de 9 m)
-    const sh = new THREE.Shape([[-0.45, 0], [0.45, 0], [0.45, 1.6], [1.1, 1.6], [0, 2.8], [-1.1, 1.6], [-0.45, 1.6]].map(([x, y]) => new THREE.Vector2(x, y)));
-    this.guide = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: 0xf2c200, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
-    this.guide.geometry.rotateX(Math.PI / 2); this.guide.visible = false; this.g.add(this.guide);
+    // chevrons au sol (demande 273, comme le chariot et le pont) : trois chevrons devant le chargeur, tournés vers la
+    // prochaine cible, qui s'allument l'un après l'autre dans le sens de la marche (visibles quand la cible est à plus de 13 m)
+    const sh = new THREE.Shape([[0, 0.88], [0.8, -0.08], [0.4, -0.08], [0, 0.4], [-0.4, -0.08], [-0.8, -0.08]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const geo = new THREE.ShapeGeometry(sh); geo.rotateX(Math.PI / 2);
+    this.guide = new THREE.Group(); this.guide.visible = false; this.g.add(this.guide);
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf2c200, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+      m.position.z = i * 1.1; m.scale.setScalar(1.25); m.renderOrder = 2; this.guide.add(m);
+    }
   }
   // list : [{ x, z, y?, label }] (au plus deux)
   set(list) {
@@ -347,11 +352,12 @@ export class Targets {
     g.visible = false;
     if (!it.t.visible || !S) return;
     const dx = it.t.position.x - S.jx, dz = it.t.position.z - S.jz, d = Math.hypot(dx, dz);
-    if (d < 9) return;
-    // devant l'articulation, à 6,8 m (devant le godet), flèche vers la cible
+    if (d < 13) return;
+    // à 8,5 m de l'articulation (2 m au-delà de la lame du godet : visibles par-dessus le godet), vers la cible
     const ux = dx / d, uz = dz / d;
     g.visible = true;
-    g.position.set(S.jx + ux * 6.8, y0 + 0.05, S.jz + uz * 6.8);
+    g.position.set(S.jx + ux * 8.5, y0 + 0.05, S.jz + uz * 8.5);
     g.rotation.y = Math.atan2(ux, uz);
+    g.children.forEach((m, i) => { const ph = (t * 1.6 - i * 0.3) % 1; m.material.opacity = 0.9 * (0.25 + 0.75 * Math.max(0, Math.sin((ph < 0 ? ph + 1 : ph) * Math.PI))); });
   }
 }

@@ -212,7 +212,7 @@ export class Drive {
     const pi = this.preInsp;
     if (pi && pi.done) {
       if (pi.missed) this.faults['insp-missed'] = { n: 1, text: `Inspection avant usage : défectuosité non détectée (${pi.missed}).`, grave: true };
-      if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé comme défectueux.', grave: false };
+      if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé comme non conforme.', grave: false };
     }
     this.step = 0; this.base = { ...this.sim.delivered }; this.done = false;
     if (this.ex && this.ex.setup) this.ex.setup(this);
@@ -470,13 +470,13 @@ export class Drive {
   }
   summaryHTML() {
     const D = this.sim.delivered;
-    const best = this.app.store.get('driveBest', null);
     const mis = DRIVE_MISSIONS.map((m) => `<li class="${this.missionsDone[m.id] ? 'ok' : ''}">${esc(m.t)}</li>`).join('');
     const F = Object.values(this.faults);
     const grave = F.filter((f) => f.grave), tips = F.filter((f) => !f.grave);
     const li = (f) => `<li>${esc(f.text)}${f.n > 1 ? ` <b>×${f.n}</b>` : ''}</li>`;
-    const ex = this.ex ? `<p class="dr-score"><b>${this.score()}</b><span>points sur 100</span><span class="dr-score-t">${esc(this.ex.t)} · étape ${Math.min(this.step + 1, this.ex.steps.length)} sur ${this.ex.steps.length}</span></p>` : '';
-    return `${ex}<p class="dr-sum">Temps ${mmss(this.time)} · Camion ${nf(D.truck)} t · Aire ${nf(D.zone)} t${D.hopper ? ` · Trémie ${nf(D.hopper)} t` : ''} · Échappé ${nf(D.spilt)} t${best ? ` · Meilleur temps pour remplir la benne : ${mmss(best)}` : ''}</p>
+    // pas de score (demande 271) : l'étape où l'on est, puis les écarts
+    const ex = this.ex ? `<p class="dr-sum"><b>${esc(this.ex.t)}</b> · étape ${Math.min(this.step + 1, this.ex.steps.length)} sur ${this.ex.steps.length}</p>` : '';
+    return `${ex}<p class="dr-sum">Temps ${mmss(this.time)} · Camion ${nf(D.truck)} t · Aire ${nf(D.zone)} t${D.hopper ? ` · Trémie ${nf(D.hopper)} t` : ''} · Échappé ${nf(D.spilt)} t</p>
       ${this.ex ? '' : `<ol class="dr-mis dr-mis-sum">${mis}</ol>`}
       ${grave.length ? `<h3>Écarts graves</h3><ul class="dr-faults bad">${grave.map(li).join('')}</ul>` : ''}
       ${tips.length ? `<h3>Conseils</h3><ul class="dr-faults">${tips.map(li).join('')}</ul>` : (grave.length ? '' : '<p class="dr-sum">Aucun écart jusqu\'ici.</p>')}`;
@@ -508,7 +508,8 @@ export class Drive {
   }
 
   // ------------------------------------------------------------- missions courtes
-  // note de l'exercice : 100 points, moins les fautes (au plus 3 fois par sujet)
+  // note interne de l'exercice : 100 points, moins les fautes (au plus 3 fois par sujet). Jamais affichée (pas de
+  // score au simulateur, demande 271) : elle décide seulement « réussi » ou « à reprendre » et les étoiles des défis.
   score() {
     let p = 100;
     for (const f of Object.values(this.faults)) p -= (f.grave ? COST.grave : COST.tip) * Math.min(3, f.n);
@@ -551,11 +552,12 @@ export class Drive {
     const prev = best[this.ex.id];
     if (prev === undefined || sc > prev) { best[this.ex.id] = sc; this.app.store.set('driveEx', best); }
     this.app.progressSet('drive');
-    $('#dr-over').classList.toggle('win', sc >= 70);
-    $('#dr-over-t').textContent = sc >= 70 ? 'Exercice réussi' : 'Exercice terminé';
-    $('#dr-over-p').textContent = sc >= 70
-      ? `Toutes les étapes sont faites. La note est de ${sc} points sur 100. Lisez le bilan, puis recommencez pour améliorer la note, ou quittez la conduite.`
-      : `Toutes les étapes sont faites. La note est de ${sc} points sur 100 : il en faut 70 pour réussir. Lisez les écarts dans le bilan, puis recommencez l'exercice.`;
+    const ok = sc >= 70, clean = !Object.keys(this.faults).length;
+    $('#dr-over').classList.toggle('win', ok);
+    $('#dr-over-t').textContent = ok ? 'Exercice réussi' : 'Exercice à reprendre';
+    $('#dr-over-p').textContent = ok
+      ? (clean ? 'Félicitations. Toutes les étapes sont faites, sans écart.' : 'Toutes les étapes sont faites. Lisez les écarts ci-dessous : vous pouvez recommencer pour les corriger.')
+      : 'Toutes les étapes sont faites. Lisez les écarts ci-dessous, puis recommencez l\'exercice.';
     $('#dr-over-b').innerHTML = this.summaryHTML();
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';

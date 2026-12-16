@@ -630,7 +630,8 @@ export class Prevention {
       const h = this.hold;
       if (h) {
         h.t += dt;
-        if (h.t >= h.min && !this.voiceBusy()) { this.hold = null; if (h.then) h.then(); }
+        // l'étape suivante attend la fin de la phrase dite (demande 269) ; garde-fou : 25 s
+        if (h.t >= h.min && (!this.voiceBusy() || h.t > 25)) { this.hold = null; if (h.then) h.then(); }
       } else {
         this.acc = (this.acc || 0) + dt;
         let n = 0;
