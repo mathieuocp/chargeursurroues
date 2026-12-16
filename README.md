@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.39
+
+- Corriger les textes (formateur) : dans les Réglages, « Corriger les textes » permet de toucher un texte et de le corriger dans la page. Les corrections restent dans le navigateur ; « Exporter » crée un fichier (formation, version, avant, après) à transmettre.
+
 ### 0.9.38
 
 - Dessin « Démarrer » (ceinture) : la ceinture bouclée est sur le siège, ancrée de chaque côté, et non devant.
