@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `9e32096` — 2026-12-16
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `017c843` — 2026-12-16
 
 Fichiers copiés tels quels :
 
@@ -16,11 +16,11 @@ _aucun_
 
 ## Sélecteurs ajoutés (1)
 
-- `media (min-width: 901px) and (min-height: 521px)`
+- `body:not(.phone-ui) #ex-list.lvl-cols`
 
-## Sélecteurs retirés (0)
+## Sélecteurs retirés (1)
 
-_aucun_
+- `body:not(.phone-ui) #ex-list.lvl-cols > div`
 
 ## Classes disparues du chariot mais utilisées ici (0)
 

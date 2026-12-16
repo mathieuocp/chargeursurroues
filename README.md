@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.37
+
+- Page Simulateur : la carte Découvrir montre une manette, un clavier et une souris (les deux façons de piloter). Accueil : le bouton « Écouter la narration » est retiré ; « Débuter la section 1 » devient « Débuter ». Défis : une colonne par niveau, cartes de la taille de celles du chariot.
+
 ### 0.9.36
 
 - Page d'entrée du Simulateur (demande 266) : la même que dans les quatre formations. Titre « Simulateur » et objectif ; quatre cartes (Regarder d'abord, Découvrir, Apprendre, Pratiquer) ; défis regroupés par niveau, avec étoiles. Les longs textes sont retirés de la page ; les consignes se lisent dans la fiche de départ de chaque défi. Les cartes passent sur deux colonnes quand le texte est grand (texte coupé à 150 % sur 1366 × 768). Une fiche de départ s'ouvre avant chaque défi.
