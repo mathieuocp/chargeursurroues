@@ -640,7 +640,8 @@ class App {
     if (foot) {
       const N = s.p.length + 1, i = this.deckIdx[k];
       foot.querySelector('.sf-pos').innerHTML = `<b>${esc(s.t)}</b><span>${n + 1}&nbsp;/&nbsp;${N}</span>`;
-      foot.querySelector('.sf-text').innerHTML = strong(n ? s.p[n - 1] : s.d);
+      // phrase clé du thème (comme le chariot : champ r), sinon le point lu
+      foot.querySelector('.sf-text').innerHTML = strong(s.r || (n ? s.p[n - 1] : s.d));
       foot.querySelector('.sf-prev').disabled = i === 0 && n === 0;
       foot.querySelector('.sf-next').disabled = i === DECKS[k].slides.length - 1 && n === N - 1;
     }
@@ -750,7 +751,7 @@ class App {
           const keep = ft.innerHTML;
           ft.style.minHeight = '';
           let h = 0;
-          for (const x of DECKS[k].slides) for (const q of [x.d, ...x.p]) { ft.innerHTML = strong(q); h = Math.max(h, ft.scrollHeight); }
+          for (const x of DECKS[k].slides) for (const q of (x.r ? [x.r] : [x.d, ...x.p])) { ft.innerHTML = strong(q); h = Math.max(h, ft.scrollHeight); }
           ft.innerHTML = keep;
           this.secFoot[k] = { key: fk, h };
         }

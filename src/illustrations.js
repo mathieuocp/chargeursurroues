@@ -445,15 +445,15 @@ export const CAT_ILLUS = [
   // Vue d'ensemble : le chargeur de profil et ses grandes parties
   csvg(`${ground(8, 232, 110)}${loaderSide({ x: 104, y: 110, s: 18, lift: 0.1 })}
     ${lab(8, 12, 'Cabine')}${lead(38, 14, 86, 30)}${lab(232, 62, 'Godet', 'end')}${lead(214, 65, 200, 94)}${lab(8, 46, 'Contrepoids')}${lead(30, 49, 42, 86)}`, "Vue d'ensemble"),
-  // Châssis et roues : vue de dessus, chargeur plié à l'articulation
-  csvg(`${loaderTop({ x: 112, y: 62, s: 11, art: 28 })}<circle cx="112" cy="62" r="10" stroke="${RED}" stroke-width="1.6"/>
-    ${lab(8, 12, 'Articulation')}${lead(52, 14, 104, 54)}${lab(8, 112, 'Châssis arrière')}${lab(232, 112, 'Châssis avant', 'end')}`, 'Châssis et roues'),
-  // Équipement de travail : bras levé, flèches de levage et de cavage
-  csvg(`${ground(8, 232, 110)}${loaderSide({ x: 84, y: 110, s: 15, lift: 0.75, curl: 24 })}${arrow(214, 96, 214, 34, { c: BLU, w: 1.6 })}
-    ${lab(162, 30, 'Godet')}${lead(166, 33, 154, 50)}${lab(8, 12, 'Bras de levage')}${lead(62, 15, 118, 52)}${lab(232, 108, 'Levage', 'end')}`, 'Équipement de travail'),
   // Cabine et sécurité : la cabine de près, avec la ceinture et le gyrophare
   csvg(`${ground(8, 232, 110)}${loaderSide({ x: 166, y: 110, s: 26, lift: 0.05 })}
     ${lab(8, 12, 'Gyrophare')}${lead(52, 14, 141, 13)}${lab(8, 50, 'Cabine')}${lead(38, 52, 128, 62)}${lab(8, 92, 'Marches')}${lead(40, 94, 133, 89)}`, 'Cabine et sécurité'),
+  // Équipement de travail : bras levé, flèches de levage et de cavage
+  csvg(`${ground(8, 232, 110)}${loaderSide({ x: 84, y: 110, s: 15, lift: 0.75, curl: 24 })}${arrow(214, 96, 214, 34, { c: BLU, w: 1.6 })}
+    ${lab(162, 30, 'Godet')}${lead(166, 33, 154, 50)}${lab(8, 12, 'Bras de levage')}${lead(62, 15, 118, 52)}${lab(232, 108, 'Levage', 'end')}`, 'Équipement de travail'),
+  // Châssis et roues : vue de dessus, chargeur plié à l'articulation
+  csvg(`${loaderTop({ x: 112, y: 62, s: 11, art: 28 })}<circle cx="112" cy="62" r="10" stroke="${RED}" stroke-width="1.6"/>
+    ${lab(8, 12, 'Articulation')}${lead(52, 14, 104, 54)}${lab(8, 112, 'Châssis arrière')}${lab(232, 112, 'Châssis avant', 'end')}`, 'Châssis et roues'),
 ];
 
 // Fiches de stabilité de la section Sécurité : dessins des vignettes (et de la fiche « Charge de basculement »)

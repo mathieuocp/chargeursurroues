@@ -798,10 +798,10 @@ body:not(.sec-stack) #theory #sec-slide.fit-fig.sig-slide { grid-template-column
 @keyframes il-arm-drop { 0% { transform: rotate(-22deg); } 30% { transform: rotate(-22deg); } 100% { transform: rotate(0); } }
 
 /* Connaître sa machine : le manuel va dans la cabine ; essayer les commandes */
-.th-fig[data-pt="3"] .th-svg .ma-book { animation: il-pulse 1.4s ease-in-out 2; }
-.th-fig[data-pt="3"] .th-svg .ma-arrow path { animation: il-dash 1.2s linear 3; }
-.th-fig[data-ill="manuel"][data-pt="4"] .th-svg .loader .ls-arm { animation: il-arm-up 4s ease-in-out; }
-.th-fig[data-ill="manuel"][data-pt="4"] .th-svg .loader .ls-bkt { animation: il-bkt-curl 4s ease-in-out .6s; }
+.th-fig[data-pt="4"] .th-svg .ma-book { animation: il-pulse 1.4s ease-in-out 2; }
+.th-fig[data-pt="4"] .th-svg .ma-arrow path { animation: il-dash 1.2s linear 3; }
+.th-fig[data-ill="manuel"][data-pt="5"] .th-svg .loader .ls-arm { animation: il-arm-up 4s ease-in-out; }
+.th-fig[data-ill="manuel"][data-pt="5"] .th-svg .loader .ls-bkt { animation: il-bkt-curl 4s ease-in-out .6s; }
 /* Autocollants : le mot-indicateur lu reste net, les autres pâlissent ; propres et lisibles : ils apparaissent */
 .th-fig[data-pt="1"] .th-svg .sy-tag:not(:nth-of-type(1)), .th-fig[data-pt="2"] .th-svg .sy-tag:not(:nth-of-type(2)),
 .th-fig[data-pt="3"] .th-svg .sy-tag:not(:nth-of-type(3)), .th-fig[data-pt="4"] .th-svg .sy-tag:not(:nth-of-type(4)) { animation: il-dim 5s ease-in-out; }
@@ -816,10 +816,10 @@ body:not(.sec-stack) #theory #sec-slide.fit-fig.sig-slide { grid-template-column
 /* Pentes : la machine monte en ligne droite ; le panneau du cas lu reste net ; au point mort, elle glisse */
 @keyframes il-climb { 0%, 100% { transform: translate(0, 0); } 45%, 55% { transform: translate(16px, -3.4px); } }
 @keyframes il-slide { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-14px, 3px); } }
-.th-fig[data-pt="1"] .th-svg .pe-m { animation: il-climb 6s ease-in-out; }
-.th-fig[data-pt="2"] .th-svg .pe-l .ls-bkt, .th-fig[data-pt="2"] .th-svg .pe-r .loader > path:nth-of-type(2) { animation: il-blink 1.6s ease-in-out 2; }
-.th-fig[data-pt="3"] .th-svg .pe-r, .th-fig[data-pt="4"] .th-svg .pe-l { animation: il-dim 6s ease-in-out; }
-.th-fig[data-pt="3"] .th-svg .pe-l .pe-m, .th-fig[data-pt="4"] .th-svg .pe-r .pe-m { animation: il-climb 6s ease-in-out; }
+.th-fig[data-pt="4"] .th-svg .pe-m { animation: il-climb 6s ease-in-out; }
+.th-fig[data-pt="1"] .th-svg .pe-l .ls-bkt, .th-fig[data-pt="1"] .th-svg .pe-r .loader > path:nth-of-type(2) { animation: il-blink 1.6s ease-in-out 2; }
+.th-fig[data-pt="2"] .th-svg .pe-r, .th-fig[data-pt="3"] .th-svg .pe-l { animation: il-dim 6s ease-in-out; }
+.th-fig[data-pt="2"] .th-svg .pe-l .pe-m, .th-fig[data-pt="3"] .th-svg .pe-r .pe-m { animation: il-climb 6s ease-in-out; }
 .th-fig[data-pt="6"] .th-svg .pe-m { animation: il-slide 5s ease-in-out; }
 /* Rouler godet bas : le godet levé cache la route ; la machine roule godet bas ; cavez ; marche arrière */
 @keyframes il-drive-in { from { transform: translate(-36px, 0); } to { transform: translate(0, 0); } }
@@ -837,23 +837,23 @@ body:not(.sec-stack) #theory #sec-slide.fit-fig.sig-slide { grid-template-column
 .th-fig[data-pt="1"] .th-svg .tp-2 { animation-delay: .8s; }
 .th-fig[data-pt="1"] .th-svg .tp-3 { animation-delay: 1.6s; }
 .th-fig[data-pt="0"] .th-svg .tp-no { animation: il-pulse 1.2s ease-in-out 2; }
-.th-fig[data-pt="2"] .th-svg .tp-1, .th-fig[data-pt="2"] .th-svg .tp-2, .th-fig[data-pt="5"] .th-svg .tp-1, .th-fig[data-pt="5"] .th-svg .tp-2 { animation: il-pulse 1.2s ease-in-out 2; }
-.th-fig[data-pt="3"] .th-svg .tp-rail path, .th-fig[data-pt="4"] .th-svg .tp-rail path { animation: il-flash 3s ease-in-out; }
+.th-fig[data-pt="2"] .th-svg .tp-1, .th-fig[data-pt="2"] .th-svg .tp-2, .th-fig[data-pt="3"] .th-svg .tp-1, .th-fig[data-pt="3"] .th-svg .tp-2 { animation: il-pulse 1.2s ease-in-out 2; }
+.th-fig[data-pt="4"] .th-svg .tp-rail path, .th-fig[data-pt="5"] .th-svg .tp-rail path { animation: il-flash 3s ease-in-out; }
 /* Démarrer : la ceinture se boucle ; point mort et frein serré */
 @keyframes il-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-.th-fig[data-pt="2"] .th-svg .ce-belt { animation: il-draw 2.4s ease-out both; }
-.th-fig[data-pt="2"] .th-svg .ce-buckle { animation: il-pulse 1s ease-in-out 2.4s; }
-.th-fig[data-pt="4"] .th-svg .ce-n, .th-fig[data-pt="4"] .th-svg .ce-p { animation: il-pulse 1.4s ease-in-out 2; }
+.th-fig[data-pt="1"] .th-svg .ce-belt { animation: il-draw 2.4s ease-out both; }
+.th-fig[data-pt="1"] .th-svg .ce-buckle { animation: il-pulse 1s ease-in-out 2.4s; }
+.th-fig[data-pt="3"] .th-svg .ce-n, .th-fig[data-pt="3"] .th-svg .ce-p { animation: il-pulse 1.4s ease-in-out 2; }
 /* Cabine : la machine se renverse, la cabine garde l'espace protégé ; FOPS : chute d'objets */
 @keyframes il-roll { 0%, 25% { transform: rotate(72deg); } 85%, 100% { transform: rotate(0); } }
 @keyframes il-fall { 0% { transform: translate(0, 0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(0, 42px); opacity: 0; } }
 @keyframes il-cab { 0%, 100% { stroke-width: 2.4; } 50% { stroke-width: 6; } }
-.th-fig[data-pt="0"] .th-svg .ro-roll, .th-fig[data-pt="3"] .th-svg .ro-roll { animation: il-roll 5s ease-in both; }
-.th-fig[data-pt="1"] .th-svg .ro-cab, .th-fig[data-pt="4"] .th-svg .ro-cab { animation: il-cab 1.4s ease-in-out 2; }
-.th-fig[data-pt="2"] .th-svg .ro-rock rect { animation: il-fall 1.6s ease-in 2; }
-.th-fig[data-pt="2"] .th-svg .ro-rock rect:nth-child(2) { animation-delay: .3s; }
-.th-fig[data-pt="2"] .th-svg .ro-rock rect:nth-child(3) { animation-delay: .6s; }
-.th-fig[data-pt="2"] .th-svg .ro-rock rect:nth-child(4) { animation-delay: .15s; }
+.th-fig[data-pt="0"] .th-svg .ro-roll, .th-fig[data-pt="2"] .th-svg .ro-roll { animation: il-roll 5s ease-in both; }
+.th-fig[data-pt="1"] .th-svg .ro-cab, .th-fig[data-pt="3"] .th-svg .ro-cab { animation: il-cab 1.4s ease-in-out 2; }
+.th-fig[data-pt="4"] .th-svg .ro-rock rect { animation: il-fall 1.6s ease-in 2; }
+.th-fig[data-pt="4"] .th-svg .ro-rock rect:nth-child(2) { animation-delay: .3s; }
+.th-fig[data-pt="4"] .th-svg .ro-rock rect:nth-child(3) { animation-delay: .6s; }
+.th-fig[data-pt="4"] .th-svg .ro-rock rect:nth-child(4) { animation-delay: .15s; }
 .th-fig[data-pt="1"] .th-svg .ro-belt { animation: il-thick 1.2s ease-in-out 2; }
 /* Piétons : les zones cachées apparaissent ; le piéton entre dans la zone ; la machine recule */
 @keyframes il-walk { from { transform: translate(-24px, 0); } to { transform: translate(0, 0); } }
@@ -874,7 +874,7 @@ body:not(.sec-stack) #theory #sec-slide.fit-fig.sig-slide { grid-template-column
 .th-fig[data-ill="ligne"][data-pt="0"] .th-svg .loader .ls-arm { animation: il-arm-reach 4s ease-in-out; }
 .th-fig[data-pt="0"] .th-svg .li-dist { animation: il-blink 1.2s ease-in-out 2s 2; }
 .th-fig[data-pt="1"] .th-svg .li-dist, .th-fig[data-pt="2"] .th-svg .li-dist { animation: il-pulse 1.4s ease-in-out 2; }
-.th-fig[data-pt="3"] .th-svg .li-exc path { animation: il-flash 3s ease-in-out; }
+.th-fig[data-pt="6"] .th-svg .li-exc path { animation: il-flash 3s ease-in-out; }
 /* Surplomb : un bloc tombe ; la machine s'éloigne ; abattre à partir du haut, godet levé */
 @keyframes il-rock { 0% { transform: translate(0, 0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(-22px, 46px); opacity: 0; } }
 @keyframes il-away { from { transform: translate(0, 0); } to { transform: translate(-34px, 0); } }
@@ -900,32 +900,32 @@ body:not(.sec-stack) #theory #sec-slide.fit-fig.sig-slide { grid-template-column
 .th-fig[data-pt="3"] .th-svg .ni-m { animation: il-rev-r 6s ease-in-out; }
 /* Camion : la cabine du camion ; le cycle en V se trace ; le godet passe à côté de la cabine */
 @keyframes il-cab-red { 0%, 100% { fill: #d9dde0; } 30%, 70% { fill: #f2a8a5; } }
-.th-fig[data-pt="0"] .th-svg .ca-cab, .th-fig[data-pt="3"] .th-svg .ca-cab { animation: il-cab-red 1.6s ease-in-out 2; }
-.th-fig[data-pt="1"] .th-svg .ca-v1, .th-fig[data-pt="1"] .th-svg .ca-v2 { animation: il-in 1s ease-out both; }
-.th-fig[data-pt="1"] .th-svg .ca-v2 { animation-delay: 1.4s; }
-.th-fig[data-pt="1"] .th-svg .ca-v1 path, .th-fig[data-pt="1"] .th-svg .ca-v2 path { animation: il-dash 1.2s linear 3; }
-.th-fig[data-pt="2"] .th-svg .ca-ok { animation: il-pulse 1.2s ease-in-out 2; }
+.th-fig[data-pt="0"] .th-svg .ca-cab, .th-fig[data-pt="2"] .th-svg .ca-cab { animation: il-cab-red 1.6s ease-in-out 2; }
+.th-fig[data-pt="3"] .th-svg .ca-v1, .th-fig[data-pt="3"] .th-svg .ca-v2 { animation: il-in 1s ease-out both; }
+.th-fig[data-pt="3"] .th-svg .ca-v2 { animation-delay: 1.4s; }
+.th-fig[data-pt="3"] .th-svg .ca-v1 path, .th-fig[data-pt="3"] .th-svg .ca-v2 path { animation: il-dash 1.2s linear 3; }
+.th-fig[data-pt="1"] .th-svg .ca-ok { animation: il-pulse 1.2s ease-in-out 2; }
 /* Fourches : contre le talon ; fourches inclinées vers l'arrière, charge basse */
 @keyframes il-fork-back { from { transform: rotate(16deg); } to { transform: rotate(0); } }
-.th-fig[data-pt="1"] .th-svg .fo-1, .th-fig[data-pt="2"] .th-svg .fo-2, .th-fig[data-pt="2"] .th-svg .fo-3 { animation: il-blink 1.4s ease-in-out 2; }
-.th-fig[data-ill="fourches"][data-pt="2"] .th-svg .loader .ls-bkt { animation: il-fork-back 2.4s ease-in-out both; }
+.th-fig[data-pt="1"] .th-svg .fo-1, .th-fig[data-pt="3"] .th-svg .fo-2, .th-fig[data-pt="3"] .th-svg .fo-3 { animation: il-blink 1.4s ease-in-out 2; }
+.th-fig[data-ill="fourches"][data-pt="3"] .th-svg .loader .ls-bkt { animation: il-fork-back 2.4s ease-in-out both; }
 /* Bras de manutention : la charge suspendue balance ; les élingues ; le câble guide */
 @keyframes il-swing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(9deg); } 75% { transform: rotate(-9deg); } }
-.th-fig[data-pt="0"] .th-svg .br-load, .th-fig[data-pt="6"] .th-svg .br-load { animation: il-swing 3s ease-in-out 2; }
-.th-fig[data-pt="3"] .th-svg .br-sling { animation: il-thick 1.2s ease-in-out 2; }
-.th-fig[data-pt="4"] .th-svg .br-rope { animation: il-dash 1s linear 4; }
-.th-fig[data-pt="4"] .th-svg .br-load { animation: il-swing 4s ease-in-out; animation-direction: reverse; }
+.th-fig[data-pt="0"] .th-svg .br-load, .th-fig[data-pt="7"] .th-svg .br-load { animation: il-swing 3s ease-in-out 2; }
+.th-fig[data-pt="5"] .th-svg .br-sling { animation: il-thick 1.2s ease-in-out 2; }
+.th-fig[data-pt="6"] .th-svg .br-rope { animation: il-dash 1s linear 4; }
+.th-fig[data-pt="6"] .th-svg .br-load { animation: il-swing 4s ease-in-out; animation-direction: reverse; }
 /* Stationner : le godet descend au sol ; les cales du côté du bas ; la liste se coche */
 @keyframes il-cale { from { transform: translate(18px, 0); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
 .th-svg .st-cale { opacity: 0; }
-.th-fig[data-pt="1"] .th-svg .st-cale { animation: il-cale 1.6s ease-out .3s both; }
-.th-fig[data-ill="stationnement"][data-pt="0"] .th-svg .loader .ls-arm, .th-fig[data-ill="stationnement"][data-pt="2"] .th-svg .loader .ls-arm, .th-fig[data-ill="entretien"][data-pt="2"] .th-svg .loader .ls-arm { animation: il-arm-drop 3s ease-in both; }
-.th-fig[data-pt="2"] .th-svg .st-l1, .th-fig[data-pt="2"] .th-svg .st-l2, .th-fig[data-pt="3"] .th-svg .st-l3,
-.th-fig[data-pt="4"] .th-svg .st-l4, .th-fig[data-pt="5"] .th-svg .st-l4 { animation: il-blink 1.4s ease-in-out 2; }
+.th-fig[data-pt="4"] .th-svg .st-cale { animation: il-cale 1.6s ease-out .3s both; }
+.th-fig[data-ill="stationnement"][data-pt="0"] .th-svg .loader .ls-arm, .th-fig[data-ill="stationnement"][data-pt="1"] .th-svg .loader .ls-arm, .th-fig[data-ill="entretien"][data-pt="2"] .th-svg .loader .ls-arm { animation: il-arm-drop 3s ease-in both; }
+.th-fig[data-pt="1"] .th-svg .st-l1, .th-fig[data-pt="1"] .th-svg .st-l2, .th-fig[data-pt="2"] .th-svg .st-l3,
+.th-fig[data-pt="3"] .th-svg .st-l4 { animation: il-blink 1.4s ease-in-out 2; }
 /* Faire le plein : le carburant coule ; ne fumez pas */
 @keyframes il-flow { 0% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 1; stroke-dashoffset: -28; } }
-.th-fig[data-pt="1"] .th-svg .pl-flow { animation: il-flow 1.5s linear 2; }
-.th-fig[data-pt="1"] .th-svg .pl-no { animation: il-pulse 1.2s ease-in-out 3s; }
+.th-fig[data-pt="2"] .th-svg .pl-flow { animation: il-flow 1.5s linear 2; }
+.th-fig[data-pt="2"] .th-svg .pl-no { animation: il-pulse 1.2s ease-in-out 3s; }
 /* Entretien : le cadenas se ferme ; le godet descend ; la barre d'articulation */
 @keyframes il-lock { from { transform: translate(0, -5px); } to { transform: translate(0, 0); } }
 .th-fig[data-pt="1"] .th-svg .en-shackle { animation: il-lock 1.4s ease-in .4s both; }
@@ -935,7 +935,7 @@ body:not(.sec-stack) #theory #sec-slide.fit-fig.sig-slide { grid-template-column
 .th-fig[data-pt="1"] .th-svg .hy-jet { animation: il-dash .8s linear 4; }
 .th-fig[data-pt="1"] .th-svg .hy-card { animation: il-pulse 1.4s ease-in-out .4s 2; }
 .th-fig[data-pt="2"] .th-svg .hy-no { animation: il-pulse 1.2s ease-in-out 2; }
-.th-fig[data-pt="5"] .th-svg .hy-hot, .th-fig[data-pt="0"] .th-svg .hy-hot { transform-box: view-box; animation: il-pulse 1.2s ease-in-out 2; }
+.th-fig[data-pt="4"] .th-svg .hy-hot, .th-fig[data-pt="0"] .th-svg .hy-hot { transform-box: view-box; animation: il-pulse 1.2s ease-in-out 2; }
 
 /* vérin de levage : il suit le bras (rotation autour de sa base, environ 72 % de l'angle du bras) */
 @keyframes il-cyl-up { 0%, 100% { transform: rotate(0); } 40%, 60% { transform: rotate(-17.3deg); } }
@@ -944,13 +944,13 @@ body:not(.sec-stack) #theory #sec-slide.fit-fig.sig-slide { grid-template-column
 @keyframes il-cyl-high { 0%, 100% { transform: rotate(0); } 40%, 60% { transform: rotate(-28.8deg); } }
 @keyframes il-cyl-bit { 0%, 30%, 100% { transform: rotate(0); } 55%, 75% { transform: rotate(-6.5deg); } }
 @keyframes il-cyl-small { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(2.2deg); } 50% { transform: rotate(0); } 75% { transform: rotate(2.2deg); } }
-.th-fig[data-ill="manuel"][data-pt="4"] .th-svg .loader .ls-cyl { animation: il-cyl-up 4s ease-in-out; }
+.th-fig[data-ill="manuel"][data-pt="5"] .th-svg .loader .ls-cyl { animation: il-cyl-up 4s ease-in-out; }
 .th-fig[data-pt="0"] .th-svg .tr-m .ls-cyl { animation: il-cyl-up 4s ease-in-out; }
 .th-fig[data-ill="ligne"][data-pt="0"] .th-svg .loader .ls-cyl { animation: il-cyl-reach 4s ease-in-out; }
 .th-fig[data-pt="2"] .th-svg .su-m .ls-cyl { animation: il-cyl-high 5s ease-in-out; }
 .th-fig[data-pt="2"] .th-svg .ta-m .ls-cyl { animation: il-cyl-bit 5s ease-in-out; }
 .th-fig[data-pt="2"] .th-svg .ni-m .ls-cyl { animation: il-cyl-small 4s ease-in-out; }
-.th-fig[data-ill="stationnement"][data-pt="0"] .th-svg .loader .ls-cyl, .th-fig[data-ill="stationnement"][data-pt="2"] .th-svg .loader .ls-cyl, .th-fig[data-ill="entretien"][data-pt="2"] .th-svg .loader .ls-cyl { animation: il-cyl-drop 3s ease-in both; }
+.th-fig[data-ill="stationnement"][data-pt="0"] .th-svg .loader .ls-cyl, .th-fig[data-ill="stationnement"][data-pt="1"] .th-svg .loader .ls-cyl, .th-fig[data-ill="entretien"][data-pt="2"] .th-svg .loader .ls-cyl { animation: il-cyl-drop 3s ease-in both; }
 /* « Figer les animations » (Réglages) : dessin au repos, sans animation */
 body.still-illus .th-fig .th-svg * { animation: none !important; }
 

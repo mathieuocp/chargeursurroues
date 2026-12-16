@@ -25,7 +25,7 @@ const SVG = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
-// ---------------------------------------------------------------- opérateur qui quitte le poste (film 6)
+// ---------------------------------------------------------------- opérateur qui quitte le poste (film 5)
 // Personnage commun (src/personnage.js), posé par cinématique inverse : chaque pied vers un point d'appui (siège et
 // pédales, plancher, marches, sol), chaque main vers une main courante. Sur la machine, il est dans le repère du
 // châssis arrière (x vers l'avant, z vers la droite ; il suit la machine) ; au sol, dans le repère de la cour.
@@ -159,7 +159,7 @@ export class Prevention {
     if (this.ready) return;
     const app = this.app, d = app.drive;
     this.cam = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 200);
-    // ligne électrique (film 4) : deux poteaux de bois, une traverse, trois fils qui pendent un peu
+    // ligne électrique (film 3) : deux poteaux de bois, une traverse, trois fils qui pendent un peu
     const g = this.line = new THREE.Group(); d.yard.g.add(g); g.visible = false;
     const wood = new THREE.MeshStandardMaterial({ color: 0x6b4f36, roughness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: 0x8c939a, roughness: 0.5, metalness: 0.4 });
     const wireM = new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.5 }), ins = new THREE.MeshStandardMaterial({ color: 0x5e8a6a, roughness: 0.4 });
