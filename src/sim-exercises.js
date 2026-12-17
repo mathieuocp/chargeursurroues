@@ -162,6 +162,15 @@ export class Minimap {
         x.beginPath(); x.arc(u, v, 8, 0, 7); x.fill(); x.stroke(); marks.push([u, v, 18]);
         // prochaine cible qui pulse, comme au chariot et au camion-grue
         if (!k) { const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220); x.strokeStyle = 'rgba(242,194,0,.9)'; x.lineWidth = 2; x.beginPath(); x.arc(u, v, 11 + 4 * pulse, 0, 7); x.stroke(); }
+        // nouvelle destination (demande 281) : 3 s de pulsation plus ample (second anneau qui s'élargit et s'estompe,
+        // période 0,75 s), puis la pulsation normale ; animations réduites : un second anneau fixe
+        const boost = !k && D.destCue ? Math.max(0, (D.destCue - performance.now()) / 3000) : 0;
+        if (boost > 0) {
+          const still = D.motionStill ? D.motionStill() : false, wave = still ? 1 : (performance.now() % 750) / 750;
+          x.globalAlpha = still ? 0.9 : Math.min(1, boost * 2) * (1 - wave * 0.8);
+          x.strokeStyle = '#f2c200'; x.lineWidth = 3; x.beginPath(); x.arc(u, v, still ? 19 : 12 + 18 * wave, 0, 7); x.stroke();
+          x.globalAlpha = 1;
+        }
         x.fillStyle = k ? '#fff' : '#1d1f22'; x.font = '700 10px Arial'; x.fillText(String(t.label ?? ''), u, v + 0.5);
       });
     }
