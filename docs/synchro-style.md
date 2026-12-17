@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `017c843` — 2026-12-16
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `802b625` — 2026-12-17
 
 Fichiers copiés tels quels :
 
@@ -14,13 +14,23 @@ _aucun_
 
 _aucun_
 
-## Sélecteurs ajoutés (1)
+## Sélecteurs ajoutés (11)
 
-- `body:not(.phone-ui) #ex-list.lvl-cols`
+- `#hud #hud-steps .comm-now.dest-new`
+- `#hud #hud-steps .comm-now.dest-new.dest-still`
+- `#toasts .toast .toast-ico`
+- `.proc-fix`
+- `.proc-fix ul`
+- `body.still-illus #hud #hud-steps .comm-now.dest-new`
+- `body.student .defi-card .seen-mark`
+- `body:not(.student) .defi-stars`
+- `body:not(.student) .lvl-t span`
+- `body:not(.student) .rep-stars`
+- `keyframes dest-new`
 
-## Sélecteurs retirés (1)
+## Sélecteurs retirés (0)
 
-- `body:not(.phone-ui) #ex-list.lvl-cols > div`
+_aucun_
 
 ## Classes disparues du chariot mais utilisées ici (0)
 
