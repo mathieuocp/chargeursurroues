@@ -45,6 +45,8 @@ const GRAVE = /^(hit-|bucket-|cone|pedestrian|ped-cross|blind)/;
 // points retirés par faute (au plus 3 fois par sujet) : faute grave, conseil
 const COST = { grave: 12, tip: 4 };
 const PRIO = { bad: 3, warn: 2, good: 2, info: 1 };
+// pictogrammes des messages (dessin, jamais un nom de touche) : cible = prochaine destination (demande 281)
+const ICO = { target: '<svg class="i m-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#f2c200" stroke-width="2.4"/><circle cx="12" cy="12" r="5" fill="none" stroke="#f2c200" stroke-width="2.4"/><circle cx="12" cy="12" r="1.8" fill="#f2c200"/></svg>' };
 // balance du godet : charge nominale (godet, braquage maximal) et nom affiché de chaque matériau
 const RATED = STAB_EXAMPLE.baseBraq * TOOL_RATIO[0].pct / 100;
 const GAUGE_MAX = 1.2;   // jauge de charge du godet : 0 à 120 % de la charge nominale
@@ -230,6 +232,8 @@ export class Drive {
     this.syncLevel();
     this.sync(0);
     this.objKey = null;
+    this.destLast = this.destSig(); this.destCue = 0;
+    // plan « Objectif » : une seule fois, au départ du défi (demande 281)
     this.objective();
     // la consigne de départ est dans le panneau Communication (« À faire maintenant »)
   }
@@ -547,9 +551,40 @@ export class Drive {
     if (this.step >= ex.steps.length) { this.finish(); return; }
     this.beep(880, 0.12, 0.06);
     this.syncStep();
-    // nouvelle destination : plan « Objectif », sauf si la personne conduit déjà (elle sait où elle va)
-    const I = this.lastRaw || {};
-    if (this.auto || !Object.values(I).some((v) => Math.abs(v) > 0.05)) this.objective();
+    // nouvelle destination (demande 281) : la caméra ne bouge pas ; message, plan et consigne la signalent
+    const sig = this.destSig();
+    if (sig && sig !== this.destLast) { this.destLast = sig; if (!this.auto) this.cueDest(); }
+  }
+  // prochaine destination (première étape à venir qui en a une) et sa signature (position arrondie)
+  nextDest() {
+    const ex = this.ex;
+    if (!ex || this.done) return null;
+    for (let k = this.step; k < ex.steps.length; k++) if (ex.steps[k].dest) return ex.steps[k].dest(this);
+    return null;
+  }
+  destSig() { const d = this.nextDest(), r = (v) => Math.round(v * 2) / 2; return d ? `${r(d.x)},${r(d.z)},${r(d.y || 0)}` : null; }
+  // Nouvelle destination (demande 281, les quatre formations) : le plan « Objectif » se joue seulement au départ.
+  // À la place : un court message avec le pictogramme de la cible ; sur le plan, la cible pulse plus fort pendant 3 s
+  // (destCue, Minimap) ; la consigne « À faire maintenant » s'allume une fois (.dr-now.dest-new ; .dest-still sans
+  // mouvement, avec « Réduire les animations », « Figer les animations » ou la préférence du système).
+  cueDest() {
+    const d = this.nextDest();
+    const name = !d ? 'la cible du plan' : d.label === 'P' ? 'le stationnement' : d.label !== undefined ? `la cible ${d.label}` : 'la cible du plan';
+    this.say('dest', `Prochaine destination : ${name}.`, 'info', 0, true, 'target');
+    this.destCue = performance.now() + 3000;
+    const el = $('#drive .dr-now');
+    if (!el) return;
+    el.classList.remove('dest-new', 'dest-still');
+    void el.offsetWidth;   // rejoue l'animation si deux destinations se suivent
+    el.classList.add('dest-new');
+    el.classList.toggle('dest-still', this.motionStill());
+    clearTimeout(this.destCueT);
+    this.destCueT = setTimeout(() => el.classList.remove('dest-new', 'dest-still'), 3000);
+  }
+  // animations réduites : réglage « Réduire les animations », « Figer les animations » ou préférence du système
+  motionStill() {
+    const S = this.app.settings || {};
+    return !!(S.reduceMotion || S.stillIllus || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
   }
   // Plan « Objectif » (demande 277) : le chargeur, ce qu'il doit déplacer et la destination de l'étape.
   // Étape de remplissage (destination au tas) : le tas, puis la destination suivante (où va le matériau) ;
@@ -651,7 +686,7 @@ export class Drive {
 
   // ------------------------------------------------------------- messages : un seul emplacement
   // id : un message par sujet ; cd : délai (s) avant de répéter un danger
-  say(id, text, level = 'warn', cd = 5, force = false) {
+  say(id, text, level = 'warn', cd = 5, force = false, ico = null) {
     const now = this.time;
     const danger = DANGER.test(id), tip = !danger && (level === 'bad' || level === 'warn') && id !== 'pad';
     const raw = text;
@@ -673,7 +708,7 @@ export class Drive {
     box.innerHTML = '';
     const el = document.createElement('div');
     el.className = `dr-msg m-${level}`;
-    el.innerHTML = (level === 'good' ? '<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>' : '') + `<span>${guideHTML(raw, this.dev())}</span>`;
+    el.innerHTML = (ico ? ICO[ico] || '' : level === 'good' ? '<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>' : '') + `<span>${guideHTML(raw, this.dev())}</span>`;
     box.appendChild(el);
     const ms = level === 'info' || level === 'good' ? 3200 : 4500;
     this.msg = { id, level, until: performance.now() + Math.min(ms, 2500) };

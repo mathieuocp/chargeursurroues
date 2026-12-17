@@ -227,6 +227,28 @@ async function wide(p) {
     if (ovd.length) fail(`${tag} conduite : panneaux superposés : ${ovd.join(', ')}`);
     await p.evaluate(() => app.drive.exit());
     ok(`${tag} : conduite libre (direction, remplissage, déversement)`);
+    // nouvelle destination (demande 281) : aucun plan « Objectif » (la caméra ne bouge pas) ; à la place, un message
+    // avec le pictogramme de la cible, la cible du plan qui pulse plus fort (destCue) et la consigne mise en évidence
+    const dst = await p.evaluate(() => {
+      app.settings.inspection = false;
+      document.querySelector('#ex-list .defi-card[data-ex="2"]').click(); document.querySelector('#brief-go').click();
+      const D = app.drive; app.settings.inspection = true;
+      if (D.tour && D.tour.on) D.tour.close();
+      D.portraitPause = false;
+      const ex = D.ex, start = !!D.cams.obj;
+      const sigAt = (i) => { for (let k = i; k < ex.steps.length; k++) if (ex.steps[k].dest) { const d = ex.steps[k].dest(D); return `${d.x},${d.z}`; } return null; };
+      let i = 0; while (i < ex.steps.length - 1 && sigAt(i) === sigAt(i + 1)) i++;
+      D.cams.obj = null; D.step = i; D.destLast = D.destSig(); D.destCue = 0;
+      const chk = ex.steps[i].check; ex.steps[i].check = () => true;
+      try { D.exercise(); } finally { ex.steps[i].check = chk; }
+      const m = document.querySelector('#dr-msgs .dr-msg');
+      const r = { start, step: D.step, obj: !!D.cams.obj, msg: m ? m.textContent : '', ico: !!(m && m.querySelector('svg.m-ico')),
+        now: document.querySelector('#drive .dr-now').classList.contains('dest-new'), cue: D.destCue > performance.now() };
+      return r;
+    });
+    if (!dst.start || dst.obj || !/^Prochaine destination : /.test(dst.msg) || !dst.ico || !dst.now || !dst.cue) fail(`${tag} : nouvelle destination (demande 281) : ${JSON.stringify(dst)}`);
+    await p.evaluate(() => app.drive.exit());
+    ok(`${tag} : nouvelle destination sans plan de caméra (message, plan, consigne)`);
     if (errs.length) fail(`${tag} : erreurs JavaScript : ${errs.slice(0, 3).join(' | ')}`);
     await c.close();
   }

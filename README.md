@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.43
+
+- Prochaine destination (demande 281) : la caméra ne bouge plus ; le plan « Objectif » se joue seulement au départ du défi. À chaque nouvelle destination : message « Prochaine destination » avec une cible dessinée, cible qui pulse plus fort sur le plan pendant 3 s, consigne « À faire maintenant » mise en évidence (fixe si les animations sont figées).
+
 ### 0.9.42
 
 - Étoiles des défis (mode Individuel, demande 280) : 2 étoiles à 75 points et plus (au lieu de 85), 3 à 95 et plus.

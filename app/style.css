@@ -1204,3 +1204,12 @@ body:not(.phone-ui) #ex-list.lvl-cols .card h3 { overflow-wrap: anywhere; hyphen
 body:not(.student) #ex-list .defi-stars, body:not(.student) #ex-list .lvl-t span { display: none; }
 /* demande 278 : cartes d'inspection plus petites ; « Non conforme » passe sur deux lignes plutôt que d'être coupé */
 #inspection .ic .choice button { white-space: normal; text-overflow: clip; overflow-wrap: normal; line-height: 1.15; }
+
+/* Nouvelle destination (demande 281, comme le chariot) : la consigne « À faire maintenant » s'allume une fois (≈ 2 s),
+   sans boucle ; animations réduites (réglages, « Figer les animations », préférence du système) : un cadre fixe 3 s */
+@keyframes dest-new { 0%, 100% { box-shadow: 0 0 0 0 rgba(120, 185, 217, 0); background: rgba(30, 81, 109, .55); }
+  25%, 60% { box-shadow: 0 0 0 3px #78b9d9, 0 0 18px rgba(120, 185, 217, .65); background: rgba(43, 115, 153, .9); } }
+#drive .dr-now.dest-new { animation: dest-new 2s ease-in-out 1; }
+#drive .dr-now.dest-new.dest-still { animation: none; box-shadow: 0 0 0 3px #78b9d9; }
+@media (prefers-reduced-motion: reduce) { #drive .dr-now.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; } }
+body.still-illus #drive .dr-now.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; }

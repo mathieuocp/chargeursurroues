@@ -67,6 +67,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   fiche de départ d'un défi en images (`showBrief` : image, plan, consigne, commandes dessinées de `src/commandes-art.js`) ;
   **aucun score affiché** au simulateur (la note de `score()` reste interne : étoiles des défis en mode Individuel seulement, demande 276 ; le bilan n’a pas de verdict, il donne la liste « À améliorer », demande 275) ;
   la prochaine destination reste dans l'image (`shotSpec`, `src/sim-camera.js`) avec sa flèche et 3 chevrons au sol (`Targets`).
+- Plan « Objectif » (demande 277 ; `objective()` dans `src/sim.js`, `showObjective` dans `src/sim-camera.js`) : **une seule
+  fois, au départ du défi** (pose calculée après la visite guidée ; toute commande l'interrompt). À chaque nouvelle destination
+  (demande 281), la caméra ne bouge pas : `cueDest()` affiche « Prochaine destination : … » avec le pictogramme de la cible
+  (`say(…, ico)`), la cible du plan pulse plus fort 3 s (`destCue`, `Minimap`) et la consigne « À faire maintenant » s'allume
+  une fois (`.dr-now.dest-new` ; `.dest-still` si les animations sont réduites ou figées). Test : `tests/interface.js`.
 - Axes du modèle 3D : x vers l'avant (origine à l'articulation centrale), y vers le haut, z vers la droite de
   l'opérateur (porte et marches à gauche, -z). Pose : `lift` 0 à 1, `curl` en radians (+ = cavé), `steer` en radians.
 - Image d'accueil `assets/chargeur.png` : `npm run capture` (site servi sur le port 8765), puis la convertir en
