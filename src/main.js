@@ -50,9 +50,9 @@ const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (comme le cha
 const NAV_BIG = 1.15;   // menu de gauche : une seule taille pour 130 % et 150 % (il ne grossit pas avec le contenu)
 const NARR_RATES = [0.8, 1, 1.15, 1.3, 1.5];        // vitesses de la narration (bouton 1×)
 // Étoiles des défis (comme le chariot, demande 123) : d'après la meilleure note de l'exercice (store 'driveEx') ;
-// 3 étoiles à 95 et plus, 2 à 85 et plus, 1 pour un défi fait, 0 jamais fait. Pas de seuil de réussite (demande 275) ;
+// 3 étoiles à 95 et plus, 2 à 75 et plus, 1 pour un défi fait, 0 jamais fait. Pas de seuil de réussite (demande 275) ;
 // étoiles en mode Individuel seulement (demande 276 : en classe, seulement le crochet du défi fait, store 'driveDone').
-const starsFor = (score) => (score >= 95 ? 3 : score >= 85 ? 2 : 1);
+const starsFor = (score) => (score >= 95 ? 3 : score >= 75 ? 2 : 1);
 const defiStars = (id) => { const v = (store.get('driveEx', {}) || {})[id]; return typeof v === 'number' ? starsFor(v) : 0; };
 const defiDone = (id) => !!(store.get('driveDone', {}) || {})[id] || defiStars(id) > 0;
 const starRow = (k) => [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join('');
