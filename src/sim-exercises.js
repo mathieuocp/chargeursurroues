@@ -160,6 +160,8 @@ export class Minimap {
         if (out) { const dx = u - cx0, dy = v - cy0, f = Math.min(Math.abs((W / 2 - m) / (dx || 1e-6)), Math.abs(((dy > 0 ? H - cy0 : cy0) - m) / (dy || 1e-6))); u = cx0 + dx * f; v = cy0 + dy * f; }
         x.fillStyle = k ? '#5a6068' : '#f2c200'; x.strokeStyle = '#1d1f22'; x.lineWidth = 1.2;
         x.beginPath(); x.arc(u, v, 8, 0, 7); x.fill(); x.stroke(); marks.push([u, v, 18]);
+        // prochaine cible qui pulse, comme au chariot et au camion-grue
+        if (!k) { const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220); x.strokeStyle = 'rgba(242,194,0,.9)'; x.lineWidth = 2; x.beginPath(); x.arc(u, v, 11 + 4 * pulse, 0, 7); x.stroke(); }
         x.fillStyle = k ? '#fff' : '#1d1f22'; x.font = '700 10px Arial'; x.fillText(String(t.label ?? ''), u, v + 0.5);
       });
     }
