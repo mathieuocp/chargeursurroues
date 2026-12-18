@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.53
+
+- Écarts au guide de la signature du chariot, partie 3 (B5) : Réglages › Commandes : « Manette : disposition des boutons » et « Écran tactile (tablette, téléphone) ». Réglages › Avancé : « Manette : détection » (manettes branchées, celle que le simulateur utilise) et « Nouveautés de la version », avec les versions précédentes (tirées du README par `npm run build`).
+
 ### 0.9.52
 
 - Écarts au guide de la signature du chariot, partie 2 : films « Immobiliser le chargeur avant de descendre » et « Charger par le côté de la benne » : la reprise « Les moments clés » montre 5 s au plus (E3) ; le test des films signale toute reprise sans fenêtre. Nouveau `npm run textes` : tous les textes dans docs/textes-formation.md, règles d'écriture en tête, mots à surveiller (F12). Coquille corrigée (« angles morts »).

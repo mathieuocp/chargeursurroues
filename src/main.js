@@ -3,6 +3,8 @@
 // Application : menus et étapes, vignettes de sécurité et de techniques de travail, signaux à bras,
 // chargeur en 3D (explore.js), module de stabilité, poste de conduite (symboles), quiz, révision,
 // inspection avant usage (dans le simulateur). Même interface que la formation chariot élévateur (app/style-chariot.css).
+import { findGamePad } from './gamepad.js';
+import { NOUVEAUTES } from './nouveautes.js';
 import * as THREE from 'three';
 import { coneQC, baliseQC } from './signalisation-qc.js';
 import { installPhoneUI } from './phone-ui.js';
@@ -256,12 +258,42 @@ class App {
     return $('#side-nav').getBoundingClientRect().right;
   }
 
+  // Réglages › Avancé : nouveautés (src/nouveautes.js, produit par « npm run build » à partir du README ; comme le chariot)
+  loadChangelog() {
+    if (this.chgDone) return;
+    this.chgDone = true;
+    $('#chg-ver').textContent = VERSION;
+    const esc2 = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = (t) => esc2(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    const block = (e) => `<p class="chg-v"><b>${e.v}</b></p><ul>${e.t.map((p) => `<li>${html(p)}</li>`).join('')}</ul>`;
+    const L = NOUVEAUTES.list || [];
+    if (!L.length) { $('#chg-now').textContent = 'Liste des changements : voir le fichier README du projet.'; return; }
+    $('#chg-now').innerHTML = block(L[0]);
+    const old = L.slice(1, 3);
+    if (old.length) { $('#chg-old .chg-text').innerHTML = old.map(block).join(''); $('#chg-old').classList.remove('hidden'); }
+  }
+
+  // Réglages › Avancé : manettes détectées (celle que le simulateur utilise est marquée)
+  padPanel() {
+    const el = $('#pad-panel'); if (!el) return;
+    const draw = () => {
+      const all = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter((g) => g && g.connected);
+      const used = findGamePad();
+      el.innerHTML = all.length
+        ? `<ul class="rules-list">${all.map((g) => `<li><span>${esc(g.id)}${used && used.index === g.index ? ' : <b>utilisée par le simulateur</b>' : /pupitre/i.test(g.id) ? ' : pupitre (non utilisé ici)' : ''}</span></li>`).join('')}</ul>`
+        : '<p class="note">Aucune manette détectée. Branchez-la, puis appuyez sur un de ses boutons.</p>';
+    };
+    draw();
+    if (!this.padWatch) { this.padWatch = true; addEventListener('gamepadconnected', draw); addEventListener('gamepaddisconnected', draw); }
+  }
+
   selectTab(t) {
     // Outils et paramètres (engrenage) : on retient d'où l'on vient pour le bouton ✕ Retour
     if (t === 'help' && (this.currentTab !== 'help' || this.mode !== 'menu')) {
       const xp = this.mode === 'explore';
       this.helpFrom = { tab: xp ? 'discover' : (this.currentTab || 'home'), xpIdx: xp && this.explorer ? this.explorer.idx : -1 };
     }
+    if (t === 'help') { this.loadChangelog(); this.padPanel(); }
     if (t === 'discover' || t === 'demo') this.ensure3D();
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
@@ -1140,6 +1172,7 @@ class App {
   // Aucun long texte sur la page : les consignes d'un exercice sont dans sa fiche de départ (showBrief).
   buildDrive() {
     const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
+    const dt = $('#drive-touch'); if (dt) dt.innerHTML = driveTouchHTML();
     // fin de la liste des défis : « Comment les défis sont évalués » (comme le chariot ; écarts d'après src/sim.js : over(), GRAVE, DANGER)
     const er = $('#ex-rules');
     if (er) {
