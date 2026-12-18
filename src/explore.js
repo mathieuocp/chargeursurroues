@@ -57,9 +57,30 @@ const SHOW = {
   gyrophare: { pose: TRANSPORT, yaw: 2.4, pitch: 0.5, fill: 0.4, min: 1.4 },
   alarmeRecul: { pose: TRANSPORT, yaw: -1.85, pitch: 0.2, fill: 0.4, min: 1.1 },
   echappement: { pose: TRANSPORT, yaw: -2.3, pitch: 0.45, fill: 0.5, min: 1.6 },
+  // commande et son effet (point B10 du guide, comme les leviers du chariot) : vue de l'extérieur, derrière l'épaule
+  // droite du conducteur, un peu en hauteur ; le cadre réunit la manette et ce qu'elle fait bouger (champ with)
+  manette: { pose: TRANSPORT, yaw: -0.95, pitch: 0.15, fill: 0.78, with: ['bras', 'godet'] },
 };
-// mouvement montré à la sélection : seulement l'articulation (la pièce reste en place pendant le mouvement)
-const ANIM_KEEP = new Set(['articulation', 'verinsDir']);
+// mouvement montré à la sélection : l'articulation (la pièce reste en place pendant le mouvement) et la manette
+// (le cadre couvre tout le mouvement du bras et du godet)
+const ANIM_KEEP = new Set(['articulation', 'verinsDir', 'manette']);
+// animation « cmd » de la manette : [durée (s), levée visée, cavage visé] ; la manette s'incline dans le sens du
+// mouvement (tirée = lever, poussée = abaisser, à gauche = caver, à droite = déverser), puis revient au centre
+const CMD_SEQ = [[0.8, 0.08, 0.25], [2.4, 0.6, 0.25], [0.5, 0.6, 0.25], [1.6, 0.6, 0.7], [0.5, 0.6, 0.7], [2.2, 0.6, -0.45], [0.5, 0.6, -0.45], [1.6, 0.6, 0.25], [0.5, 0.6, 0.25], [2.4, 0.08, 0.25]];
+const CMD_POSES = CMD_SEQ.map(([, lift, curl]) => ({ lift, curl, steer: 0 }));
+function cmdPose(t) {
+  const tot = CMD_SEQ.reduce((a, s) => a + s[0], 0);
+  let u = t % tot, prev = CMD_SEQ[CMD_SEQ.length - 1];
+  for (const sg of CMD_SEQ) {
+    if (u < sg[0]) {
+      const k = u / sg[0], e = ease(k), sp = Math.min(1, 6 * k * (1 - k));   // vitesse : douce au départ et à l'arrivée
+      const dl = Math.sign(sg[1] - prev[1]), dc = Math.sign(sg[2] - prev[2]);
+      return { lift: prev[1] + (sg[1] - prev[1]) * e, curl: prev[2] + (sg[2] - prev[2]) * e, joy: { lift: dl * sp, curl: dc * sp } };
+    }
+    u -= sg[0]; prev = sg;
+  }
+  return { lift: prev[1], curl: prev[2], joy: { lift: 0, curl: 0 } };
+}
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const INTRO = [
   "Le chargeur sur roues creuse, ramasse, transporte et charge des matériaux : gravier, sable, terre, neige, pierre concassée.",
@@ -422,10 +443,11 @@ export class Explorer {
     const m = this.app.machine, cam = this.app.camera, id = this.idx < 0 ? 'chargeur' : PARTS[this.idx].id;
     m.root.updateMatrixWorld(true); cam.updateMatrixWorld(true);
     const box = this.partBox(id), c = box.getCenter(new THREE.Vector3()), p = c.clone().project(cam), Z = this.zone();
-    const meshes = [], own = new Set();
-    m.root.traverse((x) => { if (x.isMesh && x.visible && !x.userData.ghost) meshes.push(x); });
+    const meshes = [], own = new Set(), combo = !!(SHOW[id] && SHOW[id].with);
+    m.root.traverse((x) => { if (x.isMesh && x.visible && !x.userData.ghost && !(combo && x.material && x.material.transparent && x.material.opacity < 0.5)) meshes.push(x); });
     (m.parts[id] || []).forEach((x) => x.traverse((y) => own.add(y)));
-    return { id, zone: Z, x: (p.x * 0.5 + 0.5) * Z.W, y: (-p.y * 0.5 + 0.5) * Z.H, vis: id === 'chargeur' ? 1 : masquage(cam.position, pointsDe(m.parts[id] || []), meshes, own) };
+    // combo : vue combinée (commande et ce qu'elle fait bouger) ; le cadre englobe aussi le bras et le godet
+    return { id, combo, with: combo ? SHOW[id].with : [], zone: Z, x: (p.x * 0.5 + 0.5) * Z.W, y: (-p.y * 0.5 + 0.5) * Z.H, vis: id === 'chargeur' ? 1 : masquage(cam.position, pointsDe(m.parts[id] || []), meshes, own) };
   }
 
   // Zone 3D visible : le canevas (ou le cadre du catalogue) moins les panneaux posés dessus.
@@ -442,13 +464,28 @@ export class Explorer {
     const m = this.app.machine, p = PARTS[this.idx];
     if (id === 'chargeur') { const b = m.bounds('chargeur'); b.min.y = Math.max(0, b.min.y); return b; }
     const g = (p && SHOW[p.id] && SHOW[p.id].pose) || TRANSPORT;
-    const poses = p && ANIM_KEEP.has(p.id) && p.anim === 'steer' ? [{ ...g, steer: g.steer - 0.2 }, { ...g, steer: g.steer + 0.2 }] : [];
-    const box = poses.length ? new THREE.Box3() : m.bounds(id).clone();
-    if (poses.length) {
-      for (const q of poses) { m.update(q, 0); m.root.updateMatrixWorld(true); box.union(m.bounds(id)); }
-      m.update(g, 0); m.root.updateMatrixWorld(true);
-    }
+    const ids = [id, ...((SHOW[id] && SHOW[id].with) || [])];   // commande : aussi ce qu'elle fait bouger
+    const poses = this.motionPoses(p, g);
+    const box = new THREE.Box3();
+    if (!poses.length) { for (const k of ids) box.union(m.bounds(k)); return box; }
+    for (const q of poses) { m.update(q, 0); m.root.updateMatrixWorld(true); for (const k of ids) box.union(m.bounds(k)); }
+    m.update(g, 0); m.root.updateMatrixWorld(true);
     return box;
+  }
+  // poses parcourues par le mouvement montré à la sélection (le cadre couvre tout le mouvement)
+  motionPoses(p, g) {
+    if (!p || !ANIM_KEEP.has(p.id)) return [];
+    if (p.anim === 'steer') return [{ ...g, steer: g.steer - 0.2 }, { ...g, steer: g.steer + 0.2 }];
+    if (p.anim === 'cmd') return CMD_POSES;
+    return [];
+  }
+  // silhouette de la pièce et de ce qu'elle fait bouger, sur tout le mouvement
+  withPts(id, sp) {
+    const m = this.app.machine, objs = () => [id, ...sp.with].flatMap((k) => m.parts[k] || []);
+    const g = sp.pose || TRANSPORT, poses = this.motionPoses(PARTS[this.idx], g), out = [];
+    for (const q of poses.length ? poses : [g]) { m.update(q, 0); m.root.updateMatrixWorld(true); out.push(...silPts(objs())); }
+    m.update(g, 0); m.root.updateMatrixWorld(true);
+    return out;
   }
 
   // Vue visée : cible = centre de la pièce (centre de rotation), distance d'après sa taille et la zone visible.
@@ -508,13 +545,15 @@ export class Explorer {
       d = Math.max(minD, this.fitSilhouette(c, direction(yaw, pitch), d, Z, whole ? 0.86 : fill, silPts(whole ? [m.root] : m.parts[id] || [])));
     } else {
       const meshes = [], own = new Set();
-      m.root.traverse((x) => { if (x.isMesh && x.visible) meshes.push(x); });
+      // commande vue à travers les vitres de la cabine : le verre ne cache pas la pièce
+      const seeThrough = (x) => sp && sp.with && x.material && x.material.transparent && x.material.opacity < 0.5;
+      m.root.traverse((x) => { if (x.isMesh && x.visible && !seeThrough(x)) meshes.push(x); });
       (m.parts[id] || []).forEach((x) => x.traverse((y) => own.add(y)));
       const pts = pointsDe(m.parts[id] || []);
       const base = sp ? sp.yaw : PREF_YAW[id] ?? (c.x > 1 ? 1.1 : c.x < -2 ? -1.9 : c.z < -0.4 ? 2.5 : 0.7);
       let best = null;
       // angle choisi (SHOW) ; si la pièce y est cachée : angles voisins, puis plus bas ou plus haut
-      const sil = sp ? silPts(m.parts[id] || []) : null;
+      const sil = sp ? (sp.with ? this.withPts(id, sp) : silPts(m.parts[id] || [])) : null;
       const pitches = sp ? [sp.pitch, sp.pitch + 0.3, Math.max(0.03, sp.pitch - 0.2)] : FIXE.has(id) ? [null] : [null, 0.03, 0.6, 0.95];
       search: for (const pf of pitches) {
         for (const off of FIXE.has(id) && !sp ? [0] : sp ? [0, 0.25, -0.25, 0.5, -0.5, 0.9, -0.9] : [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.1, -2.1, Math.PI]) {
@@ -853,7 +892,10 @@ export class Explorer {
     rc.setFromCamera(m, app.camera);
     const meshes = []; const owner = new Map();
     for (const [id, list] of Object.entries(app.machine.parts)) for (const o of list) { meshes.push(o); owner.set(o, id); }
-    const hit = rc.intersectObjects(meshes, false)[0];
+    // à travers une vitre : la pièce derrière le verre (la manette dans la cabine) ; sinon la vitre elle-même
+    const hits = rc.intersectObjects(meshes, false), glass = (h) => h.object.material && h.object.material.transparent && h.object.material.opacity < 0.5;
+    const inside = hits.find((h) => !glass(h));
+    const hit = inside && (!hits[0] || inside.distance - hits[0].distance < 1.6) ? inside : hits[0];   // derrière la vitre : dans la cabine seulement
     if (!hit) return;
     const id = owner.get(hit.object);
     const i = PARTS.findIndex((p) => p.id === id);
@@ -864,6 +906,7 @@ export class Explorer {
   // mouvements du chargeur : animation de la pièce choisie, ou boutons maintenus
   animate(dt) {
     const P = this.pose, R = { lift: [0, 1], curl: [-0.85, 0.7], steer: [-0.7, 0.7] };
+    let joy = null;   // inclinaison de la manette imposée par l'animation « cmd » (sinon : selon le mouvement)
     if (this.hold) this.poseGoal = this.animNext = null;
     if (this.poseGoal) {
       // vers la pose de la pièce, en même temps que la caméra (environ 0,8 s)
@@ -881,7 +924,9 @@ export class Explorer {
       if (A.kind === 'lift') { P.lift = 0.08 + 0.85 * w; P.curl = 0.25 + 0.2 * w; }
       if (A.kind === 'curl') { P.lift = 0.45; P.curl = 0.55 - 1.3 * w; }
       if (A.kind === 'steer') P.steer = A.base !== undefined ? A.base + Math.sin(A.t * 0.7) * 0.2 : Math.sin(A.t * 0.7) * 0.68;
+      if (A.kind === 'cmd') { const c = cmdPose(A.t); P.lift = c.lift; P.curl = c.curl; joy = c.joy; }
     }
+    this.app.machine.joyCmd = joy;
     this.app.machine.update(P, this.app.clock.elapsedTime);
     if (this.app.machine.articulateInPlace) this.app.machine.articulateInPlace(P.steer);
     const warn = document.getElementById('mv-warn');
