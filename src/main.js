@@ -836,7 +836,8 @@ class App {
     // image trop petite (téléphone) : la carte s'affiche au centre de l'écran, entière
     const card = el.querySelector('.qi-card');
     if (card && card.scrollHeight + 24 > el.clientHeight) el.classList.add('qi-fixed');
-    this.speakPage(QUIZ_INVITE);
+    // l'invitation se dit après la phrase en cours (la fiche qui vient de s'ouvrir), sans la couper (demande 282)
+    setTimeout(() => { if (el.isConnected && this.settings.narrSlides && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) this.narrator.sayAfter(QUIZ_INVITE); }, 0);
   }
   closeQuizInvite() { $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e)); }
 

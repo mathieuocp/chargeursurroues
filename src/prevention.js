@@ -13,6 +13,9 @@ import { Personnage, DIM } from './personnage.js';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const H = 1 / 120;
+// demande 283 (comme le chariot) : après la phrase d'un arrêt sur image, la scène repart 1 s plus tard s'il y a un gros
+// plan (le temps de le voir), sinon 0,6 s ; fondu entre deux plans : 0,9 s
+export const STOP_TAIL = 1.0, STOP_TAIL_WIDE = 0.6, FADE = 0.9;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
 const nf = (n) => n.toLocaleString('fr-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const BADGE = { bad: 'Ce qui peut arriver', key: 'Les moments clés', good: 'Le bon geste', ret: 'À retenir' };
@@ -92,6 +95,7 @@ class Operator {
 }
 
 export class Prevention {
+  static FILMS = FILMS;   // tests et captures (tools/films-captures.js, tests/films.js)
   constructor(app) {
     this.app = app;
     this.idx = 0;
@@ -270,7 +274,9 @@ export class Prevention {
     d.sim.reset(); d.yard.reset();
     m.showcase = true; m.inPlace = 0;
     m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.setFill(0);
-    if (m.driverHead) m.driverHead.visible = true;
+    if (m.driverHead) { m.driverHead.visible = true; m.driverHead.rotation.y = Math.PI / 2; }
+    if (m.driverTorso) m.driverTorso.rotation.y = Math.PI / 2;
+    this.fadeT = 0; this.vKey = null;
     d.sunFollow(false);
     m.update({ lift: 0.08, curl: 0.25, steer: 0 }, 0);
   }
@@ -305,6 +311,12 @@ export class Prevention {
         if (on) { W.x = x; W.z = z; W.h = 0; W.phase = 0; W.sync(); }
       },
       powerLine(on) { if (self.line) self.line.visible = on; self.arcAt = null; },
+      // tête de l'opérateur assis : 0 = regarde devant ; + = tournée vers la gauche et l'arrière (rad)
+      look(a) { self.headTurn = a; },
+      // point du visage de l'opérateur assis (monde), pour les gros plans
+      headPos() { const h = self.app.machine.driverHead; if (!h) return [S.jx, S.y + 2.8, S.jz]; h.updateMatrixWorld(true); const v = new THREE.Vector3(); h.getWorldPosition(v); return [v.x, v.y + 0.12, v.z]; },
+      // camion : avance de off mètres sur son chemin de sortie (film de la ligne électrique)
+      truckAt(off) { d.yard.setTruckOffset(off); },
       op: this.op,                                   // opérateur qui descend (film 6)
       door: (a) => this.setDoor(a),
       chunk: (p, v) => this.dropChunk(p, v),          // morceau de gravier qui tombe (film 5)
@@ -398,12 +410,13 @@ export class Prevention {
     const run = this.runs[r], ph = this.film.phases[run.ph];
     this.phase = ph; this.kind = run.kind;
     this.ctx = this.makeCtx();
-    this.fall = null; this.arcAt = null;
+    this.fall = null; this.arcAt = null; this.headTurn = 0; this.curStop = null; this.runSnap = true;
     this.op.show(false); this.setDoor(0); this.clearDebris(); this.pourAcc = 0;
     ph.setup(this.ctx);
     this.prevPose = null;
     this.segIdx = 0;
-    if (run.kind === 'replay') while (ph.segments[this.segIdx] && ph.segments[this.segIdx].intro) this.segIdx++;
+    // reprise : l'ouverture est sautée, sauf si la scène en dépend (reprise.intro : temps compté depuis l'ouverture)
+    if (run.kind === 'replay' && !(this.film.reprise && this.film.reprise.intro)) while (ph.segments[this.segIdx] && ph.segments[this.segIdx].intro) this.segIdx++;
     this.runTime = 0; this.segT = 0; this.runDone = false; this.hornUntil = -1; this.alarmUntil = -1;
     this.stopIdx = 0; this.stopTimes = []; this.stopsSeen = 0;
     this.hold = null; this.mark = null;
@@ -544,17 +557,19 @@ export class Prevention {
     this.stopTimes.push(this.runTime);
     this.stopsSeen++;
     if (this.silent) return;
-    this.mark = st.target;
+    this.mark = st.target; this.curStop = st;
     this.caption = { badge: 'key', text: st.say, n: this.stopIdx, cons: st.kind === 'consequence' };
     this.say(st.say);
     this.syncSide();
-    this.wait('stop', this.voiceOn() ? 1.2 : Math.max(2.5, st.say.length / 15), () => { this.mark = null; this.caption = { badge: this.badge(), text: (this.seg() || {}).cap || st.say }; this.syncSide(); }, 1.2);
+    const tail = st.shot ? STOP_TAIL : STOP_TAIL_WIDE;
+    this.wait('stop', this.voiceOn() ? tail : Math.max(2.5, st.say.length / 15), () => { this.mark = null; this.curStop = null; this.caption = { badge: this.badge(), text: (this.seg() || {}).cap || st.say }; this.syncSide(); }, tail);
   }
 
   // ------------------------------------------------------------- attentes, voix
   voiceOn() { return !!this.app.settings.narrSlides && this.app.narrator.enabled; }
   voiceBusy() { return this.voiceOn() && !!this.app.narrator.current; }
-  say(t) { if (!this.silent && this.voiceOn()) this.app.narrator.say(t); }
+  // la phrase s'ajoute après celle qui se dit : rien n'est coupé ni perdu (demande 282)
+  say(t) { if (this.silent || !this.voiceOn()) return; const n = this.app.narrator; if (n.sayAfter) n.sayAfter(t); else n.say(t); }
   wait(type, min, then, minVoice = 0) { this.hold = { type, t: 0, min: Math.max(min, this.voiceOn() ? minVoice : 0), then }; }
 
   // ------------------------------------------------------------- lecture
@@ -602,7 +617,7 @@ export class Prevention {
     this.silent = false;
     this.hold = null; this.mark = null;
     const sg = this.seg() || {};
-    this.camDef = sg.cam || this.phase.cam; this.camSnap = true;
+    this.camDef = sg.cam || this.phase.cam; this.camSnap = true; this.runSnap = true; this.curStop = null;
     this.caption = { badge: this.badge(), text: sg.cap || (this.caption && this.caption.text) || '' };
     if (this.runDone) { this.runDone = false; this.endRun(); }
     this.syncSide();
@@ -640,7 +655,8 @@ export class Prevention {
       }
       this.sound(dt);
     }
-    if (this.noDraw) return;   // tests : le film avance sans image
+    this.trackView(dt);
+    if (this.noDraw) { this.fadePending = false; this.fadeT = 0; return; }   // tests : le film avance sans image
     this.fit();
     this.draw(dt);
     this.syncBar();
@@ -678,6 +694,37 @@ export class Prevention {
   }
   zap() { const d = this.app.drive; d.beep(70, 1.2, 0.12); d.beep(2600, 0.35, 0.03); }
 
+  // ------------------------------------------------------------- plans (demande 283)
+  // Gros plan en cours : celui de l'arrêt sur image (stop.shot, pendant l'arrêt), sinon celui du segment
+  // (segment.shot = { cam, at, d } : de at à at + d secondes dans le segment). Retour à la vue du segment ensuite.
+  shot() {
+    if (this.retenir || this.ended) return null;
+    if (this.hold && this.hold.type === 'stop' && this.curStop && this.curStop.shot) return { key: `arret-${this.stopIdx}`, cam: this.curStop.shot };
+    const sg = this.seg(), sh = sg && sg.shot;
+    if (!sh || this.kind === 'replay') return null;
+    const at = sh.at || 0;
+    if (this.segT + 1e-9 < at || this.segT >= at + (sh.d ?? Infinity)) return null;
+    return { key: `${this.kind}-${this.segIdx}`, cam: sh.cam || sh };
+  }
+  shotKey() { const s = this.shot(); return s ? s.key : null; }
+  // vue en cours (gros plan ou vue du segment) : un changement de vue se fait en fondu, sauf au début d'un passage
+  viewKey() {
+    const s = this.shot(); if (s) return s.key;
+    const c = this.camDef; if (!c) return null;
+    if (!this.camIds) { this.camIds = new WeakMap(); this.camN = 0; }
+    if (!this.camIds.has(c)) this.camIds.set(c, ++this.camN);
+    return `vue-${this.camIds.get(c)}`;
+  }
+  trackView(dt) {
+    const k = this.viewKey();
+    if (k !== this.vKey) {
+      if (this.vKey != null && !this.runSnap) this.fadePending = true;
+      this.vKey = k; this.shotAge = 0; this.camSnap = true;
+    } else this.shotAge = (this.shotAge || 0) + dt;
+    this.runSnap = false;
+    if (this.fadeT > 0) this.fadeT = Math.max(0, this.fadeT - dt);
+  }
+
   // ------------------------------------------------------------- image
   draw(dt) {
     const app = this.app, d = app.drive, S = d.sim, m = app.machine, r = app.renderer, cv = $('#pv-canvas');
@@ -690,6 +737,10 @@ export class Prevention {
     m.setFill(S.load / 3.1);
     const over = d.over; d.over = () => {}; d.pose(dt); d.over = over;
     m.rollFromWorld();
+    // tête (et un peu le buste) de l'opérateur assis : regarde devant ou se tourne vers l'arrière
+    const ht = this.headTurn || 0;
+    if (m.driverHead) m.driverHead.rotation.y = Math.PI / 2 + ht;
+    if (m.driverTorso) m.driverTorso.rotation.y = Math.PI / 2 + ht * 0.3;
     // personne : chute dans le sens de la poussée (axe horizontal perpendiculaire à la poussée)
     const W = d.yard.walker;
     if (W.g.visible) {
@@ -720,11 +771,12 @@ export class Prevention {
     }
     d.sunFollow();
     // caméra
-    const cam = this.cam;
+    const cam = this.cam, sh0 = this.shot();
     cam.aspect = w / h;
     this.camera(dt);
     cam.updateProjectionMatrix();
-    if (m.driverHead) m.driverHead.visible = !(this.camDef && this.camDef.mode === 'cab');
+    const cd = (sh0 && sh0.cam) || this.camDef;
+    if (m.driverHead) m.driverHead.visible = !(cd && cd.mode === 'cab');
     // rendu dans un coin de l'image, puis copie dans le cadre de la page
     const pr = r.getPixelRatio();
     if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) { cv.width = Math.round(w * pr); cv.height = Math.round(h * pr); }
@@ -732,13 +784,27 @@ export class Prevention {
     r.render(app.scene, cam);
     r.setScissorTest(false); r.setViewport(0, 0, innerWidth, innerHeight);
     const g = cv.getContext('2d'), ch = Math.round(h * pr), cw = Math.round(w * pr);
+    // fondu (demande 283) : l'image précédente reste par-dessus et s'efface en 0,9 s
+    if (this.fadePending) {
+      this.fadePending = false;
+      const f = this.fadeCv || (this.fadeCv = document.createElement('canvas'));
+      if (f.width !== cv.width || f.height !== cv.height) { f.width = cv.width; f.height = cv.height; }
+      f.getContext('2d').drawImage(cv, 0, 0);
+      this.fadeT = this.app.settings.stillIllus ? 0 : FADE;
+    }
     g.drawImage(r.domElement, 0, r.domElement.height - ch, cw, ch, 0, 0, cw, ch);
+    if (this.fadeT > 0 && this.fadeCv) { g.globalAlpha = Math.min(1, this.fadeT / FADE); g.drawImage(this.fadeCv, 0, 0); g.globalAlpha = 1; }
     // repère rouge de l'arrêt sur image ; étiquette de la distance
     const zw = cv.offsetWidth || w, zh = cv.offsetHeight || h;
     const proj = (p) => { const v = new THREE.Vector3(...p).project(cam); return v.z < 1 ? [(v.x + 1) / 2 * zw, (1 - v.y) / 2 * zh] : null; };
     const mk = $('#pv-mark'), tg = this.hold && this.hold.type === 'stop' && this.mark ? proj(this.mark(this.ctx)) : null;
     mk.classList.toggle('hidden', !tg);
-    if (tg) { mk.style.left = `${tg[0]}px`; mk.style.top = `${tg[1]}px`; }
+    if (tg) {
+      mk.style.left = `${tg[0]}px`; mk.style.top = `${tg[1]}px`;
+      // gros plan : l'anneau entoure le détail sans le cacher
+      const big = sh0 ? `${Math.round(Math.min(zh * 0.62, zw * 0.4))}px` : '';
+      if (mk.style.width !== big) { mk.style.width = big; mk.style.height = big; }
+    }
     $('#pv-stage').classList.toggle('pv-holding', !!(this.hold && this.hold.type === 'stop'));
     // étiquette arrondie vers le bas : 2,96 m s'affiche 2,9 m, sous 3 m comme le moment clé (pas 3,0 m)
     if (gp && !this.arcAt) {
@@ -749,16 +815,18 @@ export class Prevention {
   }
 
   camera(dt) {
-    const c = this.camDef || {}, cam = this.cam, S = this.app.drive.sim;
+    const sh = this.shot(), c = (sh && sh.cam) || this.camDef || {}, cam = this.cam, S = this.app.drive.sim;
     let pos, look, fov = 42;
     const rp = (u, y, w) => { const [x, z] = S.rearPt(u, w); return new THREE.Vector3(x, S.y + y, z); };
-    if (c.mode === 'follow') { pos = rp(...c.off); look = rp(...c.look); }
+    if (c.mode === 'follow') { pos = rp(...c.off); look = rp(...c.look); fov = c.fov || fov; }
+    // gros plan sur un point (at(ctx) : point du monde) vu d'un point du châssis arrière (from : [u, y, w]) ou du monde (pos)
+    else if (c.mode === 'aim') { look = new THREE.Vector3(...c.at(this.ctx)); pos = c.from ? rp(...c.from) : new THREE.Vector3(...(typeof c.pos === 'function' ? c.pos(this.ctx) : c.pos)); fov = c.fov || fov; }
     // travelling de côté : la caméra garde sa hauteur et sa distance, et suit la machine le long de x
     else if (c.mode === 'track') { pos = new THREE.Vector3(S.jx + c.off[0], c.off[1], c.off[2]); look = new THREE.Vector3(S.jx + c.look[0], S.y + c.look[1], S.jz + c.look[2]); }
     else if (c.mode === 'cab') {
       const root = this.app.machine.root; root.updateMatrixWorld();
       pos = new THREE.Vector3(-1.28, 3.12, -0.26).applyMatrix4(root.matrixWorld);
-      look = (c.back ? new THREE.Vector3(-12, 0.6, -2.5) : new THREE.Vector3(8, 0.1, -0.05)).applyMatrix4(root.matrixWorld);
+      look = (c.back ? new THREE.Vector3(...(c.dir || [-12, 0.6, -2.5])) : new THREE.Vector3(8, 0.1, -0.05)).applyMatrix4(root.matrixWorld);
       fov = 70;
     } else { pos = new THREE.Vector3(...(c.pos || [10, 6, 10])); look = new THREE.Vector3(...(c.look || [0, 1, 0])); fov = c.fov || fov; }
     // vue imposée par les tests (captures de dessus et de côté)

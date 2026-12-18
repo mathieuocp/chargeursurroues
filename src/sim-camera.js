@@ -34,7 +34,7 @@ const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 // plan « Objectif » : entrée en fondu (s), tenue (s), retour au plan de conduite (s)
 const OBJ_IN = 0.9, OBJ_HOLD = 3, OBJ_OUT = 1;
 // éléments affichés par-dessus la 3D pendant la conduite : la zone libre se calcule sur leurs rectangles réels
-const COVER = '#drive .panel, #dr-top, #dr-pad > *, #dr-pad .dp-g, #dr-msgs > *, #hud-dash, #dr-ready, .dr-retro, #dr-bed, #tour .tour-card, #auto-cap, #m-tabbar, #narr-dock';
+const COVER = '#drive .panel, #dr-top, #dr-pad > *, #dr-pad .dp-g, #dr-msgs > *, #hud-dash, #dr-ready, .dr-retro, #dr-bed, #tour .tour-card, #m-tabbar, #narr-dock';
 
 // amortissement critique de s[k] vers target ; time ≈ temps de réponse (s)
 function damp(s, k, target, time, dt) {
