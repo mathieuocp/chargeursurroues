@@ -82,6 +82,13 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `src/films.js` ; visage de l'opérateur : `FACE`, tête tournée par `ctx.look(a)`. Fondu de 0,9 s entre deux vues (`FADE`) ;
   la scène repart 1 s après la phrase d'un arrêt avec gros plan, 0,6 s sinon ; reprise de 5 s au plus. Test : `tests/films.js`
   (`npm run test:films`) ; captures : `node tools/films-captures.js <dossier>`.
+- Conduite sur ordinateur (point C3 du guide de la signature ; `layoutDesk()` de `src/sim.js`, modèle du chariot et du pont) :
+  deux colonnes de même largeur (`COL_MAX` 342 px au plus, `COL_PCT` 27 %, variable `--col-w`, classe `#drive.desk`). Gauche :
+  « À faire maintenant » (`#dr-goal` : objectif, étapes faites cochées `#dr-log`, étape en cours), Commandes de l'exercice
+  (`#dr-cmd`, déplacé dans `#dr-left` ; lignes filtrées par `exerciseTokens()` de `src/sim-guide.js`), Godet et Équilibre en bas.
+  Droite : boutons, plan, aide à l'approche (`Approach.place`). Hauteur insuffisante : liste des étapes réduite, Commandes qui
+  défilent, Équilibre caché, puis Commandes repliées d'elles-mêmes ; la visite guidée déplie le panneau qu'elle présente
+  (`tourPanel`). Écran tactile et téléphone : `fitLeft` et `fitCmd`. Test : `tests/interface.js`.
 - Plan « Objectif » (demande 277 ; `objective()` dans `src/sim.js`, `showObjective` dans `src/sim-camera.js`) : **une seule
   fois, au départ du défi** (pose calculée après la visite guidée ; toute commande l'interrompt). À chaque nouvelle destination
   (demande 281), la caméra ne bouge pas : `cueDest()` affiche « Prochaine destination : … » avec le pictogramme de la cible

@@ -36,7 +36,7 @@ export function tourSteps(dev) {
     ] });
   } else {
     steps.push({ id: 'ctrl', title: 'Commandes', text: kb ? '' : 'La commande à utiliser clignote.', img: kb ? 'keys' : null, sel: '#dr-cmd', segs: [
-      S(null, 'À droite, le panneau Commandes montre les commandes du chargeur.'),
+      S(null, "Sous l'action à faire, le panneau Commandes montre les commandes de l'exercice."),
       S('#dr-cmd-body .crow.hl', pad ? 'Le bouton à utiliser maintenant clignote.' : 'La touche à utiliser maintenant clignote.', { need: '#dr-cmd-body .crow.hl' }),
       ...(kb ? [S('=', 'Pour rouler, utilisez les flèches du clavier. Pour le bras et le godet, utilisez les touches R, F, T et G.')] : []),
     ] });
@@ -48,7 +48,8 @@ export function tourSteps(dev) {
   }
   // 3. Godet et équilibre (état de la machine)
   steps.push({ id: 'eq', title: 'Godet et équilibre', text: 'Aide de formation.', img: 'tri', sel: '#dr-col', segs: [
-    S('#dr-col .dc-bk', "Sous l'action à faire, le panneau Godet montre la hauteur du godet et ce qu'il y a devant lui."),
+    S('#dr-col .dc-bk', touch ? "Sous l'action à faire, le panneau Godet montre la hauteur du godet et ce qu'il y a devant lui."
+      : "En bas à gauche, le panneau Godet montre la hauteur du godet et ce qu'il y a devant lui."),
     S('#bk-gauge', 'La jauge pèse la charge du godet. Restez à 100 % ou moins.', { need: '#bk-gauge' }),
     S('#dd-view', 'Le panneau Équilibre montre le triangle de stabilité du chargeur.', { need: '#dd-view' }),
     S('=', "Le point montre le centre de gravité. S'il sort du triangle, le chargeur se renverse.", { need: '#dd-view' }),
@@ -188,13 +189,24 @@ export class GuidedTour {
   // étapes dont le panneau est à l'écran ; phrases liées à un élément absent retirées
   steps() {
     const seen = new Set();
-    const list = tourSteps(this.d.dev()).filter((st) => !st.sel || this.rectsOf(st.sel).length)
+    // ordinateur : chaque étape déplie le panneau qu'elle présente (Commandes, Godet et Équilibre : layoutDesk,
+    // src/sim.js) ; ses éléments sont donc cherchés avec la mise en page de l'étape
+    const list = tourSteps(this.d.dev()).filter((st) => this.panel(st.id) && (!st.sel || this.rectsOf(st.sel).length))
       .filter((st) => !seen.has(st.id) && seen.add(st.id))   // une seule étape par élément (la première visible)
-      .map((st) => ({ ...st, segs: st.segs.filter((s) => !s.need || this.rectsOf(s.need).length) }));
+      .map((st) => (this.panel(st.id), { ...st, segs: st.segs.filter((s) => !s.need || this.rectsOf(s.need).length) }));
+    this.panel(null);
     // aide à l'approche absente : « Choisissez Commencer » passe à la dernière étape affichée
     const last = list[list.length - 1];
     if (last && !list.some((st) => st.segs.some((s) => s.say === GO))) last.segs = [...last.segs, S('=', GO)];
     return list;
+  }
+
+  // panneau présenté par l'étape : la colonne de gauche de l'ordinateur lui laisse la place (toujours vrai)
+  panel(id) {
+    const D = this.d;
+    D.tourPanel = id; D.deskKey = null;
+    try { if (D.fitPanels) D.fitPanels(); } catch (e) { /* placés au prochain pas */ }
+    return true;
   }
 
   // au début d'une conduite : seulement si la personne ne l'a pas désactivée (jamais pendant les tests automatiques)
@@ -208,7 +220,7 @@ export class GuidedTour {
     if (this.app.mode !== 'drive' || D.auto) return;
     D.input.reset();
     // panneaux dessinés et placés avant de les éclairer
-    try { D.sync(0); D.fitDash(); D.fitLeft(); D.fitCmd(); } catch (e) { /* dessinés au prochain pas */ }
+    try { D.sync(0); D.fitDash(); D.fitPanels(); } catch (e) { /* dessinés au prochain pas */ }
     this.on = true;
     // l'aide à l'approche s'affiche à sa place, avec un exemple, pendant toute la visite
     try { if (!D.apr) D.camera(0); D.apr.demo(true); D.camera(0); } catch (e) { /* aide absente : l'étape est retirée */ }
@@ -260,6 +272,7 @@ export class GuidedTour {
     el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';
     const A = this.d.apr;
     if (A) { A.demo(st.id === 'ap'); if (st.id === 'ap') try { A.update(0, false); } catch (e) { /* dessinée au prochain pas */ } }
+    this.panel(st.id);
     this.place();
     requestAnimationFrame(() => setTimeout(() => {
       const c = el.querySelector('.tour-card');
@@ -466,6 +479,7 @@ export class GuidedTour {
     this.unhide();
     this.setHoles([]);
     if (this.d.apr) this.d.apr.demo(false);
+    this.panel(null);
     if (this.app.narrator) this.app.narrator.stop();
     this.d.input.reset();
   }
