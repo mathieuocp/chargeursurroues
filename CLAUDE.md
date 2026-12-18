@@ -87,6 +87,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   (demande 281), la caméra ne bouge pas : `cueDest()` affiche « Prochaine destination : … » avec le pictogramme de la cible
   (`say(…, ico)`), la cible du plan pulse plus fort 3 s (`destCue`, `Minimap`) et la consigne « À faire maintenant » s'allume
   une fois (`.dr-now.dest-new` ; `.dest-still` si les animations sont réduites ou figées). Test : `tests/interface.js`.
+- Textes (guide de la signature, F12) : `npm run textes` écrit `docs/textes-formation.md` (tous les textes, règles d'écriture en tête, mots à surveiller). Relancer après tout changement de texte.
 - Images des cartes des défis (`assets/cartes/ex-<id>.jpg`, demande 286, les quatre) : rendues depuis la démonstration de chaque défi par `npm run cartes` (avec `assets/conduite.jpg`, carte « 3 · Pratiquer ») (`tools/cartes.js`, moment et caméra dans `PLANS`). À relancer après toute modification du décor 3D (chantier, camion, trémie, rampe, personnages, modèle du chargeur `src/loader.js` ; refaire aussi `npm run capture` et `npm run icones`) : critère « Images des cartes à jour » de la grille de parité.
 - Plein écran et application web (demande 284, les quatre) : `app/plein-ecran.js` = **module commun**, copie exacte dans les
   quatre (le modifier dans une formation, puis le recopier dans les quatre ; il ne lit que le document : titre, icône, variables des thèmes).

@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.52
+
+- Écarts au guide de la signature du chariot, partie 2 : films « Immobiliser le chargeur avant de descendre » et « Charger par le côté de la benne » : la reprise « Les moments clés » montre 5 s au plus (E3) ; le test des films signale toute reprise sans fenêtre. Nouveau `npm run textes` : tous les textes dans docs/textes-formation.md, règles d'écriture en tête, mots à surveiller (F12). Coquille corrigée (« angles morts »).
+
 ### 0.9.51
 
 - Écarts au guide de la signature du chariot, partie 1 : titre « Simulateur de conduite sécuritaire » (A7) ; dépliant « Comment les défis sont évalués » sous les défis (C4) ; fiche de l'extincteur : examen complet à l'entretien périodique prévu par l'employeur ; explication de la question DANGER reformulée (définitions officielles gardées, F4) ; README : crédits, licence, nom du dépôt du chariot ; registre des demandes et passation (G3) ; style du chariot recopié (1.99.81).

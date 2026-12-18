@@ -547,9 +547,10 @@ export const FILMS = [
     risk: 'coincement par la machine qui avance seule',
     ill: 'stationnement',
     replay: true,
+    reprise: { de: 3.4, a: 8.3 },   // E3 (signature) : 5 s, de la descente au coincement
     stops: [
-      { seg: 'leave', after: 0.7, target: CAB, shot: near(CTRL, [0.6, 2.9, -2.6], 34), say: 'L\'opérateur quitte son siège. Le moteur tourne, et le sélecteur de marche reste en marche avant.' },
-      { seg: 'leave', after: 2.8, target: FRONT_WHEELS, shot: near(FRONT_WHEELS, [3.6, 1.3, -4.2], 38), say: 'Personne ne tient le frein : le chargeur avance seul, au ralenti.' },
+      { seg: 'leave', after: 3.6, target: CAB, shot: near(CTRL, [0.6, 2.9, -2.6], 34), say: 'L\'opérateur descend de la cabine. Le moteur tourne, et le sélecteur de marche reste en marche avant.' },
+      { seg: 'leave', after: 5.0, target: FRONT_WHEELS, shot: near(FRONT_WHEELS, [3.6, 1.3, -4.2], 38), say: 'Personne ne tient le frein : le chargeur avance seul, au ralenti.' },
       { seg: 'go', after: 0.6, target: PERSON, shot: view(PERSON, [1.0, 2.2, -16.5], 38), say: 'Le travailleur est devant les blocs de béton, dos au chargeur. Le godet est levé à sa hauteur.' },
       { seg: 'impact', after: 0.6, target: PERSON, kind: 'consequence', shot: view(PERSON, [2.5, 2.6, -18.0], 36), say: 'Le godet pousse le travailleur contre les blocs : il est coincé.' },
     ],
@@ -626,6 +627,7 @@ export const FILMS = [
     risk: 'chute de matériau sur la cabine du camion',
     ill: 'camion',
     replay: true,
+    reprise: { de: 0.8, a: 5.8 },   // E3 (signature) : 5 s, de l'approche à la chute de gravier
     debris: true,
     stops: [
       { seg: 'go', after: 1.2, target: BUCKET, shot: view(TRUCK_CAB, [19.5, 2.4, 6.0], 40), say: 'L\'opérateur arrive en face de la cabine du camion, et non en face de la benne.' },

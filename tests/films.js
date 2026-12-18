@@ -48,6 +48,7 @@ const ok = (m) => console.log('✔ ' + m);
       f.stops.forEach((s, k) => { if (!s.shot) r.problems.push(`arrêt ${k + 1} sans gros plan`); });
       const good = f.phases.find((ph) => ph.kind === 'good');
       good.segments.forEach((sg, k) => { if (!sg.intro && !sg.shot) r.problems.push(`bonne version, segment ${k + 1} sans gros plan`); });
+      if (f.replay && !f.reprise) r.problems.push('reprise sans fenêtre « de / a » : toute la scène est rejouée (5 s au plus)');
       if (f.reprise && f.reprise.a - f.reprise.de > 5) r.problems.push(`reprise de ${(f.reprise.a - f.reprise.de).toFixed(1)} s (5 s au plus)`);
       // simulation muette : tous les arrêts se produisent
       P.load(i);
