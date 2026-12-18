@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.55
+
+- Simulateur, vue Cinéma près du camion : le camion ne remplit plus l'avant-plan et ne cache plus le chargeur. Au déversement et au recul, la caméra se place du côté opposé à la cabine du camion ou en hauteur, par-dessus le rebord de la benne : on voit le godet, le rebord et l'espace entre eux. Le côté se choisit dès l'approche.
+- Changement de côté de la caméra : coupe franche au changement de plan ou de marche, au lieu d'un tour de 2 s autour du chargeur ; les petits déplacements durent moins de 1 s.
+
 ### 0.9.54
 
 - Écran de conduite sur ordinateur aligné sur le guide du chariot (C3) : deux colonnes de même largeur. À gauche, « À faire maintenant » (objectif, étapes faites, étape en cours), puis les commandes de l'exercice seulement, puis le godet et l'équilibre ; à droite, le plan et l'aide à l'approche. Repli automatique quand la hauteur manque.
