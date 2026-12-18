@@ -67,6 +67,21 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   fiche de départ d'un défi en images (`showBrief` : image, plan, consigne, commandes dessinées de `src/commandes-art.js`) ;
   **aucun score affiché** au simulateur (la note de `score()` reste interne : étoiles des défis en mode Individuel seulement, demande 276 ; le bilan n’a pas de verdict, il donne la liste « À améliorer », demande 275) ;
   la prochaine destination reste dans l'image (`shotSpec`, `src/sim-camera.js`) avec sa flèche et 3 chevrons au sol (`Targets`).
+- **Narration toujours complète** (demande 282, les quatre) : rien d'automatique ne coupe une phrase (étape, phase, fenêtre
+  « Démonstration terminée », invitation au quiz : `narrator.sayAfter`) ; la suite attend la fin de la voix (garde-fou selon la
+  longueur et la vitesse). Seule une action du participant (Continuer, Arrêter, pause, Suivant, changement de page) coupe la voix.
+  Démonstration : temps propre au pilote (`clk`, figé en pause), Continuer repart sans retour en arrière ; aucune consigne
+  « appuyez sur Continuer ». Partout (téléphone, tablette, ordinateur), la phrase dite s'écrit dans le panneau « À faire
+  maintenant » (`#dr-goal`, titre « Démonstration », petits boutons Arrêter et Continuer en pictogrammes avec infobulle ;
+  `caption()` de `src/pilote.js`, `Pilot.text` lu par `syncNow()`), comme au pont roulant : aucune carte sur la scène.
+  Test : `tests/visite-demo.js` (voix lente simulée ; phrase dans le panneau, aucune carte : iPhone, iPad, 1366).
+- **Prévention : mises en situation crédibles et gros plan sur chaque geste** (demande 283, les quatre ; modèle : `src/demos.js`
+  du chariot) : la cause vient d'une tâche normale (chargement, trajet d'un piéton d'un lieu de travail à un autre), jamais d'un
+  geste « fait exprès ». Chaque arrêt sur image (élément manqué) a son `shot`, montré pendant l'arrêt ; chaque segment de la bonne
+  version (sauf l'ouverture) a son `shot: { cam, at, d }` (bon geste). Caméras `near(at, from)` / `view(at, pos)` de
+  `src/films.js` ; visage de l'opérateur : `FACE`, tête tournée par `ctx.look(a)`. Fondu de 0,9 s entre deux vues (`FADE`) ;
+  la scène repart 1 s après la phrase d'un arrêt avec gros plan, 0,6 s sinon ; reprise de 5 s au plus. Test : `tests/films.js`
+  (`npm run test:films`) ; captures : `node tools/films-captures.js <dossier>`.
 - Plan « Objectif » (demande 277 ; `objective()` dans `src/sim.js`, `showObjective` dans `src/sim-camera.js`) : **une seule
   fois, au départ du défi** (pose calculée après la visite guidée ; toute commande l'interrompt). À chaque nouvelle destination
   (demande 281), la caméra ne bouge pas : `cueDest()` affiche « Prochaine destination : … » avec le pictogramme de la cible

@@ -1084,7 +1084,6 @@ body.tour-on #drive #mute-btn { visibility: hidden; }
 #tour .ti-rftg { grid-template-columns: repeat(2, 2.4em); }
 #tour .ti-rftg kbd:nth-child(n) { grid-area: auto; }
 #tour .ti-av { font: 800 20px/28px Barlow, system-ui, sans-serif; color: #78b9d9; }
-#drive .auto-cap { z-index: 40; }
 /* Pendant la démonstration, le pilote conduit seul : les commandes sont grisées et ne répondent pas ;
    Vue, Son, Pause, Arrêter et Continuer restent normaux */
 body.auto-demo #hud-dash .dv-btn, body.auto-demo #hud-dash .dd-seg, body.auto-demo #dr-ready, body.auto-demo #dr-pad .dp-drive,
@@ -1213,3 +1212,17 @@ body:not(.student) #ex-list .defi-stars, body:not(.student) #ex-list .lvl-t span
 #drive .dr-now.dest-new.dest-still { animation: none; box-shadow: 0 0 0 3px #78b9d9; }
 @media (prefers-reduced-motion: reduce) { #drive .dr-now.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; } }
 body.still-illus #drive .dr-now.dest-new { animation: none; box-shadow: 0 0 0 3px #78b9d9; }
+
+/* Démonstration d'une mission (demande 282, les quatre, comme le pont roulant) : la phrase dite s'écrit dans le
+   panneau « À faire maintenant » (#dr-goal) ; titre « Démonstration », petits boutons Arrêter et Continuer
+   (pictogrammes, infobulle) ; aucune carte sur la scène (src/pilote.js, caption()). */
+#dr-goal .auto-title, #dr-goal .auto-acts { display: none; }
+body.auto-demo #dr-goal .ptitle { align-items: center; }
+body.auto-demo #dr-goal .ptitle > span:not(.auto-title):not(.auto-acts):not(.dr-step) { display: none; }
+body.auto-demo #dr-goal .auto-title { display: inline; color: #fff; }
+body.auto-demo #dr-goal .auto-acts { display: inline-flex; gap: 4px; margin: -2px 8px -2px auto; }
+#dr-goal .auto-acts button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 28px; padding: 0 6px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .08); color: #fff; pointer-events: auto; cursor: pointer; }
+#dr-goal .auto-acts button.primary { background: #2b7399; border-color: #78b9d9; }
+#dr-goal .auto-acts button:hover { border-color: #a9d6ee; }
+#dr-goal .auto-acts button .i { width: 16px; height: 16px; flex: none; }
+body.auto-demo #dr-goal .dr-now small { display: none; }

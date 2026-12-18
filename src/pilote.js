@@ -5,7 +5,12 @@
 // notées s'appliquent. De courtes phrases expliquent les gestes sécuritaires ; la voix les dit pendant le geste.
 // Rythme (comme le chariot) : la phrase s'affiche et se dit, la machine repart après une courte respiration (LEAD).
 // Une phrase attend la fin de la précédente : la machine reste arrêtée tant que la voix dit la phrase de l'étape
-// d'avant (demande 269 ; sans voix : le temps de la lire ; garde-fou : 25 s). Pas de ralenti : vitesse réelle.
+// d'avant (demande 269 ; sans voix : le temps de la lire ; garde-fou selon la longueur et la vitesse de la voix).
+// Pas de ralenti : vitesse réelle. Demande 282 : aucune phrase n'est coupée par la démonstration (la suivante attend
+// la fin, la fenêtre de fin aussi : voiceBusy() dans src/sim.js) ; seuls Continuer, Arrêter, la pause et la sortie
+// coupent la voix. Le temps du pilote (clk) avance seulement quand la conduite tourne : la pause fige tout, et
+// Continuer repart de l'instant où la scène s'est arrêtée (aucun retour en arrière). La phrase dite s'écrit dans le
+// panneau « À faire maintenant » (titre « Démonstration », boutons Arrêter et Continuer) : aucune carte sur la scène.
 //
 // Plan : liste d'actions, jouées dans l'ordre (voir DEMO_PLANS) :
 //   { cap: 'phrase', say, kb, target }   explication (cadre de l'interface éclairé) ; say : ce que dit la voix ;
@@ -224,6 +229,7 @@ export class Pilot {
     this.d = drive;
     this.plan = DEMO_PLANS[drive.ex.id]();
     this.i = -1; this.done = false; this.hornT = 0; this.pedT = 0;
+    this.clk = 0;   // temps du pilote (s) : avance avec la conduite, s'arrête pendant la pause
     this.next();
   }
 
@@ -248,7 +254,23 @@ export class Pilot {
     this.shown = true; this.t = 0;
   }
 
-  // Continuer : la démonstration enchaîne sans attendre la fin de la phrase
+  // la voix de la démonstration peut-elle parler ? (les tests simulent une voix : window.__demoVoiceTest)
+  voiceOK() { return !this.d.muted && !!this.d.app.narrator && (!navigator.webdriver || !!window.__demoVoiceTest); }
+  // une phrase est-elle encore lue ou dite ? (la fenêtre de fin l'attend, demande 282 ; garde-fou : capMax)
+  voiceBusy() {
+    const N = this.d.app.narrator;
+    return this.busy() || (this.clk < this.capMax && !!(N && N.speaking && this.voiceOK()));
+  }
+  // fin de l'exercice pendant que la voix parle : le chargeur reste arrêté, la phrase se termine
+  hold(dt) {
+    this.clk += dt;
+    this.busy();
+    const inp = { throttle: 0, brake: 0, steer: 0, lift: 0, curl: 0 };
+    this.speed(inp, 0);
+    return inp;
+  }
+
+  // Continuer (action du participant) : la démonstration enchaîne sans attendre la fin de la phrase
   release() {
     const N = this.d.app.narrator; if (N) N.stop();
     this.capHide();
@@ -256,62 +278,61 @@ export class Pilot {
   }
 
   // ---------------------------------------------------------------- phrase à l'écran et voix
+  // Légende (demande 282, les quatre) : la phrase dite s'écrit dans le panneau « À faire maintenant » (#dr-goal,
+  // en haut à gauche), à la place de la consigne, sur téléphone, tablette et ordinateur, comme au pont roulant. Le
+  // panneau prend le titre « Démonstration » (body.auto-demo) ; petits boutons Arrêter et Continuer (pictogrammes,
+  // infobulle). Aucune carte sur la scène. La consigne revient à la fin (syncNow, src/sim.js).
+  panel() {
+    const T = document.querySelector('#dr-goal .ptitle');
+    if (T && !T.querySelector('.auto-title')) {
+      const h = document.createElement('span');
+      h.className = 'auto-title'; h.textContent = 'Démonstration';
+      T.prepend(h);
+      const b = document.createElement('span');
+      b.className = 'auto-acts';
+      b.innerHTML = '<button type="button" data-dact="demo-stop" title="Arrêter la démonstration" aria-label="Arrêter la démonstration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button><button type="button" data-dact="demo-go" class="primary" title="Continuer : passer à la suite" aria-label="Continuer : passer à la suite"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>';
+      T.querySelector('.dr-step').before(b);
+    }
+  }
   caption(a) {
     const D = this.d;
-    let el = document.getElementById('auto-cap');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status');
-      el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" data-dact="demo-stop">Arrêter</button><button type="button" data-dact="demo-go" class="primary">Continuer</button></div><i class="auto-cap-bar"></i>';
-      document.getElementById('drive').appendChild(el);
-    }
+    this.panel();
     document.querySelectorAll('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
     if (a.target) { const t = document.querySelector(a.target); if (t && t.offsetParent) t.classList.add('auto-hl'); }
-    el.querySelector('#auto-cap-t').textContent = a.cap;
-    // en haut, entre la colonne de gauche et le plan : le chargeur reste visible
-    const box = (s) => { const e = document.querySelector(s); return e && e.offsetParent ? e.getBoundingClientRect() : null; };
-    const Lb = box('#dr-left'), Rb = box('#dr-map');
-    let x0 = Lb ? Lb.right + 10 : 20, x1 = Rb ? Rb.left - 10 : innerWidth - 20;
-    if (x1 - x0 < 280) { x0 = 20; x1 = innerWidth - 20; }
-    const w = Math.min(640, x1 - x0);
-    const top = box('#dr-top');
-    el.style.left = `${Math.round((x0 + x1) / 2)}px`;
-    el.style.width = `${Math.round(w)}px`;
-    el.style.top = `${Math.round(Math.max(56, top && top.bottom < innerHeight / 3 && top.left < (x0 + x1) / 2 + w / 2 && top.right > (x0 + x1) / 2 - w / 2 ? top.bottom + 8 : 56))}px`;
-    el.classList.toggle('narrow', w < 440);
-    el.classList.remove('hidden', 'run'); void el.offsetWidth;
+    // la phrase reste écrite jusqu'à la suivante (pas de retour à la consigne entre deux phrases)
+    this.text = a.cap;
+    D.nowKey = null; D.syncNow();
+    this.capOn = true;
     // temps de lecture (son coupé) : environ 15 caractères par seconde
-    const dur = navigator.webdriver ? 0.2 : Math.max(1.8, a.cap.length / 15);
-    const now = performance.now();
-    this.capEnd = now + dur * 1000;
+    const dur = navigator.webdriver && !window.__demoVoiceTest ? 0.2 : Math.max(1.8, a.cap.length / 15);
+    const now = this.clk;
+    this.capEnd = now + dur;
     // la voix dit le commentaire (say) ; au clavier, elle nomme aussi les touches (kb)
     const spoken = (D.dev() === 'kb' && a.kb) || a.say || a.cap;
-    // filet : une voix qui ne finit pas ne bloque rien (25 s au plus, demande 269)
-    this.capMax = now + Math.min(25, Math.max(dur, spoken.length / 12) + 8) * 1000;
-    this.capIdle = 0;
-    el.style.setProperty('--auto-dur', `${dur}s`);
-    el.classList.add('run');
-    // conduite : la voix parle même si la narration des pages est coupée ; le bouton Son la coupe
     const N = D.app.narrator;
-    if (!D.muted && N && !navigator.webdriver) { N.prepare([spoken]); N.sayAll([spoken]); }
+    // filet : une voix qui ne finit pas (enregistrement bloqué) ne bloque rien ; il suit la longueur de la phrase et
+    // la vitesse choisie (demande 269, 282)
+    this.capMax = now + Math.min(45, Math.max(dur, spoken.length / 12 / Math.min(1, (N && N.rate) || 1)) + 8);
+    this.capIdle = 0;
+    // conduite : la voix parle même si la narration des pages est coupée ; le bouton Son la coupe.
+    // Une phrase encore dite (garde-fou dépassé) n'est jamais coupée : la nouvelle attend sa fin (demande 282).
+    if (this.voiceOK()) { N.prepare([spoken]); if (N.speaking) N.say(spoken); else N.sayAll([spoken]); }
   }
 
-  // la phrase en cours est-elle encore dite ou lue ? Une fois finie, elle s'efface un peu plus tard.
+  // la phrase en cours est-elle encore dite ou lue ? (elle reste écrite dans le panneau jusqu'à la suivante)
   busy() {
-    const el = document.getElementById('auto-cap');
-    if (!el || el.classList.contains('hidden')) return false;
-    const now = performance.now(), N = this.d.app.narrator;
-    const b = now < this.capMax && (now < this.capEnd || !!(N && N.speaking && !this.d.muted));
+    if (!this.capOn) return false;
+    const now = this.clk, N = this.d.app.narrator;
+    const b = now < this.capMax && (now < this.capEnd || !!(N && N.speaking && this.voiceOK()));
     if (b) this.capIdle = 0;
     else if (!this.capIdle) this.capIdle = now;
-    else if (now - this.capIdle > 1500) this.capHide();
+    else if (now - this.capIdle > 1.5) this.capHide();
     return b;
   }
 
+  // fin de la phrase : les minuteries s'arrêtent, le cadre éclairé s'éteint ; le texte reste dans le panneau
   capHide() {
-    this.capEnd = this.capMax = 0;
-    const el = document.getElementById('auto-cap');
-    if (el) el.classList.add('hidden');
+    this.capEnd = this.capMax = 0; this.capOn = false;
     document.querySelectorAll('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
   }
 
@@ -392,6 +413,7 @@ export class Pilot {
   input(dt) {
     const D = this.d, S = D.sim;
     const inp = { throttle: 0, brake: 0, steer: 0, lift: 0, curl: 0 };
+    this.clk += dt;
     this.busy();   // efface la phrase finie
     if (this.done) { inp.brake = 1; return inp; }
     const a = this.a;

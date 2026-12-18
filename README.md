@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.44
+
+- Narration toujours complète (demande 282) : la fin de la démonstration attend la dernière phrase ; une phrase n'en coupe jamais une autre. La phrase dite s'écrit dans le panneau « À faire maintenant » (titre « Démonstration », petits boutons Continuer et Arrêter) ; aucune carte ne couvre la scène.
+- Films de Prévention (demandes 267 et 283) : ligne électrique pendant le chargement d'un camion-benne (le godet touche le fil ; bonne version : le camion est placé loin de la ligne) ; le chauffeur qui va à la roulotte passe derrière le chargeur qui recule ; gros plan sur chaque élément manqué et chaque bon geste ; reprises courtes.
+
 ### 0.9.43
 
 - Prochaine destination (demande 281) : la caméra ne bouge plus ; le plan « Objectif » se joue seulement au départ du défi. À chaque nouvelle destination : message « Prochaine destination » avec une cible dessinée, cible qui pulse plus fort sur le plan pendant 3 s, consigne « À faire maintenant » mise en évidence (fixe si les animations sont figées).

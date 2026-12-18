@@ -94,6 +94,16 @@ export class Narrator {
     this.start(t);
   }
 
+  // Ajoute un texte après ce qui se dit (rien n'est coupé, demande 282) ; voix libre : le dit tout de suite
+  sayAfter(text) {
+    if (!this.enabled) return;
+    const t = clean(text);
+    if (!t) return;
+    if (!this.current) { this.sayAll([t]); return; }
+    this.queue.push(t);
+    if (this.list.length) this.list.push(t);
+  }
+
   // Lit plusieurs textes à la suite (intro de la page, puis son contenu) ; coupe ce qui se disait
   sayAll(texts) {
     if (!this.enabled) return;
