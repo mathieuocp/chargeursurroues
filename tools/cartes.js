@@ -1,4 +1,5 @@
-// Images des cartes des défis (assets/cartes/ex-<id>.jpg, 800 × 550) à partir de la scène 3D actuelle.
+// Images des cartes des défis (assets/cartes/ex-<id>.jpg, 800 × 550) et de la carte « 3 · Pratiquer » (assets/conduite.jpg)
+// à partir de la scène 3D actuelle.
 // Chaque image montre le défi pendant sa démonstration (pilote automatique), avec le décor du jour.
 // À relancer après toute modification de l'environnement 3D (chantier, camion, trémie, rampe, personnages) :
 // critère « Images des cartes à jour » de la grille de parité.
@@ -17,6 +18,8 @@ const PLANS = {
   truck: { t: 85.4, d: 14, h: 7, a: 125, y: 1.8 },
   hopper: { t: 131.5, d: 14, h: 7, a: 125, y: 2 },
   ramp: { t: 84, d: 13, h: 6.5, a: 110, y: 1.6 },
+  // carte « 3 · Pratiquer » (assets/conduite.jpg, 1200 × 600) : le godet entre dans le tas, défi « Charger le camion »
+  conduite: { ex: 'truck', t: 22.5, d: 9, h: 4.2, a: 125, y: 1.5, file: 'assets/conduite.jpg', w: 1200, hgt: 600 },
   pedestrian: { t: 33, d: 13, h: 7, a: 140, y: 1.2 },
 };
 
@@ -39,12 +42,13 @@ const server = http.createServer((q, s) => {
   await p.goto(url);
   await p.waitForFunction(() => window.app && window.app.ready3D && window.app.machine);
   await p.addStyleTag({ content: '#drive, #hud, #side-nav, #menu, #narr-ctl, #narr-dock, .screen, #toast, #m-tabbar, #nav-toggle, .tour-pop { display: none !important; }' });
-  const ids = await p.evaluate(() => app.EXERCISES.map((e) => e.id));
+  const ids = [...(await p.evaluate(() => app.EXERCISES.map((e) => e.id))), 'conduite'];
   for (const id of ids) {
     if (only.length && !only.includes(id)) continue;
     const pl = PLANS[id] || { t: 10, d: 12, h: 6.5, a: 130, y: 1.4 };
+    await p.setViewportSize({ width: pl.w || 800, height: pl.hgt || 550 });
     await p.evaluate(({ id, pl }) => {
-      const a = window.app, ex = a.EXERCISES.find((e) => e.id === id);
+      const a = window.app, ex = a.EXERCISES.find((e) => e.id === (pl.ex || id));
       a.narrator.setEnabled && a.narrator.setEnabled(false);
       a.drive.start(ex, null, { demo: true });
       // la démonstration avance par pas fixes, sans attendre l'image (rendu sans écran lent)
@@ -57,7 +61,7 @@ const server = http.createServer((q, s) => {
       a.camera.aspect = innerWidth / innerHeight; a.camera.updateProjectionMatrix();
     }, { id, pl });
     await p.waitForTimeout(700);
-    const file = `assets/cartes/ex-${id}.jpg`;
+    const file = pl.file || `assets/cartes/ex-${id}.jpg`;
     await p.screenshot({ path: path.join(ROOT, file), type: 'jpeg', quality: 84 });
     console.log('✔', file);
     await p.evaluate(() => { const a = window.app; a.mode = 'drive'; a.drive.exit && a.drive.exit(); });
