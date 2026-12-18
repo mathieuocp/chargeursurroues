@@ -349,7 +349,7 @@ export const SIGNALS = [
 
 // ------------------------------------------------------------------ Étape 2 : pièces du chargeur (3D)
 // g : groupe ; s : pièce clé ; n : nom ; d : à quoi elle sert ; r : règle de sécurité ;
-// anim : mouvement montré quand la pièce est choisie (lift, curl, steer).
+// anim : mouvement montré quand la pièce est choisie (lift, curl, steer ; cmd : la manette lève le bras, puis cave et déverse le godet).
 // ordre d'importance (demande 264) : vue d'ensemble, puis ce qui protège la personne (cabine), l'équipement de travail
 // (zones d'écrasement), puis la structure ; dans chaque groupe, ce qui protège la vie d'abord
 export const PART_GROUPS = ["Vue d'ensemble", 'Cabine et sécurité', 'Équipement de travail', 'Châssis et roues'];
@@ -360,6 +360,7 @@ export const PARTS = [
   { id: 'retros', g: 1, s: true, n: 'Rétroviseurs', d: "Les rétroviseurs montrent les côtés et l'arrière de la machine.", r: "Réglez et nettoyez les rétroviseurs avant le quart. Avant de reculer, regardez aussi derrière vous." },
   { id: 'marchepied', g: 1, s: true, n: 'Marches et mains courantes', d: "Les marches et les mains courantes servent à monter et à descendre avec trois points d'appui.", r: "Faites face à la machine, gardez les marches propres et descendez marche par marche." },
   { id: 'gyrophare', g: 1, s: true, n: 'Gyrophare', d: "Le gyrophare signale la machine aux piétons et aux autres véhicules.", r: "Allumez le gyrophare pendant le travail, selon les règles du site." },
+  { id: 'manette', g: 1, s: true, n: 'Manette du bras et du godet', d: "La manette de droite commande le bras et le godet. Tirez-la vers vous pour lever le bras, poussez-la pour l'abaisser. Poussez-la à gauche pour caver le godet, à droite pour le déverser.", r: "Une manette touchée par mégarde fait bouger le bras. Avant de quitter le siège, posez le godet au sol et verrouillez les commandes hydrauliques.", anim: 'cmd' },
   { id: 'phares', g: 1, s: false, n: 'Phares de travail', d: "Les phares éclairent la zone de travail à l'avant et à l'arrière.", r: "Allumez les phares quand la lumière baisse et gardez les lentilles propres." },
   { id: 'echappement', g: 1, s: false, n: 'Échappement et préfiltre à air', d: "Le tuyau d'échappement évacue les gaz du moteur. Le préfiltre retient les grosses poussières avant le filtre à air.", r: "Le tuyau devient très chaud : laissez-le refroidir avant de le toucher. Videz le préfiltre selon le manuel." },
   { id: 'bras', g: 2, s: true, n: 'Bras de levage', d: "Le bras de levage relie le châssis avant au godet. Il monte et descend le godet.", r: "Ne passez **jamais** sous le bras levé, car il peut descendre. Pour l'entretien, déposez le godet au sol ou bloquez le bras avec le support du fabricant.", anim: 'lift' },

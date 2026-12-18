@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.55
+
+- Écarts au guide de la signature du chariot, partie 5 (B10) : nouvelle pièce du catalogue 3D, « Manette du bras et du godet ». La vue montre la manette avec le bras et le godet : tirée, le bras monte ; à gauche, le godet cave ; à droite, il déverse. La main du conducteur suit la manette, aussi en conduite. Images des cartes refaites.
+
 ### 0.9.54
 
 - Écran de conduite sur ordinateur aligné sur le guide du chariot (C3) : deux colonnes de même largeur. À gauche, « À faire maintenant » (objectif, étapes faites, étape en cours), puis les commandes de l'exercice seulement, puis le godet et l'équilibre ; à droite, le plan et l'aide à l'approche. Repli automatique quand la hauteur manque.

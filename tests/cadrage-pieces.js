@@ -25,7 +25,8 @@ if (CAPT) fs.mkdirSync(CAPT, { recursive: true });
 const MEASURE = () => {
   const E = window.app.explorer, m = window.app.machine, cam = window.app.camera, f = E.framing(), Z = f.zone;
   let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
-  for (const o of m.parts[f.id] || []) o.traverse((x) => {
+  // vue combinée : la pièce et ce qu'elle fait bouger doivent rester entières dans le cadre
+  for (const o of [f.id, ...(f.with || [])].flatMap((k) => m.parts[k] || [])) o.traverse((x) => {
     if (!x.isMesh || !x.geometry) return;
     const pos = x.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 200));
     for (let i = 0; i < pos.count; i += step) {
@@ -39,7 +40,7 @@ const MEASURE = () => {
     id: f.id, dx: +((f.x - Z.x) / Z.w - 0.5).toFixed(3), dy: +((f.y - Z.y) / Z.h - 0.5).toFixed(3),
     fill: +Math.max((r - l) / Z.w, (b - t) / Z.h).toFixed(2),
     out: +Math.max(0, (Z.x - l) / Z.w, (r - Z.x - Z.w) / Z.w, (Z.y - t) / Z.h, (b - Z.y - Z.h) / Z.h).toFixed(2),
-    vis: +f.vis.toFixed(2), dist: +E.fitDist.toFixed(2), diag: +m.bounds(f.id).getSize(cam.position.clone()).length().toFixed(2),
+    combo: !!f.combo, vis: +f.vis.toFixed(2), dist: +E.fitDist.toFixed(2), diag: +m.bounds(f.id).getSize(cam.position.clone()).length().toFixed(2),
     zone: { x: Z.x, y: Z.y, w: Z.w, h: Z.h },
   };
 };
@@ -67,7 +68,8 @@ const MEASURE = () => {
       if (r.id !== 'chargeur') {
         if (Math.abs(r.dx) > 0.08 || Math.abs(r.dy) > 0.08) why.push('pas au centre');
         // petite pièce (gyrophare, alarme) : la distance minimale garde le contexte ; au moins 20 %
-        if (r.fill < (r.diag < 0.6 ? 0.2 : 0.35)) why.push('trop petite');
+        // vue combinée (commande et ce qu'elle fait bouger, comme le chariot) : mesure sur la manette, le bras et le godet
+        if (r.fill < (r.diag < 0.6 && !r.combo ? 0.2 : 0.35)) why.push('trop petite');
         if (r.out > 0.03) why.push('coupée');
         if (r.vis < 0.5) why.push('masquée');
       }
