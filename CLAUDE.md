@@ -170,17 +170,30 @@ Enregistrements MP3 dans `assets/voix/`, générés par `narration.yml` après c
 `tools/narration-texts.mjs` doit lister toutes les phrases passées à `speakPage()`.
 `forVoice` ne lit pas les références entre parenthèses (LSST, RSST, ISO…).
 
+## Compétences communes aux quatre formations (compte claude.ai)
+
+Les règles d'écriture et de création communes au chariot élévateur, au pont roulant, au chargeur sur roues
+et au camion-grue sont dans un seul module, `redaction-formation-fr`, enregistré dans les compétences du
+compte claude.ai (une seule source, mise à jour une fois pour les quatre dépôts) :
+- **`/redaction-formation-fr`** : à appeler pour tout texte de formation (fiche, narration, quiz, bilan,
+  consigne, légende, accueil), qu'on le crée ou qu'on le révise ;
+- **`/formation-ecran`** (du même module) : pour concevoir ou mettre en page une section, une démonstration,
+  un modèle 3D ou une nouvelle formation.
+
+Ce dépôt garde seulement ce qui lui est propre : la terminologie de la machine (`/ste100-writer`,
+`references/francais-quebec.md`), `/publier`, `docs/qualite/suivi.md` et `tools/qualite/extraire.mjs`.
+En cas de différence, ce CLAUDE.md l'emporte.
+
 ## Ton et rédaction (français du Québec)
 
-Règles de création : `/formation-ecran`. Pour tout texte destiné à l'apprenant, appliquer `/ste100-writer`
-(`.claude/skills/ste100-writer/`, `references/francais-quebec.md`).
+Terminologie de la machine : `/ste100-writer` (`.claude/skills/ste100-writer/`, `references/francais-quebec.md`).
 - **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
 - **Ton de la CNESST, adressé au participant** (demande 157) : le ton des guides de la CNESST (`docs/sources/`), neutre, factuel,
   précis, mais avec « vous » et l'impératif (« Vérifiez l'angle… »), jamais l'infinitif. **Chaque consigne est suivie de sa raison
   technique** : « Gardez l'élingue loin des coins vifs. Un coin vif coupe les fibres. » Le risque se nomme avec le mot exact
   (renversement, coincement, rupture, chute de la charge, électrisation), comme un fait, sans dramatiser ; pas de « mort », « décès »,
   « accident mortel », ni de récit à sensation.
-- Professionnel, bref ; vouvoiement ; s'adresse à l'apprenant (« Abaissez le godet au sol »).
+- Professionnel, bref ; vouvoiement ; s'adresse au participant (« Abaissez le godet au sol »).
 - Le **pourquoi**, puis l'**action**. Mots clés en gras (`**…**`) dans les vignettes.
 - Un terme pour une chose (liste en tête de `src/data.js`) : caver, déverser, godet, bras de levage…
 - **Loi 101** : noms de touches et de commandes en français.
@@ -210,7 +223,7 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
-Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
+Une image claire vaut mille mots, et c'est un langage universel. Les participants ne lisent pas tous bien
 le français ; certains ont des difficultés en lecture. La formation est utilisée dans une école : elle
 enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 
