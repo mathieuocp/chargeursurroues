@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.57
+
+- Sécurité, fiche « Chercher une fuite avec un carton » : texte de l'extincteur aligné sur les sources (demande 287) : en place, bien fixé, manomètre dans le vert ; s'il est absent, mal fixé ou vide, le signaler (LSST, art. 49) ; l'employeur le fait inspecter chaque mois et remplir après usage (RSST, art. 37 ; NFPA 10).
+
 ### 0.9.56
 
 - Simulateur, vue Cinéma près du camion : le camion ne remplit plus l'avant-plan et ne cache plus le chargeur. Au déversement et au recul, la caméra se place du côté opposé à la cabine du camion ou en hauteur, par-dessus le rebord de la benne : on voit le godet, le rebord et l'espace entre eux. Le côté se choisit dès l'approche.

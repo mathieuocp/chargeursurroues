@@ -199,7 +199,7 @@ export const THEORY = [
       "Si de l'huile entre sous la peau, allez **immédiatement** à l'urgence.",
       "Avant de travailler sur l'hydraulique, abaissez le godet au sol, puis **relâchez la pression** selon le manuel.",
       "Enlevez la paille, le papier et l'huile accumulés autour du moteur et de l'échappement. Les pièces chaudes peuvent les **enflammer**.",
-      "Si la machine a un **extincteur**, vérifiez qu'il est **en place** et que l'aiguille du manomètre est **dans le vert**. Hors du vert, l'extincteur n'est pas assez chargé. Son examen complet se fait lors de l'entretien périodique prévu par l'employeur.",
+      "Si la machine a un **extincteur**, vérifiez qu'il est **en place, bien fixé**, et que l'aiguille du manomètre est **dans le vert**. Hors du vert, l'extincteur n'est pas assez chargé. S'il est absent, mal fixé ou vide, **signalez-le** à votre superviseur (LSST, art. 49). L'employeur le fait **inspecter chaque mois** et remplir après usage (RSST, art. 37 ; norme NFPA 10).",
     ],
     img: "Pour chercher une fuite, passez un carton près des raccords. La main reste loin du jet.",
   },
