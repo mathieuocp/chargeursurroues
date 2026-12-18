@@ -793,12 +793,14 @@ export class Explorer {
     const p = Q.pool[Q.k];
     if (Q.touch) {
       // vue d'ensemble, rien d'allumé : la personne trouve la pièce sur le chargeur
+      // consigne selon l'appareil : écran tactile (glisser, pincer) ou souris (glisser, molette)
+      const tactile = document.body.classList.contains('touch') || document.body.classList.contains('mobile') || matchMedia('(pointer: coarse)').matches;
       this.overview();
       $('#xp-label').style.display = 'none';
       this.hideLabel = true;
       $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student ? ` · Score : ${Q.good}` : ''}</div>
         <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(p.n)}</span></h2>
-        <p class="note">Touchez-la directement sur le chargeur. Glissez pour tourner autour du chargeur, et utilisez la molette pour zoomer.</p>
+        <p class="note">Touchez-la directement sur le chargeur. ${tactile ? 'Glissez un doigt pour tourner autour du chargeur, et pincez avec deux doigts pour zoomer.' : 'Glissez pour tourner autour du chargeur, et utilisez la molette pour zoomer.'}</p>
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div><div id="xq-fb"></div>`;
       $('#xq-skip').onclick = () => this.touchAnswer(-1);
       this.app.speakPage(touchVoice(p));

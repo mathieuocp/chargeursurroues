@@ -147,6 +147,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
   - Lecture guidée, activée par défaut (Réglages › Affichage) : le paragraphe lu ou choisi reste net, les autres pâlissent.
   - Panneau Commandes de la conduite comme au chariot : un pictogramme par fonction, le nom, puis les touches, en groupes de couleur (démarrer, rouler, bras et godet, regarder).
   - Révision : nouvelle activité « Remettre les étapes en ordre » (`src/procedures.js`), avec pièges : départ en début de quart, arrêt et stationnement, chargement d'un camion, cadenassage avant l'entretien. Chaque étape vient d'une source citée dans le code.
+  - Quiz 3D « Touchez la pièce » : sur écran tactile, la consigne dit de glisser un doigt et de pincer avec deux doigts (la molette reste sur ordinateur), comme au pont roulant.
   - Accueil : durée estimée de chaque section (« ≈ 30 min ») et total (« Environ 2 h »), calculés par `tools/durees.mjs` (`DUREES`, `src/data.js`).
 
 ### 0.9.57
