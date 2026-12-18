@@ -836,6 +836,8 @@ export class Drive {
     if (S.v < -0.2 && du < 0 && du > -10 && Math.abs(dw) < 3) this.say('blind', 'Un piéton est derrière le chargeur, dans l\'angle mort. Arrêtez-vous {S} et attendez qu\'il s\'éloigne.', 'bad', 4);
     else if (W.crossing() && moving && dmin < 6) this.say('ped-cross', 'Un piéton traverse : arrêtez-vous {S} et laissez-le passer.', 'bad', 4);
     else if (moving && this.pedIn) this.say('pedestrian', 'Un piéton est à moins de 3,5 m du chargeur. Arrêtez-vous {S} et attendez qu\'il sorte de la zone.', 'bad', 4);
+    // chargeur arrêté sur le chemin du piéton : le piéton attend (src/sim-site.js, Walker.blocked)
+    else if (!moving && W.blocked) this.say('ped-wait', 'Le piéton attend : dégagez le passage pour piétons pour qu\'il puisse traverser.', 'info', 15);
     // départ : klaxonner avant de rouler (exercices) ; marche arrière : regarder derrière et klaxonner
     const startMove = Math.abs(this.lastV) < 0.05 && Math.abs(S.v) >= 0.05;
     if (startMove && this.ex && S.v < 0 && this.time - this.hornT > 8) this.say('reverse-horn', 'Avant de reculer, regardez derrière vous et klaxonnez {H}.', 'warn');

@@ -50,6 +50,9 @@ jobs:
           ! grep -o '?v=[0-9.]*"' index.html | grep -v "?v=$v\"" || { echo "::error file=index.html::index.html charge un fichier avec une autre version que $v"; exit 1; }
           echo "Version $v"
 
+      - name: Piéton du chantier (ne marche pas vers un chargeur arrêté)
+        run: npm run test:pieton
+
       - name: Test de l'interface
         run: npm run test:interface
 

@@ -244,6 +244,37 @@ export function buildSite(Y, { Heightfield, Box2 }) {
 // Piéton en dossard (personnage commun du chariot) : va de la roulotte à l'abri du signaleur et revient.
 // Il attend au bord du passage tant qu'un chargeur en mouvement en est à moins de 9 m (il ne traverse pas devant
 // une machine qui roule) ; il traverse quand le chargeur est loin ou arrêté.
+// Il ne marche jamais vers une machine qui lui barre le chemin : si le chargeur (même arrêté) passe à moins de
+// PED_CLEAR de son trajet, dans les PED_AHEAD prochains mètres, il reste où il est (blocked) jusqu'à ce que le chemin
+// soit libre. Au bord du passage, il regarde tout le passage : il ne s'engage pas sur un passage occupé et attend sur
+// le trottoir, hors de la zone de 3,5 m du chargeur (l'opérateur peut alors dégager sans faute). Seul un chargeur
+// qui roule peut donc toucher le piéton (règle « piéton heurté » de sim.js).
+const PED_CLEAR = 0.8;            // distance gardée entre le piéton et le contour de la machine (m)
+const PED_AHEAD = 4.5;            // longueur du trajet regardée devant le piéton (m) ; au bord du passage : tout le passage
+
+// contour du chargeur vu de haut : côtés du châssis (points de bodyPts(), par paires gauche/droite), puis lame du godet
+function machineOutline(S) {
+  const pts = S.bodyPts(), L = [], R = [];
+  for (let k = 0; k + 1 < pts.length; k += 2) { L.push(pts[k]); R.push(pts[k + 1]); }
+  const front = [];
+  if (S.bucket) { const u = S.bucket(1.75, -0.52).x; front.push(S.frontPt(u, -1.5), S.frontPt(u, 1.5)); }
+  else if (pts.length % 2) front.push(pts[pts.length - 1]);
+  return [...L, ...front, ...R.reverse()];
+}
+// distance d'un point au contour du chargeur (0 dedans)
+export function machineDist(S, x, z) {
+  const P = machineOutline(S);
+  let d = 99, inside = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [ax, az] = P[j], [bx, bz] = P[i];
+    if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) inside = !inside;
+    const ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez;
+    const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2)) : 0;
+    d = Math.min(d, Math.hypot(ax + ex * t - x, az + ez * t - z));
+  }
+  return inside ? 0 : d;
+}
+
 export class Walker {
   constructor(parent, path) {
     // personnage commun des formations (src/personnage.js)
@@ -254,7 +285,7 @@ export class Walker {
     this.path = path;
     this.reset();
   }
-  reset() { this.i = 0; this.dir = 1; this.x = this.path[0][0]; this.z = this.path[0][1]; this.wait = 3; this.phase = 0; this.h = 0; this.stopped = false; this.sync(); }
+  reset() { this.i = 0; this.dir = 1; this.x = this.path[0][0]; this.z = this.path[0][1]; this.wait = 3; this.phase = 0; this.h = 0; this.stopped = false; this.blocked = false; this.sync(); }
   // sur le passage pour piétons (entre les deux trottoirs)
   crossing() { return Math.abs(this.x - SITE.cross.x) < 0.3 && this.z > SITE.cross.z0 + 0.2 && this.z < SITE.cross.z1 - 0.2; }
   update(dt, S) {
@@ -271,6 +302,20 @@ export class Walker {
         const near = Math.hypot(dx, dzc) < 9;
         this.stillT = Math.abs(S.v) < 0.15 ? (this.stillT || 0) + dt : 0;
         go = !near || this.stillT > 1.2;
+      }
+      // machine sur le trajet (roulant ou arrêtée) : le piéton reste où il est
+      this.blocked = false;
+      if (go && S && S.bodyPts) {
+        const dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz);
+        if (d > 1e-6) {
+          const now = machineDist(S, this.x, this.z);
+          const look = atCurb ? d : Math.min(d, PED_AHEAD);
+          for (let k = 0.4; k <= look + 0.25; k += 0.5) {
+            const f = Math.min(k, look) / d, a = machineDist(S, this.x + dx * f, this.z + dz * f);
+            if (a < PED_CLEAR && a < now) { this.blocked = true; break; }
+          }
+        }
+        go = !this.blocked;
       }
       this.stopped = !go;
       if (go) {
