@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.50
+
+- Images refaites avec le nouveau vérin du godet (0.9.49) : les six cartes des défis, la carte « 3 · Pratiquer » (assets/conduite.jpg, ajoutée à npm run cartes), l'image de l'accueil et les icônes de l'application.
+
 ### 0.9.47
 
 - Images des cartes des défis refaites avec le décor actuel du chantier (demande 286), dont « 2 · Apprendre — Défis » (chargement du camion). Nouvel outil `npm run cartes` pour les refaire après chaque modification du décor 3D.
