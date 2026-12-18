@@ -24,7 +24,8 @@
     "test:plein-ecran": "node tests/plein-ecran.js",
     "icones": "node tools/icones-app.js",
     "theme:nuit": "node tools/theme-nuit.cjs",
-    "test:parite": "node tests/captures-parite.js"
+    "test:parite": "node tests/captures-parite.js",
+    "cartes": "node tools/cartes.js"
   },
   "dependencies": {
     "three": "0.170.0"
