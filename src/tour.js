@@ -26,7 +26,7 @@ export function tourSteps(dev) {
   const steps = [];
   // 1. À faire maintenant (ouverture : tous les panneaux s'éclairent)
   steps.push({ id: 'now', title: 'À faire maintenant', text: '', img: 'plan', sel: '#dr-goal', segs: [
-    S(null, 'Ces panneaux vous accompagnent pendant la conduite.', { lit: ALL }),
+    S(null, 'Ces panneaux s\'affichent pendant la conduite.', { lit: ALL }),
     S('#dr-goal .dr-now', "En haut à gauche, ce panneau indique l'action à faire maintenant."),
   ] });
   // 2. Commandes (écran tactile : les commandes à l'écran)
