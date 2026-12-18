@@ -2,7 +2,7 @@
 
 Formation interactive pour le Pavillon de l'Avenir, offerte par le **Service aux entreprises
 Kamouraska–Rivière-du-Loup**. Elle reprend la structure, le style et les principes du **simulateur de chariot
-élévateur** ([mathieuocp/simulateur-chariot-elevateur](https://github.com/mathieuocp/simulateur-chariot-elevateur)).
+élévateur** ([mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur)).
 
 Site : <https://mathieuocp.github.io/chargeursurroues/>
 
@@ -139,6 +139,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 - Info-Excavation (localisation des réseaux souterrains avant de creuser).
 
 ## Nouveautés
+
+### 0.9.51
+
+- Écarts au guide de la signature du chariot, partie 1 : titre « Simulateur de conduite sécuritaire » (A7) ; dépliant « Comment les défis sont évalués » sous les défis (C4) ; fiche de l'extincteur : examen complet à l'entretien périodique prévu par l'employeur ; explication de la question DANGER reformulée (définitions officielles gardées, F4) ; README : crédits, licence, nom du dépôt du chariot ; registre des demandes et passation (G3) ; style du chariot recopié (1.99.81).
 
 ### 0.9.50
 
@@ -760,3 +764,9 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
   articulation, gyrophare). L'image fixe reste si la 3D n'est pas disponible ; arrêt si l'appareil demande moins d'animations.
 - Vue 3D des pièces : la pièce choisie est **centrée** dans la partie visible du cadre et l'occupe à environ 80 %.
 
+## Licence et crédits
+
+Conçu par Mathieu Ouellet, conseiller pédagogique du numérique, en collaboration avec Gilbert Michaud, formateur. © Service aux entreprises du Centre de services scolaire de
+Kamouraska–Rivière-du-Loup. [Licence CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) : réutilisation
+gratuite, en nommant l'auteur et l'établissement, sans usage commercial, sous la même licence. Sources de référence : Réglages,
+section « Sources et licence ».

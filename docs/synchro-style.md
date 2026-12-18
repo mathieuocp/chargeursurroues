@@ -1,6 +1,6 @@
 # Synchronisation du style avec le simulateur de chariot élévateur
 
-Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `802b625` — 2026-12-17
+Source : [mathieuocp/chariotelevateur](https://github.com/mathieuocp/chariotelevateur) — commit `8e9b0a6` — 2026-12-18
 
 Fichiers copiés tels quels :
 
@@ -14,23 +14,40 @@ _aucun_
 
 _aucun_
 
-## Sélecteurs ajoutés (11)
+## Sélecteurs ajoutés (15)
 
-- `#hud #hud-steps .comm-now.dest-new`
-- `#hud #hud-steps .comm-now.dest-new.dest-still`
-- `#toasts .toast .toast-ico`
-- `.proc-fix`
-- `.proc-fix ul`
-- `body.still-illus #hud #hud-steps .comm-now.dest-new`
-- `body.student .defi-card .seen-mark`
-- `body:not(.student) .defi-stars`
-- `body:not(.student) .lvl-t span`
-- `body:not(.student) .rep-stars`
-- `keyframes dest-new`
+- `#hud #hud-steps.auto-say #step-count`
+- `#hud #hud-steps.auto-say #step-text`
+- `#hud #hud-steps.auto-say .progress`
+- `#hud #hud-steps.auto-say .steps-title`
+- `#hud-steps .auto-acts`
+- `#hud-steps .auto-acts + .drawer-btn`
+- `#hud-steps .auto-acts[hidden]`
+- `#hud-steps .auto-btn`
+- `#hud-steps .auto-btn .i`
+- `#hud-steps .auto-btn span`
+- `#hud-steps .auto-btn[hidden]`
+- `body.auto-demo.mobile #touch`
+- `body.auto-demo.touch #touch`
+- `body.in-play #hud #hud-steps .auto-btn`
+- `body.in-play #hud #hud-steps.auto-say > .ptitle`
 
-## Sélecteurs retirés (0)
+## Sélecteurs retirés (14)
 
-_aucun_
+- `.auto-badge`
+- `.auto-cap`
+- `.auto-cap p`
+- `.auto-cap-acts`
+- `.auto-cap-acts button`
+- `.auto-cap-bar`
+- `.auto-cap.hidden`
+- `.auto-cap.narrow`
+- `.auto-cap.narrow .auto-badge`
+- `.auto-cap.narrow .auto-cap-acts button`
+- `.auto-cap.narrow p`
+- `.auto-cap.run .auto-cap-bar`
+- `body.auto-demo #hud::before`
+- `keyframes autoBar`
 
 ## Classes disparues du chariot mais utilisées ici (0)
 

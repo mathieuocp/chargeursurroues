@@ -1140,6 +1140,15 @@ class App {
   // Aucun long texte sur la page : les consignes d'un exercice sont dans sa fiche de départ (showBrief).
   buildDrive() {
     const dk = $('#drive-keys'); if (dk) dk.innerHTML = driveKeysHTML();
+    // fin de la liste des défis : « Comment les défis sont évalués » (comme le chariot ; écarts d'après src/sim.js : over(), GRAVE, DANGER)
+    const er = $('#ex-rules');
+    if (er) {
+      const ul = (a) => `<ul class="rules-list">${a.map((t) => `<li><span>${t}</span></li>`).join('')}</ul>`;
+      er.innerHTML = `<p>Un bilan s'affiche à la fin : la liste <b>À améliorer</b>, avec le bon geste pour chaque écart.</p>
+      <p class="ex-grave"><b>⚠ Écarts majeurs :</b> heurter un piéton · renverser le chargeur sur le côté · le faire basculer vers l'avant. Un écart majeur arrête le défi.</p>
+      <details class="fold ex-pts"><summary>Écarts importants : notés au bilan (5)</summary>${ul(['Arrêtez-vous quand un piéton est à moins de 3,5 m.', 'Arrêtez-vous au passage pour piétons et laissez passer la personne.', 'Regardez derrière avant de reculer : un piéton peut être dans l\'angle mort.', 'Gardez une distance avec les obstacles, le camion et les cônes.', 'Approchez le godet de la benne sans la toucher.'])}</details>
+      <details class="fold ex-pts"><summary>Conseils (6)</summary>${ul(['Bouclez la ceinture avant de rouler.', 'Desserrez le frein de stationnement et choisissez une marche avant de rouler.', 'Roulez à 10 km/h au plus sur le chantier.', 'Transportez la charge avec le godet bas.', 'Ralentissez avant les virages.', 'Remplissez le godet sans le surcharger.'])}<p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>`;
+    }
     // manette dessinée (demande 224) : Réglages et aide-mémoire de la conduite
     for (const id of ['drive-pad', 'dr-help-pad']) { const el = document.getElementById(id); if (el) el.innerHTML = padIconsSVG() + padCardHTML(); }
     const won = (ex) => defiStars(ex.id);
