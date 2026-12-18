@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.56
+
+- Simulateur, vue Cinéma près du camion : le camion ne remplit plus l'avant-plan et ne cache plus le chargeur. Au déversement et au recul, la caméra se place du côté opposé à la cabine du camion ou en hauteur, par-dessus le rebord de la benne : on voit le godet, le rebord et l'espace entre eux. Le côté se choisit dès l'approche.
+- Changement de côté de la caméra : coupe franche au changement de plan ou de marche, au lieu d'un tour de 2 s autour du chargeur ; les petits déplacements durent moins de 1 s.
+
 ### 0.9.55
 
 - Écarts au guide de la signature du chariot, partie 5 (B10) : nouvelle pièce du catalogue 3D, « Manette du bras et du godet ». La vue montre la manette avec le bras et le godet : tirée, le bras monte ; à gauche, le godet cave ; à droite, il déverse. La main du conducteur suit la manette, aussi en conduite. Images des cartes refaites.

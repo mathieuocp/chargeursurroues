@@ -7,6 +7,9 @@
 //   à l'approche d'un tas, du camion ou de la trémie (avant le contact), de côté et vers l'avant : on voit
 //   l'espace entre le godet et l'obstacle se fermer ;
 //   dans la rampe, de côté (on voit la pente) ; un piéton proche : la caméra recule et le montre aussi.
+//   Près du camion, le côté et l'angle se choisissent pour que le camion ne remplisse pas l'avant-plan ni ne passe
+//   entre la caméra et le chargeur (côté opposé, ou vue haute par-dessus le rebord) ; changement de côté = coupe
+//   franche au changement de plan ou de marche, jamais un long tour autour du chargeur.
 //   Défi : la prochaine destination (cible au sol) reste dans l'image quand elle est devant (léger recul, demandes
 //   273 et 277) ; les flèches et les chevrons au sol montrent le chemin, la caméra ne tourne pas vers elle.
 // - Plan « Objectif » (demande 277) : au début d'un défi et à chaque nouvelle destination, en vue extérieure, un
@@ -31,6 +34,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+const ease5 = (u) => { u = clamp(u, 0, 1); return u * u * u * (u * (6 * u - 15) + 10); };
+// au-delà de cet écart d'angle autour du chargeur (rad), un changement de pose décidé se fait par une coupe franche
+const CUT_ARC = 0.75;
 // plan « Objectif » : entrée en fondu (s), tenue (s), retour au plan de conduite (s)
 const OBJ_IN = 0.9, OBJ_HOLD = 3, OBJ_OUT = 1;
 // éléments affichés par-dessus la 3D pendant la conduite : la zone libre se calcule sur leurs rectangles réels
@@ -44,6 +50,30 @@ function damp(s, k, target, time, dt) {
   s[k + 'V'] = (v - om * tmp) * e;
   s[k] = target + (ch + tmp) * e;
   return s[k];
+}
+
+// enveloppe convexe de points 2D (chaîne monotone) et aire de sa partie dans le cadre [-1, 1]²
+function hull(P) {
+  P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function clipArea(poly) {
+  for (const [ax, sg] of [[0, 1], [0, -1], [1, 1], [1, -1]]) {
+    const out = [], n = poly.length, inside = (q) => sg * q[ax] <= 1;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i], b = poly[(i + 1) % n];
+      if (inside(a)) out.push(a);
+      if (inside(a) !== inside(b)) { const t = (sg - a[ax]) / (b[ax] - a[ax]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    poly = out; if (poly.length < 3) return 0;
+  }
+  let A = 0;
+  for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; A += a[0] * b[1] - b[0] * a[1]; }
+  return Math.abs(A) / 2;
 }
 
 export class SimCamera {
@@ -456,6 +486,81 @@ export class SimCamera {
     }
     return false;
   }
+  // part de l'image occupée par le camion (benne et cabine) vue de p vers T (0 à 1) : contour projeté de chaque
+  // boîte, rogné au cadre. Une boîte qui passe derrière la caméra (caméra contre le camion ou dedans) compte au moins
+  // pour la moitié de l'image.
+  truckCover(p, T, fov, aspect, A) {
+    const Tr = this.d.yard.truck;
+    if (Tr.away) return 0;
+    const pc = this._pc || (this._pc = new THREE.PerspectiveCamera(50, 1, 0.1, 300));
+    pc.fov = fov; pc.aspect = aspect; pc.updateProjectionMatrix();
+    pc.position.copy(p); pc.lookAt(T); pc.updateMatrixWorld();
+    const v = new THREE.Vector3();
+    let sum = 0;
+    for (const o of [Tr.obstacles[0], Tr.obstacles[1]]) {
+      const c = Math.cos(o.ang), s = Math.sin(o.ang), pts = [];
+      let behind = 0;
+      for (const u of [-o.hx, o.hx]) for (const w of [-o.hz, o.hz]) for (const y of [0.3, o.top]) {
+        v.set(o.cx + u * c + w * s, y, o.cz - u * s + w * c).applyMatrix4(pc.matrixWorldInverse);
+        if (v.z > -0.4) { behind++; continue; }
+        v.applyMatrix4(pc.projectionMatrix);
+        pts.push([v.x, v.y]);
+      }
+      let a = pts.length >= 3 ? clipArea(hull(pts)) / 4 : 0;
+      if (behind && behind < 8 && a > 0) a = Math.max(a, 0.5);
+      sum += a;
+    }
+    // part de la zone libre (entre les panneaux), pas de tout l'écran
+    return Math.min(1, A ? sum / Math.max(0.15, A.fw * A.fh) : sum);
+  }
+
+  // Poses candidates d'un plan (côté, angle, plongée) : coût de chacune. Près du camion, d'autres angles s'ajoutent
+  // (plus de côté, plus haut : par-dessus le rebord de la benne) pour que le camion ne remplisse pas l'avant-plan.
+  poseCost(F, o, cam, A, sd, da, dp, pref) {
+    const s = this.s, S = F.S, W = this.d.yard.walker;
+    const f = this.lookDir(F, sd * (o.a + da), clamp(o.pitch + dp, -0.15, 1.2));
+    const Fit = this.fit(o.pts, f, o.fov, cam.aspect, A, { ...o, d0: s.d || 12 });
+    const D = clamp(Fit.D * this.zoom, 4, 60), p = Fit.T.clone().addScaledVector(f, -D);
+    const Fn = SITE.fence, out = p.x < Fn.x0 + 1.5 || p.x > Fn.x1 - 1.5 || p.z < Fn.z0 + 1.5 || p.z > Fn.z1 - 1.5;
+    this.keep(p);
+    const key = [F.bk, F.c.clone().setY((S.y || 0) + 1.5), F.c.clone().addScaledVector(F.f, -3).setY((S.y || 0) + 2.5)];
+    const cover = this.truckCover(p, Fit.T, o.fov, cam.aspect, A), front = cover > 0.02 ? this.truckFront(p, F) : 0;
+    let v = 2.5 * this.occlusion(p, key) + this.occlusion(p, o.pts) + (this.crowded(p, F.c) ? 1.2 : 0) + (out ? 1.5 : 0)
+      + 5 * Math.max(0, cover - 0.18) + (cover > 0.33 ? 3 : 0) + 15 * cover * front + (front > 0.5 && cover > 0.1 ? 1.5 : 0)
+      + 0.5 * Math.abs(da) + 0.8 * dp + (sd === pref ? 0 : 0.6);
+    if (o.ped) { const wl = (W.x - S.jx) * F.r.x + (W.z - S.jz) * F.r.z; v -= Math.sign(wl) === sd ? 0.5 : 0; }
+    return { sd, da, dp, v, cover };
+  }
+  // camion à l'avant-plan : sa partie la plus proche est plus près de la caméra que le chargeur (0 à 1)
+  truckFront(p, F) {
+    const T = this.d.yard.truck;
+    let dT = 1e9;
+    for (const o of T.obstacles) {
+      const [u, w] = o.local(p.x, p.z), du = Math.max(0, Math.abs(u) - o.hx), dw = Math.max(0, Math.abs(w) - o.hz), dy = Math.max(0, p.y - o.top);
+      dT = Math.min(dT, Math.hypot(du, dw, dy));
+    }
+    const dL = Math.hypot(p.x - F.c.x, p.y - (F.S.y || 0) - 1.5, p.z - F.c.z);
+    return clamp((dL - dT) / 4, 0, 1);
+  }
+  truckNear(F) {
+    const T = this.d.yard.truck;
+    return !T.away && Math.hypot(T.bed.cx - F.c.x, T.bed.cz - F.c.z) < 22;
+  }
+  // choix du côté et de l'angle (règle des 180° : le côté actuel est gardé s'il est acceptable). nxt : plan qui suit
+  // d'habitude (approche du camion → déversement → recul) : le côté se choisit dès l'approche pour convenir aussi au
+  // plan suivant, sans changement de côté au moment de déverser.
+  pickPose(F, o, cam, A, pref, nxt) {
+    const near = this.truckNear(F);
+    const opts = (q) => (near ? [[0, 0], [-0.4, 0], [0.4, 0], [Math.PI / 2 - q.a, 0], [Math.PI / 2 - q.a - 0.5, 0], [0, 0.3], [Math.PI / 2 - q.a, 0.3], [-0.4, 0.3], [0.75 - q.a, 0.35]] : [[0, 0]])
+      .filter(([da]) => q.a + da >= 0.2 && q.a + da <= Math.PI - 0.2);
+    const bestOn = (q, sd) => opts(q).map(([da, dp]) => this.poseCost(F, q, cam, A, sd, da, dp, pref)).reduce((m, c) => (c.v < m.v ? c : m));
+    const per = [pref, -pref].map((sd) => {
+      const c = bestOn(o, sd);
+      return nxt ? { ...c, v: c.v + 0.6 * bestOn(nxt, sd).v } : c;
+    });
+    return per[0].v < 1.2 || per[0].v <= per[1].v ? per[0] : per[1];
+  }
+
   // part des points importants cachés depuis la position p (0 à 1)
   occlusion(p, pts) {
     let n = 0;
@@ -575,21 +680,33 @@ export class SimCamera {
     } else { s.cand = null; s.candT = 0; }
     this.shotName = s.shot;
     const o = this.shotSpec(s.shot, F, Sit);
-    // ---- côté (règle des 180° : on garde le côté ; on change seulement s'il est caché ou hors de la cour)
-    const curA = s.a ?? 0.5;
+    // ---- côté et angle (règle des 180° : on garde le côté s'il est acceptable). Décidés au changement de plan (donc
+    // aussi au changement de marche) : côté caché, hors de la cour, premier plan encombré, ou camion qui remplirait
+    // l'avant-plan (plus du tiers de l'image) ou passerait entre la caméra et le chargeur. Près du camion, le choix
+    // est revu 2 fois par seconde ; une pose mauvaise depuis 0,5 s est remplacée.
+    const curA = s.a ?? 0.5, pref = s.side || (wrap(curA) < 0 ? -1 : 1);
     if (s.side == null) {
-      const pref = wrap(curA) < 0 ? -1 : 1, W = this.d.yard.walker;
-      const score = (sd) => {
-        const p = F.c.clone().addScaledVector(this.lookDir(F, sd * o.a, o.pitch), -clamp(s.d || (o.dMin + o.dMax) / 2, o.dMin, 16));
-        const Fn = SITE.fence, out = p.x < Fn.x0 + 2 || p.x > Fn.x1 - 2 || p.z < Fn.z0 + 2 || p.z > Fn.z1 - 2;
-        let v = (sd === pref ? 0.6 : 0) - 2.5 * this.occlusion(p, o.pts) - (out ? 1.5 : 0) - (this.crowded(p, F.c) ? 1.2 : 0);
-        if (o.ped) { const wl = (W.x - S.jx) * F.r.x + (W.z - S.jz) * F.r.z; v += Math.sign(wl) === sd ? 0.5 : 0; }
-        return v;
-      };
-      s.side = score(pref) >= score(-pref) ? pref : -pref;
+      const nxt = s.shot === 'approche' && Sit.ahead && Sit.ahead.kind === 'truck' ? this.shotSpec('deversement', F, Sit)
+        : s.shot === 'deversement' ? this.shotSpec('recul', F, Sit) : null;
+      const P = this.pickPose(F, o, cam, A, pref, nxt);
+      s.side = P.sd; s.aOff = P.da; s.dpOff = P.dp; s.decide = true; s.chkT = 0.5; s.badT = 0;
+    } else if (this.truckNear(F)) {
+      s.chkT = (s.chkT ?? 0.5) - dt;
+      if (s.chkT <= 0 && s.decT > 1.5) {
+        s.chkT = 0.5;
+        const C = this.poseCost(F, o, cam, A, s.side, s.aOff || 0, s.dpOff || 0, s.side);
+        s.badT = C.cover > 0.3 || C.v > 2.4 ? (s.badT || 0) + 0.5 : 0;
+        if (s.badT >= 0.5) {
+          const P = this.pickPose(F, o, cam, A, s.side);
+          if (P.v < C.v - 0.8 && (P.sd !== s.side || Math.abs(P.da - (s.aOff || 0)) > 0.2 || Math.abs(P.dp - (s.dpOff || 0)) > 0.1)) {
+            s.side = P.sd; s.aOff = P.da; s.dpOff = P.dp; s.decide = true;
+          }
+          s.badT = 0;
+        }
+      }
     }
     // ---- angle et plongée : amortis, vitesse limitée (le caméraman marche) ; grand déplacement : il monte un peu
-    let aT = s.side * o.a;
+    let aT = s.side * (o.a + (s.aOff || 0));
     if (o.ped != null) {
       // vue de côté de la ligne chargeur → piéton : on juge la distance qui les sépare (côté de la caméra gardé)
       const W = this.d.yard.walker, wx = W.x - F.c.x, wz = W.z - F.c.z;
@@ -609,20 +726,45 @@ export class SimCamera {
       let best = null;
       for (const [da, dp] of [[0, 0], [s.occ ? s.occ[0] : 0, s.occ ? s.occ[1] : 0], [0.35, 0], [-0.35, 0], [0, 0.25], [0.7, 0], [-0.7, 0], [0.35, 0.3], [-0.35, 0.3], [0, 0.45], [0.7, 0.4], [-0.7, 0.4], [1.05, 0.3], [-1.05, 0.3]]) {
         const p = F.c.clone().addScaledVector(this.lookDir(F, aT + s.side * da, o.pitch + dp), -dEst);
-        if (this.occlusion(p, key) === 0 && !this.crowded(p, F.c)) { best = [da, dp]; break; }
+        if (this.occlusion(p, key) === 0 && !this.crowded(p, F.c) && this.truckCover(p, F.c, o.fov, cam.aspect, A) < 0.33) { best = [da, dp]; break; }
       }
       s.occ = best || [0, 0.35];
     }
+    // décision (nouveau plan, changement de marche, nouveau côté) : la caméra va tout de suite à la nouvelle pose.
+    // Grand écart (plus de 0,75 rad, p. ex. changement de côté) : coupe franche, à ce moment naturel (on ne tourne
+    // pas 2 s autour du chargeur, on ne passe ni dans la machine ni dans le camion). Écart moyen : déplacement
+    // rapide et doux (0,55 à 0,8 s, départ et arrivée sans à-coup). Petit écart : la marche amortie habituelle.
+    s.decT = (s.decT ?? 0) + dt;
+    if (s.decide) {
+      s.decide = false; s.decT = 0;
+      delete s.oa; delete s.oaV;
+      const aim = aT + s.side * s.occ[0];
+      if (s.a != null) {
+        const gap = Math.abs(wrap(aim - s.a));
+        if (gap > CUT_ARC) {
+          for (const k of ['a', 'aD', 'aDV', 'op', 'opV', 'pitch', 'pitchV', 'd', 'dV', 'tx', 'txV', 'ty', 'tyV', 'tz', 'tzV', 'fov', 'fovV']) delete s[k];
+          s.move = null; this.cutN = (this.cutN || 0) + 1;
+        } else if (gap > 0.2) s.move = { t: 0, from: s.a, dur: 0.45 + 0.45 * gap };
+      }
+    }
     const oa = damp(s, 'oa', s.occ[0], 0.9, dt), op = damp(s, 'op', s.occ[1], 0.9, dt);
-    // le caméraman marche par le plus court chemin autour du chargeur ; plus il a de chemin à faire, plus il va
-    // vite (0,6 à 1,8 rad/s), pour ne pas filmer longtemps « en transit »
     const aS = s.a ?? aT + s.side * oa, aAim = aS + wrap(aT + s.side * oa - aS);
-    if (s.aD != null) s.aD = aS + wrap(s.aD - aS);
-    const aD = damp(s, 'aD', aAim, 1.1, dt), rate = clamp(0.6 + 0.6 * Math.abs(aAim - aS), 0.6, 1.8);
-    s.a = wrap(aS + clamp(aD - aS, -rate * dt, rate * dt));
-    if (s.aD != null) s.aD = s.a + wrap(s.aD - s.a);
+    if (s.move) {
+      const M = s.move, k0 = ease5(M.t / M.dur);
+      M.t += dt;
+      const to = M.from + wrap(aT + s.side * oa - M.from), k = ease5(M.t / M.dur);
+      s.a = wrap(M.from + (to - M.from) * k);
+      s.aDV = (to - M.from) * (k - k0) / Math.max(dt, 1e-3);
+      if (M.t >= M.dur) { s.move = null; s.aD = s.a; s.aDV = 0; }
+    } else {
+      // le caméraman marche par le plus court chemin autour du chargeur (petits écarts : 0,6 à 1,2 rad/s)
+      if (s.aD != null) s.aD = aS + wrap(s.aD - aS);
+      const aD = damp(s, 'aD', aAim, 1.1, dt), rate = clamp(0.6 + 0.6 * Math.abs(aAim - aS), 0.6, 1.2);
+      s.a = wrap(aS + clamp(aD - aS, -rate * dt, rate * dt));
+      if (s.aD != null) s.aD = s.a + wrap(s.aD - s.a);
+    }
     const swing = clamp(Math.abs(aAim - s.a) / 1.6, 0, 1);
-    const pitch = damp(s, 'pitch', Math.min(o.pitch + op + swing * 0.25, o.ped != null ? 0.6 : 1.1), 1.0, dt) + u.pitch * 0.6;
+    const pitch = damp(s, 'pitch', Math.min(o.pitch + op + (s.dpOff || 0) + swing * 0.25, o.ped != null ? 0.6 : 1.1), 1.0, dt) + u.pitch * 0.6;
     const fov = damp(s, 'fov', o.fov, 1.0, dt);
     // ---- cadrage dans la zone libre, puis amortissement de la distance et du point visé (relatif au chargeur)
     const f = this.lookDir(F, s.a + u.yaw, clamp(pitch, -0.15, 1.2));
