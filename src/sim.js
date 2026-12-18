@@ -25,7 +25,7 @@ import { SimCamera } from './sim-camera.js';
 import { SITE } from './sim-site.js';
 import { EngineSound } from './sim-son.js';
 import { EXERCISES, Minimap } from './sim-exercises.js';
-import { guideText, guideHTML, plainText, tokensOf, commandsHTML } from './sim-guide.js';
+import { guideText, guideHTML, plainText, tokensOf, commandsHTML, exerciseTokens } from './sim-guide.js';
 import { GuidedTour } from './tour.js';
 import { Pilot, hasDemo, END_SAY } from './pilote.js';
 
@@ -35,6 +35,10 @@ const nf = (n, d = 1) => n.toLocaleString('fr-CA', { minimumFractionDigits: d, m
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
 const STEP = 1 / 120;
 const LEVEL_NAME = { initiation: 'Initiation', normal: 'Normal' };
+// conduite sur ordinateur (point C3 du guide de la signature, demandes 82 et 121 du chariot) : deux colonnes de même
+// largeur, 342 px au plus, 27 % de la largeur de l'écran (comme COL_MAX et COL_PCT du chariot et du pont roulant)
+const COL_MAX = 342, COL_PCT = 0.27;
+const CHECK = '<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>';
 // noms des commandes selon l'appareil : jetons {B}, {P}, {E}… (src/sim-guide.js). Sur écran tactile : aucun nom de touche.
 // dangers du moment : affichés chaque fois (avec un délai), comptés dans le bilan
 // vitesse au-dessus de laquelle le simulateur refuse un changement de sens (m/s, environ 5 km/h)
@@ -302,10 +306,12 @@ export class Drive {
       r.querySelectorAll('[data-tok]').forEach((k) => k.classList.toggle('hl', k.dataset.tok.split(' ').some((x) => toks.includes(x))));
     });
     this.cmdFitKey = null;
+    this.cmdShowHl();
   }
 
   // ------------------------------------------------------------- panneau Commandes (toujours affiché)
   // Clavier ou manette selon l'appareil utilisé ; caché sur écran tactile (les boutons à l'écran sont les commandes).
+  // Exercice : seulement ses commandes (exerciseTokens, src/sim-guide.js) ; conduite libre : toutes.
   buildCmd(dev) {
     this.cmdDev = dev;
     const box = $('#dr-cmd');
@@ -313,16 +319,25 @@ export class Drive {
     $('#drive').classList.toggle('with-cmd', dev !== 'touch');
     if (dev === 'touch') return;
     $('#dr-cmd-mode').textContent = dev === 'pad' ? 'Manette' : 'Clavier';
-    $('#dr-cmd-body').innerHTML = commandsHTML(dev);
+    $('#dr-cmd-body').innerHTML = commandsHTML(dev, exerciseTokens(this.ex));
     this.cmdRows = $$('#dr-cmd-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
     this.nowKey = null; this.cmdFitKey = null;
   }
-  setCmdFold(on) {
+  setCmdFold(on, user = false) {
     const box = $('#dr-cmd'), b = box.querySelector('.dr-cmd-fold');
+    // la personne déplie le panneau replié faute de place : il reste ouvert (le Godet et l'Équilibre se réduisent)
+    if (user) this.cmdPref = !on && box.classList.contains('auto-fold');
+    box.classList.remove('auto-fold');
     box.classList.toggle('collapsed', on);
     b.textContent = on ? '▸' : '▾'; b.setAttribute('aria-expanded', String(!on));
     try { localStorage.setItem('chargeur-commandes-plie', on ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
-    this.cmdFitKey = null;
+    this.cmdFitKey = null; this.deskKey = null;
+  }
+  // repli automatique (layoutDesk) : n'est pas mémorisé ; le bouton montre l'état
+  autoFoldCmd(on) {
+    const box = $('#dr-cmd'), b = box.querySelector('.dr-cmd-fold');
+    box.classList.toggle('collapsed', on); box.classList.toggle('auto-fold', on);
+    b.textContent = on ? '▸' : '▾'; b.setAttribute('aria-expanded', String(!on));
   }
   // haut d'une zone : le plus haut des éléments du bas (console, boutons d'articulation, pédales) qui sont sous
   // la bande horizontale [l, r] ; sinon le bas de l'écran
@@ -345,6 +360,101 @@ export class Drive {
     if (d.style.left !== css) d.style.left = css;
     if (d.style.maxWidth !== mw) d.style.maxWidth = mw;
   }
+  // place des panneaux : ordinateur (layoutDesk : deux colonnes) ; écran tactile et téléphone : fitLeft et fitCmd
+  fitPanels() {
+    if (this.layoutDesk()) return;
+    this.fitLeft();
+    this.fitCmd();
+  }
+  deskOn() {
+    const B = document.body.classList;
+    return !B.contains('mobile') && !B.contains('touch');
+  }
+  // Conduite sur ordinateur (point C3 du guide de la signature ; modèle : layoutDesk du chariot et du pont roulant) :
+  // deux colonnes de même largeur (COL_MAX, COL_PCT), la console au centre, en bas, entre les deux.
+  //  - colonne de gauche : « À faire maintenant » (#dr-goal) en haut, les Commandes de l'exercice (#dr-cmd) dessous,
+  //    le Godet et l'Équilibre (#dr-col, indicateur de stabilité) ancrés en bas ;
+  //  - colonne de droite : les boutons (#dr-top), le plan (#dr-map), puis l'aide à l'approche (#dr-apr) quand elle
+  //    sert (Approach.place, src/sim-approche.js). Le chargeur n'a pas de panneau d'évaluation (aucun score affiché,
+  //    demande 271) : les messages restent en haut, entre les deux colonnes.
+  //  À gauche, s'il manque de hauteur (la colonne s'arrête au-dessus de la console si elle passe dessous) : d'abord la
+  //  liste des étapes faites rapetisse (elle défile), puis la liste des Commandes défile (texte de même taille), puis
+  //  l'Équilibre se cache (il reste dans l'aide), puis les Commandes se replient d'elles-mêmes (bouton ▸), puis la
+  //  ligne du matériau se cache. Si la personne déplie les Commandes repliées faute de place (ou pendant la visite
+  //  guidée, à l'étape Commandes), elles restent ouvertes et le Godet se réduit.
+  //  Renvoie false hors ordinateur (la mise en page d'origine s'applique).
+  layoutDesk() {
+    const drv = $('#drive'), left = $('#dr-left'), cmd = $('#dr-cmd'), col = $('#dr-col'), goal = $('#dr-goal');
+    const on = this.deskOn() && left && left.offsetParent !== null;
+    if (on !== !!this.deskWas) {
+      this.deskWas = on; this.deskKey = null; this.leftKey = null; this.cmdFitKey = null;
+      drv.classList.toggle('desk', on);
+      // le panneau Commandes passe dans la colonne de gauche, entre la consigne et le Godet ; sinon, à sa place d'origine
+      if (on) left.insertBefore(cmd, col); else $('#dr-map').before(cmd);
+      for (const e of [left, cmd, $('#dr-cmd-body')]) for (const k of ['top', 'height', 'maxHeight', 'zoom']) e.style[k] = '';
+      $('#dr-cmd-body').classList.remove('tight');
+      goal.classList.remove('tight'); col.classList.remove('tight1', 'tight2');
+      if (cmd.classList.contains('auto-fold')) this.autoFoldCmd(false);
+      if (!on) drv.style.removeProperty('--col-w');
+    }
+    if (!on) return false;
+    const W = Math.round(Math.min(COL_MAX, innerWidth * COL_PCT)), css = W + 'px';
+    if (drv.style.getPropertyValue('--col-w') !== css) drv.style.setProperty('--col-w', css);
+    const lb = left.getBoundingClientRect(), lim = this.floorUnder(lb.left, lb.left + W), room = Math.max(120, Math.round(lim - lb.top));
+    if (left.style.height !== room + 'px') left.style.height = room + 'px';
+    // visite guidée : le panneau présenté reste entier (src/tour.js, panel)
+    const tp = this.tour && this.tour.on ? this.tourPanel : null;
+    const userFold = cmd.classList.contains('collapsed') && !cmd.classList.contains('auto-fold');
+    const pref = tp === 'ctrl' ? 'cmd' : tp === 'eq' ? 'eq' : this.cmdPref ? 'cmd' : null;
+    const key = [W, room, innerHeight, this.nowKey, this.logKey, cmd.classList.contains('hidden'), userFold, pref, $('#dr-cmd-body').innerHTML.length].join('|');
+    if (key === this.deskKey) return true;
+    this.deskKey = key;
+    const gap = 8, body = $('#dr-cmd-body'), title = cmd.querySelector('.ptitle');
+    const cmdOn = !cmd.classList.contains('hidden');
+    // hauteurs naturelles : rien de réduit
+    goal.classList.remove('tight'); col.classList.remove('tight1', 'tight2');
+    if (cmdOn && !userFold) this.autoFoldCmd(false);
+    const cmdH = (mode) => {
+      if (!cmdOn) return 0;
+      if (mode === 'fold' || userFold) { const t = title ? title.offsetHeight : 24; return t + 14; }
+      const nat = (title ? title.offsetHeight : 24) + body.scrollHeight + 18;
+      return mode === 'min' ? Math.min(nat, (title ? title.offsetHeight : 24) + 18 + Math.min(body.scrollHeight, 4.5 * 22)) : nat;
+    };
+    const need = (mode) => goal.offsetHeight + col.offsetHeight + (cmdOn ? cmdH(mode) + gap : 0) + gap;
+    // essais, du plus complet au plus réduit : [liste des étapes réduite, Équilibre caché, matériau caché, Commandes]
+    const tries = [[0, 0, 0, 'nat'], [1, 0, 0, 'nat'], [1, 0, 0, 'min']];
+    if (pref === 'cmd') tries.push([1, 1, 0, 'min'], [1, 1, 1, 'min']);
+    else if (pref === 'eq') tries.push([1, 0, 0, 'fold'], [1, 1, 0, 'fold'], [1, 1, 1, 'fold']);
+    else tries.push([1, 1, 0, 'min'], [1, 0, 0, 'fold'], [1, 1, 0, 'fold'], [1, 1, 1, 'fold']);
+    let pick = tries[tries.length - 1];
+    for (const t of tries) {
+      goal.classList.toggle('tight', !!t[0]); col.classList.toggle('tight1', !!t[1]); col.classList.toggle('tight2', !!t[2]);
+      if (need(t[3]) <= room) { pick = t; break; }
+    }
+    goal.classList.toggle('tight', !!pick[0]); col.classList.toggle('tight1', !!pick[1]); col.classList.toggle('tight2', !!pick[2]);
+    if (cmdOn && !userFold) this.autoFoldCmd(pick[3] === 'fold');
+    this.logBottom();
+    if (!body.moreOn) { body.moreOn = true; body.addEventListener('scroll', () => this.cmdMore(), { passive: true }); }
+    this.cmdShowHl();
+    return true;
+  }
+  // liste des Commandes qui défile : la ligne demandée reste visible ; une ombre en bas indique la suite
+  cmdShowHl() {
+    const body = $('#dr-cmd-body');
+    if (!body || !this.deskWas) return;
+    const r = body.querySelector('.crow.hl');
+    if (r && body.scrollHeight > body.clientHeight + 2) {
+      const t = r.offsetTop - body.offsetTop, b = t + r.offsetHeight;
+      if (t < body.scrollTop) body.scrollTop = t;
+      else if (b > body.scrollTop + body.clientHeight) body.scrollTop = b - body.clientHeight;
+    }
+    this.cmdMore();
+  }
+  cmdMore() {
+    const body = $('#dr-cmd-body');
+    if (body) body.classList.toggle('more', !!this.deskWas && body.scrollHeight > body.clientHeight + body.scrollTop + 2);
+  }
+
   // colonne de gauche (Communication, Godet, Équilibre) : jamais d'ascenseur. Si la place manque au-dessus des
   // commandes du bas, l'équilibre se cache d'abord (il reste dans l'aide), puis la ligne du matériau.
   fitLeft() {
@@ -429,7 +539,7 @@ export class Drive {
       case 'level-initiation': case 'level-normal': this.setLevel(a.slice(6)); break;
       case 'restart': this.restart(); break;
       case 'quit': this.exit(); break;
-      case 'cmd-fold': this.setCmdFold(!$('#dr-cmd').classList.contains('collapsed')); break;
+      case 'cmd-fold': this.setCmdFold(!$('#dr-cmd').classList.contains('collapsed'), true); break;
       case 'mute': this.setMuted(!this.muted); this.say('mute', this.muted ? 'Son coupé.' : 'Son remis.', 'info', 0); break;
       case 'tour': this.setPause(false); this.tour.start(); break;
       case 'demo': if (hasDemo(this.ex)) { this.setPause(false); this.demo = true; this.restart(); } break;
@@ -546,6 +656,7 @@ export class Drive {
     this.setGoalTitle(this.done ? '' : ex.d);
     $('#dr-prog').style.width = `${Math.round((this.done ? N : this.step) / N * 100)}%`;
     this.nowKey = null;
+    this.setLog(ex.steps.slice(0, this.done ? N : this.step).map((x) => plainText(x.text)));
     const T = [];
     for (let k = this.step; k < N && T.length < 2 && !this.done; k++) { const d = ex.steps[k].dest && ex.steps[k].dest(this); if (d) T.push(d); }
     this.targetList = T;
@@ -667,6 +778,25 @@ export class Drive {
     this.setGoalTitle();
     $('#dr-prog').style.width = `${Math.round(Math.min(this.mission, N) / N * 100)}%`;
     this.nowKey = null;
+    this.setLog(DRIVE_MISSIONS.slice(0, Math.min(this.mission, N)).map((x) => x.t + '.'));
+  }
+  // « À faire maintenant » (comme le chariot, demande 74) : sous l'objectif, les étapes faites, cochées, de la plus
+  // ancienne à la plus récente ; la liste défile (hauteur limitée) et la plus récente reste visible
+  setLog(items) {
+    const key = items.join('|');
+    if (key === this.logKey) return;
+    this.logKey = key;
+    const ol = $('#dr-log');
+    if (!ol) return;
+    [...ol.querySelectorAll('li.cl-done')].forEach((li) => li.parentNode.removeChild(li));
+    ol.insertAdjacentHTML('beforeend', items.map((t) => `<li class="cl-done">${CHECK} ${esc(t.replace(/\s+/g, ' ').trim())}</li>`).join(''));
+    this.logBottom();
+  }
+  logBottom() {
+    const ol = $('#dr-log');
+    if (!ol) return;
+    ol.scrollTop = ol.scrollHeight;
+    ol.classList.toggle('cut', ol.scrollTop > 1);   // ligne coupée en haut : elle s'estompe
   }
   // objectif sur une ligne : le texte complet reste dans l'infobulle
   setGoalTitle(more = '') {
@@ -771,8 +901,7 @@ export class Drive {
       const tb = $('#dr-top').getBoundingClientRect(), mp = $('#dr-map');
       const top = Math.round(tb.bottom + 8) + 'px'; if (mp.style.top !== top) mp.style.top = top;
       this.fitDash();
-      this.fitLeft();
-      this.fitCmd();
+      this.fitPanels();
     }
     if (this.yard.truck.away && !this.truckFullT) this.truckFullT = this.time;
     if (this.yard.truckBack) { this.yard.truckBack = false; this.say('truck-back', 'Le camion vide est en place.', 'info', 0); }

@@ -62,7 +62,7 @@ export class Approach {
     const on = (playing || this.demoOn) && (!!T || this.hold > 0) && !!this.T;
     this.el.classList.toggle('hidden', !on);
     this.on = on;
-    if (!on) return;
+    if (!on) { this.cover(false); return; }
     this.place();
     const S = this.d.sim, A = this.T, kmh = Math.abs(S.kmh()), low = S.carryHeight(), bs = bucketState(S);
     // Pas de distance ni d'état du godet ici (demande 230) : la vue du godet, juste à côté, donne la distance
@@ -96,7 +96,14 @@ export class Approach {
     const vNat = Math.round(v.offsetWidth * 9 / 16), h = el.offsetHeight - v.offsetHeight + vNat;   // hauteur avec l'image entière
     const floor = (l, r) => (this.d.floorUnder ? this.d.floorUnder(l, r) + 10 : innerHeight);
     let top = m.bottom + 8, right = P.right - m.right, vh = '';
-    if (top + h > floor(m.right - w, m.right) - 8) {
+    // ordinateur (layoutDesk, src/sim.js) : colonne de droite, sous le plan, même largeur ; s'il manque de place,
+    // l'image se réduit, puis le plan se retire le temps de l'aide (comme le chariot)
+    if (this.d.deskWas) {
+      const lim = floor(m.left, m.right) - 8, cover = top + h - (vNat - 48) > lim;
+      if (cover) top = m.top;
+      if (top + h > lim) vh = `${Math.max(48, vNat - (top + h - lim))}px`;
+      this.cover(cover);
+    } else if (top + h > floor(m.right - w, m.right) - 8) {
       top = m.top; right = P.right - m.left + 8;
       const room = floor(P.right - right - w, P.right - right) - 8 - top;
       if (h > room) vh = `${Math.max(48, vNat - (h - room))}px`;
@@ -104,6 +111,12 @@ export class Approach {
     if (v.style.height !== vh) v.style.height = vh;
     const css = { top: `${Math.round(top - P.top)}px`, right: `${Math.round(right)}px` };
     for (const k in css) if (el.style[k] !== css[k]) el.style[k] = css[k];
+  }
+
+  // plan retiré le temps de l'aide (ordinateur, hauteur insuffisante)
+  cover(on) {
+    const map = document.getElementById('dr-map');
+    if (map && map.classList.contains('apr-cover') !== on) map.classList.toggle('apr-cover', on);
   }
 
   // vue de côté (côté gauche de l'opérateur), à la hauteur du godet, vers l'espace godet ↔ cible

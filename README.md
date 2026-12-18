@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.54
+
+- Écran de conduite sur ordinateur aligné sur le guide du chariot (C3) : deux colonnes de même largeur. À gauche, « À faire maintenant » (objectif, étapes faites, étape en cours), puis les commandes de l'exercice seulement, puis le godet et l'équilibre ; à droite, le plan et l'aide à l'approche. Repli automatique quand la hauteur manque.
+
 ### 0.9.53
 
 - Écarts au guide de la signature du chariot, partie 3 (B5) : Réglages › Commandes : « Manette : disposition des boutons » et « Écran tactile (tablette, téléphone) ». Réglages › Avancé : « Manette : détection » (manettes branchées, celle que le simulateur utilise) et « Nouveautés de la version », avec les versions précédentes (tirées du README par `npm run build`).

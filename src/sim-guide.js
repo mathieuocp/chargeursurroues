@@ -67,16 +67,19 @@ export function guideHTML(text, dev) {
 }
 
 // ---------------------------------------------------------------- panneau Commandes (toujours affiché)
-// [action, jetons, touches (clavier), codes des touches]
+// [action, touches (clavier), codes des touches, jetons qui rendent la ligne utile (absent : toujours utile)]
+// Exercice (point C3 du guide de la signature) : seulement les commandes de l'exercice en cours. Rouler, freiner,
+// articuler, la marche, le frein de stationnement, la ceinture et le klaxon servent à chaque exercice (départ,
+// marche arrière) ; le rapport, le bras et le godet seulement si une étape les demande. Conduite libre : tout.
 const K = (...k) => k.map(([t, tok]) => `<kbd${tok ? ` data-tok="${tok}"` : ''}>${esc(t)}</kbd>`).join(' ');
 const KB_ROWS = [
   ['Accélérer', K(['W', 'W'], ['↑', 'W']), 'KeyW ArrowUp'],
   ['Freiner', K(['S', 'S'], ['↓', 'S'], ['Espace', 'S']), 'KeyS ArrowDown Space'],
   ['Articuler (diriger)', K(['A'], ['D']) + ' ' + K(['←'], ['→']), 'KeyA KeyD ArrowLeft ArrowRight'],
   ['Sélecteur AV · N · AR', K(['E', 'E'], ['X', 'X'], ['Q', 'Q']), 'KeyE KeyX KeyQ'],
-  ['Rapport 1 · 2', K(['1', '1'], ['2', '2']), 'Digit1 Digit2 Numpad1 Numpad2'],
-  ['Lever · abaisser le bras', K(['R', 'R'], ['F', 'F']), 'KeyR KeyF PageUp PageDown'],
-  ['Caver · déverser le godet', K(['T', 'T'], ['G', 'G']), 'KeyT KeyG'],
+  ['Rapport 1 · 2', K(['1', '1'], ['2', '2']), 'Digit1 Digit2 Numpad1 Numpad2', ['1', '2']],
+  ['Lever · abaisser le bras', K(['R', 'R'], ['F', 'F']), 'KeyR KeyF PageUp PageDown', ['R', 'F']],
+  ['Caver · déverser le godet', K(['T', 'T'], ['G', 'G']), 'KeyT KeyG', ['T', 'G']],
   ['Frein de stationnement', K(['P', 'P']), 'KeyP'],
   ['Ceinture', K(['B', 'B']), 'KeyB'],
   ['Klaxon', K(['H', 'H']), 'KeyH'],
@@ -85,9 +88,13 @@ const KB_ROWS = [
 ];
 const TOKS = (html) => [...new Set([...html.matchAll(/data-tok="([^"]+)"/g)].flatMap((m) => m[1].split(' ')))].join(' ');
 
-// contenu du panneau selon l'appareil ('kb' ou 'pad')
-export function commandsHTML(dev) {
+// jetons de toutes les consignes d'un exercice (étapes de src/sim-exercises.js) ; null : conduite libre
+export const exerciseTokens = (ex) => (ex && ex.steps ? new Set(ex.steps.flatMap((st) => tokensOf(st.text || ''))) : null);
+
+// contenu du panneau selon l'appareil ('kb' ou 'pad') ; need : jetons de l'exercice (null : toutes les commandes)
+export function commandsHTML(dev, need = null) {
   // manette : le dessin (modèle du chariot) ; chaque commande porte la fonction du chargeur et celle à utiliser clignote
   if (dev === 'pad') return `<div class="crow pad-crow" data-tok="${TOKS(padIconsSVG())}">${padIconsSVG()}</div>`;
-  return KB_ROWS.map(([l, h, codes]) => `<div class="crow" data-tok="${TOKS(h)}" data-codes="${codes}"><span>${esc(l)}</span><span>${h}</span></div>`).join('');
+  return KB_ROWS.filter(([, , , req]) => !need || !req || req.some((k) => need.has(k)))
+    .map(([l, h, codes]) => `<div class="crow" data-tok="${TOKS(h)}" data-codes="${codes}"><span>${esc(l)}</span><span>${h}</span></div>`).join('');
 }

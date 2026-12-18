@@ -1226,3 +1226,43 @@ body.auto-demo #dr-goal .auto-acts { display: inline-flex; gap: 4px; margin: -2p
 #dr-goal .auto-acts button:hover { border-color: #a9d6ee; }
 #dr-goal .auto-acts button .i { width: 16px; height: 16px; flex: none; }
 body.auto-demo #dr-goal .dr-now small { display: none; }
+
+/* ===== Conduite : « À faire maintenant » (point C3 du guide de la signature, comme le chariot, demande 74) =====
+   Titre du panneau ; l'objectif sur une ligne (texte complet dans l'infobulle), puis les étapes faites, cochées (de la plus ancienne à la plus
+   récente, la liste défile, hauteur limitée) ; en bas, en évidence, l'étape en cours. Le niveau reste discret, à
+   côté du numéro de l'étape. */
+#dr-goal { display: flex; flex-direction: column; }
+#dr-goal .dr-goal-h { color: #fff; white-space: nowrap; }
+#dr-goal .dr-level-chip { font-size: .85em; padding: .05em .45em; margin-right: .35em; letter-spacing: .03em; color: #cfe8f5; background: rgba(120, 185, 217, .18); }
+body.auto-demo #dr-goal .dr-level-chip { display: none; }
+#dr-log { list-style: none; margin: 0 0 .4em; padding: 0 4px 0 0; display: flex; flex-direction: column; gap: 3px; max-height: 8.6em; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin; scrollbar-color: rgba(120, 185, 217, .55) transparent; }
+#dr-log li { flex: none; font-size: .84em; line-height: 1.3; color: #c3cdd7; padding: 1px 0 1px 8px; border-left: 3px solid #70767d; }
+#dr-log li .i { width: 1em; height: 1em; vertical-align: -.15em; color: #34d07a; }
+#dr-log li.cl-done { border-left-color: #34d07a; }
+#dr-log.cut { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.4em); mask-image: linear-gradient(to bottom, transparent 0, #000 1.4em); }
+#dr-goal.tight #dr-log { max-height: 3.6em; }
+#dr-log:empty { display: none; }
+#drive.desk #dr-cmd-body.more { -webkit-mask-image: linear-gradient(to top, transparent 0, #000 1.6em); mask-image: linear-gradient(to top, transparent 0, #000 1.6em); }
+@media (max-height: 560px) {
+  /* téléphone et petites hauteurs : la consigne seule (l'objectif et les étapes faites sont dans la pause) */
+  #dr-log { display: none; }
+  #drive.desk #dr-log { display: flex; max-height: 2.8em; }
+  #drive.desk #dr-log:empty { display: none; }
+  /* téléphone : le titre reste sur une ligne ; le niveau est dans la pause */
+  #drive:not(.desk) #dr-goal .dr-level-chip { display: none; }
+}
+
+/* ===== Conduite sur ordinateur : deux colonnes de même largeur (layoutDesk, src/sim.js ; --col-w = 342 px au plus,
+   27 % de l'écran). Gauche : À faire maintenant, Commandes de l'exercice, Godet et Équilibre (en bas). Droite : les
+   boutons, le plan, l'aide à l'approche. La console reste au centre, en bas. ===== */
+#drive.desk #dr-left { width: var(--col-w); max-height: none; }
+#drive.desk #dr-left > .dr-panel { flex: none; }
+#drive.desk #dr-left > #dr-cmd { position: relative; right: auto; top: auto; width: auto; flex: 0 1 auto; min-height: 0; }
+#drive.desk #dr-left > #dr-col { margin-top: auto; }
+#drive.desk #dr-top { max-width: var(--col-w); }
+#drive.desk #dr-map, #drive.desk #dr-apr { width: var(--col-w); }
+#drive.desk #dr-map .ptitle { display: flex; }
+#drive.desk #dr-map.apr-cover { visibility: hidden; }
+#drive.desk #dr-msgs { max-width: calc(100vw - 2 * var(--col-w) - 48px); }
+#drive.desk #dr-retro-g { left: calc(var(--col-w) + 30px); }
+#drive.desk #dr-retro-d, #drive.desk.with-cmd #dr-retro-d { right: calc(var(--col-w) + 24px); }

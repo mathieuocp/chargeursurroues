@@ -223,8 +223,33 @@ async function wide(p) {
     if (!(drv.truck > 3)) fail(`${tag} : conduite : le godet ne se vide pas dans la benne (${JSON.stringify(drv)})`);
     await p.waitForTimeout(300);
     await p.screenshot({ path: path.join(OUT, `${tag}-conduite.png`) });
-    const ovd = await overlaps(p, ['#dr-left', '#dr-top', '#dr-map', '#dr-cmd', '#hud-dash', '#dr-pad .dp-drive', '#dr-pad .dp-tool']);
+    // (ordinateur : les Commandes sont dans la colonne de gauche, #dr-left ; vérifiées une à une ci-dessous)
+    const ovd = await overlaps(p, ['#dr-left', '#dr-top', '#dr-map', ...(touch ? ['#dr-cmd'] : []), '#hud-dash', '#dr-pad .dp-drive', '#dr-pad .dp-tool']);
     if (ovd.length) fail(`${tag} conduite : panneaux superposés : ${ovd.join(', ')}`);
+    // panneaux un à un (colonne de gauche comprise), aide à l'approche (ouverte près de la benne) et messages
+    const ovd2 = await overlaps(p, ['#dr-goal', '#dr-cmd', '#dr-col', '#dr-top', '#dr-map:not(.apr-cover)', '#dr-apr', '#dr-msgs', ...(touch ? ['#hud-dash', '#dr-pad .dp-drive', '#dr-pad .dp-tool'] : ['#dr-pad'])]);
+    if (ovd2.length) fail(`${tag} conduite : panneaux superposés : ${ovd2.join(', ')}`);
+    // ordinateur (point C3 du guide de la signature) : deux colonnes de même largeur, min(342 px, 27 %) ; à gauche,
+    // « À faire maintenant », les Commandes, puis le Godet et l'Équilibre ; à droite, le plan ; rien hors de l'écran
+    if (!touch) {
+      const col = await p.evaluate(() => {
+        const r = (s) => { const e = document.querySelector(s); if (!e || e.offsetParent === null || e.classList.contains('hidden')) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width }; };
+        const out = { desk: document.querySelector('#drive').classList.contains('desk'), want: Math.round(Math.min(342, innerWidth * 0.27)), W: innerWidth, H: innerHeight };
+        for (const s of ['#dr-left', '#dr-goal', '#dr-cmd', '#dr-col', '#dr-map', '#dr-apr']) out[s] = r(s);
+        out.cmdIn = !!document.querySelector('#dr-left > #dr-cmd');
+        out.title = document.querySelector('#dr-goal .ptitle .dr-goal-h').textContent;
+        return out;
+      });
+      const errs2 = [];
+      if (!col.desk || !col.cmdIn) errs2.push('mise en page d\'ordinateur absente');
+      for (const s of ['#dr-left', '#dr-map', '#dr-apr']) if (col[s] && Math.abs(col[s].w - col.want) > 1.5) errs2.push(`${s} : ${Math.round(col[s].w)} px au lieu de ${col.want}`);
+      const L = col['#dr-left'], G = col['#dr-goal'], C = col['#dr-cmd'], Q = col['#dr-col'];
+      if (!L || !G || !C || !Q || !(G.b <= C.t + 1 && C.b <= Q.t + 1)) errs2.push('ordre de la colonne de gauche');
+      for (const s of ['#dr-goal', '#dr-cmd', '#dr-col', '#dr-map', '#dr-apr']) { const b = col[s]; if (b && (b.l < -1 || b.t < -1 || b.r > col.W + 1 || b.b > col.H + 1)) errs2.push(`${s} hors de l'écran`); }
+      if (L && col['#dr-map'] && Math.abs((L.l) - (col.W - col['#dr-map'].r)) > 1.5) errs2.push('marges des colonnes inégales');
+      if (!/^À faire maintenant/.test(col.title)) errs2.push(`titre « ${col.title} »`);
+      if (errs2.length) fail(`${tag} conduite (deux colonnes) : ${errs2.join(' ; ')}`);
+    }
     await p.evaluate(() => app.drive.exit());
     ok(`${tag} : conduite libre (direction, remplissage, déversement)`);
     // nouvelle destination (demande 281) : aucun plan « Objectif » (la caméra ne bouge pas) ; à la place, un message
