@@ -62,8 +62,8 @@ export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 // quiz de 12 questions + 31 étapes à remettre en ordre (30 s chacune, comme une question) = 23 min ;
 // Simulateur 3 + 3 + 5 + 5 + 5 + 4 = 25 min. Relancer le calcul après un gros changement.
 export const DUREES = { theory: 30, discover: 25, demo: 15, synth: 25, drive: 25 };
-// libellés communs : « ≈ 20 min » sur chaque section, « Environ 2 h 30 » pour le total
-export const dureeTxt = (m) => `≈ ${m} min`;
+// libellés communs (comme le chariot 1.99.85) : « ≈ 25 min » ou « ≈ 1 h 50 » sur chaque section, « Environ 3 h 35 » pour le total
+export const dureeTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
 export const dureeTotal = (m) => (m < 60 ? `Environ ${m} min` : `Environ ${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
 
 // voix d'accueil = le titre, puis le texte affiché sur la page d'accueil (index.html), comme le chariot
