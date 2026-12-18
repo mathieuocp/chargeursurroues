@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.47
+
+- Images des cartes des défis refaites avec le décor actuel du chantier (demande 286), dont « 2 · Apprendre — Défis » (chargement du camion). Nouvel outil `npm run cartes` pour les refaire après chaque modification du décor 3D.
+
 ### 0.9.46
 
 - Textes et narration : révision « de-AI » (demande 285, les quatre) : retrait des formules creuses, des débuts de phrase de remplissage (« Ainsi, », « De plus, ») et des fins qui redisent la phrase ; tournures négatives centrées sur la personne réécrites au positif (le bon geste, puis sa raison). Faits, valeurs et vocabulaire du métier inchangés.
