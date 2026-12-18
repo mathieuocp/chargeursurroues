@@ -244,11 +244,13 @@ export function buildSite(Y, { Heightfield, Box2 }) {
 // Piéton en dossard (personnage commun du chariot) : va de la roulotte à l'abri du signaleur et revient.
 // Il attend au bord du passage tant qu'un chargeur en mouvement en est à moins de 9 m (il ne traverse pas devant
 // une machine qui roule) ; il traverse quand le chargeur est loin ou arrêté.
-// Il ne marche jamais vers une machine qui lui barre le chemin : si le chargeur (même arrêté) est sur son trajet,
-// à moins de PED_CLEAR des prochains mètres, il reste où il est (blocked) jusqu'à ce que le chemin soit libre.
-// Seul un chargeur qui roule peut donc toucher le piéton (règle « piéton heurté » de sim.js).
+// Il ne marche jamais vers une machine qui lui barre le chemin : si le chargeur (même arrêté) passe à moins de
+// PED_CLEAR de son trajet, dans les PED_AHEAD prochains mètres, il reste où il est (blocked) jusqu'à ce que le chemin
+// soit libre. Au bord du passage, il regarde tout le passage : il ne s'engage pas sur un passage occupé et attend sur
+// le trottoir, hors de la zone de 3,5 m du chargeur (l'opérateur peut alors dégager sans faute). Seul un chargeur
+// qui roule peut donc toucher le piéton (règle « piéton heurté » de sim.js).
 const PED_CLEAR = 0.8;            // distance gardée entre le piéton et le contour de la machine (m)
-const PED_LOOK = [0.4, 0.9, 1.5];  // points regardés devant le piéton, sur son trajet (m)
+const PED_AHEAD = 4.5;            // longueur du trajet regardée devant le piéton (m) ; au bord du passage : tout le passage
 
 // contour du chargeur vu de haut : côtés du châssis (points de bodyPts(), par paires gauche/droite), puis lame du godet
 function machineOutline(S) {
@@ -307,8 +309,9 @@ export class Walker {
         const dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz);
         if (d > 1e-6) {
           const now = machineDist(S, this.x, this.z);
-          for (const k of PED_LOOK) {
-            const f = Math.min(k, d) / d, a = machineDist(S, this.x + dx * f, this.z + dz * f);
+          const look = atCurb ? d : Math.min(d, PED_AHEAD);
+          for (let k = 0.4; k <= look + 0.25; k += 0.5) {
+            const f = Math.min(k, look) / d, a = machineDist(S, this.x + dx * f, this.z + dz * f);
             if (a < PED_CLEAR && a < now) { this.blocked = true; break; }
           }
         }
