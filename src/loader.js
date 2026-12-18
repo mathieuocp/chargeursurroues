@@ -36,6 +36,10 @@ const STEER_REAR = [-1.05, 1.0, 0.66], STEER_FRONT = [0.45, 1.0, 0.66];
 // du godet (demande : la tige traversait le godet cavé, bras baissé ; le levier, trop près du godet, entrait dedans)
 const TILT_BASE = [1.18, 2.395], LEVER = [1.58, 0.61], LINK = 1.005, BUCKET_K = [-0.056, 0.535];
 const LEVER_R = [0.931, 0.561];
+// manette du bras et du godet : pivot à la base de la tige (repère de la cabine), inclinaison au plus JOY_TILT rad
+const JOY_PIVOT = [-0.812, 2.045, 0.5], JOY_TILT = 0.32;
+// petites pièces mises en évidence par un liseré lumineux (vue des pièces)
+const HALO = new Set(['manette']);
 export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
 const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
 
@@ -284,8 +288,13 @@ export class Loader {
     // console de droite : manette du bras et du godet, levier de direction et commandes
     this.box(0.55, 0.5, 0.2, C.dark, 'cabine', cab, -0.95, 1.75, 0.5);
     this.box(0.4, 0.05, 0.22, C.grey, 'cabine', cab, -0.9, 2.02, 0.5);
-    const joy = this.cyl(0.02, 0.16, C.black, 'cabine', cab, -0.8, 2.12, 0.5); joy.rotation.z = -0.15;
-    this.add(new THREE.SphereGeometry(0.04, 12, 9), C.black, 'cabine', cab, -0.79, 2.21, 0.5);   // poignée de la manette
+    // manette du bras et du godet (pièce « manette ») : tige et poignée dans un groupe qui pivote à la base de la tige.
+    // Comme sur un vrai chargeur : tirer vers soi = lever le bras, pousser = l'abaisser ; à gauche = caver, à droite = déverser
+    const joyG = this.joy = new THREE.Group();
+    joyG.position.set(JOY_PIVOT[0], JOY_PIVOT[1], JOY_PIVOT[2]); cab.add(joyG);
+    const joy = this.cyl(0.02, 0.16, C.black, 'manette', joyG, -0.8 - JOY_PIVOT[0], 2.12 - JOY_PIVOT[1], 0); joy.rotation.z = -0.15;
+    this.add(new THREE.SphereGeometry(0.04, 12, 9), C.black, 'manette', joyG, -0.79 - JOY_PIVOT[0], 2.21 - JOY_PIVOT[1], 0);   // poignée de la manette
+    this.joyPos = { lift: 0, curl: 0 };   // inclinaison actuelle (−1 à 1) : lift + = tirée (lever), curl + = à gauche (caver)
     for (const z of [0.44, 0.56]) this.box(0.05, 0.03, 0.04, z < 0.5 ? C.red : C.yel, 'cabine', cab, -1.02, 2.06, z);
     this.buildDriver(cab);
     // marches (côté gauche) et mains courantes de la porte
@@ -379,9 +388,13 @@ export class Loader {
       const b = rbx(0.18, 0.07, 0.11, 0.025, boot); b.position.set(-0.39, 1.68, s * 0.14); b.rotation.z = 0.7;
     }
     // bras : épaule → coude → main
-    const arm = (sh, el, hand) => { seg(sh, el, 0.085, shirt); seg(el, hand, 0.075, shirt); ball(el, 0.045, shirt); ball(hand, 0.045, skin).scale.set(1, 1.2, 1); };
+    const arm = (sh, el, hand) => { seg(sh, el, 0.085, shirt); const fore = seg(el, hand, 0.075, shirt); ball(el, 0.045, shirt); const h = ball(hand, 0.045, skin); h.scale.set(1, 1.2, 1); return { fore, hand: h }; };
     arm([-1.04, 2.6, -0.24], [-0.86, 2.34, -0.3], [-0.6, 2.5, -0.16]);    // main gauche sur le volant
-    arm([-1.04, 2.6, 0.24], [-0.98, 2.3, 0.38], [-0.79, 2.24, 0.48]);     // main droite sur la manette
+    // main droite sur la manette : elle suit la poignée quand la manette s'incline (avant-bras recalculé dans moveJoy)
+    const R = arm([-1.04, 2.6, 0.24], [-0.98, 2.3, 0.38], [-0.79, 2.24, 0.48]);
+    const el = new THREE.Vector3(-0.98, 2.3, 0.38), h0 = new THREE.Vector3(-0.79, 2.24, 0.48);
+    this.rHand = { ...R, el, len0: h0.distanceTo(el), d0: h0.clone().sub(el).normalize(), q0: R.fore.quaternion.clone(),
+      local: h0.clone().sub(new THREE.Vector3(...JOY_PIVOT)) };   // main dans le repère de la manette
   }
 
   // ---------------------------------------------------------- châssis avant
@@ -689,14 +702,67 @@ export class Loader {
     if (this.showcase !== false) this.articulateInPlace(st.steer);
     const rot = (x, y, z) => new THREE.Vector3(x * Math.cos(st.steer) + z * Math.sin(st.steer), y, -x * Math.sin(st.steer) + z * Math.cos(st.steer));
     for (const { s, c } of this.steerCyl) c.set(new THREE.Vector3(STEER_REAR[0], STEER_REAR[1], s * STEER_REAR[2]), rot(STEER_FRONT[0], STEER_FRONT[1], s * STEER_FRONT[2]));
+    this.moveJoy(st, t);
     // gyrophare
     const on = this.beaconOn && Math.floor(t * 3) % 2 === 0;
     this.beacon.material.emissive.setHex(on ? 0xff6a00 : 0x000000);
     this.beaconLight.intensity = on ? 2.5 : 0;
   }
 
+  // Manette du bras et du godet : inclinaison selon la commande donnée (joyCmd : { lift, curl } de −1 à 1, posé
+  // par la vue des pièces avant chaque appel), sinon selon le mouvement en cours (écart de pose entre deux images, lissé). Seuls les
+  // appels où le temps avance comptent (les poses d'essai du cadrage, au temps 0, ne bougent pas la manette).
+  // Au repos, la manette revient au centre. La main droite du conducteur suit la poignée.
+  moveJoy(st, t) {
+    if (!this.joy) return;
+    const J = this.joyPos, last = this.joyLast, cmd = this.joyCmd;
+    if (last && t === last.t) return;   // même instant : pose d'essai du cadrage, ou appel répété
+    this.joyCmd = null;   // commande valable pour cet appel seulement (la vue des pièces la repose à chaque image)
+    const dt = last ? t - last.t : 0;
+    // premier appel, temps remis à zéro ou longue pause : nouveau point de départ
+    if (!(dt > 0 && dt < 0.5)) { this.joyLast = { t, lift: st.lift, curl: st.curl }; return; }
+    let goal;
+    if (cmd) goal = cmd;
+    else {
+      const k = 1 / Math.max(dt, 1e-3);
+      // vitesses pleines : bras environ 0,2 par seconde, godet environ 0,6 rad/s
+      goal = { lift: Math.max(-1, Math.min(1, (st.lift - last.lift) * k / 0.15)), curl: Math.max(-1, Math.min(1, (st.curl - last.curl) * k / 0.4)) };
+    }
+    const a = Math.min(1, Math.max(dt, 1 / 120) * 10);
+    J.lift += (goal.lift - J.lift) * a; J.curl += (goal.curl - J.curl) * a;
+    if (Math.abs(J.lift) < 1e-3) J.lift = 0;
+    if (Math.abs(J.curl) < 1e-3) J.curl = 0;
+    this.joyLast = { t, lift: st.lift, curl: st.curl };
+    // tirée (lever) : le haut va vers le conducteur (−x) ; à gauche (caver) : le haut va vers −z
+    this.joy.rotation.set(-J.curl * JOY_TILT, 0, J.lift * JOY_TILT);
+    const H = this.rHand;
+    if (!H) return;
+    this.joy.updateMatrix();
+    const hand = H.local.clone().applyMatrix4(this.joy.matrix);
+    H.hand.position.copy(hand);
+    const v = hand.clone().sub(H.el), len = v.length();
+    H.fore.position.copy(H.el).add(hand).multiplyScalar(0.5);
+    H.fore.quaternion.setFromUnitVectors(H.d0, v.normalize()).multiply(H.q0);
+    H.fore.scale.z = (len + 0.045) / (H.len0 + 0.045);
+  }
+
   // ---------------------------------------------------------- mise en évidence (vue 3D des pièces)
   highlight(id) {
+    // petite pièce (HALO) : liseré lumineux autour de sa silhouette, en plus de la teinte (faces arrière d'une copie gonflée)
+    for (const h of this.halos || []) { h.parent.remove(h); }
+    this.halos = [];
+    if (HALO.has(id)) {
+      this.haloMat = this.haloMat || new THREE.MeshBasicMaterial({ color: 0x7fd0ff, side: THREE.BackSide });
+      for (const m of this.parts[id] || []) {
+        const g = m.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        const sz = g.boundingBox.getSize(new THREE.Vector3()), w = 0.012;
+        const h = new THREE.Mesh(g, this.haloMat);
+        h.scale.set((sz.x + 2 * w) / sz.x, (sz.y + 2 * w) / sz.y, (sz.z + 2 * w) / sz.z);
+        h.raycast = () => {}; h.castShadow = false; h.userData.halo = true;
+        m.add(h); this.halos.push(h);
+      }
+    }
     for (const [pid, list] of Object.entries(this.parts)) for (const m of list) {
       const mt = m.material;
       if (!mt || !mt.emissive) continue;
