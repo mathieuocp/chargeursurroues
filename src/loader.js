@@ -27,12 +27,15 @@ const LIFT_BASE = [0.75, 1.3], LIFT_ROD = [1.7, -0.4];
 const STEER_REAR = [-1.05, 1.0, 0.66], STEER_FRONT = [0.45, 1.0, 0.66];
 // timonerie en Z des chargeurs récents (demande 223, photos de référence du propriétaire) : un seul vérin de
 // cavage, presque horizontal godet au sol, au-dessus des bras ; fond sur le nez de la tour du châssis avant ;
-// levier court en haut d'une chape haute, aux deux tiers du bras, près du godet (axe à LEVER le long du bras) ;
+// levier sur une chape haute, au milieu du bras (axe à LEVER le long du bras) ;
 // bras du levier : r1 vers la biellette (en bas), r2 vers le vérin (en haut) ; biellette de longueur fixe LINK ;
-// axe de la biellette sur le godet : BUCKET_K. Géométrie vérifiée : le levier trouve sa position à toute pose
-// (levée 0 à 1, cavage −0,85 à 0,7), le vérin sort pour caver (longueur 1,53 à 2,37 m)
-const TILT_BASE = [1.165, 2.425], LEVER = [1.957, 0.713], LINK = 0.802, BUCKET_K = [0.038, 0.553];
-const LEVER_R = [0.851, 0.642];
+// axe de la biellette sur le godet : BUCKET_K. Proportions des chargeurs à timonerie en Z (brevet US 8 662 816) :
+// levier au milieu du bras (environ 55 % depuis l'axe du châssis), biellette d'environ 35 % de la longueur du bras.
+// Géométrie vérifiée à toute pose (levée 0 à 1, cavage −0,85 à 0,7) : le levier trouve sa position, le vérin sort
+// pour caver (longueur 1,16 à 1,79 m), et le vérin, la tige, le levier et la biellette restent à au moins 0,19 m
+// du godet (demande : la tige traversait le godet cavé, bras baissé ; le levier, trop près du godet, entrait dedans)
+const TILT_BASE = [1.18, 2.395], LEVER = [1.58, 0.61], LINK = 1.005, BUCKET_K = [-0.056, 0.535];
+const LEVER_R = [0.931, 0.561];
 export const ARM = { px: 0.9, py: 2.2, len: 2.85, a0: -35.4 * Math.PI / 180, a1: 48 * Math.PI / 180 };
 const WB = 1.65, TR = 1.12, RW = 0.8;   // demi-empattement, demi-voie, rayon de la roue
 
@@ -429,7 +432,9 @@ export class Loader {
       this.plate([[LIFT_ROD[0] - 0.2, -0.1], [LIFT_ROD[0] + 0.2, -0.1], [LIFT_ROD[0] + 0.1, LIFT_ROD[1] - 0.1], [LIFT_ROD[0] - 0.1, LIFT_ROD[1] - 0.1]], 0.12, C.yel, 'bras', g, s * 0.62);
       this.cyl(0.05, 0.16, C.dark, 'bras', g, LIFT_ROD[0], LIFT_ROD[1], s * 0.62, 'z');
     }
-    this.cyl(0.12, 1.12, C.yel, 'bras', g, LEVER[0], 0, 0, 'z');          // tube transversal entre les bras, sous le levier
+    // tube transversal entre les bras, sous le levier, en deux moitiés soudées aux chapes : le levier et la
+    // biellette passent entre les chapes, au milieu, sans toucher le tube
+    for (const s of [-1, 1]) this.cyl(0.12, 0.42, C.yel, 'bras', g, LEVER[0], 0, s * 0.36, 'z');
     for (const s of [-1, 1]) this.plate([[LEVER[0] - 0.24, -0.1], [LEVER[0] + 0.24, -0.1], [LEVER[0] + 0.1, LEVER[1] + 0.07], [LEVER[0] - 0.1, LEVER[1] + 0.07]], 0.06, C.yel, 'timonerie', g, s * 0.13);  // chapes hautes du levier
   }
 
@@ -440,6 +445,7 @@ export class Loader {
     const W = 3.0, P0 = [[0.70, 1.05], [0.36, 0.95], [0.18, 0.62], [0.12, 0.2], [0.14, -0.15], [0.32, -0.45], [0.7, -0.5], [1.52, -0.52]];
     const curve = new THREE.CatmullRomCurve3(P0.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
     const P = curve.getPoints(18).map((v) => [v.x, v.y]);
+    this.bucketProfile = P;   // profil intérieur de la coque (repère du godet), lu par tests/timonerie-godet.js
     // coque continue (dessus, dos, fond jusqu'à la lame), épaisseur vers l'extérieur : le godet est fermé
     const IN = [0.95, 0.35], T = 0.06, out = P.map((p, i) => {
       const a = P[Math.max(0, i - 1)], c = P[Math.min(P.length - 1, i + 1)];
@@ -630,7 +636,7 @@ export class Loader {
     this.cyl(0.07, 0.3, C.steel, 'timonerie', this.crank, 0, 0, 0, 'z', { metalness: 0.6 });
     this.link = this.box(1, 0.11, 0.1, C.yel, 'timonerie', F, 0, 0, 0);
     this.liftCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.11, 0.06, 1.3, 'verinLevage', F) }));
-    this.tiltCyl = this.cylinder(0.1, 0.06, 1.5, 'verinCavage', F);
+    this.tiltCyl = this.cylinder(0.1, 0.06, 1.15, 'verinCavage', F);   // corps plus court que le vérin rentré (1,16 m)
   }
   buildSteering() {
     this.steerCyl = [-1, 1].map((s) => ({ s, c: this.cylinder(0.08, 0.045, 0.95, 'verinsDir', this.root) }));

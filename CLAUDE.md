@@ -146,6 +146,8 @@ Le flux `.github/workflows/style-chariot.yml` fait cette vérification chaque jo
    `npm i --no-save playwright@1.63.0`. Regarder les captures `tests/captures/*.png` des pages touchées.
 3. Si le modèle 3D change : vérifier les poses extrêmes (bras levé, godet déversé, articulation à 40°) et
    refaire l'image d'accueil (`npm run capture`).
+   Timonerie du godet (vérin, levier, biellette) : `npm run test:timonerie` (`tests/timonerie-godet.js`, sans navigateur)
+   parcourt toutes les poses et vérifie que rien n'entre dans le godet (marge 0,1 m) ; à garder vert après toute retouche.
 
 ## Publier (le propriétaire veut que chaque modification soit publiée)
 
