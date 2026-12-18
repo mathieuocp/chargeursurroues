@@ -142,6 +142,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ### 0.9.45
 
+- Plein écran (demande 284, les quatre) : ordinateur, Android et iPad passent en plein écran ; sur iPhone, une aide en trois dessins montre comment ajouter la formation à l'écran d'accueil, d'où elle s'ouvre sans barres du navigateur (manifeste d'application, icône). Téléphone : ligne « Plein écran » dans la feuille Options.
 - Textes et narration : révision « de-AI » (demande 285, les quatre) : retrait des formules creuses, des débuts de phrase de remplissage (« Ainsi, », « De plus, ») et des fins qui redisent la phrase ; tournures négatives centrées sur la personne réécrites au positif (le bon geste, puis sa raison). Faits, valeurs et vocabulaire du métier inchangés.
 
 ### 0.9.44
