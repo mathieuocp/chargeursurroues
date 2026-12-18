@@ -53,6 +53,9 @@ jobs:
       - name: Piéton du chantier (ne marche pas vers un chargeur arrêté)
         run: npm run test:pieton
 
+      - name: Timonerie du godet (la tige du vérin reste hors du godet)
+        run: npm run test:timonerie
+
       - name: Test de l'interface
         run: npm run test:interface
 
