@@ -27,6 +27,10 @@ Aucune installation n'est requise : la page fonctionne aussi hors ligne, depuis 
 (test de classement, puis seulement les notions à revoir). Le mode formateur (tout est ouvert) se choisit dans les Réglages. La barre du haut règle la **taille du texte** (A− / A+) et affiche le **texte de la
 narration** de la page.
 
+### 0.9.45
+
+- Textes et narration : révision « de-AI » (demande 285, les quatre) : retrait des formules creuses, des débuts de phrase de remplissage (« Ainsi, », « De plus, ») et des fins qui redisent la phrase ; tournures négatives centrées sur la personne réécrites au positif (le bon geste, puis sa raison). Faits, valeurs et vocabulaire du métier inchangés.
+
 ### Conduite au simulateur : commandes
 
 | Clavier | Manette (disposition Xbox standard) | Action |
