@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-title" content="Chargeur sur roues">
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues, avec simulateur 3D : sécurité, stabilité et techniques de travail, pièces du chargeur et poste de conduite, quiz, vérification journalière et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.53">
-<link rel="stylesheet" href="app/style-tech.css?v=0.9.53">
-<link rel="stylesheet" href="app/style.css?v=0.9.53">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.54">
+<link rel="stylesheet" href="app/style-tech.css?v=0.9.54">
+<link rel="stylesheet" href="app/style.css?v=0.9.54">
 <!-- apparences Claire et Nuit (copies du chariot), puis leurs règles pour les sections et les styles du chargeur -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.53">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.53">
-<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.53">
-<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.53">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.54">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.54">
+<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.54">
+<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.54">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -434,15 +434,17 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
 <!-- ===================== CONDUITE LIBRE (simulateur) ===================== -->
 <div id="drive" class="hidden">
-  <!-- Colonne de gauche (comme le chariot) : Communication en haut, puis le godet et l'équilibre.
-       Communication = le strict minimum : objectif sur une ligne, ce qu'il faut faire maintenant (avec la commande
-       de l'appareil utilisé : touche du clavier ou bouton de la manette ; rien sur écran tactile), étape et barre
-       de progression. La liste des missions et les totaux (camion, aire, échappé) sont dans la pause (bilan). -->
+  <!-- Colonne de gauche (comme le chariot, point C3 du guide de la signature) : « À faire maintenant » en haut
+       (objectif, étapes faites cochées, étape en cours en évidence, barre de progression), puis les Commandes de
+       l'exercice (#dr-cmd, placé ici sur ordinateur par layoutDesk dans src/sim.js), puis le Godet et l'Équilibre
+       (indicateur de stabilité), en bas. La consigne nomme la commande de l'appareil utilisé (touche du clavier ou
+       bouton de la manette ; rien sur écran tactile). Le niveau de conduite reste discret, à côté de l'étape. -->
   <div id="dr-left">
   <div id="dr-goal" class="panel dr-panel comm">
-    <div class="ptitle"><span>Communication · <span id="dr-level-chip" class="dr-level-chip">Initiation</span></span><span class="dr-step"><span id="dr-goal-k">Mission</span> <b id="dr-mis-n">1</b> / <b id="dr-mis-of">5</b></span></div>
+    <div class="ptitle"><span class="dr-goal-h">À faire maintenant</span><span class="dr-step"><span id="dr-level-chip" class="dr-level-chip" title="Niveau de conduite (à changer dans la pause)">Initiation</span> <span id="dr-goal-k">Mission</span> <b id="dr-mis-n">1</b> / <b id="dr-mis-of">5</b></span></div>
     <p class="dr-goal-t"><small>Objectif</small> <b id="dr-mis-t"></b> <span id="dr-mis-d"></span></p>
-    <div class="dr-now"><small>À faire maintenant</small><div id="dr-now-t" aria-live="polite"></div></div>
+    <ol id="dr-log" class="dr-log" aria-label="Étapes faites"></ol>
+    <div class="dr-now"><div id="dr-now-t" aria-live="polite"></div></div>
     <div class="dr-prog" aria-hidden="true"><i id="dr-prog"></i></div>
   </div>
   <div id="dr-col" class="panel dr-panel">
@@ -472,8 +474,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </section>
   </div>
   </div>
-  <!-- Commandes : toujours affichées pendant la conduite (clavier ou manette) ; la commande demandée clignote.
-       L'apprenant peut replier le panneau (▾). Sur écran tactile, les boutons à l'écran servent de commandes. -->
+  <!-- Commandes : seulement celles de l'exercice en cours (toutes en conduite libre), clavier ou manette ; la commande
+       demandée clignote. Sur ordinateur, le panneau passe dans la colonne de gauche, sous « À faire maintenant »
+       (layoutDesk, src/sim.js). Le participant peut replier le panneau (▾). Sur écran tactile, les boutons à l'écran
+       servent de commandes. -->
   <div id="dr-cmd" class="panel dr-panel hidden"><div class="ptitle"><span>Commandes · <span id="dr-cmd-mode">Clavier</span></span><button type="button" class="dr-cmd-fold" data-dact="cmd-fold" aria-expanded="true" title="Replier ou déplier le panneau Commandes">▾</button></div><div id="dr-cmd-body"></div></div>
   <div id="dr-map" class="panel dr-panel"><div class="ptitle"><span>Plan</span><span id="dr-map-next" class="map-next"></span><span class="map-orient" role="group" aria-label="Orientation du plan"><button type="button" class="map-ori on" data-dact="map-heading" aria-pressed="true" title="Le plan tourne avec le chargeur, comme un GPS : l'avant du chargeur est toujours vers le haut."><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M10 2 L17 17 L10 13 L3 17 Z" fill="#f5b800" stroke="#7a5a00"/></svg></button><button type="button" class="map-ori" data-dact="map-north" aria-pressed="false" title="Plan fixe : le fond de la cour (les tas) est toujours en haut."><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5 L13 10 H7 Z" fill="currentColor"/></svg></button></span></div><canvas id="dr-map-c" aria-label="Plan du chantier : le chargeur, le piéton et les deux prochaines cibles"></canvas><p id="dr-bs-leg" class="dr-bs-leg hidden"><b>Zone interdite aux piétons</b> (3,5 m) <span><i class="bs1"></i>zone libre</span> <span><i class="bs2"></i>piéton dans la zone : arrêtez</span></p></div>
   <div id="dr-apr" class="panel dr-panel hidden" aria-live="polite"><div class="ptitle"><span>Approche · <b class="apr-name"></b></span></div><div class="apr-view" aria-label="Vue de côté du godet et de la cible"></div><div class="apr-chips"></div></div>
@@ -571,6 +575,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/plein-ecran.js" defer></script>
 <script src="app/correcteur.js" data-formation="Chargeur sur roues" defer></script>
-<script src="app/chargeur.js?v=0.9.53"></script>
+<script src="app/chargeur.js?v=0.9.54"></script>
 </body>
 </html>
