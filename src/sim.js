@@ -217,7 +217,7 @@ export class Drive {
       if (pi.missed) this.faults['insp-missed'] = { n: 1, text: `Inspection avant usage : défectuosité non détectée (${pi.missed}).`, grave: true };
       if (pi.falsePos) this.faults['insp-false'] = { n: Math.min(3, pi.falsePos), text: 'Inspection avant usage : point conforme signalé comme non conforme.', grave: false };
     }
-    this.step = 0; this.base = { ...this.sim.delivered }; this.done = false;
+    this.step = 0; this.base = { ...this.sim.delivered }; this.done = false; this.demoWait = false;
     if (this.ex && this.ex.setup) this.ex.setup(this);
     $('#drive').classList.toggle('dr-ex', !!this.ex);
     // démonstration : le pilote automatique conduit (mêmes entrées et mêmes actions qu'un joueur)
@@ -281,8 +281,16 @@ export class Drive {
     return [!S.belt && 'Bouclez la ceinture {B}.', S.park && 'Desserrez le frein de stationnement {P}.', S.gear === 'N' && 'Choisissez la marche avant {E} ou arrière {Q}.'].filter(Boolean).map((x) => x + ' ').join('');
   }
   syncNow() {
-    const dev = this.dev(), raw = this.nowText(), key = dev + '|' + raw;
+    const dev = this.dev();
     if (dev !== this.cmdDev) this.buildCmd(dev);
+    // démonstration (demande 282) : le panneau montre la phrase dite par le pilote, à la place de la consigne
+    const said = this.auto && this.auto.text;
+    if (said) {
+      const key = 'auto|' + said;
+      if (key !== this.nowKey) { this.nowKey = key; $('#dr-now-t').textContent = said; }
+      return;
+    }
+    const raw = this.nowText(), key = dev + '|' + raw;
     if (key === this.nowKey) return;
     this.nowKey = key;
     $('#dr-now-t').innerHTML = guideHTML(raw, dev);
@@ -493,6 +501,7 @@ export class Drive {
   // ------------------------------------------------------------- démonstration (src/pilote.js)
   // fin : revoir, ou conduire soi-même (inspection d'abord, comme pour tout exercice)
   demoEnd(stopped = false) {
+    this.demoWait = false;
     if (this.auto) this.auto.capHide();
     if (stopped && this.app.narrator) this.app.narrator.stop();
     $('#dr-over').classList.add('win', 'demo');
@@ -502,14 +511,15 @@ export class Drive {
     $('#dr-over').classList.remove('hidden');
     $('#dr-msgs').innerHTML = '';
     const go = $('#dr-over [data-dact="demo-drive"]'); if (go) go.focus({ preventScroll: true });
-    if (!stopped && !this.muted && this.app.narrator && !navigator.webdriver) this.app.narrator.sayAll([END_SAY]);
+    // la phrase finale ne coupe rien : une voix encore en cours (garde-fou dépassé) la fait attendre
+    if (!stopped && this.auto && this.auto.voiceOK()) { const N = this.app.narrator; if (N.speaking) N.say(END_SAY); else N.sayAll([END_SAY]); }
   }
   // arrêter la démonstration : la personne reprend l'exercice depuis le début, à son tour
   stopDemo(restart = false) {
     if (!this.auto && !this.demo) return;
     if (this.auto) this.auto.capHide();
     if (this.app.narrator) this.app.narrator.stop();
-    this.auto = null; this.demo = false;
+    this.auto = null; this.demo = false; this.demoWait = false;
     document.body.classList.remove('auto-demo');
     $('#dr-over').classList.remove('demo');
     if (restart) this.restart();
@@ -624,7 +634,8 @@ export class Drive {
   finish() {
     this.done = true;
     this.syncStep();
-    if (this.auto) { this.demoEnd(); return; }
+    // démonstration : la fenêtre de fin attend la fin de la phrase dite (demande 282) ; voir update()
+    if (this.auto) { this.demoWait = true; if (!this.auto.voiceBusy()) { this.demoWait = false; this.demoEnd(); } return; }
     // évaluation formative (demande 275) : pas de seuil ni de verdict ; défi fait, puis « À améliorer ».
     // Mode Individuel seulement (demande 276) : la meilleure note interne donne les étoiles du défi.
     const student = !!this.app.settings.student, done = this.app.store.get('driveDone', {}) || {};
@@ -735,7 +746,9 @@ export class Drive {
     this.lastRaw = raw;
     // plan « Objectif » : toute commande de conduite de la personne l'interrompt (demande 277)
     if (this.cams.objectiveOn && Object.values(raw).some((v) => Math.abs(v) > 0.05)) this.cams.stopObjective();
-    const inp = this.auto ? this.auto.input(Math.min(dt, 0.1)) : raw;
+    // fin de la démonstration : le chargeur reste arrêté jusqu'à la fin de la phrase, puis la fenêtre de fin s'ouvre
+    if (this.demoWait && this.auto && !this.auto.voiceBusy()) { this.demoWait = false; this.demoEnd(); }
+    const inp = this.auto ? (this.demoWait ? this.auto.hold(Math.min(dt, 0.1)) : this.auto.input(Math.min(dt, 0.1))) : raw;
     this.lastInp = inp;
     while (this.acc >= STEP && n < 12) {
       S.step(STEP, inp);
