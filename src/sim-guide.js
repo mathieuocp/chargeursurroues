@@ -7,7 +7,7 @@
 // Les touches et les boutons sont ceux de src/sim-input.js (KEY_ACTIONS, PAD_ACTIONS, manches, gâchettes).
 // Le panneau Commandes (toujours affiché pendant la conduite) met en évidence la commande demandée.
 
-import { padIconsSVG } from './manette.js';
+import { padIconsSVG, fnIcon } from './manette.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -72,20 +72,25 @@ export function guideHTML(text, dev) {
 // articuler, la marche, le frein de stationnement, la ceinture et le klaxon servent à chaque exercice (départ,
 // marche arrière) ; le rapport, le bras et le godet seulement si une étape les demande. Conduite libre : tout.
 const K = (...k) => k.map(([t, tok]) => `<kbd${tok ? ` data-tok="${tok}"` : ''}>${esc(t)}</kbd>`).join(' ');
+// Comme le chariot (renderControls, demande 290) : un pictogramme par fonction (src/manette.js, IC), le nom de la
+// fonction, puis les touches ; les lignes sont groupées par tâche, chaque groupe a sa couleur (bande à gauche) :
+// démarrer (orange), rouler (vert), bras et godet (bleu), regarder et aide (violet).
+// [pictogrammes, action, touches, codes des touches, groupe, jetons qui rendent la ligne utile (absent : toujours utile)]
 const KB_ROWS = [
-  ['Accélérer', K(['W', 'W'], ['↑', 'W']), 'KeyW ArrowUp'],
-  ['Freiner', K(['S', 'S'], ['↓', 'S'], ['Espace', 'S']), 'KeyS ArrowDown Space'],
-  ['Articuler (diriger)', K(['A'], ['D']) + ' ' + K(['←'], ['→']), 'KeyA KeyD ArrowLeft ArrowRight'],
-  ['Sélecteur AV · N · AR', K(['E', 'E'], ['X', 'X'], ['Q', 'Q']), 'KeyE KeyX KeyQ'],
-  ['Rapport 1 · 2', K(['1', '1'], ['2', '2']), 'Digit1 Digit2 Numpad1 Numpad2', ['1', '2']],
-  ['Lever · abaisser le bras', K(['R', 'R'], ['F', 'F']), 'KeyR KeyF PageUp PageDown', ['R', 'F']],
-  ['Caver · déverser le godet', K(['T', 'T'], ['G', 'G']), 'KeyT KeyG', ['T', 'G']],
-  ['Frein de stationnement', K(['P', 'P']), 'KeyP'],
-  ['Ceinture', K(['B', 'B']), 'KeyB'],
-  ['Klaxon', K(['H', 'H']), 'KeyH'],
-  ['Vue · tourner la caméra', K(['C', 'C']) + ' ' + K(['J'], ['L']), 'KeyC KeyJ KeyL'],
-  ['Aide · pause', K(['Tabulation']) + ' ' + K(['Échap', 'Esc']), 'Tab Escape'],
+  [['belt', 'park'], 'Ceinture · Frein P', K(['B', 'B'], ['P', 'P']), 'KeyB KeyP', 'start'],
+  [['#AV N AR'], 'Sélecteur de marche', K(['E', 'E'], ['X', 'X'], ['Q', 'Q']), 'KeyE KeyX KeyQ', 'start'],
+  [['#1 · 2'], 'Rapport 1 · 2', K(['1', '1'], ['2', '2']), 'Digit1 Digit2 Numpad1 Numpad2', 'start', ['1', '2']],
+  [['thr'], 'Accélérer', K(['W', 'W'], ['↑', 'W']), 'KeyW ArrowUp', 'roll'],
+  [['brake'], 'Freiner', K(['S', 'S'], ['↓', 'S'], ['Espace', 'S']), 'KeyS ArrowDown Space', 'roll'],
+  [['artic'], 'Articuler (diriger)', K(['A'], ['D']) + ' ' + K(['←'], ['→']), 'KeyA KeyD ArrowLeft ArrowRight', 'roll'],
+  [['arm'], 'Lever · abaisser le bras', K(['R', 'R'], ['F', 'F']), 'KeyR KeyF PageUp PageDown', 'load', ['R', 'F']],
+  [['bucket'], 'Caver · déverser le godet', K(['T', 'T'], ['G', 'G']), 'KeyT KeyG', 'load', ['T', 'G']],
+  [['horn'], 'Klaxon', K(['H', 'H']), 'KeyH', 'look'],
+  [['cam', 'orbL'], 'Vue · tourner la caméra', K(['C', 'C']) + ' ' + K(['J'], ['L']), 'KeyC KeyJ KeyL', 'look'],
+  [['help', 'pause'], 'Aide · pause', K(['Tabulation']) + ' ' + K(['Échap', 'Esc']), 'Tab Escape', 'look'],
 ];
+// pictogramme d'une fonction ; « #texte » : l'inscription de la commande (sélecteur AV N AR, rapports)
+const ico = (k) => (k[0] === '#' ? `<b class="fn-tx">${esc(k.slice(1))}</b>` : fnIcon(k));
 const TOKS = (html) => [...new Set([...html.matchAll(/data-tok="([^"]+)"/g)].flatMap((m) => m[1].split(' ')))].join(' ');
 
 // jetons de toutes les consignes d'un exercice (étapes de src/sim-exercises.js) ; null : conduite libre
@@ -95,6 +100,6 @@ export const exerciseTokens = (ex) => (ex && ex.steps ? new Set(ex.steps.flatMap
 export function commandsHTML(dev, need = null) {
   // manette : le dessin (modèle du chariot) ; chaque commande porte la fonction du chargeur et celle à utiliser clignote
   if (dev === 'pad') return `<div class="crow pad-crow" data-tok="${TOKS(padIconsSVG())}">${padIconsSVG()}</div>`;
-  return KB_ROWS.filter(([, , , req]) => !need || !req || req.some((k) => need.has(k)))
-    .map(([l, h, codes]) => `<div class="crow" data-tok="${TOKS(h)}" data-codes="${codes}"><span>${esc(l)}</span><span>${h}</span></div>`).join('');
+  return KB_ROWS.filter((r) => !need || !r[5] || r[5].some((k) => need.has(k)))
+    .map(([ic, l, h, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-tok="${TOKS(h)}" data-codes="${codes}"><span class="c-ic">${ic.map(ico).join('')}</span><span class="c-l" title="${esc(l)}">${esc(l).replace(/ · /g, '\u00a0· ')}</span><span class="c-k">${h}</span></div>`).join('');
 }
