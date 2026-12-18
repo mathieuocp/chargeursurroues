@@ -37,11 +37,18 @@ de la littérature sur la cinématographie virtuelle et les caméras de jeux vid
   décider : la caméra décide aussi, en 0,25 s) et renversement.
 - **Doute → plan neutre** : arrêt, point mort, frein serré : trois quarts arrière, mi-hauteur, chargeur au centre.
 - **Règle des 180°** (sources 1, 7) : la caméra garde son côté du chargeur. Elle change de côté seulement si ce
-  côté est caché (tas, camion, roulotte), encombré au premier plan, hors de la clôture, ou si un piéton est de
-  l'autre côté.
-- **Pas de saut** (sources 4, 5) : la caméra marche autour du chargeur par le plus court chemin, à vitesse limitée
-  (0,6 à 1,8 rad/s selon le chemin à faire) ; amortissement critique (sans dépassement) de l'angle, de la
-  plongée, de la distance et du point visé. Pendant un grand déplacement, elle monte un peu (passe au-dessus).
+  côté est caché (tas, camion, roulotte), encombré au premier plan, hors de la clôture, si le camion y remplirait
+  l'avant-plan (voir « Près du camion ») ou si un piéton est de l'autre côté. Le côté se décide **tôt** : au
+  changement de plan (donc au changement de marche et à l'approche d'un nouveau but). Le côté actuel est gardé
+  tant que son coût reste acceptable.
+- **Changer de pose sans tourner longtemps** (sources 1, 4, 5) : quand une décision déplace la caméra de plus de
+  0,75 rad autour du chargeur (changement de côté, nouveau plan très différent), elle fait une **coupe franche**
+  à ce moment naturel (changement de marche, nouveau plan) : pas de tour de 2 s autour de la machine, pas de
+  passage à travers le chargeur ou le camion. Écart de 0,2 à 0,75 rad : déplacement rapide et doux de 0,55 à
+  0,8 s (départ et arrivée sans à-coup, courbe de degré 5). Petit écart : marche amortie (0,6 à 1,2 rad/s).
+  Après une décision, la pose n'est pas revue pendant 1,5 s (pas de va-et-vient).
+- **Pas de saut dans un même plan** (sources 4, 5) : amortissement critique (sans dépassement) de l'angle, de la
+  plongée, de la distance et du point visé.
 - **Espace devant le sujet** (« lead room », sources 4, 6, 7) : le cadrage comprend le point où sera le godet
   dans 2 à 3 s (dans le virage) ; en marche arrière, la zone où va l'arrière.
 - **Cadrage d'un groupe dans la zone libre** (sources 3, 6) : les points à montrer (contour du chargeur avec le
@@ -74,6 +81,29 @@ de la littérature sur la cinématographie virtuelle et les caméras de jeux vid
 | Piéton à moins de 14 m (tous plans) | + piéton | tourne vers la vue de côté de la ligne chargeur–piéton | plongée ≤ 20° | piéton ajouté |
 | Défi : destination devant (tous plans sauf remplissage et déversement) | + destination | aucun changement d'angle | — | cible ajoutée, recul de 8 m au plus ; destination derrière : rien |
 
+## Près du camion (approche, déversement, recul)
+
+Le camion est gros et près du chargeur : mal placée, la caméra le filme en gros plan et le chargeur disparaît
+derrière lui. Quand le camion est à moins de 22 m, chaque pose candidate (deux côtés ; angle du plan, plus de
+côté, plus haut par-dessus le rebord de la benne, trois quarts arrière en hauteur) reçoit un coût :
+
+- part de la **zone libre** occupée par le camion (contour projeté de la benne et de la cabine) : pénalité
+  au-delà de 18 %, forte au-delà du tiers ;
+- **camion à l'avant-plan** : sa partie la plus proche est plus près de la caméra que le chargeur ; pénalité
+  forte (la caméra va du côté opposé au camion, ou le regarde de haut par-dessus le rebord) ;
+- **camion entre la caméra et le chargeur** (godet, cabine, contrepoids cachés) : pénalité forte ;
+- écart à l'angle idéal du plan, plongée ajoutée, changement de côté : petites pénalités.
+
+Le côté se choisit dès l'**approche** du camion pour convenir aussi au **déversement**, et au déversement pour
+convenir aussi au **recul** : pas de changement de côté au moment de déverser. Pendant le plan, la pose est revue
+2 fois par seconde ; si elle devient mauvaise (camion à plus de 30 % de la zone libre, ou coût élevé) pendant
+0,5 s, la meilleure pose la remplace (coupe franche si l'écart est grand). Le godet, le rebord de la benne et
+l'espace entre eux restent dans le cadre (points cadrés du plan).
+
+Vérification : `node tools/camera-camion.js <dossier>` (conduite scriptée : approche, déversement, recul depuis le camion, changement
+de côté imposé ; rendu du camion et du chargeur en couleurs pures pour mesurer la part de l'image et la
+visibilité du chargeur).
+
 ## Plan « Objectif » (demande 277)
 
 Au début d'un défi et à chaque étape qui donne une nouvelle destination, en vue Caméraman ou Arrière : un plan fixe
@@ -91,6 +121,8 @@ droite, chaque élément qui reste dans la zone la rogne par le côté qui garde
 - Changement de marche : nouveau plan tout de suite (0,25 s), sans attendre la durée minimale.
 - Autre changement : la situation doit durer 0,7 s et le plan en cours au moins 3,5 s.
 - Changement de vue (bouton Caméra) : fondu de 0,9 s.
+- Changement de pose décidé (côté, nouveau plan) : coupe franche au-delà de 0,75 rad, sinon déplacement de
+  0,55 à 0,8 s ; jamais un tour lent autour du chargeur.
 
 ## Vue Cabine
 
