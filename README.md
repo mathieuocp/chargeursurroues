@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.45
+
+- Plein écran (demande 284, les quatre) : ordinateur, Android et iPad passent en plein écran ; sur iPhone, une aide en trois dessins montre comment ajouter la formation à l'écran d'accueil, d'où elle s'ouvre sans barres du navigateur (manifeste d'application, icône). Téléphone : ligne « Plein écran » dans la feuille Options.
+
 ### 0.9.44
 
 - Narration toujours complète (demande 282) : la fin de la démonstration attend la dernière phrase ; une phrase n'en coupe jamais une autre. La phrase dite s'écrit dans le panneau « À faire maintenant » (titre « Démonstration », petits boutons Continuer et Arrêter) ; aucune carte ne couvre la scène.

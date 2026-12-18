@@ -1343,6 +1343,7 @@ class App {
     $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
     this.syncFullscreenBtn();
     document.addEventListener('fullscreenchange', () => this.syncFullscreenBtn());
+    document.addEventListener('pleinecran', () => this.syncFullscreenBtn());   // app/plein-ecran.js (iPhone, écran d'accueil)
   }
   syncMode() {
     const m = $('#mode-badge'), st = !!this.settings.student;
@@ -1394,11 +1395,11 @@ class App {
     }
   }
   syncFullscreenBtn() {
-    const on = !!document.fullscreenElement;
+    const pe = window.pleinEcran, on = pe ? pe.actif : !!document.fullscreenElement;
     const svg = (paths) => `<svg class="fs-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">${paths.map((d, i) => `<path class="c${i}" d="${d}"/>`).join('')}</svg>`;
     $$('.fs-btn').forEach((b) => {
       b.innerHTML = on ? svg(['M9 4v5H4', 'M20 9h-5V4', 'M15 20v-5h5', 'M4 15h5v5']) : svg(['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5']);
-      b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
+      b.title = on ? 'Quitter le plein écran' : pe && pe.aideSeulement ? 'Plein écran : ajouter la formation à l\'écran d\'accueil' : 'Plein écran (F11)';
     });
   }
   // Taille du texte (comme le chariot) : 150 % sur les écrans de 1800 px et plus, 85 % sous 1300 px ou sur écran
@@ -1661,7 +1662,7 @@ class App {
       case 'narr-text': this.openNarrSheet(); break;
       case 'narr-text-close': this.closeNarrSheet(); break;
       case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
-      case 'fullscreen': if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); break;
+      case 'fullscreen': if (window.pleinEcran) window.pleinEcran.basculer(); else if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); break;
       case 'mode-toggle': this.setStudent(!this.settings.student); break;
       case 'slide-next': case 'slide-prev': {
         const k = this.currentTab;

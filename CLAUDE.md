@@ -87,6 +87,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   (demande 281), la caméra ne bouge pas : `cueDest()` affiche « Prochaine destination : … » avec le pictogramme de la cible
   (`say(…, ico)`), la cible du plan pulse plus fort 3 s (`destCue`, `Minimap`) et la consigne « À faire maintenant » s'allume
   une fois (`.dr-now.dest-new` ; `.dest-still` si les animations sont réduites ou figées). Test : `tests/interface.js`.
+- Plein écran et application web (demande 284, les quatre) : `app/plein-ecran.js` = **module commun**, copie exacte dans les
+  quatre (le modifier dans une formation, puis le recopier dans les quatre ; il ne lit que le document : titre, icône, variables des thèmes).
+  Ordinateur, Android, iPad : API plein écran ; iPhone : le bouton plein écran (`.fs-btn`) ouvre l'aide en images « Sur l'écran
+  d'accueil » (téléphone : aussi la ligne « Plein écran » de la feuille Options, `.pe-row`, ajoutée par le module) ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
+  (`npm run icones`, `tools/icones-app.js`, rendu de l'accueil 3D). Test : `npm run test:plein-ecran` (`tests/plein-ecran.js`).
 - Axes du modèle 3D : x vers l'avant (origine à l'articulation centrale), y vers le haut, z vers la droite de
   l'opérateur (porte et marches à gauche, -z). Pose : `lift` 0 à 1, `curl` en radians (+ = cavé), `steer` en radians.
 - Image d'accueil `assets/chargeur.png` : `npm run capture` (site servi sur le port 8765), puis la convertir en
