@@ -71,7 +71,7 @@ export const WELCOME_CHOICES_CLASSE = "Le mode classe est activé : toutes les s
 export const THEORY = [
   {
     t: 'Connaître sa machine et son manuel', w: 'Formation', ill: 'manuel',
-    d: "Chaque modèle de chargeur a ses commandes et ses limites. Lisez le **manuel du fabricant** avant de conduire un nouveau modèle : vous saurez où est chaque commande et ce qu'elle fait.",
+    d: "Chaque modèle de chargeur a ses commandes et ses limites. Apprenez celles du modèle que vous conduisez : vous éviterez une **erreur de commande**.",
     p: [
       "L'employeur doit vous **former** et vous **superviser** avant de vous confier le chargeur (LSST, art. 51).",
       "Suivez aussi les **règles de votre employeur** et celles du chantier. La loi vous demande de protéger votre santé et celle des autres (LSST, art. 49).",
