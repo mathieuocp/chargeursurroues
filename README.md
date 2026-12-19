@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.60
+
+- Film « Charger le camion loin d'une ligne électrique » : la distance affichée est la vraie distance entre le godet et le fil, avec « minimum 3 m » (rouge sous 3 m, vert au-dessus). La zone interdite de 3 m autour des fils est dessinée en transparence. Quand le godet arrive tout près du fil, un arc électrique saute du fil au godet (gros plan ; fixe avec « Figer les animations »). Arrêts sur image et légendes à jour.
+
 ### 0.9.59
 
 - Films de prévention : les parties s'appellent « Situation dangereuse » (en rouge) et « Méthode sécuritaire » (en vert). Les descriptions disent « une situation dangereuse, puis la méthode de travail sécuritaire » (accueil, section Prévention, guide du formateur, narration).

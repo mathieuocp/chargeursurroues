@@ -16,6 +16,7 @@
 //   film 4 (articulation) : p. 33, « Risque de coincement au niveau de l'articulation du châssis lorsque la machine braque » ;
 //   film 3 (ligne électrique) : p. 17, ne pas travailler près de câbles électriques ; distance de 3 m sous 125 000 V : Code de sécurité pour les travaux de construction, art. 5.2.1 (fiche de src/data.js) ;
 //     camion placé loin de la ligne avant de charger : même règle (le godet levé pour vider ne doit jamais approcher à moins de 3 m) ;
+//     arc électrique qui saute du fil au godet avant le contact : même fiche (« un godet levé près d'une ligne électrique peut créer un arc ») ;
 //   film 1 (recul) : le chauffeur du camion va au bureau du chantier par le passage pour piétons (trajet de la cour, src/sim-site.js) ;
 //   film 6 (camion) : le document ne parle pas de la cabine du camion (p. 53 et 54 : vider au centre de la benne, vérifier que le
 //     camion n'est plus dessous avant d'abaisser) ; « aucune charge au-dessus de la tête des travailleurs » : Code de sécurité pour les
@@ -136,31 +137,50 @@ export function tireContact(S, x, z) {
 
 // ---------------------------------------------------------------- ligne électrique (film 3)
 // Ligne de distribution le long de l'aire du camion (sud-nord, x = 7,5), sur deux poteaux ; les fils pendent un peu
-// entre les poteaux (point le plus bas au milieu). Plus bas point : 5,3 m. Le camion, à sa place habituelle, a
-// l'arrière de la benne sous le fil extérieur. Godet levé au maximum : le haut du godet monte à environ 6,1 m.
-export const LINE = { x: 7.5, z0: -6.0, z1: 25.0, top: 7.0, low: 5.3, wires: [-0.75, 0, 0.75] };
+// entre les poteaux (point le plus bas au milieu). wireHeight(z) = axe du fil dessiné (src/prevention.js) : la distance
+// se mesure au fil tel qu'il est à l'écran. Le camion, à sa place habituelle, a l'arrière de la benne sous le fil extérieur.
+// min : distance minimale d'approche d'une ligne de moins de 125 000 V, 3 m (Code de sécurité pour les travaux de
+// construction, art. 5.2.1 ; fiche « Rester loin des lignes électriques » de src/data.js). Zone interdite = tout ce
+// qui est à moins de 3 m d'un fil (enveloppe en transparence autour des fils, src/prevention.js).
+// jump : distance où le film montre l'arc qui saute du fil au godet (« un godet levé près d'une ligne peut créer un
+// arc », même fiche). Valeur de mise en scène seulement : elle n'est ni affichée ni dite.
+export const LINE = { x: 7.5, z0: -6.0, z1: 25.0, top: 7.0, low: 5.3, wires: [-0.75, 0, 0.75], r: 0.025, min: 3, jump: 0.5 };
 export function wireHeight(z) {
   const m = (LINE.z0 + LINE.z1) / 2, hw = (LINE.z1 - LINE.z0) / 2, k = Math.max(-1, Math.min(1, (z - m) / hw));
-  return LINE.low + (LINE.top - 0.2 - LINE.low) * k * k;
+  return LINE.low + (LINE.top + 0.15 - LINE.low) * k * k;
 }
-// haut du godet (point le plus haut du dos du godet, repère du godet) : point du monde ; w = côté (−1,4 à 1,4 m)
+// contour extérieur du godet (repère du godet : bx, by ; src/loader.js, buildBucket) : lèvre roulée, dos, fond,
+// lame, bout des dents, haut des flancs. Côtés : w de −1,5 à 1,5 m (largeur 3,0 m).
+const BUCKET_OUT = [[0.70, 1.10], [0.36, 1.01], [0.12, 0.64], [0.06, 0.2], [0.08, -0.17], [0.28, -0.5], [0.7, -0.56], [1.52, -0.58], [1.97, -0.52], [0.9, 0.95]];
+const BUCKET_W = [-1.5, -0.75, 0, 0.75, 1.5];
+// haut du godet (lèvre supérieure) : point du monde ; w = côté
 export function bucketTop(S, w = 0) {
-  const p = S.bucket(1.54, 1.1), [x, z] = S.frontPt(p.x, w);
+  const p = S.bucket(0.70, 1.10), [x, z] = S.frontPt(p.x, w);
   return [x, S.y + p.y, z];
 }
-// distance (m) entre le haut du godet (coins et milieu) et le fil le plus proche, et le point du fil
+// distance (m) entre la tôle du godet et le fil le plus proche (surface du fil), avec les deux points les plus proches :
+// p (sur le fil) et from (sur le godet)
 export function lineGap(S) {
   let best = null;
-  for (const w of [-1.4, 0, 1.4]) {
-    const [x, y, z] = bucketTop(S, w);
-    for (const dx of LINE.wires) {
-      const wx = LINE.x + dx, wy = wireHeight(z), d = Math.hypot(x - wx, y - wy);
-      if (!best || d < best.d) best = { d, p: [wx, wy, z], from: [x, y, z], hit: d < 0.12 || (Math.abs(x - wx) < 0.2 && y > wy - 0.04) };
+  for (const [bx, by] of BUCKET_OUT) {
+    const b = S.bucket(bx, by), y = S.y + b.y;
+    for (const w of BUCKET_W) {
+      const [x, z] = S.frontPt(b.x, w);
+      for (const dx of LINE.wires) {
+        const wx = LINE.x + dx;
+        // point du fil le plus proche : le fil est presque droit, on cherche autour de z
+        let bz = z, bd = Infinity;
+        for (let k = -4; k <= 4; k++) { const zz = z + k * 0.15, d = Math.hypot(x - wx, y - wireHeight(zz), z - zz); if (d < bd) { bd = d; bz = zz; } }
+        const d = bd - LINE.r;
+        if (!best || d < best.d) best = { d, p: [wx, wireHeight(bz), bz], from: [x, y, z] };
+      }
     }
   }
+  if (best) { best.hit = best.d < LINE.jump; best.inside = best.d < LINE.min; }
   return best;
 }
-const WIRE = (c) => { const g = lineGap(c.S); return g ? g.p : [LINE.x, LINE.low, -25.3]; };
+// milieu de l'arc (entre le fil et le godet), pour le gros plan
+const ARC_MID = (c) => { const g = c.state.arc || c.state.gap || lineGap(c.S); return g.p.map((v, i) => (v + g.from[i]) / 2); };
 
 
 // ---------------------------------------------------------------- opérateur qui descend du chargeur (film 5)
@@ -275,6 +295,8 @@ function blockRoom(c, x, z, dir) {
 const CAM_LIGNE = { mode: 'fixed', pos: [-2.5, 5.2, -3.5], look: [10, 2.6, 12], fov: 48 };
 // le camion et les fils au-dessus de la benne, vus du sud-ouest, d'en bas
 const SHOT_TRUCK_LINE = view(() => [11, 3.2, 15], [2.6, 1.7, 8.6], 64);
+// l'arc entre le fil et le godet, vu de l'ouest, à hauteur du godet levé
+const SHOT_ARC = near(ARC_MID, [3.2, 4.4, -5.5], 24);
 
 const CHAUF = [[12.6, 12.4], [6.6, 5.2], [5.0, 2.2], [4.2, 0.6], [4.2, -9.8], [-6, -9.8]];
 const MEET = 2;                                        // point du trajet sur la ligne du chargeur
@@ -423,11 +445,12 @@ export const FILMS = [
     showGap: true,
     stops: [
       { when: (c) => c.S.frontPt(2.45, 0)[1] > 5.8, target: () => [LINE.x + 0.75, wireHeight(14.5), 14.5], shot: SHOT_TRUCK_LINE,
-        say: 'Le camion est stationné sous une ligne électrique. Le godet passe déjà à moins de 3 m des fils.' },
-      { when: (c) => c.S.lift > 0.3, target: BUCKET, shot: near(off(BUCKET, 0, 1.4, 0), [4.6, 1.6, -6.0], 46),
-        say: 'L\'opérateur lève le godet pour le vider dans la benne. Le godet monte vers les fils.' },
-      { seg: 'contact', after: 0.3, target: WIRE, kind: 'consequence', shot: near(WIRE, [3.0, 3.6, -5.0], 44),
-        say: 'Le godet touche un fil : le courant passe dans la machine et dans le sol autour d\'elle.' },
+        say: 'Le camion est stationné sous une ligne électrique. Pour vider le godet dans la benne, il faut le lever sous les fils.' },
+      // la distance réelle passe sous la distance minimale (3 m) : le godet entre dans la zone tracée autour des fils
+      { when: (c) => c.state.gap && c.state.gap.d < LINE.min, target: BUCKET, shot: near(off(BUCKET, 0, 1.4, 0), [4.6, 1.6, -6.0], 46),
+        say: 'L\'opérateur lève le godet pour le vider. Le godet entre dans la zone de 3 m autour des fils.' },
+      { seg: 'contact', after: 0.3, target: ARC_MID, kind: 'consequence', shot: SHOT_ARC,
+        say: 'Le godet est trop près d\'un fil : un arc électrique saute du fil au godet. Le courant passe dans la machine et dans le sol autour d\'elle.' },
     ],
     retenir: 'Placez le camion loin d\'une ligne électrique, et gardez le godet à 3 m ou plus des fils.',
     lesson: [
@@ -442,8 +465,8 @@ export const FILMS = [
         segments: [
           { d: 4.5, intro: true, in: { brake: 1 }, cap: 'Le camion attend sous une ligne électrique de moins de 125 000 volts. La distance minimale est de 3 m.' },
           { id: 'go', d: 14, in: (c) => ({ throttle: 0.3, lift: c.S.frontPt(2.45, 0)[1] > 6.5 ? 1 : 0 }), cap: 'L\'opérateur roule vers la benne et lève le godet pour la vider.',
-            every(c) { const g = lineGap(c.S); c.state.gap = g; if (g && g.hit) c.contact(g.p); } },
-          { id: 'contact', d: 2.6, in: { brake: 1 }, cap: 'Le godet touche un fil de la ligne.' },
+            every(c) { const g = lineGap(c.S); c.state.gap = g; if (g && g.hit) { c.state.arc = g; c.contact(g.p); } } },
+          { id: 'contact', d: 2.6, in: { brake: 1 }, cap: 'Un arc électrique saute du fil au godet.', shot: { at: 0, cam: SHOT_ARC } },
         ],
       },
       {

@@ -6,7 +6,7 @@
 // Données des films : src/films.js. Le film est dessiné par le moteur 3D de l'application dans un coin de l'image,
 // puis copié dans le cadre de la page (comme l'accueil 3D, src/home3d.js).
 import * as THREE from 'three';
-import { FILMS, FILM_VOICE, filmOpenVoice, retenirVoice, LINE, wireHeight, bucketTop } from './films.js';
+import { FILMS, FILM_VOICE, filmOpenVoice, retenirVoice, LINE, wireHeight } from './films.js';
 import { ILLUS } from './illustrations.js';
 import { Personnage, DIM } from './personnage.js';
 
@@ -17,6 +17,9 @@ const H = 1 / 120;
 // plan (le temps de le voir), sinon 0,6 s ; fondu entre deux plans : 0,9 s
 export const STOP_TAIL = 1.0, STOP_TAIL_WIDE = 0.6, FADE = 0.9;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+const nf0 = (n) => n.toLocaleString('fr-CA', { maximumFractionDigits: 1 });
+// arc électrique : durée (s) et brèves coupures (vacillement)
+const ARC_DUR = 2.0, ARC_GAPS = [[0.5, 0.6], [1.1, 1.18], [1.6, 1.66]];
 const nf = (n) => n.toLocaleString('fr-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const BADGE = { bad: 'Situation dangereuse', key: 'Les moments clés', good: 'Méthode sécuritaire', ret: 'À retenir' };
 const SVG = {
@@ -173,15 +176,49 @@ export class Prevention {
       for (const dx of LINE.wires) { const i = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.22, 10), ins); i.position.set(LINE.x + dx, LINE.top + 0.06, z); g.add(i); }
     }
     for (const dx of LINE.wires) {
-      const pts = []; for (let k = 0; k <= 24; k++) { const z = LINE.z0 - 6 + (LINE.z1 - LINE.z0 + 12) * k / 24; pts.push(new THREE.Vector3(LINE.x + dx, wireHeight(Math.max(LINE.z0, Math.min(LINE.z1, z))) + 0.17, z)); }
+      const pts = []; for (let k = 0; k <= 24; k++) { const z = LINE.z0 - 6 + (LINE.z1 - LINE.z0 + 12) * k / 24; pts.push(new THREE.Vector3(LINE.x + dx, wireHeight(Math.max(LINE.z0, Math.min(LINE.z1, z))), z)); }
       const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.025, 6), wireM); g.add(w);
     }
-    // arc électrique au point de contact
+    // distance minimale d'approche (LINE.min, 3 m) : enveloppe en transparence autour des trois fils (tout point à moins
+    // de 3 m d'un fil) ; coupe en « stade » (rectangle entre les fils extérieurs, demi-cercles de 3 m), le long des fils.
+    // Son bord du bas est tracé : c'est la limite que le godet ne doit pas franchir.
+    {
+      const R = LINE.min, half = (LINE.wires[LINE.wires.length - 1] - LINE.wires[0]) / 2, cx = LINE.x + (LINE.wires[0] + LINE.wires[LINE.wires.length - 1]) / 2;
+      const ring = []; const NA = 16;
+      for (let k = 0; k <= NA; k++) { const a = -Math.PI / 2 + Math.PI * k / NA; ring.push([half + R * Math.cos(a), R * Math.sin(a)]); }
+      for (let k = 0; k <= NA; k++) { const a = Math.PI / 2 + Math.PI * k / NA; ring.push([-half + R * Math.cos(a), R * Math.sin(a)]); }
+      const NZ = 40, za = LINE.z0 - 6, zb = LINE.z1 + 6, pos = [], idx = [], bottom = [];
+      for (let j = 0; j <= NZ; j++) {
+        const z = za + (zb - za) * j / NZ, y0 = wireHeight(Math.max(LINE.z0, Math.min(LINE.z1, z)));
+        for (const [dx, dy] of ring) pos.push(cx + dx, y0 + dy, z);
+        bottom.push(new THREE.Vector3(cx, y0 - R, z));
+      }
+      const n = ring.length;
+      for (let j = 0; j < NZ; j++) for (let k = 0; k < n - 1; k++) { const a = j * n + k, b = a + n; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+      const zg = new THREE.BufferGeometry(); zg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); zg.setIndex(idx);
+      // une seule épaisseur, vue de l'extérieur (les faces regardent vers l'intérieur : BackSide)
+      this.zone = new THREE.Mesh(zg, new THREE.MeshBasicMaterial({ color: 0xff6a3d, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.BackSide }));
+      this.zone.renderOrder = 4; g.add(this.zone);
+      // contour de la zone tous les 3,5 m (coupes en travers des fils)
+      const ringM = new THREE.LineBasicMaterial({ color: 0xff6a3d, transparent: true, opacity: 0.45 });
+      for (let z = LINE.z0 + 1; z < LINE.z1; z += 3.5) {
+        const y0 = wireHeight(z), pts = ring.map(([dx, dy]) => new THREE.Vector3(cx + dx, y0 + dy, z));
+        g.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), ringM));
+      }
+      this.zoneEdge = new THREE.Line(new THREE.BufferGeometry().setFromPoints(bottom), new THREE.LineDashedMaterial({ color: 0xff6a3d, dashSize: 0.5, gapSize: 0.3, transparent: true, opacity: 0.9 }));
+      this.zoneEdge.computeLineDistances(); g.add(this.zoneEdge);
+    }
+    // arc électrique : éclair bleu-blanc du point du fil le plus proche au point du godet le plus proche (tube refait
+    // 20 fois par seconde), lueurs aux deux bouts, lumière qui flashe
     const arc = this.arc = new THREE.Group(); arc.visible = false; d.yard.g.add(arc);
-    this.arcCore = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), new THREE.MeshBasicMaterial({ color: 0xcfe8ff }));
-    this.arcGlow = new THREE.Mesh(new THREE.SphereGeometry(0.6, 14, 10), new THREE.MeshBasicMaterial({ color: 0x7fc4ff, transparent: true, opacity: 0.35, depthWrite: false }));
-    this.arcLight = new THREE.PointLight(0x9fd4ff, 0, 12);
-    arc.add(this.arcCore, this.arcGlow, this.arcLight);
+    this.boltCore = new THREE.MeshBasicMaterial({ color: 0xf2f8ff, toneMapped: false });
+    this.boltGlow = new THREE.MeshBasicMaterial({ color: 0x6fb8ff, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false });
+    this.bolt = []; this.boltKey = null;
+    this.arcCore = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: 0xe6f3ff, toneMapped: false }));
+    this.arcGlow = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), new THREE.MeshBasicMaterial({ color: 0x5aaeff, transparent: true, opacity: 0.45, depthWrite: false }));
+    this.arcGlow2 = this.arcGlow.clone();
+    this.arcLight = new THREE.PointLight(0xa8d8ff, 0, 14);
+    arc.add(this.arcCore, this.arcGlow, this.arcGlow2, this.arcLight);
     // distance entre le godet et la ligne : trait (rouge sous 3 m, vert au-delà)
     const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
     this.gapLine = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: 0xda3a42, dashSize: 0.18, gapSize: 0.12, depthTest: false }));
@@ -321,7 +358,7 @@ export class Prevention {
       door: (a) => this.setDoor(a),
       chunk: (p, v) => this.dropChunk(p, v),          // morceau de gravier qui tombe (film 5)
       rnd: () => this.rnd(),
-      contact(p) { if (self.arcAt) return; self.arcAt = p; this.state.frozen = true; S.v = 0; if (!self.silent) self.zap(); self.jump('contact'); },
+      contact(p) { if (self.arcAt) return; self.arcAt = p; self.arcT0 = self.runTime; this.state.frozen = true; S.v = 0; if (!self.silent) self.zap(); self.jump('contact'); },
       // la personne est heurtée par la machine : elle part et tombe dans le sens de la vitesse du point qui la touche
       // contact : point de la machine qui touche (x, z) et normale n (de la machine vers la personne)
       // room(dir) : place libre (m) devant la personne dans le sens de la chute ; elle bute contre ce qui l'arrête
@@ -692,6 +729,30 @@ export class Prevention {
     const alarm = this.phase.alarm !== false && ((S.gear === 'AR' && Math.abs(S.v) > 0.05 && !this.ctx.state.frozen) || this.runTime < (this.alarmUntil || 0));
     if (alarm) { this.bk = (this.bk || 0) + dt; if (this.bk > 0.9) { this.bk = 0; d.beep(1250, 0.45, 0.05); } } else this.bk = 0.8;
   }
+  // éclair entre a (fil) et b (godet) : ligne brisée (graine = step), tube blanc et halo bleu ; une petite branche
+  makeBolt(a, b, step) {
+    for (const m of this.bolt) { this.arc.remove(m); m.geometry.dispose(); }
+    this.bolt = [];
+    let seed = (step * 9301 + 49297) % 233280; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280 - 0.5;
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B), N = 9, J = Math.max(0.08, L * 0.32);
+    const pts = [];
+    for (let k = 0; k <= N; k++) {
+      const p = A.clone().lerp(B, k / N);
+      if (k > 0 && k < N) p.add(new THREE.Vector3(rnd() * J, rnd() * J, rnd() * J));
+      pts.push(p);
+    }
+    const add = (P, r1, r2) => {
+      const c = new THREE.CatmullRomCurve3(P, false, 'catmullrom', 0.1);
+      const core = new THREE.Mesh(new THREE.TubeGeometry(c, P.length * 3, r1, 6), this.boltCore);
+      const glow = new THREE.Mesh(new THREE.TubeGeometry(c, P.length * 3, r2, 8), this.boltGlow);
+      core.renderOrder = glow.renderOrder = 6;
+      this.arc.add(core, glow); this.bolt.push(core, glow);
+    };
+    add(pts, 0.02, 0.06);
+    const i0 = 3 + Math.floor((rnd() + 0.5) * 3), br = [pts[i0]];
+    for (let k = 1; k <= 3; k++) br.push(pts[i0].clone().add(new THREE.Vector3(rnd() * J * k, (rnd() - 0.3) * J * k, rnd() * J * k)));
+    add(br, 0.007, 0.028);
+  }
   zap() { const d = this.app.drive; d.beep(70, 1.2, 0.12); d.beep(2600, 0.35, 0.03); }
 
   // ------------------------------------------------------------- plans (demande 283)
@@ -751,15 +812,23 @@ export class Prevention {
         if (ax.lengthSq() > 1e-6) W.g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax.normalize(), F.ang));
       }
     }
-    // arc électrique
-    this.arc.visible = !!this.arcAt;
-    if (this.arcAt) {
-      this.arc.position.set(...this.arcAt);
-      const f = 0.6 + Math.random() * 0.8;
-      this.arcCore.scale.setScalar(f); this.arcGlow.scale.setScalar(0.7 + Math.random() * 0.9);
-      this.arcLight.intensity = 30 * f;
+    // arc électrique (film 3) : bref (ARC_DUR), qui vacille ; figé avec « Figer les animations »
+    const still = !!(app.settings.stillIllus || app.settings.reduceMotion);
+    const A = this.arcAt && this.ctx.state.arc, ta = A ? this.runTime - (this.arcT0 || 0) : 0;
+    const arcOn = !!A && ta < ARC_DUR && (still || !ARC_GAPS.some(([a, b]) => ta >= a && ta < b));
+    this.arc.visible = arcOn;
+    if (arcOn) {
+      const step = still ? 0 : Math.floor(this.runTime * 20), key = `${step}|${A.p.join()}|${A.from.join()}`;
+      if (key !== this.boltKey) { this.boltKey = key; this.makeBolt(A.p, A.from, step); }
+      const f = still ? 1 : 0.7 + 0.6 * Math.abs(Math.sin(step * 2.3));
+      this.arcCore.position.set(...A.from); this.arcGlow.position.set(...A.from); this.arcGlow2.position.set(...A.p);
+      this.arcGlow.scale.setScalar(f); this.arcGlow2.scale.setScalar(f * 0.8);
+      this.arcLight.position.set(...A.p.map((v, i) => (v + A.from[i]) / 2));
+      this.arcLight.intensity = 160 * f;
     }
-    // distance godet – ligne
+    // enveloppe de la distance minimale : plus marquée quand le godet y entre
+    if (this.zone) this.zone.material.opacity = this.ctx.state.gap && this.ctx.state.gap.inside ? 0.14 : 0.07;
+    // distance godet – ligne : trait du point du godet le plus proche au point du fil le plus proche
     const gp = this.film.showGap && this.ctx.state.gap;
     const lab = $('#pv-dist');
     this.gapLine.visible = !!gp && !this.arcAt;
@@ -767,7 +836,7 @@ export class Prevention {
       const pa = this.gapLine.geometry.attributes.position;
       pa.setXYZ(0, ...gp.from); pa.setXYZ(1, ...gp.p); pa.needsUpdate = true;
       this.gapLine.computeLineDistances();
-      this.gapLine.material.color.setHex(gp.d < 3 ? 0xda3a42 : 0x2e7d4f);
+      this.gapLine.material.color.setHex(gp.d < LINE.min ? 0xda3a42 : 0x2e7d4f);
     }
     d.sunFollow();
     // caméra
@@ -806,11 +875,12 @@ export class Prevention {
       if (mk.style.width !== big) { mk.style.width = big; mk.style.height = big; }
     }
     $('#pv-stage').classList.toggle('pv-holding', !!(this.hold && this.hold.type === 'stop'));
-    // étiquette arrondie vers le bas : 2,96 m s'affiche 2,9 m, sous 3 m comme le moment clé (pas 3,0 m)
+    // distance réelle entre la tôle du godet et le fil le plus proche, et la distance minimale d'approche (LINE.min) ;
+    // arrondie vers le bas : 2,96 m s'affiche 2,9 m, sous 3 m comme le moment clé (pas 3,0 m)
     if (gp && !this.arcAt) {
       const q = proj([(gp.from[0] + gp.p[0]) / 2, (gp.from[1] + gp.p[1]) / 2, (gp.from[2] + gp.p[2]) / 2]);
       lab.classList.toggle('hidden', !q);
-      if (q) { lab.style.left = `${q[0]}px`; lab.style.top = `${q[1]}px`; lab.textContent = `${nf(Math.floor(gp.d * 10 + 1e-6) / 10)} m`; lab.classList.toggle('far', gp.d >= 3); }
+      if (q) { lab.style.left = `${q[0]}px`; lab.style.top = `${q[1]}px`; lab.innerHTML = `${nf(Math.max(0, Math.floor(gp.d * 10 + 1e-6) / 10))} m<small>minimum ${nf0(LINE.min)} m</small>`; lab.classList.toggle('far', gp.d >= LINE.min); }
     } else lab.classList.add('hidden');
   }
 

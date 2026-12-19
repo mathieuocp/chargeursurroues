@@ -192,12 +192,12 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ### 3. Charger le camion loin d'une ligne électrique
 
 - Risque : électrisation
-- Moment clé (arrêt sur image) : Le camion est stationné sous une ligne électrique. Le godet passe déjà à moins de 3 m des fils.
-- Moment clé (arrêt sur image) : L'opérateur lève le godet pour le vider dans la benne. Le godet monte vers les fils.
-- Moment clé (arrêt sur image) : Le godet touche un fil : le courant passe dans la machine et dans le sol autour d'elle.
+- Moment clé (arrêt sur image) : Le camion est stationné sous une ligne électrique. Pour vider le godet dans la benne, il faut le lever sous les fils.
+- Moment clé (arrêt sur image) : L'opérateur lève le godet pour le vider. Le godet entre dans la zone de 3 m autour des fils.
+- Moment clé (arrêt sur image) : Le godet est trop près d'un fil : un arc électrique saute du fil au godet. Le courant passe dans la machine et dans le sol autour d'elle.
 - Pratique à risque : Le camion attend sous une ligne électrique de moins de 125 000 volts. La distance minimale est de 3 m.
 - Pratique à risque : L'opérateur roule vers la benne et lève le godet pour la vider.
-- Pratique à risque : Le godet touche un fil de la ligne.
+- Pratique à risque : Un arc électrique saute du fil au godet.
 - Bonne pratique : Même chargement. Avant de charger, l'opérateur repère la ligne au-dessus du camion.
 - Bonne pratique : Il demande au chauffeur d'avancer le camion, loin de la ligne.
 - Bonne pratique : Il lève le godet loin des fils : le godet reste à plus de 3 m de la ligne.
