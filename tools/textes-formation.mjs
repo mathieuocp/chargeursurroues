@@ -4,7 +4,7 @@
 // Usage : npm run textes   (à relancer après tout changement de texte)
 import { writeFileSync } from 'node:fs';
 import * as D from '../src/data.js';
-import { FILMS } from '../src/films.js';
+import { FILMS, filmSource } from '../src/films.js';
 import { EXERCISES } from '../src/sim-exercises.js';
 import { PROCEDURES } from '../src/procedures.js';
 
@@ -64,6 +64,7 @@ h(2, 'Section 3 : prévention (films)');
 FILMS.forEach((f, i) => {
   h(3, `${i + 1}. ${f.title}`);
   li(`Risque : ${f.risk}`);
+  if (filmSource(f)) li(filmSource(f));
   (f.stops || []).forEach((s) => li(`Moment clé (arrêt sur image) : ${s.say}`));
   (f.phases || []).forEach((ph) => (ph.segments || []).forEach((sg) => sg.cap && li(`${ph.kind === 'good' ? 'Bonne pratique' : 'Pratique à risque'} : ${sg.cap}`)));
   li(`À retenir : ${f.retenir || ''} ${(f.lesson || []).join(' ')}`);

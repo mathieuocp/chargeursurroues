@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-title" content="Chargeur sur roues">
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues, avec simulateur 3D : sécurité, stabilité et techniques de travail, pièces du chargeur et poste de conduite, quiz, vérification journalière et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.62">
-<link rel="stylesheet" href="app/style-tech.css?v=0.9.62">
-<link rel="stylesheet" href="app/style.css?v=0.9.62">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.63">
+<link rel="stylesheet" href="app/style-tech.css?v=0.9.63">
+<link rel="stylesheet" href="app/style.css?v=0.9.63">
 <!-- apparences Claire et Nuit (copies du chariot), puis leurs règles pour les sections et les styles du chargeur -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.62">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.62">
-<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.62">
-<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.62">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.63">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.63">
+<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.63">
+<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.63">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -184,7 +184,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <div id="pv-mark" class="pv-mark hidden" aria-hidden="true"><i></i><i></i></div>
           <span class="pv-hold" aria-hidden="true">Arrêt sur image</span>
           <span id="pv-dist" class="pv-dist hidden" aria-hidden="true"></span>
-          <div class="pv-head"><b id="pv-title"></b><span id="pv-risk"></span></div>
+          <div class="pv-head"><b id="pv-title"></b><span id="pv-risk"></span><span id="pv-src" class="pv-src"></span></div>
           <button type="button" id="pv-go" class="pv-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Lancer la situation</button>
           <div id="pv-end" class="pv-end hidden"></div>
         </div>
@@ -587,6 +587,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/plein-ecran.js" defer></script>
 <script src="app/correcteur.js" data-formation="Chargeur sur roues" defer></script>
-<script src="app/chargeur.js?v=0.9.62"></script>
+<script src="app/chargeur.js?v=0.9.63"></script>
 </body>
 </html>

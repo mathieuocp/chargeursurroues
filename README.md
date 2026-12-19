@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.63
+
+- Prévention, films tirés d'accidents réels (demande 298) : « Tenir les piétons hors de la zone de déneigement » (rapport d'enquête EN004398, CNESST, Laval, 2023) ; « Rouler godet bas pour voir devant » (EN004234, Mont-Laurier, 2019) ; « Charger le camion loin d'une ligne électrique » (gardé) ; nouveau film « Cadenasser avant de remplacer un boyau » (EN004349, Gatineau, 2022). Retirés : pente, articulation, godet au-dessus de la cabine. Chaque film affiche sa source. 4 films.
+
 ### 0.9.62
 
 - Films vraisemblables (demande 295, choix du propriétaire) : « pente », le gravier va vers une zone de remblai au bas de la rampe (la bonne version y vide le godet) ; « quitter la machine », un manœuvre nivelle le gravier à la pelle au pied des blocs, et l'opérateur descend pour lui parler.

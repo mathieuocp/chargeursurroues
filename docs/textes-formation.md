@@ -17,7 +17,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Mots à surveiller
 
 - « blessure grave » : 2
-- « jamais » : 15
+- « jamais » : 11
 
 ## Accueil
 
@@ -157,44 +157,46 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 ## Section 3 : prévention (films)
 
 
-### 1. Vérifier l'alarme de recul, puis regarder derrière
+### 1. Tenir les piétons hors de la zone de déneigement
 
-- Risque : piéton heurté dans l'angle mort
-- Moment clé (arrêt sur image) : Le chauffeur du camion marche vers le bureau du chantier. Son trajet passe derrière le chargeur.
-- Moment clé (arrêt sur image) : L'opérateur regarde devant lui. Il ne regarde ni derrière lui ni dans les rétroviseurs.
-- Moment clé (arrêt sur image) : L'alarme de recul ne sonne pas : le chauffeur n'est pas averti.
-- Moment clé (arrêt sur image) : Le contrepoids heurte le chauffeur.
-- Pratique à risque : Le godet est plein. Le chauffeur du camion descend de sa cabine et va au bureau du chantier.
-- Pratique à risque : Le chargeur recule pour repartir vers le camion. L'opérateur regarde devant lui.
-- Pratique à risque : Le contrepoids heurte le chauffeur.
-- Bonne pratique : Même situation : le godet est plein, et le chauffeur du camion va au bureau du chantier.
-- Bonne pratique : L'opérateur vérifie que l'alarme de recul sonne. Elle avertit les piétons derrière la machine.
-- Bonne pratique : Avant de reculer, il tourne la tête et regarde derrière lui et dans les rétroviseurs.
-- Bonne pratique : Il voit le chauffeur derrière le chargeur. Il attend que le chauffeur passe.
-- Bonne pratique : La zone est libre : il recule.
-- À retenir : Avant de reculer, vérifiez que l'alarme de recul fonctionne, puis regardez derrière vous. Vérifiez que l'alarme de recul sonne en marche arrière. Elle avertit les piétons dans la zone cachée derrière le chargeur. Gardez les piétons hors du rayon d'action. Si une personne entre dans la zone, arrêtez la machine.
+- Risque : piéton heurté par le chargeur qui recule
+- Cas réel : rapport d'enquête EN004398, CNESST (Laval, 2023)
+- Moment clé (arrêt sur image) : Le préposé va chercher un panier. Son trajet passe derrière le chargeur, dans la zone de déneigement.
+- Moment clé (arrêt sur image) : À chaque passe, le chargeur recule de plusieurs mètres. Derrière lui, la zone cachée est grande, et rien ne sépare les piétons de la zone de déneigement.
+- Moment clé (arrêt sur image) : Le chargeur recule et heurte le préposé.
+- Pratique à risque : Un chargeur déneige le stationnement d'un commerce : il pousse la neige en va-et-vient. Un préposé ramasse les paniers d'épicerie.
+- Pratique à risque : La neige est poussée contre le banc. Le chargeur va reculer pour la passe suivante.
+- Pratique à risque : Le chargeur recule pour la passe suivante.
+- Pratique à risque : Le chargeur heurte le préposé.
+- Bonne pratique : Même stationnement. L'employeur a balisé la zone de déneigement : les piétons restent dehors.
+- Bonne pratique : Le préposé ramasse les paniers hors de la zone balisée.
+- Bonne pratique : Avant de reculer, l'opérateur vérifie que l'alarme de recul sonne. Elle avertit les piétons derrière la machine.
+- Bonne pratique : Il regarde derrière lui et dans les rétroviseurs.
+- Bonne pratique : La zone derrière le chargeur est libre : il recule.
+- À retenir : Gardez les piétons hors de la zone de déneigement. Avant de reculer, regardez derrière vous et dans les rétroviseurs. L'employeur organise le déneigement pour séparer les piétons des machines : zone balisée, ou ramassage des paniers ailleurs pendant le déneigement. Vérifiez que l'alarme de recul sonne. Si une personne entre dans la zone, arrêtez la machine.
 
-### 2. Godet chargé : descendre en marche arrière
+### 2. Rouler godet bas pour voir devant
 
-- Risque : basculement vers l'avant
-- Moment clé (arrêt sur image) : Le godet est chargé et levé : le centre de gravité est haut.
-- Moment clé (arrêt sur image) : Le chargeur descend en marche avant : le godet, le côté lourd, est du côté du bas.
-- Moment clé (arrêt sur image) : L'opérateur descend vite, puis il freine fort.
-- Moment clé (arrêt sur image) : Les roues arrière quittent le sol : le chargeur bascule vers l'avant.
-- Pratique à risque : Le godet est plein de gravier. L'opérateur transporte le gravier vers la zone de remblai, au bas de la rampe.
-- Pratique à risque : Il descend vite, en marche avant, avec le godet levé.
-- Pratique à risque : Il freine fort dans la descente.
-- Bonne pratique : Même pente, même charge : le godet chargé est bas, et il reste du côté du haut.
-- Bonne pratique : L'opérateur descend en marche arrière, lentement, et regarde derrière lui.
-- Bonne pratique : Le godet chargé reste bas, du côté du haut : le chargeur reste stable sur ses quatre roues.
-- Bonne pratique : Sur le sol plat, il tourne le chargeur vers la zone de remblai.
-- Bonne pratique : Il avance vers le remblai et lève le godet juste au-dessus du tas.
-- Bonne pratique : Il vide le godet sur le remblai.
-- À retenir : Godet chargé, descendez la pente en marche arrière, avec le godet bas. Gardez toujours le côté lourd de la machine du côté du haut de la pente. Sinon, elle peut basculer vers le bas. Godet chargé, le godet est le côté lourd : montez en marche avant et descendez en marche arrière.
+- Risque : piéton heurté dans l'angle mort du godet
+- Cas réel : rapport d'enquête EN004234, CNESST (Mont-Laurier, 2019)
+- Moment clé (arrêt sur image) : Le godet chargé est levé devant la cabine. Il cache le sol et les personnes devant le chargeur.
+- Moment clé (arrêt sur image) : Un piéton traverse au passage pour piétons, devant le chargeur.
+- Moment clé (arrêt sur image) : De son siège, l'opérateur ne voit pas le piéton : le godet le cache.
+- Moment clé (arrêt sur image) : Le chargeur heurte le piéton.
+- Pratique à risque : Le godet est plein. L'opérateur revient du tas avec le godet levé. Un piéton marche vers le passage pour piétons.
+- Pratique à risque : Le chargeur avance vers le passage pour piétons, godet levé.
+- Pratique à risque : Le chargeur heurte le piéton.
+- Bonne pratique : Même trajet, même charge : un piéton marche vers le passage pour piétons.
+- Bonne pratique : L'opérateur roule lentement, godet bas et cavé. Il voit le sol devant le chargeur.
+- Bonne pratique : Il voit le piéton au passage pour piétons : il arrête le chargeur avant le passage.
+- Bonne pratique : Le piéton traverse devant le chargeur arrêté. L'opérateur attend que le passage soit libre.
+- Bonne pratique : Le passage est libre : il klaxonne, puis il repart.
+- À retenir : Roulez avec le godet bas et cavé, lentement. Arrêtez-vous avant le passage d'un piéton. Un godet levé cache le sol devant le chargeur. Si la charge cache la vue, roulez en marche arrière ou travaillez avec un signaleur. Gardez les piétons hors du rayon d'action. Si une personne entre dans la zone, arrêtez la machine.
 
 ### 3. Charger le camion loin d'une ligne électrique
 
 - Risque : électrisation
+- Règle : Code de sécurité pour les travaux de construction, art. 5.2.1
 - Moment clé (arrêt sur image) : Le camion est stationné sous une ligne électrique. Pour vider le godet dans la benne, il faut le lever sous les fils.
 - Moment clé (arrêt sur image) : L'opérateur lève le godet pour le vider. Le godet entre dans la zone de 3 m autour des fils.
 - Moment clé (arrêt sur image) : Le godet est trop près d'un fil : un arc électrique saute du fil au godet. Le courant passe dans la machine et dans le sol autour d'elle.
@@ -208,57 +210,26 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Bonne pratique : Placez le camion loin de la ligne quand c'est possible : le godet reste à plus de 3 m des fils.
 - À retenir : Placez le camion loin d'une ligne électrique, et gardez le godet à 3 m ou plus des fils. La distance de 3 m vaut pour une ligne de moins de 125 000 volts. Plus la tension est haute, plus la distance est grande. Si la machine touche une ligne, restez dans la cabine. Le sol autour de la machine est sous tension : gardez les personnes loin de la machine, du godet et des câbles.
 
-### 4. Rester hors de l'articulation
+### 4. Cadenasser avant de remplacer un boyau
 
-- Risque : coincement entre les roues qui pivotent
-- Moment clé (arrêt sur image) : Le travailleur se tient entre les roues, près de l'articulation. Le moteur tourne.
-- Moment clé (arrêt sur image) : L'opérateur regarde devant lui. Il ne voit pas le travailleur, sous la porte de la cabine.
-- Moment clé (arrêt sur image) : L'opérateur tourne le volant : les deux châssis pivotent à l'articulation.
-- Moment clé (arrêt sur image) : La roue avant pivote, heurte le travailleur et le pousse contre la roue arrière.
-- Pratique à risque : Le moteur tourne. Un travailleur vient remettre un document à l'opérateur. Il s'arrête près des marches, entre les roues.
-- Pratique à risque : L'opérateur tourne le volant vers la gauche.
-- Pratique à risque : Le travailleur est pris entre les deux roues.
-- Bonne pratique : Même situation : un travailleur vient remettre un document à l'opérateur.
-- Bonne pratique : Il reste hors du rayon d'action, devant la cabine, où l'opérateur le voit.
-- Bonne pratique : Le travailleur s'éloigne. L'opérateur le suit des yeux et attend que la zone soit libre.
-- Bonne pratique : La zone est libre : il tourne le volant.
-- À retenir : Moteur en marche, restez hors de l'articulation et de la trajectoire des châssis. Pour tourner, le châssis avant et le châssis arrière pivotent tous les deux à l'articulation. En virage, l'espace entre les châssis se ferme. Pour l'entretien, installez la barre de verrouillage de l'articulation. La barre garde l'articulation ouverte si quelqu'un tourne le volant.
-
-### 5. Immobiliser le chargeur avant de descendre
-
-- Risque : coincement par la machine qui avance seule
-- Moment clé (arrêt sur image) : L'opérateur descend de la cabine. Le moteur tourne, et le sélecteur de marche reste en marche avant.
-- Moment clé (arrêt sur image) : Personne ne tient le frein : le chargeur avance seul, au ralenti.
-- Moment clé (arrêt sur image) : Le manœuvre travaille dos au chargeur, devant les blocs de béton. Le godet est levé à sa hauteur.
-- Moment clé (arrêt sur image) : Le godet pousse le manœuvre contre les blocs : il est coincé.
-- Pratique à risque : Un manœuvre nivelle le gravier à la pelle, au pied des blocs. L'opérateur arrête le chargeur derrière lui pour descendre lui parler.
-- Pratique à risque : Il descend sans serrer le frein de stationnement. Le moteur tourne, et le sélecteur est resté en marche avant.
-- Pratique à risque : Le chargeur avance seul vers le manœuvre.
-- Pratique à risque : Le godet coince le manœuvre contre les blocs de béton.
-- Bonne pratique : Même situation : l'opérateur doit descendre pour parler au manœuvre.
-- Bonne pratique : Il pose le godet à plat au sol.
-- Bonne pratique : Il met le sélecteur de marche au point mort, puis il serre le frein de stationnement.
-- Bonne pratique : Il verrouille les commandes, arrête le moteur et retire la clé.
-- Bonne pratique : Il descend face à la machine, avec trois points d'appui.
-- Bonne pratique : Le chargeur reste immobile, godet au sol. L'opérateur peut aller parler au manœuvre.
-- À retenir : Avant de descendre, posez le godet au sol, mettez le point mort, serrez le frein, verrouillez les commandes, arrêtez le moteur et retirez la clé. Moteur en marche, un chargeur laissé en marche avant avance seul dès que personne ne tient le frein. Mettez le sélecteur au point mort et serrez le frein de stationnement. Verrouillez les commandes hydrauliques. Ainsi, un geste involontaire sur un levier reste sans effet sur le bras.
-
-### 6. Charger par le côté de la benne
-
-- Risque : chute de matériau sur la cabine du camion
-- Moment clé (arrêt sur image) : L'opérateur arrive en face de la cabine du camion, et non en face de la benne.
-- Moment clé (arrêt sur image) : Le godet chargé passe au-dessus de la cabine, où se trouve le chauffeur.
-- Moment clé (arrêt sur image) : Du gravier tombe du godet sur la cabine du camion.
-- Pratique à risque : Le godet est plein de gravier. Le chauffeur attend dans la cabine du camion.
-- Pratique à risque : L'opérateur s'approche de la cabine du camion, godet levé.
-- Pratique à risque : Il tourne vers la benne : le godet passe au-dessus de la cabine.
-- Pratique à risque : Du gravier tombe sur la cabine du camion.
-- Bonne pratique : Même camion, même charge : le chauffeur attend dans sa cabine.
-- Bonne pratique : L'opérateur arrive par le côté de la benne. Il lève le godet avant d'arriver au camion.
-- Bonne pratique : Il vide le godet lentement, au centre de la benne.
-- Bonne pratique : Il recule avant d'abaisser le godet.
-- Bonne pratique : Le godet n'est jamais passé au-dessus de la cabine.
-- À retenir : Chargez le camion par le côté de la benne. Ne passez jamais le godet au-dessus de la cabine. Du matériau peut tomber d'un godet chargé. Passez le godet à côté de la cabine du camion, jamais au-dessus d'une personne. Demandez au chauffeur de rester dans sa cabine ou hors de la zone de chargement.
+- Risque : coincement sous le bras de levage
+- Cas réel : rapport d'enquête EN004349, CNESST (Gatineau, 2022)
+- Moment clé (arrêt sur image) : Le travailleur se tient sous le bras levé pour remplacer un boyau hydraulique.
+- Moment clé (arrêt sur image) : Aucun support ne bloque le bras, et la machine n'est pas cadenassée : les énergies ne sont pas contrôlées.
+- Moment clé (arrêt sur image) : Le boyau est dévissé : la pression tombe dans le vérin, et le bras descend.
+- Moment clé (arrêt sur image) : Le bras de levage descend sur le travailleur et le coince.
+- Pratique à risque : Dans une carrière, un boyau hydraulique du chargeur doit être remplacé. Le bras est levé, et le travailleur se tient dessous.
+- Pratique à risque : Le travailleur dévisse le boyau.
+- Pratique à risque : La pression tombe : le bras descend.
+- Pratique à risque : Le bras coince le travailleur.
+- Bonne pratique : Même travail : un boyau hydraulique du chargeur doit être remplacé. Le travailleur s'assoit d'abord aux commandes.
+- Bonne pratique : Il pose le godet à plat au sol : le bras ne peut plus descendre.
+- Bonne pratique : Il met le sélecteur au point mort, serre le frein de stationnement et verrouille les commandes.
+- Bonne pratique : Il arrête le moteur et retire la clé : personne ne peut démarrer la machine.
+- Bonne pratique : Moteur arrêté, il relâche la pression hydraulique selon le manuel.
+- Bonne pratique : Il descend face à la machine, puis il pose son cadenas au point de coupure.
+- Bonne pratique : Le godet est au sol, et la machine est cadenassée : il peut remplacer le boyau.
+- À retenir : Avant de remplacer un boyau, posez le godet au sol, arrêtez le moteur, retirez la clé, relâchez la pression et cadenassez. Ne passez jamais sous le bras levé : il peut descendre. Si le bras doit rester levé, bloquez-le d'abord avec le support du fabricant. Appliquez la procédure de cadenassage de l'employeur. Chaque personne qui travaille sur la machine pose son propre cadenas.
 
 ## Section 4 : révision
 
@@ -342,12 +313,11 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ## Quiz
 
+- Un chargeur déneige un stationnement. Comment protéger les personnes qui ramassent les paniers ? → Les tenir hors de la zone de déneigement balisée. La zone cachée la plus grande est derrière le chargeur. L'employeur sépare les piétons de la zone de déneigement. Avant de reculer, l'opérateur regarde derrière lui et dans les rétroviseurs.
 - Que faites-vous avant de reculer ? → Je vérifie que l'alarme de recul sonne, puis je regarde derrière moi. L'alarme de recul avertit les piétons derrière la machine. La zone cachée la plus grande est derrière le chargeur : regardez derrière vous et dans les rétroviseurs.
-- Le godet est chargé. Comment descendez-vous une pente ? → En marche arrière, godet bas. Godet chargé, le godet est le côté lourd : il reste du côté du haut. Descendez donc en marche arrière, godet bas. Gardez une marche engagée : le frein moteur retient la machine.
 - Le godet de votre chargeur touche une ligne électrique. Que faites-vous ? → Je reste dans la cabine et je garde les personnes loin. Restez dans la cabine : le sol autour de la machine est sous tension. Gardez les personnes loin de la machine, du godet et des câbles. Appelez ou faites appeler le 911 et Hydro-Québec.
-- Un travailleur se tient près de l'articulation. Le moteur tourne. Que faites-vous ? → J'arrête et j'attends qu'il sorte de la zone. En virage, les deux châssis se rapprochent, et l'espace de l'articulation se ferme. Si une personne entre dans la zone, arrêtez la machine.
-- Vous devez descendre du chargeur quelques instants. Que faites-vous avant ? → Je pose le godet au sol, je serre le frein et je retire la clé. Moteur en marche et sélecteur en marche avant, le chargeur avance seul dès que personne ne tient le frein. Posez le godet au sol, mettez le point mort, serrez le frein, verrouillez les commandes, arrêtez le moteur et retirez la clé.
-- Vous chargez un camion avec le godet plein. Par où passe le godet ? → Par le côté de la benne, jamais au-dessus de la cabine. Du matériau peut tomber d'un godet chargé. Passez le godet à côté de la cabine, jamais au-dessus d'une personne. Le chauffeur reste dans sa cabine ou hors de la zone de chargement.
+- Votre godet chargé est levé et cache le sol devant vous. Un piéton peut passer. Que faites-vous ? → J'abaisse le godet et je roule lentement. Un godet levé cache le sol et les personnes devant le chargeur. Roulez avec le godet bas et cavé, lentement. Si la charge cache la vue, roulez en marche arrière ou travaillez avec un signaleur.
+- Vous devez remplacer un boyau hydraulique du bras de levage. Que faites-vous avant ? → Godet au sol, moteur arrêté, clé retirée, pression relâchée, cadenas posé. Un boyau dévissé laisse tomber la pression : le bras levé descend. Posez le godet au sol, arrêtez le moteur, retirez la clé, relâchez la pression selon le manuel et cadenassez. Si le bras doit rester levé, bloquez-le avec le support du fabricant.
 - Au Québec, quel organisme a le mandat de faire respecter la LSST et ses règlements ? → La CNESST. La CNESST fait respecter la LSST et ses règlements (RSST, CSTC). Ses inspecteurs visitent les lieux de travail et peuvent arrêter des travaux dangereux (LSST, art. 186).
 - Qui doit vous former et vous superviser avant que vous conduisiez un chargeur ? → L'employeur qui vous confie la machine. La loi oblige l'employeur à former et à superviser le travailleur (LSST, art. 51). Le fabricant et le concessionnaire donnent de l'information, mais cette tâche reste celle de l'employeur.
 - Quel mot-indicateur signale le danger le plus grave ? → DANGER. DANGER est le plus haut niveau : si personne n'évite la situation, la blessure arrive à coup sûr. Avec AVERTISSEMENT, elle peut arriver. ATTENTION signale un risque de blessure légère ou modérée.
