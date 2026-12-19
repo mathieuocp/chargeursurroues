@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.62
+
+- Films vraisemblables (demande 295, choix du propriétaire) : « pente », le gravier va vers une zone de remblai au bas de la rampe (la bonne version y vide le godet) ; « quitter la machine », un manœuvre nivelle le gravier à la pelle au pied des blocs, et l'opérateur descend pour lui parler.
+
 ### 0.9.60
 
 - Film « Charger le camion loin d'une ligne électrique » : la distance affichée est la vraie distance entre le godet et le fil, avec « minimum 3 m » (rouge sous 3 m, vert au-dessus). La zone interdite de 3 m autour des fils est dessinée en transparence. Quand le godet arrive tout près du fil, un arc électrique saute du fil au godet (gros plan ; fixe avec « Figer les animations »). Arrêts sur image et légendes à jour.
