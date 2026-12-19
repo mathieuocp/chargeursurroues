@@ -181,12 +181,15 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Moment clé (arrêt sur image) : Le chargeur descend en marche avant : le godet, le côté lourd, est du côté du bas.
 - Moment clé (arrêt sur image) : L'opérateur descend vite, puis il freine fort.
 - Moment clé (arrêt sur image) : Les roues arrière quittent le sol : le chargeur bascule vers l'avant.
-- Pratique à risque : Le godet est plein de gravier. L'opérateur va descendre la rampe.
+- Pratique à risque : Le godet est plein de gravier. L'opérateur transporte le gravier vers la zone de remblai, au bas de la rampe.
 - Pratique à risque : Il descend vite, en marche avant, avec le godet levé.
 - Pratique à risque : Il freine fort dans la descente.
 - Bonne pratique : Même pente, même charge : le godet chargé est bas, et il reste du côté du haut.
 - Bonne pratique : L'opérateur descend en marche arrière, lentement, et regarde derrière lui.
 - Bonne pratique : Le godet chargé reste bas, du côté du haut : le chargeur reste stable sur ses quatre roues.
+- Bonne pratique : Sur le sol plat, il tourne le chargeur vers la zone de remblai.
+- Bonne pratique : Il avance vers le remblai et lève le godet juste au-dessus du tas.
+- Bonne pratique : Il vide le godet sur le remblai.
 - À retenir : Godet chargé, descendez la pente en marche arrière, avec le godet bas. Gardez toujours le côté lourd de la machine du côté du haut de la pente. Sinon, elle peut basculer vers le bas. Godet chargé, le godet est le côté lourd : montez en marche avant et descendez en marche arrière.
 
 ### 3. Charger le camion loin d'une ligne électrique
@@ -226,18 +229,18 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Risque : coincement par la machine qui avance seule
 - Moment clé (arrêt sur image) : L'opérateur descend de la cabine. Le moteur tourne, et le sélecteur de marche reste en marche avant.
 - Moment clé (arrêt sur image) : Personne ne tient le frein : le chargeur avance seul, au ralenti.
-- Moment clé (arrêt sur image) : Le travailleur est devant les blocs de béton, dos au chargeur. Le godet est levé à sa hauteur.
-- Moment clé (arrêt sur image) : Le godet pousse le travailleur contre les blocs : il est coincé.
-- Pratique à risque : Le moteur tourne et le godet est levé. L'opérateur va descendre du chargeur.
-- Pratique à risque : Il descend sans serrer le frein de stationnement. Le sélecteur est resté en marche avant.
-- Pratique à risque : Le chargeur avance seul vers le travailleur.
-- Pratique à risque : Le godet coince le travailleur contre les blocs de béton.
-- Bonne pratique : Même situation : l'opérateur doit descendre du chargeur.
+- Moment clé (arrêt sur image) : Le manœuvre travaille dos au chargeur, devant les blocs de béton. Le godet est levé à sa hauteur.
+- Moment clé (arrêt sur image) : Le godet pousse le manœuvre contre les blocs : il est coincé.
+- Pratique à risque : Un manœuvre nivelle le gravier à la pelle, au pied des blocs. L'opérateur arrête le chargeur derrière lui pour descendre lui parler.
+- Pratique à risque : Il descend sans serrer le frein de stationnement. Le moteur tourne, et le sélecteur est resté en marche avant.
+- Pratique à risque : Le chargeur avance seul vers le manœuvre.
+- Pratique à risque : Le godet coince le manœuvre contre les blocs de béton.
+- Bonne pratique : Même situation : l'opérateur doit descendre pour parler au manœuvre.
 - Bonne pratique : Il pose le godet à plat au sol.
 - Bonne pratique : Il met le sélecteur de marche au point mort, puis il serre le frein de stationnement.
 - Bonne pratique : Il verrouille les commandes, arrête le moteur et retire la clé.
 - Bonne pratique : Il descend face à la machine, avec trois points d'appui.
-- Bonne pratique : Le chargeur reste immobile, godet au sol.
+- Bonne pratique : Le chargeur reste immobile, godet au sol. L'opérateur peut aller parler au manœuvre.
 - À retenir : Avant de descendre, posez le godet au sol, mettez le point mort, serrez le frein, verrouillez les commandes, arrêtez le moteur et retirez la clé. Moteur en marche, un chargeur laissé en marche avant avance seul dès que personne ne tient le frein. Mettez le sélecteur au point mort et serrez le frein de stationnement. Verrouillez les commandes hydrauliques. Ainsi, un geste involontaire sur un levier reste sans effet sur le bras.
 
 ### 6. Charger par le côté de la benne

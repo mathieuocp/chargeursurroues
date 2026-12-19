@@ -6,7 +6,8 @@
 // Données des films : src/films.js. Le film est dessiné par le moteur 3D de l'application dans un coin de l'image,
 // puis copié dans le cadre de la page (comme l'accueil 3D, src/home3d.js).
 import * as THREE from 'three';
-import { FILMS, FILM_VOICE, filmOpenVoice, retenirVoice, LINE, wireHeight } from './films.js';
+import { FILMS, FILM_VOICE, filmOpenVoice, retenirVoice, LINE, wireHeight, FILL } from './films.js';
+import { Heightfield } from './sim-yard.js';
 import { ILLUS } from './illustrations.js';
 import { Personnage, DIM } from './personnage.js';
 
@@ -228,8 +229,60 @@ export class Prevention {
     this.door = this.doorHinge(app.machine);
     // film 5 : gravier qui tombe du godet (morceaux)
     this.debris = []; this.debGeo = new THREE.DodecahedronGeometry(0.09, 0); this.debMat = new THREE.MeshStandardMaterial({ color: 0x7a6f5f, roughness: 1 });
+    // film 2 : zone de remblai au bas de la rampe (petit tas de gravier qui reçoit le godet ; piquets à ruban orange)
+    {
+      const F = FILL;
+      this.fill = new Heightfield(d.yard.g, { cx: F.x, cz: F.z, size: F.size, n: 30, color: 0x7a6f5f, floor: 0x978d7b,
+        init: (dx, dz) => { const t = Math.max(0, 1 - Math.hypot(dx * 1.15, dz * 0.85) / 2.1); return Math.min(0.7, 1.3 * t) + (t > 0 ? 0.04 * Math.sin(dx * 3.3) * Math.sin(dz * 2.9) : 0); } });
+      this.fill.material({ name: 'gravier', density: 1.8, repose: 37, color: 0x7a6f5f });
+      this.fill.mesh.visible = false;
+      const marks = this.fillMarks = new THREE.Group(); marks.visible = false; d.yard.g.add(marks);
+      const stake = new THREE.CylinderGeometry(0.03, 0.03, 1.0, 6), tape = new THREE.BoxGeometry(0.05, 0.22, 0.05);
+      const woodM = new THREE.MeshStandardMaterial({ color: 0xb58a5a, roughness: 0.9 }), tapeM = new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.6 });
+      const hs = F.size / 2 - 0.2;
+      for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1]]) {   // aucun piquet au nord-est : le chargeur arrive par là
+        const st = new THREE.Mesh(stake, woodM); st.position.set(F.x + sx * hs, 0.5, F.z + sz * hs); st.castShadow = true; marks.add(st);
+        const tp = new THREE.Mesh(tape, tapeM); tp.position.set(F.x + sx * hs, 0.9, F.z + sz * hs); marks.add(tp);
+      }
+    }
+    // film 5 : pelle du manœuvre (tenue par le personnage du piéton)
+    {
+      const sh = this.shovel = new THREE.Group(); sh.visible = false; d.yard.walker.g.add(sh);
+      const woodM = new THREE.MeshStandardMaterial({ color: 0x9a7048, roughness: 0.8 }), bladeM = new THREE.MeshStandardMaterial({ color: 0x3b4046, roughness: 0.5, metalness: 0.5 });
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.3, 0.015), bladeM); blade.position.y = 0.15; blade.castShadow = true; sh.add(blade);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.0, 8), woodM); handle.position.y = 0.8; handle.castShadow = true; sh.add(handle);
+      const grip = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 12), woodM); grip.position.y = 1.33; sh.add(grip);
+    }
     this.ray = new THREE.Raycaster();
     this.ready = true;
+  }
+  // zone de remblai (film 2) : visible, et prise comme un tas par la simulation (le godet s'y vide)
+  setFill(on) {
+    if (!this.fill) return;
+    const P = this.app.drive.yard.piles, i = P.indexOf(this.fill);
+    this.fill.mesh.visible = on; this.fillMarks.visible = on;
+    if (on) { if (i < 0) P.push(this.fill); this.fill.reset(); } else if (i >= 0) P.splice(i, 1);
+  }
+  // manœuvre qui étend du gravier à la pelle (film 5) : penché vers l'avant (le haut du corps pivote sur les hanches, les
+  // jambes restent droites), pelle tenue des deux mains, lame au sol devant lui ; k = 1 au travail, 0 debout
+  workPose(W, t, k) {
+    const F = W.fig, L = 0.6 * k, c = Math.cos(L), s = Math.sin(L), hip = DIM.hanche, h = W.h;
+    F.repos();
+    F.legs.forEach((l) => { l.rotation.x = -L; });
+    W.g.rotateX(L);
+    // le corps revient sur ses pieds : décalage (repère du cap : y vers le haut, z vers l'avant)
+    const sy = hip * (1 - c), sz = -hip * s;
+    W.g.position.x += sz * Math.sin(h); W.g.position.z += sz * Math.cos(h); W.g.position.y += sy;
+    const loc = (p) => new THREE.Vector3(p[0], p[1] - sy, p[2] - sz).applyAxisAngle(new THREE.Vector3(1, 0, 0), -L);
+    // geste : la lame pousse le gravier vers l'avant, puis revient (cycle de 1,6 s)
+    const u = Math.sin(2 * Math.PI * t / 1.6) * k;
+    const tip = [0.02, 0, 0.62 + 0.08 * u], top = [0.1, 1.04 + 0.02 * u, 0.2 + 0.05 * u];
+    const at = (f) => tip.map((v, i) => v + (top[i] - v) * f);
+    F.atteindre(0, loc(at(0.8)));
+    F.atteindre(1, loc(at(0.98)));
+    const a = loc(tip), b = loc(top), dir = b.clone().sub(a).normalize();
+    this.shovel.position.copy(a);
+    this.shovel.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   }
   // porte gauche de la cabine (vitre et poignée) : pivot sur le montant arrière, ouverture vers l'extérieur
   doorHinge(m) {
@@ -305,6 +358,7 @@ export class Prevention {
     const app = this.app, d = app.drive, m = app.machine;
     if (!this.ready) return;
     this.line.visible = false; this.arc.visible = false; this.gapLine.visible = false;
+    this.setFill(false); this.workOn = false; this.shovel.visible = false;
     this.op.show(false); this.setDoor(0); this.clearDebris();
     const W = d.yard.walker; W.g.quaternion.identity(); W.g.visible = true; W.reset();
     d.yard.g.visible = false; app.site.visible = true;
@@ -344,10 +398,12 @@ export class Prevention {
       horn: (t) => { this.hornUntil = this.runTime + t; },
       alarm: (t) => { this.alarmUntil = this.runTime + t; },   // essai de l'alarme de recul, machine arrêtée
       person(on, x, z) {
-        W.g.visible = on; W.g.quaternion.identity(); self.fall = null;
+        W.g.visible = on; W.g.quaternion.identity(); self.fall = null; self.workOn = false; if (self.shovel) self.shovel.visible = false;
         if (on) { W.x = x; W.z = z; W.h = 0; W.phase = 0; W.sync(); }
       },
       powerLine(on) { if (self.line) self.line.visible = on; self.arcAt = null; },
+      fill(on) { self.setFill(on); },                // zone de remblai au bas de la rampe (film 2)
+      work(on) { self.workOn = on; if (self.shovel) self.shovel.visible = on; },   // la personne travaille à la pelle (film 5)
       // tête de l'opérateur assis : 0 = regarde devant ; + = tournée vers la gauche et l'arrière (rad)
       look(a) { self.headTurn = a; },
       // point du visage de l'opérateur assis (monde), pour les gros plans
@@ -551,6 +607,7 @@ export class Prevention {
     if (sg.every) sg.every(ctx, H);
     this.personStep();
     this.debrisStep(H);
+    if (this.fill && this.fill.mesh.visible) { this.fill.relax(); this.fill.sync(); }
     // arrêts sur image (moments clés)
     if (this.stopsIn(this.runs[this.r])) this.checkStop();
     if (this.hold) return;
@@ -807,6 +864,7 @@ export class Prevention {
     if (W.g.visible) {
       W.g.rotation.set(0, 0, 0);   // repart de la personne debout (sinon la chute s'ajoute à chaque image)
       W.sync();
+      if (this.workOn) this.workPose(W, this.runTime, this.fall ? Math.max(0, 1 - this.fall.ang / 0.35) : 1);
       if (this.fall) {
         const F = this.fall, ax = new THREE.Vector3(F.dir[1], 0, -F.dir[0]);
         if (ax.lengthSq() > 1e-6) W.g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax.normalize(), F.ang));

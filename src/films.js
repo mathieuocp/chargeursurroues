@@ -50,6 +50,7 @@ export function base(ctx, { x, z, psi, lift = 0.06, curl = 0.6, load = 0, gear =
   S.gear = gear; S.park = false; S.belt = true;
   ctx.person(false);
   ctx.powerLine(false);
+  if (ctx.fill) ctx.fill(false);
 }
 
 // marche d'une personne (pas réguliers) vers (x, z) ; vrai quand elle est arrivée
@@ -207,7 +208,9 @@ export function opReach(c, target, k) {
 }
 // descente : t (s) depuis le début ; ground : hauteur du sol (repère du châssis). Au sol, la personne passe dans le
 // repère de la cour, recule d'un pas, puis s'éloigne de la machine et se retourne vers elle.
-export function opLeave(c, t, door) {
+// goal = { to: [x, z], face: [x, z] } : au sol, elle s'écarte de la machine, puis marche vers « to » et se tourne vers
+// « face » ; c.state.halt : elle s'arrête où elle est et se tourne vers « face ».
+export function opLeave(c, t, door, goal = null) {
   const { S, op } = c, st = c.state;
   door(Math.min(1.25, Math.max(0, (t - 0.9) / 1.0) * 1.25));
   if (t < T_STAND) {                                         // il se lève et se tourne vers la porte
@@ -254,6 +257,23 @@ export function opLeave(c, t, door) {
   // au sol : repère de la cour
   if (!st.land) { const [x, z] = S.rearPt(-0.62, -1.75); st.land = { x, z, h: S.psi }; }
   const L = st.land, tw = t - T_LAND;
+  if (goal) {
+    const lx = -Math.sin(L.h), lz = -Math.cos(L.h);           // vers la gauche de la machine
+    const pts = [[L.x, L.z], [L.x + lx * 0.9, L.z + lz * 0.9], goal.to];
+    let d = Math.max(0, tw - 0.3) * 1.1;
+    if (st.halt) { if (st.haltD === undefined) st.haltD = d; d = st.haltD; }
+    let x = L.x, z = L.z, h = Math.atan2(-lx, -lz), left = d, done = true;
+    for (let k = 1; k < pts.length; k++) {
+      const [ax, az] = pts[k - 1], [bx, bz] = pts[k], len = Math.hypot(bx - ax, bz - az);
+      h = Math.atan2(bx - ax, bz - az);
+      if (left <= len) { x = ax + (bx - ax) * left / len; z = az + (bz - az) * left / len; done = false; break; }
+      left -= len; x = bx; z = bz;
+    }
+    const walking = tw > 0.3 && !done && !st.halt;
+    if (!walking && tw > 0.3) h = Math.atan2(goal.face[0] - x, goal.face[1] - z);
+    op.walk(x, z, h, walking ? d * 5.6 : 0);
+    return true;
+  }
   // s'éloigne de 1,8 m sur le côté (gauche de la machine), puis se retourne vers elle
   const sx = Math.cos(L.h), sz = -Math.sin(L.h);              // vers l'avant de la machine (au moment de descendre)
   const lx = -Math.sin(L.h), lz = -Math.cos(L.h);             // vers la gauche de la machine
@@ -273,6 +293,21 @@ const FRONT_WHEELS = (c) => { const [x, z] = c.S.frontPt(1.65, -1.2); return [x,
 const CAM_TRUCK = { mode: 'fixed', pos: [22, 8, 25], look: [12.5, 2.4, 12] };
 const CAM_QUIT = { mode: 'fixed', pos: [0.5, 4.5, -20.5], look: [7.5, 1.2, -15.5] };
 const QUIT_Z = -11.4, QUIT_LIFT = 0.25;
+// le manœuvre nivelle à la pelle le gravier déversé au pied des blocs de l'aire de dépôt ; l'opérateur descend lui parler
+const WORKER = [8, -20.6];
+const TALK = { to: [5.3, -18.2], face: WORKER };
+// gravier de l'aire de dépôt (grille Y.zone, remise à zéro par Y.reset()) : tas déversé à l'est, couche déjà étalée
+// à l'ouest, au pied des blocs du fond
+function gravelBed(c) {
+  const Z = c.Y.zone, w = Z.n + 1;
+  for (let j = 0; j <= Z.n; j++) for (let i = 0; i <= Z.n; i++) {
+    const x = Z.x(i), z = Z.z(j);
+    const heap = Math.max(0, 1 - Math.hypot((x - 10.5) / 1.6, (z + 20.2) / 1.2)) * 0.6;
+    const layer = 0.035 * Math.max(0, Math.min(1, (-19.3 - z) / 0.4)) * Math.max(0, Math.min(1, (x - 4.2) / 0.6));
+    Z.h[j * w + i] = Math.max(heap, layer);
+  }
+  Z.dirty = true; Z.sync();
+}
 // bout de la lame du godet (z monde)
 const edgeZ = (S) => { const e = S.bucket(1.75, -0.52); return S.frontPt(e.x, 0)[1]; };
 // godet à plat : écart de hauteur entre le talon et la lame (m ; positif = lame plus basse, godet piqué)
@@ -302,6 +337,15 @@ const CHAUF = [[12.6, 12.4], [6.6, 5.2], [5.0, 2.2], [4.2, 0.6], [4.2, -9.8], [-
 const MEET = 2;                                        // point du trajet sur la ligne du chargeur
 const RECUL = { x: 13.6, z: 2.0, de: 6.7, a: 10.0 };
 const CAM_RECUL = { mode: 'fixed', pos: [0.5, 6.2, -5.5], look: [9, 0.8, 5.5], fov: 50 };
+// ---------------------------------------------------------------- film 2 : zone de remblai au bas de la rampe
+// Petit tas de gravier entre le bas de la descente (x = -38) et la clôture (x = -46), au sud du couloir de la rampe
+// (src/prevention.js : grille de hauteurs qui reçoit le godet, piquets à ruban orange).
+export const FILL = { x: -43.4, z: 14.2, size: 5 };
+const FILL_TOP = () => [FILL.x, 0.6, FILL.z];
+// vue large : la rampe, sa descente et la zone de remblai au bas
+const CAM_PENTE_WIDE = { mode: 'fixed', pos: [-17, 8, 31], look: [-35.5, 0.5, 15], fov: 50 };
+// remblai et godet vus du sud-est (côté opposé à la clôture)
+const SHOT_FILL = view((c) => { const b = BUCKET(c); return [(b[0] + FILL.x) / 2, 1.0, (b[2] + FILL.z) / 2]; }, [-33.5, 4.2, 6.5], 46);
 
 // ordre d'importance (demande 264) : le heurt d'une personne d'abord, puis basculement, électrisation, coincement
 export const FILMS = [
@@ -384,6 +428,8 @@ export const FILMS = [
   },
 
   // ================================================================ 2. pente
+  // Transport du gravier vers la zone de remblai, au bas de la rampe d'essai (FILL) : la descente se fait godet chargé.
+  // Bonne version : descente en marche arrière, puis, sur le sol plat, demi-tour vers le remblai et vidage du godet.
   {
     id: 'pente',
     title: 'Godet chargé : descendre en marche arrière',
@@ -405,10 +451,11 @@ export const FILMS = [
     phases: [
       {
         kind: 'bad',
-        setup(ctx) { base(ctx, { x: -21.3, z: 20, psi: Math.PI, lift: 0.75, load: 3.4, kmh: 16 }); },
+        setup(ctx) { base(ctx, { x: -21.3, z: 20, psi: Math.PI, lift: 0.75, load: 3.4, kmh: 16 }); ctx.fill(true); },
         cam: { mode: 'track', off: [1.5, 7.2, 32.5], look: [-1, 1.4, 0] },
         segments: [
-          { d: 4, intro: true, in: { brake: 1 }, cap: 'Le godet est plein de gravier. L\'opérateur va descendre la rampe.' },
+          { d: 4.5, intro: true, in: { brake: 1 }, cam: CAM_PENTE_WIDE, shot: { at: 2.2, cam: view(FILL_TOP, [-34.5, 4.4, 5.5], 40) },
+            cap: 'Le godet est plein de gravier. L\'opérateur transporte le gravier vers la zone de remblai, au bas de la rampe.' },
           { id: 'go', d: 7, in: { throttle: 1 }, cap: 'Il descend vite, en marche avant, avec le godet levé.', end: (c) => c.S.x < -31.2 },
           { id: 'brake', d: 4, in: { brake: 1 }, cap: 'Il freine fort dans la descente.', end: (c) => c.state.tipT !== undefined && c.time - c.state.tipT > 2.2,
             every(c) { if (c.S.pitchTip > 0.01 && c.state.tipT === undefined) c.state.tipT = c.time; } },
@@ -416,16 +463,25 @@ export const FILMS = [
       },
       {
         kind: 'good',
-        setup(ctx) { base(ctx, { x: -27.5, z: 20, psi: 0, lift: 0.06, load: 3.4, gear: 'AR' }); },
+        setup(ctx) { base(ctx, { x: -27.5, z: 20, psi: 0, lift: 0.06, load: 3.4, gear: 'AR' }); ctx.fill(true); },
         cam: { mode: 'track', off: [1.5, 7.2, 32.5], look: [-1, 1.4, 0] },
         segments: [
-          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même pente, même charge : le godet chargé est bas, et il reste du côté du haut.' },
-          { d: 12, in: { throttle: 0.3 }, cap: 'L\'opérateur descend en marche arrière, lentement, et regarde derrière lui.', end: (c) => c.S.x < -40.5,
+          { d: 3.5, intro: true, in: { brake: 1 }, cam: CAM_PENTE_WIDE, cap: 'Même pente, même charge : le godet chargé est bas, et il reste du côté du haut.' },
+          { d: 12, in: { throttle: 0.3 }, cap: 'L\'opérateur descend en marche arrière, lentement, et regarde derrière lui.', end: (c) => c.S.jx < -38.5,
             shot: { at: 0.8, d: 4.5, cam: near(FACE, [1.6, 3.1, 1.6], 26) },
             every(c) { c.look(-2.0 * ease((c.time - 1.2) / 1.0)); } },
           { d: 3, in: { brake: 1 }, cap: 'Le godet chargé reste bas, du côté du haut : le chargeur reste stable sur ses quatre roues.',
             shot: { cam: view(MACHINE, (c) => [c.S.jx + 0.5, 1.4, 29.0], 40) },
             every(c) { c.look(-2.0); } },
+          // sur le sol plat : marche arrière en tournant (l'avant pivote vers le remblai), puis marche avant
+          { d: 6.4, in: (c) => (c.time < 5.6 ? { throttle: 0.3, steer: -1 } : { brake: 1 }), cap: 'Sur le sol plat, il tourne le chargeur vers la zone de remblai.',
+            shot: { cam: view(MACHINE, [-31.5, 6.5, 6.0], 48) },
+            every(c) { c.look(-2.0 * (1 - ease((c.time - 4.8) / 0.8))); } },
+          { d: 4, in: (c) => ({ throttle: 0.3, steer: c.time < 2 ? 1 : 0, lift: c.S.lift < 0.35 ? 1 : 0 }), cap: 'Il avance vers le remblai et lève le godet juste au-dessus du tas.',
+            at(c) { c.S.gear = 'AV'; },
+            shot: { cam: SHOT_FILL } },
+          { d: 5, in: (c) => ({ brake: 1, curl: -0.6 }), cap: 'Il vide le godet sur le remblai.', end: (c) => c.S.load < 0.05 && !c.S.pouring,
+            shot: { cam: view(FILL_TOP, [-36.5, 3.6, 9.0], 40) } },
         ],
       },
     ],
@@ -562,6 +618,8 @@ export const FILMS = [
   },
 
   // ================================================================ 5. quitter le poste
+  // Un manœuvre nivelle à la pelle le gravier déversé au pied des blocs de l'aire de dépôt. L'opérateur arrête le
+  // chargeur derrière lui et descend pour lui parler (tâche normale).
   // L'opérateur descend, moteur en marche, sélecteur en marche avant, frein de stationnement desserré : dès que
   // personne ne tient le frein, le convertisseur de couple fait avancer le chargeur au ralenti (src/sim-physics.js).
   {
@@ -574,8 +632,8 @@ export const FILMS = [
     stops: [
       { seg: 'leave', after: 3.6, target: CAB, shot: near(CTRL, [0.6, 2.9, -2.6], 34), say: 'L\'opérateur descend de la cabine. Le moteur tourne, et le sélecteur de marche reste en marche avant.' },
       { seg: 'leave', after: 5.0, target: FRONT_WHEELS, shot: near(FRONT_WHEELS, [3.6, 1.3, -4.2], 38), say: 'Personne ne tient le frein : le chargeur avance seul, au ralenti.' },
-      { seg: 'go', after: 0.6, target: PERSON, shot: view(PERSON, [1.0, 2.2, -16.5], 38), say: 'Le travailleur est devant les blocs de béton, dos au chargeur. Le godet est levé à sa hauteur.' },
-      { seg: 'impact', after: 0.6, target: PERSON, kind: 'consequence', shot: view(PERSON, [2.5, 2.6, -18.0], 36), say: 'Le godet pousse le travailleur contre les blocs : il est coincé.' },
+      { seg: 'go', after: 0.6, target: PERSON, shot: view(PERSON, [1.0, 2.2, -16.5], 38), say: 'Le manœuvre travaille dos au chargeur, devant les blocs de béton. Le godet est levé à sa hauteur.' },
+      { seg: 'impact', after: 0.6, target: PERSON, kind: 'consequence', shot: view(PERSON, [2.5, 2.6, -18.0], 36), say: 'Le godet pousse le manœuvre contre les blocs : il est coincé.' },
     ],
     retenir: 'Avant de descendre, posez le godet au sol, mettez le point mort, serrez le frein, verrouillez les commandes, arrêtez le moteur et retirez la clé.',
     lesson: [
@@ -587,18 +645,18 @@ export const FILMS = [
         kind: 'bad',
         setup(ctx) {
           base(ctx, { x: 8, z: QUIT_Z, psi: Math.PI / 2, lift: QUIT_LIFT, curl: 0.35, load: 0 });
-          ctx.person(true, 8, -20.9); face(ctx.W, 8, -30);
+          ctx.person(true, ...WORKER); face(ctx.W, 8, -30); ctx.work(true); gravelBed(ctx);
           opSeat(ctx);
         },
         cam: CAM_QUIT,
         segments: [
-          { d: 4, intro: true, in: { brake: 1 }, cap: 'Le moteur tourne et le godet est levé. L\'opérateur va descendre du chargeur.',
+          { d: 4, intro: true, in: { brake: 1 }, cap: 'Un manœuvre nivelle le gravier à la pelle, au pied des blocs. L\'opérateur arrête le chargeur derrière lui pour descendre lui parler.',
             every(c) { opSeat(c); face(c.W, 8, -30); } },
-          { id: 'leave', d: T_LAND + 0.6, in: (c) => (c.time < 0.8 ? { brake: 1 } : {}), cap: 'Il descend sans serrer le frein de stationnement. Le sélecteur est resté en marche avant.',
-            every(c, h) { c.state.lt = (c.state.lt || 0) + h; opLeave(c, c.state.lt, c.door); face(c.W, 8, -30); } },
-          { id: 'go', d: 10, in: {}, cap: 'Le chargeur avance seul vers le travailleur.',
+          { id: 'leave', d: T_LAND + 0.6, in: (c) => (c.time < 0.8 ? { brake: 1 } : {}), cap: 'Il descend sans serrer le frein de stationnement. Le moteur tourne, et le sélecteur est resté en marche avant.',
+            every(c, h) { c.state.lt = (c.state.lt || 0) + h; opLeave(c, c.state.lt, c.door, TALK); face(c.W, 8, -30); } },
+          { id: 'go', d: 10, in: {}, cap: 'Le chargeur avance seul vers le manœuvre.',
             every(c, h) {
-              c.state.lt += h; opLeave(c, c.state.lt, c.door); face(c.W, 8, -30);
+              c.state.lt += h; opLeave(c, c.state.lt, c.door, TALK); face(c.W, 8, -30);
               const { S, W } = c;
               // le godet touche le dos du travailleur : il le pousse vers les blocs de béton
               const R = 0.2, hit = [[0, R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [0, 0]].find(([dx, dz]) => S.insideMachine(W.x + dx, W.z + dz));
@@ -607,20 +665,20 @@ export const FILMS = [
                 c.strike(W.x, W.z + R, n, (dir) => blockRoom(c, W.x, W.z, dir));
               }
             } },
-          { id: 'impact', d: 2.4, in: { brake: 1 }, cap: 'Le godet coince le travailleur contre les blocs de béton.',
-            every(c, h) { c.state.lt += h; opLeave(c, c.state.lt, c.door); } },
+          { id: 'impact', d: 2.4, in: { brake: 1 }, cap: 'Le godet coince le manœuvre contre les blocs de béton.',
+            every(c, h) { c.state.lt += h; c.state.halt = true; opLeave(c, c.state.lt, c.door, TALK); } },
         ],
       },
       {
         kind: 'good',
         setup(ctx) {
           base(ctx, { x: 8, z: QUIT_Z, psi: Math.PI / 2, lift: QUIT_LIFT, curl: 0.35, load: 0 });
-          ctx.person(true, 8, -20.9); face(ctx.W, 8, -30);
+          ctx.person(true, ...WORKER); face(ctx.W, 8, -30); ctx.work(true); gravelBed(ctx);
           opSeat(ctx);
         },
         cam: CAM_QUIT,
         segments: [
-          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même situation : l\'opérateur doit descendre du chargeur.', every(c) { opSeat(c); face(c.W, 8, -30); } },
+          { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même situation : l\'opérateur doit descendre pour parler au manœuvre.', every(c) { opSeat(c); face(c.W, 8, -30); } },
           { d: 5, in: (c) => ({ brake: 1, lift: -1, curl: Math.max(-0.6, Math.min(0.6, flatErr(c.S) * 5)) }), cap: 'Il pose le godet à plat au sol.',
             shot: { cam: near(BUCKET, [3.4, 1.5, -4.0], 40) },
             end: (c) => c.time > 2.4 && c.S.lift < 0.005 && Math.abs(flatErr(c.S)) < 0.03,
@@ -633,10 +691,10 @@ export const FILMS = [
             every(c) { opReach(c, c.time < 1.6 ? [-0.98, 2.1, 0.44] : [-0.3, 1.98, 0.3], c.time < 1.6 ? c.time / 1.6 : (c.time - 1.6) / 1.6); } },
           { d: T_LAND + 2.4, in: {}, cap: 'Il descend face à la machine, avec trois points d\'appui.',
             shot: { at: 1.6, d: T_LAND, cam: near(REL(-0.6, 1.3, -1.0), [2.2, 1.7, -5.0], 44) },
-            every(c, h) { c.state.lt = (c.state.lt || 0) + h; opLeave(c, c.state.lt, c.door); face(c.W, 8, -30); } },
-          { d: 3, in: {}, cap: 'Le chargeur reste immobile, godet au sol.',
+            every(c, h) { c.state.lt = (c.state.lt || 0) + h; opLeave(c, c.state.lt, c.door, TALK); face(c.W, 8, -30); } },
+          { d: 4, in: {}, cap: 'Le chargeur reste immobile, godet au sol. L\'opérateur peut aller parler au manœuvre.',
             shot: { cam: near(BUCKET, [5.0, 2.4, -5.5], 44) },
-            every(c, h) { c.state.lt += h; opLeave(c, c.state.lt, c.door); } },
+            every(c, h) { c.state.lt += h; opLeave(c, c.state.lt, c.door, TALK); face(c.W, 8, -30); } },
         ],
       },
     ],
