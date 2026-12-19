@@ -21,7 +21,7 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 
 ## Accueil
 
-- Conduite sécuritaire du chargeur sur roues. Le chargeur sur roues est une machine lourde et articulée. Son godet lève plusieurs tonnes. Cette formation présente les lois et les règlements, les concepts de stabilité et les techniques de travail. Elle présente ensuite les pièces du chargeur et le poste de conduite. Des films montrent des situations à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions au simulateur : vous remplirez le godet au tas, puis vous chargerez un camion.
+- Conduite sécuritaire du chargeur sur roues. Le chargeur sur roues est une machine lourde et articulée. Son godet lève plusieurs tonnes. Cette formation présente les lois et les règlements, les concepts de stabilité et les techniques de travail. Elle présente ensuite les pièces du chargeur et le poste de conduite. Des films montrent une situation dangereuse, puis la méthode de travail sécuritaire. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions au simulateur : vous remplirez le godet au tas, puis vous chargerez un camion.
 - **Je découvre** : Commencez par la section 1, une section à la fois. Les sections se suivent dans l'ordre. Chaque section s'ouvre quand la précédente est terminée.
 - **J'utilise déjà** : Commencez par le test de classement. Un test couvre toute la matière : {n} questions, puis 10 pièces du chargeur. Vous revoyez ensuite seulement les notions manquées.
 
@@ -33,8 +33,8 @@ Document généré par `npm run textes` (tools/textes-formation.mjs). Corriger l
 - Voix : Section 1 : la sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail. Les vignettes du haut de l'écran ouvrent neuf thèmes. Les cinq premières sont Loi, Charge, Stabilité, Cabine et Piétons. Les quatre suivantes sont Distances, Chargement, Manutention et Arrêt. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation.
 - **Le chargeur** : Objectif : identifier les pièces du chargeur et leur rôle dans la sécurité.
 - Voix : Section 2 : le chargeur. Objectif : identifier les pièces du chargeur et leur rôle dans la sécurité. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation.
-- **Prévention** : Objectif : relever les gestes à risque et retenir le bon geste.
-- Voix : Section 3 : la prévention. Objectif : relever les gestes à risque et retenir le bon geste. Chaque film se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez un film parmi les cartes du haut.
+- **Prévention** : Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.
+- Voix : Section 3 : la prévention. Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire. Chaque film se déroule en 3 temps : la situation dangereuse, les moments clés, puis la méthode sécuritaire. Choisissez un film parmi les cartes du haut.
 - **Révision** : Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
 - Voix : Section 4 : la révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Faites d'abord le quiz de révision. Remettez ensuite dans l'ordre les étapes de quatre tâches, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur.
 - **Simulateur de conduite sécuritaire** : Objectif : appliquer les règles de sécurité dans des situations de travail.
