@@ -1,7 +1,7 @@
 // Section 3, Prévention : lecteur des films de démonstration (comme la page Prévention du chariot élévateur).
 // Page : cartes des films en haut, le film (cour du simulateur, vrai modèle, vraie physique), la légende (étape du
-// film et phrase en cours), puis le lecteur : une seule ligne du temps (barre rouge « Ce qui peut arriver », points
-// rouges des moments clés, barre verte « Le bon geste », libellés au-dessus), boutons Revoir, Précédent,
+// film et phrase en cours), puis le lecteur : une seule ligne du temps (barre rouge « Situation dangereuse », points
+// rouges des moments clés, barre verte « Méthode sécuritaire », libellés au-dessus), boutons Revoir, Précédent,
 // Lecture / Pause, Suivant, et le temps.
 // Données des films : src/films.js. Le film est dessiné par le moteur 3D de l'application dans un coin de l'image,
 // puis copié dans le cadre de la page (comme l'accueil 3D, src/home3d.js).
@@ -18,7 +18,7 @@ const H = 1 / 120;
 export const STOP_TAIL = 1.0, STOP_TAIL_WIDE = 0.6, FADE = 0.9;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
 const nf = (n) => n.toLocaleString('fr-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const BADGE = { bad: 'Ce qui peut arriver', key: 'Les moments clés', good: 'Le bon geste', ret: 'À retenir' };
+const BADGE = { bad: 'Situation dangereuse', key: 'Les moments clés', good: 'Méthode sécuritaire', ret: 'À retenir' };
 const SVG = {
   replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',

@@ -2,10 +2,10 @@
 // vraie physique (src/sim-physics.js : traction, freins, pente, stabilité, basculement). Lecteur : src/prevention.js.
 //
 // Comme les démonstrations du chariot élévateur (src/demos.js du chariot), chaque film se déroule en 3 temps :
-//   1. « Ce qui peut arriver » : la conduite à risque, à vitesse réelle, en entier (seule l'ouverture est dite) ;
+//   1. « Situation dangereuse » : la conduite à risque, à vitesse réelle, en entier (seule l'ouverture est dite) ;
 //   2. « Les moments clés » : la même scène reprend, avec des arrêts sur image (repère rouge, phrase dite),
 //      dans l'ordre de la chaîne de causes ; le dernier arrêt nomme la conséquence ;
-//   3. « Le bon geste » : la même situation faite correctement, légendes dites ; puis « À retenir ».
+//   3. « Méthode sécuritaire » : la même situation faite correctement, légendes dites ; puis « À retenir ».
 // Titre = le bon geste ; risque en sous-titre. Chaque fait vient des fiches de la section Sécurité (src/data.js).
 // Aucun chiffre qui ne vient pas d'une fiche (règle 187 du chariot).
 // Appui dans le document de formation « 24Formation Chargeur sur pneus.pdf » (docs/sources/ du chariot ; document de
@@ -679,7 +679,7 @@ export const FILMS = [
 export const FILM_VOICE = {
   observe: 'Observez la situation.',
   toReplay: 'La scène reprend et montre ce qui a mené à cette situation.',
-  toGood: 'La scène reprend, cette fois avec le bon geste.',
+  toGood: 'La scène reprend, cette fois avec la méthode de travail sécuritaire.',
 };
 const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 // ouverture : numéro, titre, puis la légende de l'ouverture du film

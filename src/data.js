@@ -21,8 +21,8 @@ export const STEPS = [
     lead: 'Objectif : identifier les pièces du chargeur et leur rôle dans la sécurité.',
     voice: "Section 2 : le chargeur. Objectif : identifier les pièces du chargeur et leur rôle dans la sécurité. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
   { tab: 'demo', n: 3, title: 'Prévention', icon: 'demos', goal: 'Retenir les bons gestes', min: 20,
-    lead: 'Objectif : relever les gestes à risque et retenir le bon geste.',
-    voice: "Section 3 : la prévention. Objectif : relever les gestes à risque et retenir le bon geste. Chaque film se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez un film parmi les cartes du haut." },
+    lead: 'Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.',
+    voice: "Section 3 : la prévention. Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire. Chaque film se déroule en 3 temps : la situation dangereuse, les moments clés, puis la méthode sécuritaire. Choisissez un film parmi les cartes du haut." },
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 25,
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
     voice: "Section 4 : la révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Faites d'abord le quiz de révision. Remettez ensuite dans l'ordre les étapes de quatre tâches, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur." },
@@ -67,7 +67,7 @@ export const dureeTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 
 export const dureeTotal = (m) => (m < 60 ? `Environ ${m} min` : `Environ ${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
 
 // voix d'accueil = le titre, puis le texte affiché sur la page d'accueil (index.html), comme le chariot
-export const WELCOME_VOICE = "Conduite sécuritaire du chargeur sur roues. Le chargeur sur roues est une machine lourde et articulée. Son godet lève plusieurs tonnes. Cette formation présente les lois et les règlements, les concepts de stabilité et les techniques de travail. Elle présente ensuite les pièces du chargeur et le poste de conduite. Des films montrent des situations à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions au simulateur : vous remplirez le godet au tas, puis vous chargerez un camion.";
+export const WELCOME_VOICE = "Conduite sécuritaire du chargeur sur roues. Le chargeur sur roues est une machine lourde et articulée. Son godet lève plusieurs tonnes. Cette formation présente les lois et les règlements, les concepts de stabilité et les techniques de travail. Elle présente ensuite les pièces du chargeur et le poste de conduite. Des films montrent une situation dangereuse, puis la méthode de travail sécuritaire. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions au simulateur : vous remplirez le godet au tas, puis vous chargerez un camion.";
 // Accueil (demande 234, comme le chariot) : pendant la présentation lue, chaque section nommée s'éclaire dans le menu
 // (mot repère du texte → onglet), dans l'ordre du texte.
 export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['films', 'demo'], ['quiz', 'synth'], ['simulateur', 'drive']];

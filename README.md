@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.59
+
+- Films de prévention : les parties s'appellent « Situation dangereuse » (en rouge) et « Méthode sécuritaire » (en vert). Les descriptions disent « une situation dangereuse, puis la méthode de travail sécuritaire » (accueil, section Prévention, guide du formateur, narration).
+
 ### 0.9.58
 
 - Édition 1.0 bêta, harmonisation des quatre formations (demande 290) :
