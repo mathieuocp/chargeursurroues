@@ -25,7 +25,7 @@ export const STEPS = [
     voice: "Section 3 : la prévention. Objectif : relever les gestes à risque et retenir le bon geste. Chaque film se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez un film parmi les cartes du haut." },
   { tab: 'synth', n: 4, title: 'Révision', icon: 'synthese', goal: 'Réviser et se préparer', min: 25,
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
-    voice: "Section 4 : la révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Faites d'abord le quiz de révision, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur." },
+    voice: "Section 4 : la révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Faites d'abord le quiz de révision. Remettez ensuite dans l'ordre les étapes de quatre tâches, puis relisez les dix règles d'or. Vérifiez ensuite la liste « Suis-je prêt ? ». La suite se passe sur un vrai chargeur, avec votre formateur." },
   { tab: 'drive', n: 5, title: 'Simulateur', head: 'Simulateur de conduite sécuritaire', icon: 'conduite', practice: true, goal: 'Inspecter, puis pratiquer le cycle de chargement', min: 45,
     lead: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
     voice: "Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d'un vrai chargeur s'apprend en pratique supervisée, avec votre formateur. Regardez d'abord la démonstration d'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle présente l'écran et les commandes, puis vous mène aux défis. Faites les défis dans l'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. La conduite libre présente un bilan à la fin." },
@@ -53,6 +53,18 @@ export const slideVoiceParts = (s) => [`${s.t}. ${s.d}`, ...s.p];
 // fin d'une fiche (sauf la dernière de la série) : la voix invite à passer à la suivante (bouton Suivant)
 export const SLIDE_NEXT = 'Pour continuer, appuyez sur la flèche de droite, sous la fiche.';
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
+
+// Durées estimées pour le participant (demande 290, même méthode et même libellé dans les quatre formations), en minutes.
+// Calcul (tools/durees.mjs) : mots narrés de la section ÷ 130 mots par minute, plus la durée des films (temps des
+// scènes), plus 30 s par question de quiz ; Simulateur : somme des durées des défis (EXERCISES). Arrondi à 5 min.
+// Le 18 déc. 2026 : Sécurité 3431 mots + quiz de 12 questions = 32 min ; Le chargeur 2087 mots + quiz des pièces (10)
+// et du poste (12) = 27 min ; Prévention 4 min de scènes + 980 mots + quiz des films = 15 min ; Révision 172 mots +
+// quiz de 12 questions + 31 étapes à remettre en ordre (30 s chacune, comme une question) = 23 min ;
+// Simulateur 3 + 3 + 5 + 5 + 5 + 4 = 25 min. Relancer le calcul après un gros changement.
+export const DUREES = { theory: 30, discover: 25, demo: 15, synth: 25, drive: 25 };
+// libellés communs (comme le chariot 1.99.85) : « ≈ 25 min » ou « ≈ 1 h 50 » sur chaque section, « Environ 3 h 35 » pour le total
+export const dureeTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
+export const dureeTotal = (m) => (m < 60 ? `Environ ${m} min` : `Environ ${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
 
 // voix d'accueil = le titre, puis le texte affiché sur la page d'accueil (index.html), comme le chariot
 export const WELCOME_VOICE = "Conduite sécuritaire du chargeur sur roues. Le chargeur sur roues est une machine lourde et articulée. Son godet lève plusieurs tonnes. Cette formation présente les lois et les règlements, les concepts de stabilité et les techniques de travail. Elle présente ensuite les pièces du chargeur et le poste de conduite. Des films montrent des situations à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions au simulateur : vous remplirez le godet au tas, puis vous chargerez un camion.";

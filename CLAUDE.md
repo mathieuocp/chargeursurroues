@@ -67,6 +67,12 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   fiche de départ d'un défi en images (`showBrief` : image, plan, consigne, commandes dessinées de `src/commandes-art.js`) ;
   **aucun score affiché** au simulateur (la note de `score()` reste interne : étoiles des défis en mode Individuel seulement, demande 276 ; le bilan n’a pas de verdict, il donne la liste « À améliorer », demande 275) ;
   la prochaine destination reste dans l'image (`shotSpec`, `src/sim-camera.js`) avec sa flèche et 3 chevrons au sol (`Targets`).
+- **Édition 1.0 bêta** (demande 290, comme le chariot) : historique du navigateur (`initHistory()`, `histState()`, `histSync()`,
+  `histPop()` de `src/main.js` : section dans l'adresse, Précédent ferme la fenêtre ouverte, met la conduite en pause) ; lecture
+  guidée (`settings.readFocus`, `#opt-focus`, classe `reading` sur `.sec-text`) ; panneau Commandes en pictogrammes groupés par
+  couleur (`KB_ROWS` de `src/sim-guide.js`) ; Révision : « Remettre les étapes en ordre » (`src/procedures.js`, source de chaque
+  procédure en commentaire ; `startProcedure()`, écran `#proc`) ; durées des sections à l'accueil (`DUREES` de `src/data.js`,
+  calculées par `node tools/durees.mjs`).
 - **Narration toujours complète** (demande 282, les quatre) : rien d'automatique ne coupe une phrase (étape, phase, fenêtre
   « Démonstration terminée », invitation au quiz : `narrator.sayAfter`) ; la suite attend la fin de la voix (garde-fou selon la
   longueur et la vitesse). Seule une action du participant (Continuer, Arrêter, pause, Suivant, changement de page) coupe la voix.

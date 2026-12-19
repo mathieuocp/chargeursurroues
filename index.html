@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-title" content="Chargeur sur roues">
 <meta name="description" content="Formation à la conduite sécuritaire du chargeur sur roues, avec simulateur 3D : sécurité, stabilité et techniques de travail, pièces du chargeur et poste de conduite, quiz, vérification journalière et révision. Narration vocale, en français.">
 <!-- style-chariot.css : copie exacte du style du simulateur de chariot élévateur (tools/sync-style.mjs) -->
-<link rel="stylesheet" href="app/style-chariot.css?v=0.9.57">
-<link rel="stylesheet" href="app/style-tech.css?v=0.9.57">
-<link rel="stylesheet" href="app/style.css?v=0.9.57">
+<link rel="stylesheet" href="app/style-chariot.css?v=0.9.58">
+<link rel="stylesheet" href="app/style-tech.css?v=0.9.58">
+<link rel="stylesheet" href="app/style.css?v=0.9.58">
 <!-- apparences Claire et Nuit (copies du chariot), puis leurs règles pour les sections et les styles du chargeur -->
-<link rel="stylesheet" href="app/theme-clair.css?v=0.9.57">
-<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.57">
-<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.57">
-<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.57">
+<link rel="stylesheet" href="app/theme-clair.css?v=0.9.58">
+<link rel="stylesheet" href="app/theme-nuit.css?v=0.9.58">
+<link rel="stylesheet" href="app/style-tech-themes.css?v=0.9.58">
+<link rel="stylesheet" href="app/theme-nuit-chargeur.css?v=0.9.58">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -144,6 +144,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <div>
           <h2 class="tab-title home-title">Conduite sécuritaire du chargeur sur roues</h2>
           <p class="lead">Le chargeur sur roues est une machine <b>lourde et articulée</b>. Son godet lève <b>plusieurs tonnes</b>. Cette formation présente les <b>lois et les règlements</b>, les <b>concepts de stabilité</b> et les <b>techniques de travail</b>. Elle présente ensuite les <b>pièces du chargeur</b> et le <b>poste de conduite</b>. Des <b>films</b> montrent des situations à risque, puis le bon geste. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous appliquerez ces notions au <b>simulateur</b> : vous remplirez le godet au tas, puis vous chargerez un camion.</p>
+          <!-- durées estimées des sections (DUREES, src/data.js ; demande 290) -->
+          <div class="home-durs" id="home-durs"></div>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -198,6 +200,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <h3>Quiz de révision</h3><span class="meta"><span class="tag">12 questions mêlées</span></span></button>
         <p class="review-note">Les questions viennent de toutes les sections. Réfléchissez d'abord chacun de votre côté, puis discutez en groupe avant de regarder la réponse et son explication. Le quiz n'enregistre aucun nom ni résultat.</p>
       </div>
+      <!-- comme le chariot : remettre les étapes de quatre tâches en ordre (src/procedures.js, demande 290) -->
+      <h3 class="synth-h">Remettre les étapes en ordre</h3>
+      <div id="proc-list" class="cards"></div>
       <!-- comme le pont roulant et le camion-grue : les règles d'or en images et « Suis-je prêt ? », ouverts -->
       <h3 class="synth-h">Les 10 règles d'or</h3>
       <div class="gold-grid" id="gold-grid"></div>
@@ -247,6 +252,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <label class="chk">Taille de l'interface
             <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
           </label>
+<label class="chk"><input type="checkbox" id="opt-focus"> Lecture guidée : le paragraphe choisi reste net, les autres pâlissent (Sécurité)</label>
 <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations de Sécurité</label>
 </div></details>
 <details class="fold set-sec"><summary>Aides au simulateur</summary>
@@ -366,6 +372,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <button id="insp-cancel">Retour</button>
       <button id="insp-submit" class="primary">Suivant</button>
     </div>
+  </div>
+</div>
+
+<div id="proc" class="screen hidden">
+  <div class="modal proc-panel">
+    <div id="proc-body"></div>
   </div>
 </div>
 
@@ -575,6 +587,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/plein-ecran.js" defer></script>
 <script src="app/correcteur.js" data-formation="Chargeur sur roues" defer></script>
-<script src="app/chargeur.js?v=0.9.57"></script>
+<script src="app/chargeur.js?v=0.9.58"></script>
 </body>
 </html>

@@ -494,6 +494,19 @@ body.big-ui:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax
 #dr-cmd .cr-pad .pb-face, #dr-cmd .cr-pad .pb-stick, #dr-cmd .cr-pad .pb-misc { width: 21px; min-width: 21px; }
 #dr-cmd .cr-pad small { font-size: .85em; color: #b8c6d2; }
 #dr-cmd-body.tight .crow:not(.hl) { display: none; }
+/* panneau Commandes comme le chariot (demande 290) : pictogramme de la fonction, nom, touches ; groupes de couleur
+   (démarrer orange, rouler vert, bras et godet bleu, regarder et aide violet) */
+#dr-cmd .crow:not(.pad-crow) { display: flex; align-items: center; gap: 5px; }
+#dr-cmd .crow .c-ic { flex: none; display: inline-flex; align-items: center; gap: 1px; min-width: 20px; }
+#dr-cmd .crow .c-l { flex: 1 1 auto; min-width: 0; color: #dce4ea; }
+#dr-cmd .crow .c-k { flex: none; white-space: nowrap; }
+#dr-cmd .fn-ic { width: 20px; height: 20px; fill: none; stroke: #a9d6ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#dr-cmd .fn-ic .f { fill: #a9d6ee; stroke: none; }
+#dr-cmd .fn-tx { font: 800 .78em/20px Barlow, system-ui, sans-serif; color: #a9d6ee; white-space: nowrap; letter-spacing: .02em; }
+#dr-cmd .crow.g-first { border-top: 1px solid rgba(255, 255, 255, .16); margin-top: 3px; padding-top: 3px; }
+#dr-cmd .crow.g-start { box-shadow: inset 3px 0 #d9822b; } #dr-cmd .crow.g-roll { box-shadow: inset 3px 0 #1f9d55; }
+#dr-cmd .crow.g-load { box-shadow: inset 3px 0 #2a7bbf; } #dr-cmd .crow.g-look { box-shadow: inset 3px 0 #7d5ba6; }
+#dr-cmd .crow.hl { background: rgba(120, 185, 217, .22); }
 /* rétroviseur droit (vue cabine) : à gauche de la colonne du plan et des commandes */
 #drive.with-cmd #dr-retro-d { right: calc(24px + 16.5em); }
 @media (max-height: 560px) {
@@ -1266,3 +1279,18 @@ body.auto-demo #dr-goal .dr-level-chip { display: none; }
 #drive.desk #dr-msgs { max-width: calc(100vw - 2 * var(--col-w) - 48px); }
 #drive.desk #dr-retro-g { left: calc(var(--col-w) + 30px); }
 #drive.desk #dr-retro-d, #drive.desk.with-cmd #dr-retro-d { right: calc(var(--col-w) + 24px); }
+
+/* Accueil : durées estimées des sections (demande 290, les quatre formations) : petit, discret, sans phrase */
+#tab-home .home-durs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 10px 0 4px; font-size: .86em; line-height: 1.35; color: var(--muted); }
+#tab-home .home-durs .hd-tot { color: var(--text); font-weight: 700; margin-right: 2px; }
+#tab-home .home-durs .hd-sec { white-space: nowrap; }
+#tab-home .home-durs .hd-sec i { font-style: normal; font-weight: 700; color: var(--sae-rouge, #DA3A42); }
+#tab-home .home-durs .hd-min { font-variant-numeric: tabular-nums; }
+/* jamais plus petit que le texte du menu : même taille que les paragraphes des pages */
+body:not(.phone-ui) #tab-home .home-durs { font-size: var(--read); }
+/* Révision : cartes « Remettre les étapes en ordre » (demande 290) : le dessin de la fiche, entier, comme les règles d'or */
+#proc-list .proc-pic { aspect-ratio: 3 / 2; height: auto; padding: 0; border-radius: 0; }
+#proc-list .proc-card.done h3::after { content: ' ✓'; color: var(--good, #1f9d55); }
+/* iPad à la verticale, petites fenêtres : deux cartes par rangée (titres longs, en capitales) */
+@media (max-width: 1100px) { #tab-synth #proc-list.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#proc-list .vcard h3 { overflow-wrap: break-word; hyphens: auto; }

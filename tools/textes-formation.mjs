@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import * as D from '../src/data.js';
 import { FILMS } from '../src/films.js';
 import { EXERCISES } from '../src/sim-exercises.js';
+import { PROCEDURES } from '../src/procedures.js';
 
 // champs de texte des données (les autres champs : identifiants, nombres, réglages)
 const KEYS = new Set(['t', 'h', 'n', 'd', 'p', 'r', 'v', 's', 'img', 'voice', 'lead', 'goal', 'head', 'title', 'q', 'a', 'e',
@@ -71,6 +72,12 @@ h(2, 'Section 4 : révision');
 list(D.GOLDEN_RULES, (g) => null);
 list(D.READY, (r) => null);
 list(D.NEXT_PATH);
+h(3, 'Remettre les étapes en ordre');
+PROCEDURES.forEach((pr) => {
+  li(`**${pr.title}** : ${pr.intro}`);
+  pr.steps.forEach((st, i) => li(`Étape ${i + 1} (rang ${st.r}) : ${st.t}. ${st.why}`));
+  pr.traps.forEach((tr) => li(`Piège : ${tr.t}. ${tr.why}`));
+});
 h(2, 'Quiz');
 (D.QUIZ || []).forEach((q) => li(`${q.q} → ${q.a[q.c]}. ${q.e || ''}`));
 h(2, 'Simulateur');

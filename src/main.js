@@ -23,11 +23,13 @@ import { controlsArt } from './commandes-art.js';
 import { clean as cleanVoice, forVoice } from './voice-text.js';
 import { Narrator } from './narrator.js';
 import { startTypo } from './typo.js';
+import { PROCEDURES } from './procedures.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
   STEPS, THEORY_STEPS, stepOf, THEME_OF, THEME_MERGED, themeOfCard, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
   WELCOME_VOICE, HOME_MARKS, WELCOME_CHOICES, WELCOME_CHOICES_CLASSE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
+  DUREES, dureeTxt, dureeTotal,
 } from './data.js';
 
 // icône « retourner la carte » (cartes de l'inspection, comme le chariot)
@@ -80,7 +82,7 @@ const DECKS = {
 // ----------------------------------------------------------------- application
 class App {
   constructor() {
-    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, student: false, maxKmh: 13, inspection: true, sound: true, look: 'nuit' }, store.get('settings', {}));
+    this.settings = Object.assign({ quality: 'high', scale: 'auto', narrSlides: false, readFocus: true, student: false, maxKmh: 13, inspection: true, sound: true, look: 'nuit' }, store.get('settings', {}));
     // apparence : Nuit par défaut ; seule une apparence choisie dans les Réglages (lookChosen) est gardée (comme le chariot)
     if (!this.settings.lookChosen) this.settings.look = 'nuit';
     this.store = store;
@@ -115,6 +117,7 @@ class App {
     this.dropEarly = () => { for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel']) removeEventListener(ev, early, { capture: true }); };
     requestAnimationFrame(() => setTimeout(() => this.ensure3D(), 0));
     setTimeout(() => this.ensure3D(), 250);   // filet : onglet en arrière-plan (pas d'image affichée)
+    this.initHistory();
   }
 
   // moteur 3D, cour, chargeur, catalogue des pièces, accueil 3D et simulateur : une seule fois
@@ -135,6 +138,102 @@ class App {
     this.drive = new Drive(this);
     this.syncSteps();
     this.loop();
+  }
+
+  // ------------------------------------------------------------- historique du navigateur (comme le chariot, demande 290)
+  // Chaque section, et chaque fenêtre qui couvre la page (quiz, inspection, fiche de départ, conduite, quiz des pièces,
+  // feuilles du téléphone, texte de la narration), ajoute une entrée d'historique : le bouton Précédent du navigateur
+  // (ou le geste de retour du téléphone) ferme la fenêtre ou revient à la section précédente, au lieu de quitter la
+  // formation. La section est aussi dans l'adresse (#theory…) : un rechargement y revient.
+  histState() {
+    const b = document.body.classList, m = this.mode;
+    let ov = '';
+    if (m === 'quiz') ov = 'quiz';
+    else if (m === 'proc') ov = 'proc';
+    else if (m === 'inspection' || m === 'brief' || m === 'drive') ov = 'drive';
+    else if (m === 'explore' && b.contains('xp-quiz')) ov = 'xq';
+    else if (b.contains('phone-ui') && b.contains('nav-open')) ov = 'nav';
+    else if (b.contains('sheet-open')) ov = 'more';
+    else if (this.narrSheetEl && !this.narrSheetEl.classList.contains('hidden')) ov = 'narr';
+    const tab = m === 'explore' ? 'discover' : (this.currentTab || 'home');
+    return { tab, ov };
+  }
+  initHistory() {
+    this.hist = null;
+    this.histBusy = false;
+    this.narrSheetEl = $('#narr-sheet');
+    const want = (location.hash || '').slice(1);
+    if (want && want !== 'home' && $('#tab-' + want) && this.unlocked(want)) this.selectTab(want);
+    this.hist = this.histState();
+    try { history.replaceState(this.hist, '', '#' + this.hist.tab); } catch (e) { /* adresse non modifiable */ }
+    addEventListener('popstate', (e) => this.histPop(e.state));
+    // avant la 3D, la boucle ne tourne pas encore : un sondage léger suit les changements de page
+    this.histTimer = setInterval(() => { if (this.ready3D && this.looping) { clearInterval(this.histTimer); return; } this.histSync(); }, 200);
+  }
+  histSync() {
+    if (!this.hist || this.histBusy) return;
+    const w = this.histState(), h = this.hist;
+    if (w.tab === h.tab && w.ov === h.ov) return;
+    try {
+      if (h.ov && !w.ov) {
+        // fenêtre fermée par son propre bouton : on retire son entrée (sinon Précédent ne ferait rien)
+        this.histBusy = true;
+        history.back();
+        setTimeout(() => { if (this.histBusy) { this.histBusy = false; this.hist = this.histState(); history.replaceState(this.hist, '', '#' + this.hist.tab); } }, 600);
+        return;
+      }
+      if (h.ov && w.ov) history.replaceState(w, '', '#' + w.tab);
+      else history.pushState(w, '', '#' + w.tab);
+    } catch (e) { /* historique indisponible */ }
+    this.hist = w;
+  }
+  histPop(st) {
+    if (this.histBusy) {
+      // retour lancé par histSync : la section a peut-être changé en même temps (ex. quiz → section)
+      this.histBusy = false;
+      this.hist = st || { tab: 'home', ov: '' };
+      this.histSync();
+      return;
+    }
+    const to = st || { tab: 'home', ov: '' }, cur = this.histState();
+    this.hist = to;   // pendant les changements ci-dessous, aucune nouvelle entrée
+    this.histBusy = true;
+    try {
+      if (cur.ov && cur.ov !== to.ov) {
+        const d = this.drive;
+        if (cur.ov === 'drive' && this.mode === 'drive' && d && !d.paused && $('#dr-over').classList.contains('hidden')) {
+          // pendant la conduite : Précédent fait comme le bouton Pause (le parcours n'est pas perdu)
+          if (d.tour && d.tour.on) d.tour.close();
+          d.setPause(true);
+          this.histBusy = false;
+          try { history.pushState(cur, '', '#' + cur.tab); } catch (e) { /* */ }
+          this.hist = cur;
+          return;
+        }
+        this.closeOverlay(cur.ov);
+      }
+      if (this.mode === 'menu' || this.mode === 'explore') {
+        const t = to.tab || 'home';
+        if (t !== this.histState().tab && $('#tab-' + t) && this.unlocked(t)) this.selectTab(t);
+      }
+    } finally {
+      this.histBusy = false;
+      this.hist = this.histState();
+      try { history.replaceState(this.hist, '', '#' + this.hist.tab); } catch (e) { /* */ }
+    }
+  }
+  closeOverlay(ov) {
+    if (ov === 'nav') this.setNavOpen(false);
+    else if (ov === 'more') { if (this.phone) this.phone.setSheet(false); }
+    else if (ov === 'narr') this.closeNarrSheet();
+    else if (ov === 'quiz') this.backToMenu(this.quizFrom === 'home' ? 'home' : this.quizFrom || 'synth');
+    else if (ov === 'xq') this.explorer.start(null);
+    else if (ov === 'proc') this.closeProcedure();
+    else if (ov === 'drive') {
+      // pause (Quitter), bilan, fiche de départ ou inspection : retour à la page Simulateur
+      if (this.mode === 'drive') this.drive.exit();
+      else this.backToMenu('drive');
+    }
   }
 
   // ------------------------------------------------------------- rendu 3D
@@ -195,6 +294,8 @@ class App {
   // ------------------------------------------------------------- boucle
   loop() {
     requestAnimationFrame(() => this.loop());
+    this.looping = true;
+    this.histSync();
     this.menuEl = this.menuEl || $('#menu');
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
@@ -350,7 +451,11 @@ class App {
     if (tab === 'theory') return { done: allRead('theory') && !!p.theoryQuiz, text: 'voir toutes les vignettes et faire le quiz de sécurité' };
     if (tab === 'discover') return { done: this.explorer && this.explorer.allKeySeen() && !!p.partsQuiz, text: 'voir les pièces clés et faire le quiz des pièces' };
     if (tab === 'demo') return { done: !!(this.prev && this.prev.allSeen()), text: 'regarder tous les films' };
-    if (tab === 'synth') return { done: !!p.review, text: 'faire le quiz de révision' };
+    if (tab === 'synth') {
+      // comme le chariot : le quiz de révision, ou toutes les procédures remises en ordre
+      const np = PROCEDURES.filter((pr) => p.procs && p.procs[pr.id]).length;
+      return { done: !!p.review || np >= PROCEDURES.length, text: `faire le quiz de révision ou remettre en ordre les étapes des ${PROCEDURES.length} tâches (${np}/${PROCEDURES.length})` };
+    }
     if (tab === 'drive') return { done: !!p.drive, text: 'charger le camion au simulateur' };
     return { done: true, text: '' };
   }
@@ -559,6 +664,9 @@ class App {
     this.syncLevel();
     // accueil : image fixe seulement si la 3D est impossible ou trop lente (comme le chariot)
     setTimeout(() => { const f = $('#home-fig'); if (f && !f.classList.contains('live')) { const im = f.querySelector('img[data-src]'); if (im && !im.getAttribute('src')) im.src = `${im.dataset.src}?v=${VERSION}`; f.classList.add('fallback'); } }, 15000);
+    // accueil : durée estimée de chaque section et total (demande 290)
+    { const L = STEPS.filter((st) => DUREES[st.tab]), tot = L.reduce((n, st) => n + DUREES[st.tab], 0);
+      $('#home-durs').innerHTML = `<b class="hd-tot">${dureeTotal(tot)}</b>` + L.map((st) => `<span class="hd-sec">${st.practice ? '' : `<i>${st.n}</i> `}${esc(st.title)} <span class="hd-min">${dureeTxt(DUREES[st.tab])}</span></span>`).join(''); }
     for (const st of STEPS) {
       const head = $(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
@@ -604,6 +712,9 @@ class App {
       this.setPoint(k, n, { mark: true });
       if (this.settings.narrSlides) this.speakPage(...this.slideVoice(k, this.deckIdx[k]).slice(n));
     });
+    // la personne fait défiler le texte elle-même : tout le texte reprend le même éclairage (comme le chariot)
+    const unfocus = () => { if (!this.slideFocus) return; this.slideFocus = false; const t = $(`#${k} .sec-text`); if (t) t.classList.remove('reading'); };
+    ['wheel', 'touchmove'].forEach((ev) => $(`#${k}`).addEventListener(ev, (e) => { if (e.target.closest('.sec-slide')) unfocus(); }, { passive: true }));
     this.showSlide(k, 0, true);
   }
   resetDeck(k) {
@@ -666,6 +777,9 @@ class App {
     if (!s || !box) return;
     n = clamp(n | 0, 0, s.p.length);
     this.slidePt = n;
+    // lecture guidée : un point choisi, parcouru (barre du bas) ou lu par la narration reste net, les autres pâlissent
+    this.slideFocus = !!mark;
+    { const t = box.querySelector('.sec-text'); if (t) t.classList.toggle('reading', !!mark && this.settings.readFocus !== false); }
     box.querySelectorAll('.sec-text [data-pt]').forEach((e) => {
       const on = mark && +e.dataset.pt === n;
       e.classList.toggle('pt-on', on);
@@ -1310,6 +1424,89 @@ class App {
     }));
     $$('#ready-list [data-goto-step]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.gotoStep)));
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
+    // Remettre les étapes en ordre (demande 290, comme le chariot) : une carte par tâche, avec le dessin de la fiche
+    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard proc-card" data-proc="${i}">
+      <span class="vcard-pic proc-pic gold-pic">${ILLUS[pr.ill] ? ILLUS[pr.ill]() : ''}</span>
+      <h3>${esc(pr.title)}</h3>
+      <span class="meta"><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></span></button>`).join('');
+    $$('[data-proc]').forEach((b) => b.addEventListener('click', () => this.startProcedure(PROCEDURES[+b.dataset.proc])));
+    this.syncProcs();
+  }
+  syncProcs() {
+    const P = this.progress.procs || {};
+    $$('#proc-list [data-proc]').forEach((b) => b.classList.toggle('done', !!P[PROCEDURES[+b.dataset.proc].id]));
+  }
+
+  // ------------------------------------------------------------- Remettre les étapes en ordre (page Révision)
+  // Comme le chariot (startProcedure, renderProcedure, chooseProcedure) : le panneau à droite, le chargeur 3D derrière.
+  startProcedure(pr) {
+    this.ensure3D();
+    this.narrator.stop();
+    this.closeQuizInvite();
+    const opts = shuffle([...pr.steps.map((s, i) => ({ ...s, i, kind: 'step' })), ...pr.traps.map((s, i) => ({ ...s, i, kind: 'trap' }))]);
+    this.proc = { pr, opts, done: [], traps: new Set(), order: 0, trapErr: 0, fb: { cls: 'info', html: esc(pr.intro) } };
+    this.mode = 'proc';
+    this.showScreen('#proc');
+    this.renderProcedure();
+  }
+  renderProcedure() {
+    const P = this.proc, pr = P.pr;
+    const finished = P.done.length === pr.steps.length;
+    const body = $('#proc-body');
+    const seq = P.done.map((i) => `<li>${esc(pr.steps[i].t)}</li>`).join('');
+    const head = `<div class="proc-head"><h2>${esc(pr.title)}</h2></div>`;
+    if (finished) {
+      // évaluation formative (demande 275) : aucun seuil ni verdict ; « À améliorer » dit ce qui reste à travailler
+      this.progress.procs = Object.assign({}, this.progress.procs, { [pr.id]: true });
+      store.set('progress', this.progress);
+      this.syncSteps(); this.syncProcs();
+      const fix = [P.order ? `Étapes choisies hors séquence : ${P.order}. Suivez l'ordre de la procédure complète ci-dessous.` : '',
+        P.trapErr ? `Gestes à risque choisis : ${P.trapErr}. Relisez les étapes : chacune protège contre un risque.` : ''].filter(Boolean);
+      body.innerHTML = `${head}
+        <div class="proc-sub">Procédure terminée</div>
+        ${fix.length ? `<div class="proc-fix"><b>À améliorer</b><ul>${fix.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : '<p class="good">Toutes les étapes sont dans l\'ordre, sans geste à risque.</p>'}
+        <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
+        <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Terminer</button></div>`;
+      $('#pr-again').onclick = () => this.startProcedure(pr);
+      $('#pr-close').onclick = () => this.closeProcedure();
+      $('#pr-close').focus({ preventScroll: true });
+      return;
+    }
+    const left = P.opts.filter((o) => !(o.kind === 'step' && P.done.includes(o.i)));
+    body.innerHTML = `${head}
+      <div class="proc-fb ${P.fb.cls}" aria-live="polite">${P.fb.html}</div>
+      ${seq ? `<div class="proc-sub">Étapes faites (${P.done.length} sur ${pr.steps.length})</div><ol class="proc-seq">${seq}</ol>` : ''}
+      <div class="proc-sub">Choisissez la prochaine étape</div>
+      <div class="proc-opts">${left.map((o) => { const hit = o.kind === 'trap' && P.traps.has(o.i); return `<button data-k="${o.kind}" data-i="${o.i}" class="${hit ? 'trap-hit' : ''}" ${hit ? 'disabled' : ''}>${esc(o.t)}</button>`; }).join('')}</div>
+      <div class="modal-actions"><button id="pr-quit">Quitter</button></div>`;
+    $('#pr-quit').onclick = () => this.closeProcedure();
+    body.querySelectorAll('.proc-opts button').forEach((b) => b.addEventListener('click', () => this.chooseProcedure(b.dataset.k, +b.dataset.i)));
+    const seqEl = body.querySelector('.proc-seq'); if (seqEl) seqEl.scrollTop = seqEl.scrollHeight;
+  }
+  chooseProcedure(kind, i) {
+    const P = this.proc, pr = P.pr;
+    if (kind === 'trap') {
+      P.traps.add(i); P.trapErr++;
+      P.fb = { cls: 'bad', html: `<b class="bad">Geste à risque.</b> ${esc(pr.traps[i].why)}` };
+    } else {
+      const s = pr.steps[i];
+      const minRank = Math.min(...pr.steps.filter((_, j) => !P.done.includes(j)).map((x) => x.r));
+      if (s.r === minRank) {
+        P.done.push(i);
+        P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
+      } else {
+        P.order++;
+        P.fb = { cls: 'bad', html: '<b class="bad">Cette étape vient trop tôt.</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
+      }
+    }
+    this.renderProcedure();
+  }
+  closeProcedure() {
+    if (this.mode !== 'proc') return;
+    this.proc = null;
+    this.mode = 'menu';
+    this.showScreen('#menu');
+    this.selectTab('synth');
   }
 
   // ------------------------------------------------------------- liaisons
@@ -1324,7 +1521,7 @@ class App {
     });
     addEventListener('keydown', (e) => {
       if (e.target.closest && e.target.closest('input, select, textarea')) return;
-      if (e.key === 'Escape') { this.setNavOpen(false); this.closeNarrSheet(); return; }
+      if (e.key === 'Escape') { this.setNavOpen(false); this.closeNarrSheet(); if (this.mode === 'proc') this.closeProcedure(); return; }
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const d = e.key === 'ArrowLeft' ? -1 : 1;
       if (this.mode === 'explore' && !this.explorer.quiz) { this.explorer.step(d); return; }
@@ -1354,6 +1551,9 @@ class App {
     $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
     this.setNavRail(!!store.get('navRail', false), false);
     $('#opt-narr-rate').onchange = (e) => this.setNarrRate(+e.target.value);
+    // lecture guidée (comme le chariot) : le paragraphe lu ou choisi reste net, les autres pâlissent
+    $('#opt-focus').checked = S.readFocus !== false;
+    $('#opt-focus').onchange = (e) => { S.readFocus = e.target.checked; save(); const t = $('#theory .sec-text'); if (t) t.classList.toggle('reading', e.target.checked && !!this.slideFocus); };
     $('#opt-still').checked = !!S.stillIllus;
     document.body.classList.toggle('still-illus', !!S.stillIllus);
     $('#opt-still').onchange = (e) => { S.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', S.stillIllus); save(); };
@@ -1422,7 +1622,7 @@ class App {
       const parts = slideVoiceParts(D.slides[this.deckIdx[k]]).map((x) => this.narrator.clean(x));
       const i = parts.indexOf(N.list[N.idx]);
       if (i > 0) el = box.querySelectorAll('ul > li')[i - 1] || null;
-      if (i >= 0 && i !== this.slidePt) this.setPoint(k, i);
+      if (i >= 0 && (i !== this.slidePt || !this.slideFocus)) this.setPoint(k, i, { mark: true });
     }
     $$('.sec-text .reading').forEach((e) => { if (e !== el) e.classList.remove('reading'); });
     if (el && !el.classList.contains('reading')) {
