@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.70
+
+Mode participant : sur téléphone ou iPad à la verticale, la Sécurité montre un point par écran, comme le chariot élévateur. Le dessin d'abord, puis le titre de la fiche et le point en cours, en grand, avec de l'air autour ; glisser passe au point suivant. Le format formateur, à l'horizontale, ne change pas.
+
 ### 0.9.69
 
 - **Films en 1/3 – 2/3** (choix du propriétaire, les quatre formations) : à l'horizontale, le titre, l'étiquette, la phrase dite en gros caractères et les commandes sont dans le tiers de gauche ; la scène occupe les deux tiers de droite, sans texte par-dessus. À la verticale, la scène est en haut et le texte dessous. Mise en page plus aérée.

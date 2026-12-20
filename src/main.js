@@ -64,6 +64,24 @@ const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></sv
 // texte d'une fiche (Sécurité, Techniques) : titre, danger, alinéas
 // data-pt = numéro du point (0 = le risque, puis chaque alinéa) ; th-risk = risque d'une fiche regroupée dans le thème (⚠, sans lettre)
 const isRisk = (s, i) => !!(s.risk && s.risk.includes(i));
+// Mode participant (téléphone ou iPad à la verticale, un point par écran) : glisser la fiche vers la gauche ou
+// la droite passe au point suivant ou précédent (comme le chariot élévateur). Bords de l'écran laissés au geste
+// « retour » de Safari ; boutons, champs et outils interactifs gardent leurs propres gestes.
+const swipePoints = (el, step) => {
+  let t0 = null;
+  el.addEventListener('touchstart', (e) => {
+    const x = e.touches.length === 1 ? e.touches[0].clientX : -1;
+    t0 = x > 24 && x < innerWidth - 24 && !e.target.closest('button, a, input, select, canvas, .cg-tool') ? { x, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (!t0) return;
+    const t = e.changedTouches && e.changedTouches[0], dx = t ? t.clientX - t0.x : 0, dy = t ? t.clientY - t0.y : 0;
+    t0 = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy) || !matchMedia('(orientation: portrait) and (max-width: 1000px)').matches) return;
+    step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  el.addEventListener('touchcancel', () => { t0 = null; }, { passive: true });
+};
 const slideTextHtml = (s) => `<h3>${esc(s.t)}</h3><p class="th-danger" data-pt="0"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p><ul>${s.p.map((p, i) => (isRisk(s, i) ? `<li class="th-risk" data-pt="${i + 1}"><span class="th-warn" aria-label="Important">⚠</span> ${strong(p)}</li>` : `<li data-pt="${i + 1}">${strong(p)}</li>`)).join('')}</ul>`;
 // point k d'un thème : fiche d'origine (part) et rang du point dans cette fiche (0 = son risque)
 const pointPart = (s, k) => {
@@ -709,6 +727,7 @@ class App {
     </div>`;
     $(`#${k} .sf-prev`).addEventListener('click', () => this.deckStep(k, -1));
     $(`#${k} .sf-next`).addEventListener('click', () => this.deckStep(k, 1));
+    swipePoints($(`#${k} .sec-slide`), (d) => this.deckStep(k, d));
     $$(`#${k} .sec-thumb[data-slide]`).forEach((b) => b.addEventListener('click', () => { this.deckUser = true; this.showSlide(k, +b.dataset.slide); }));
     // toucher un point : il est mis en évidence, le dessin montre sa scène ; la narration lit à partir de ce point
     $(`#${k} .sec-slide`).addEventListener('click', (e) => {
