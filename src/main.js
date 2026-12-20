@@ -26,7 +26,7 @@ import { startTypo } from './typo.js';
 import { PROCEDURES } from './procedures.js';
 import { ILLUS, signalSVG, symbolSVG, stabSide, stabRear, loaderSide, ground } from './illustrations.js';
 import {
-  STEPS, THEORY_STEPS, stepOf, THEME_OF, THEME_MERGED, themeOfCard, SAFETY, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
+  STEPS, THEORY_STEPS, stepOf, THEME_OF, THEME_MERGED, themeOfCard, SAFETY, SAFETY_GROUPS, DASH_VOICE, SIGNALS, QUIZ, QUIZ_INVITE, VOICE_ESSAI, GOLDEN_RULES, READY, NEXT_PATH, INSPECTION, INSPECTION_CATS,
   WELCOME_VOICE, HOME_MARKS, WELCOME_CHOICES, WELCOME_CHOICES_CLASSE, DASH_GROUPS, SYMBOLS, symVoice, STAB_EXAMPLE, TOOL_RATIO, STAB_TEXT, STAB_VOICE, DENSITY, WEIGHT_TEXT,
   LEVELS, levelOf, PARTS, slideVoiceParts, STAB_NOTES, SLIDE_NEXT,
   DUREES, dureeTxt, dureeTotal,
@@ -76,7 +76,8 @@ const COLOR_NAME = { rouge: 'Rouge', jaune: 'Jaune', vert: 'Vert', bleu: 'Bleu',
 
 // fiches de la section 1 (Sécurité) : règles de sécurité, stabilité et techniques de travail (comme le chariot)
 const DECKS = {
-  theory: { slides: SAFETY, quiz: 'quiz-theory', key: 'theoryRead' },
+  // quatre groupes (SAFETY_GROUPS, champ grp de chaque fiche), chacun avec un court quiz ; le quiz de la section à la fin
+  theory: { slides: SAFETY, quiz: 'quiz-theory', key: 'theoryRead', groups: SAFETY_GROUPS },
 };
 
 // ----------------------------------------------------------------- application
@@ -690,9 +691,14 @@ class App {
   // ------------------------------------------------------------- vignettes (étapes 1 et 3)
   buildDeck(k) {
     const D = DECKS[k], R = this.read[k];
+    const thumb = (s, i) => `<button class="sec-thumb${R[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
+        <span class="th-mini">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`;
     $('#' + k).innerHTML = `<div class="sec-deck">
-      <div class="sec-strip" role="tablist">${D.slides.map((s, i) => `<button class="sec-thumb${R[s.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(s.t)}">
-        <span class="th-mini">${ILLUS[s.ill] ? ILLUS[s.ill]() : ''}</span><span class="th-word">${esc(s.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+      <div class="sec-strip${D.groups ? ' sec-grouped' : ''}" role="tablist">${D.groups ? D.groups.map((name, g) => {
+        const items = D.slides.map((s, i) => [s, i]).filter(([s]) => s.grp === g + 1);
+        return `<div class="sec-grp" style="--n:${items.length}"><div class="sec-grp-h"><span>${esc(name)}</span><button type="button" class="sec-grp-quiz" data-act="${D.quiz}" data-grp="${g + 1}" data-from="${k}" title="Court quiz : ${esc(name)}">Quiz</button></div>
+          <div class="sec-grp-row">${items.map(([s, i]) => thumb(s, i)).join('')}</div></div>`;
+      }).join('') : D.slides.map((s, i) => thumb(s, i)).join('')}
         <button class="sec-thumb sec-quiz" data-act="${D.quiz}" data-from="${k}" title="Quiz de la section"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="${k === 'theory' ? 'sec-slide' : 'sec-slide-' + k}"></div>
       <div class="sec-foot"${k === 'theory' ? ' id="sec-foot"' : ''}>
@@ -1889,7 +1895,7 @@ class App {
     const from = el.dataset.from;
     switch (act) {
       case 'quiz-theory': case 'quiz-tech': case 'quiz-stab': case 'quiz-dash': case 'quiz-review': case 'quiz-signals':
-        this.startQuiz(act.slice(5), from); break;
+        this.startQuiz(act.slice(5) + (el.dataset.grp ? '-' + el.dataset.grp : ''), from); break;
       case 'inspection': this.ensure3D(); this.startInspection(null); break;
       case 'drive-start': this.discovery = false; this.openDrive(null); break;
       case 'drive-ex': this.discovery = false; this.openDrive(EXERCISES[+el.dataset.ex]); break;
@@ -1942,6 +1948,9 @@ class App {
       const per = (s, n) => { const by = {}; of(s).forEach((q) => { const r = q.ro || q.r; (by[r] = by[r] || []).push(q); }); return Object.values(by).flatMap((qs) => shuffle(qs).slice(0, n)); };
       return [...per('theory', 2), ...per('tech', 1), ...per('stab', 1), ...shuffle(of('dash')).slice(0, 2), ...shuffle(sigQ()).slice(0, 1), ...shuffle(symQ()).slice(0, 1)];
     }
+    // court quiz d'un groupe de la Sécurité (theory-1 à theory-4) : les questions de ses fiches, 4 au plus
+    const gq = /^theory-(\d)$/.exec(kind);
+    if (gq) { const ts = new Set(SAFETY.filter((s) => s.grp === +gq[1]).map((s) => s.t)); return shuffle(QUIZ.filter((q) => ['theory', 'stab', 'tech'].includes(q.s) && q.r && ts.has(THEME_OF[q.r.slice(7)] || q.r.slice(7)))).slice(0, 4); }
     if (kind === 'theory') return [...shuffle(of('theory')).slice(0, 7), ...shuffle(of('stab')).slice(0, 3), ...shuffle(of('tech')).slice(0, 3), ...shuffle(sigQ()).slice(0, 1)];
     if (kind === 'tech') return [...shuffle(of('tech')), ...shuffle(sigQ()).slice(0, 3)];
     if (kind === 'signals') return sigQ();
@@ -1970,7 +1979,9 @@ class App {
   renderQuiz() {
     const Q = this.quiz, body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
-      const from = this.quizFrom || 'synth', nextSt = from === 'synth' || from === 'home' ? null : this.nextSection(from);
+      const from = this.quizFrom || 'synth', grpQuiz = /^theory-\d$/.test(this.quizKind || '');
+      // court quiz d'un groupe : on revient aux fiches, sans proposer la section suivante
+      const nextSt = grpQuiz || from === 'synth' || from === 'home' ? null : this.nextSection(from);
       // un quiz ne bloque jamais (A4) : fait = étape franchie ; une question manquée ajoute la notion « À revoir »
       this.progressSet({ theory: 'theoryQuiz', tech: 'techQuiz', stab: 'stabQuiz', dash: 'dashQuiz', review: 'review', demo: 'demoQuiz', signals: 'signalsQuiz', placement: 'placement' }[this.quizKind]);
       const keys = [...new Set(Q.missed.map((m) => m.r).filter(Boolean))];

@@ -1297,3 +1297,16 @@ body:not(.phone-ui) #tab-home .home-durs { font-size: var(--read); }
 #proc-list .vcard h3 { overflow-wrap: break-word; hyphens: auto; }
 /* film de la ligne électrique : distance réelle godet – fil, puis la distance minimale d'approche */
 .pv-dist small { display: block; font-size: 12px; font-weight: 600; opacity: .9; }
+
+/* Sécurité en quatre groupes (plan du 19 déc. 2026, comme le camion-grue) : chaque groupe a son titre et son court
+   quiz au-dessus de ses vignettes ; la rangée défile si elle est plus large que l'écran, le quiz de la section au bout. */
+#theory .sec-strip.sec-grouped { display: flex; align-items: flex-end; gap: 14px; }
+#theory .sec-grp { flex: var(--n) 0 auto; min-width: calc(var(--n) * 104px + (var(--n) - 1) * 8px); display: flex; flex-direction: column; gap: 4px; }
+#theory .sec-grp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding: 0 0 3px; border-bottom: 2px solid #4590b7; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--text); }
+#theory .sec-grp-h > span { min-width: 0; }
+#theory .sec-grp-quiz { flex: none; min-height: 28px; padding: 2px 10px; font-size: 13px; font-weight: 700; border: 1px solid #4590b7; border-radius: 4px; background: var(--card-bg); color: var(--text); }
+#theory .sec-grp-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); gap: 8px; }
+#theory .sec-strip.sec-grouped > .sec-quiz { flex: 0 0 104px; }
+body.phone-ui #theory .sec-grp { min-width: calc(var(--n) * 132px + (var(--n) - 1) * 10px); }
+body.phone-ui #theory .sec-grp-row { grid-auto-columns: 132px; gap: 10px; }
+body.phone-ui #theory .sec-strip.sec-grouped > .sec-quiz { flex-basis: 132px; }
