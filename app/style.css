@@ -1343,3 +1343,5 @@ body.phone-ui #theory .sec-strip.sec-grouped > .sec-quiz { flex-basis: 132px; }
   .pv-text { font-size: 30px; }
   .pv-side .pv-head b { font-size: 24px; }
 }
+/* écran tactile (téléphone, tablette) : pas de clavier pour conduire ; aucun tableau ni dessin des touches (la manette reste) */
+body.touch .kbd-only { display: none !important; }

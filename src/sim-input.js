@@ -20,7 +20,7 @@ export class SimInput {
     this.handlers = [];
     this.padPrev = [];
     this.active = false;
-    this.lastDevice = 'clavier';
+    this.lastDevice = null;   // 'clavier', 'manette', 'tactile' ou 'souris' : rien avant le premier geste (dev() suit alors l'écran)
     this.stick = { lift: 0, curl: 0 };   // manche du godet à l'écran (tactile)
     this.kbBrake = 0; this.kbT = 0;
     this.padId = null;
