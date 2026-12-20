@@ -47,7 +47,9 @@ fs.mkdirSync(OUT, { recursive: true });
       cam.position.set(x, y, z); cam.up.set(0, 1, 0); cam.lookAt(at[0], at[1], at[2]); cam.fov = opt.fov || 45; cam.updateProjectionMatrix();
       app.renderer.render(app.scene, cam);
       const bk = document.querySelector('#bk-view');
-      return { name, img: app.renderer.domElement.toDataURL('image/png'), bk: bk ? bk.toDataURL('image/png') : null, load: S.load, state: document.querySelector('#dr-curl').textContent };
+      const src = app.renderer.domElement, sm = document.createElement('canvas'); sm.width = 900; sm.height = Math.round(900 * src.height / src.width);
+      sm.getContext('2d').drawImage(src, 0, 0, sm.width, sm.height);
+      return { name, img: src.toDataURL('image/png'), jpg: sm.toDataURL('image/jpeg', 0.72), bk: bk ? bk.toDataURL('image/png') : null, load: S.load, state: document.querySelector('#dr-curl').textContent };
     };
     window.__rac = { S, Y, step, pose, lipX, drive, settle, shot };
   });
@@ -83,6 +85,7 @@ fs.mkdirSync(OUT, { recursive: true });
     const f = path.join(OUT, s.name + '.png');
     fs.writeFileSync(f, Buffer.from(s.img.split(',')[1], 'base64'));
     if (s.bk) fs.writeFileSync(path.join(OUT, s.name + '-godet.png'), Buffer.from(s.bk.split(',')[1], 'base64'));
+    if (process.env.CAPTURE_LOG) console.log(`@@IMG ${s.name} ${s.jpg.split(',')[1]}`);
     console.log(`${f} : godet ${s.load.toFixed(2)} m³, « ${s.state} »`);
   }
   if (errs.length) { console.error('Erreurs de la page :\n' + errs.join('\n')); process.exitCode = 1; }
