@@ -1310,3 +1310,36 @@ body:not(.phone-ui) #tab-home .home-durs { font-size: var(--read); }
 body.phone-ui #theory .sec-grp { min-width: calc(var(--n) * 132px + (var(--n) - 1) * 10px); }
 body.phone-ui #theory .sec-grp-row { grid-auto-columns: 132px; gap: 10px; }
 body.phone-ui #theory .sec-strip.sec-grouped > .sec-quiz { flex-basis: 132px; }
+
+/* Films en 1/3 – 2/3 (choix du propriétaire, 20 déc. 2026, les quatre formations) : à l'horizontale, le texte et les
+   commandes dans le tiers de gauche, la scène dans les deux tiers de droite, sans rien par-dessus ; à la verticale, la
+   scène en haut et le texte dessous. Mise en page aérée : de l'espace entre les blocs, un texte gros et court. */
+.pv-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pv-side .pv-head { position: static; max-width: none; padding: 10px 14px; }
+.pv-side .pv-head b { font-size: 20px; }
+.pv-side .pv-head span { font-size: 15px; line-height: 1.35; }
+@media (orientation: landscape) {
+  .pv-film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-areas: "side stage"; gap: 20px; align-items: start; }
+  .pv-stage { grid-area: stage; }
+  .pv-side { grid-area: side; gap: 18px; }
+  .pv-cap { flex-direction: column; min-height: 0; }
+  .pv-badge { flex: none; border-right: 0; border-bottom: 1px solid #d5dde2; padding: 10px 16px; }
+  .pv-text { align-items: flex-start; padding: 16px 16px 20px; font-size: 24px; line-height: 1.4; }
+  .pv-tl { flex-wrap: wrap; gap: 12px 14px; padding: 14px; }
+  .pv-track { flex-basis: 100%; order: -1; }
+  .pv-time { margin-left: auto; }
+}
+/* téléphone à l'horizontale : même disposition, en plus petit */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pv-film { gap: 12px; }
+  .pv-side { gap: 10px; }
+  .pv-side .pv-head { display: none; }
+  .pv-badge { padding: 6px 10px; font-size: 13px; }
+  .pv-text { padding: 10px 12px 12px; font-size: 17px; line-height: 1.35; }
+  .pv-tl { padding: 8px 10px; gap: 8px 10px; }
+}
+/* téléviseur et grand écran : texte lisible du fond de la classe */
+@media (orientation: landscape) and (min-width: 1600px) and (min-height: 900px) {
+  .pv-text { font-size: 30px; }
+  .pv-side .pv-head b { font-size: 24px; }
+}

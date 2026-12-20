@@ -771,7 +771,9 @@ export class Prevention {
   fit() {
     const st = $('#pv-stage'); if (!st || !st.offsetWidth) return;
     const r = st.getBoundingClientRect(), z = r.width / st.offsetWidth || 1;
-    const cap = $('#pv-cap').getBoundingClientRect().height, tl = $('#pv-tl').getBoundingClientRect().height;
+    // 1/3 – 2/3 (20 déc. 2026) : le texte et les commandes sont à gauche de la scène ; la scène prend alors toute la hauteur
+    const side = $('#pv-side'), beside = !!side && side.getBoundingClientRect().right <= r.left + 1;
+    const cap = beside ? 0 : $('#pv-cap').getBoundingClientRect().height, tl = beside ? 0 : $('#pv-tl').getBoundingClientRect().height;
     const main = st.closest('.menu-main'), top = r.top + (main ? main.scrollTop : 0);
     const avail = (innerHeight - top - cap - tl - 16 * z - 14 * z) / z;
     const w = st.offsetWidth;

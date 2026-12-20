@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.69
+
+- **Films en 1/3 – 2/3** (choix du propriétaire, les quatre formations) : à l'horizontale, le titre, l'étiquette, la phrase dite en gros caractères et les commandes sont dans le tiers de gauche ; la scène occupe les deux tiers de droite, sans texte par-dessus. À la verticale, la scène est en haut et le texte dessous. Mise en page plus aérée.
+
 ### 0.9.68
 
 - Prévention, caméra de spectateur (demande du propriétaire) : les vues prises derrière le chargeur sont remplacées par des vues de côté ou de face (ligne, angle mort, recul, boyau) ; gros plans moins serrés (regard vers l'arrière, alarme, commandes, cadenas). Gauche et droite vérifiées du point de vue de l'opérateur.
