@@ -42,13 +42,13 @@ const ART = {
       : `<path d="M${x - 7} 111 H${x + 7} L${x + 2} 118 H${x - 2} Z" fill="${GRY}" stroke="${INK}" stroke-width="1"/><circle cx="${x}" cy="107.5" r="2" fill="${STEEL}" stroke="${INK}" stroke-width=".8"/>`)).join('')}`),
   // 4. attache rapide, vue de côté : deux axes engagés dans l'outil (défectuosité : un axe sorti de son trou)
   attache: (bad) => svg(`
-    <rect x="40" y="18" width="34" height="96" rx="4" fill="${YEL}" stroke="${INK}" stroke-width="1.5"/>
+    <rect x="34" y="18" width="44" height="96" rx="4" fill="${YEL}" stroke="${INK}" stroke-width="1.5"/>
     <rect x="96" y="12" width="70" height="108" fill="${YEL}" stroke="${INK}" stroke-width="1.5"/>
     <path d="M96 12 V120" stroke="${INK}" stroke-width="3"/>
     <rect x="90" y="28" width="16" height="12" fill="#d7a10a" stroke="${INK}" stroke-width="1"/><rect x="90" y="92" width="16" height="12" fill="#d7a10a" stroke="${INK}" stroke-width="1"/>
     <rect x="${54}" y="30" width="${52}" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
-    <rect x="${bad ? 40 : 54}" y="94" width="${bad ? 36 : 52}" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
-    ${tag('Outil', 132, 70, 'middle')}${tag('Attache', 57, 70, 'middle')}`),
+    <rect x="${bad ? 26 : 54}" y="94" width="${bad ? 36 : 52}" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+    ${tag('Outil', 132, 70, 'middle')}${tag('Attache', 56, 70, 'middle')}`),
   // 5. vérins et flexibles (défectuosité : flexible usé jusqu'à la tresse d'acier)
   hydro: (bad) => svg(`
     <rect x="16" y="54" width="96" height="22" rx="4" fill="${YEL}" stroke="${INK}" stroke-width="1.5"/>
