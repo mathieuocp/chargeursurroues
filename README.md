@@ -140,9 +140,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.64
+### 0.9.65
 
 - Lisibilité au téléphone : les textes des vignettes font au moins 7,5 (unités du dessin), lettres rapprochées ; quinze illustrations remises en page ; étiquettes en capitales moins espacées.
+
+### 0.9.64
+
+- **Sécurité en quatre groupes** (comme le camion-grue) : Vos droits et obligations, Avant de commencer, Pendant le travail, À la fin du travail. Chaque groupe a son titre et son court quiz.
+- **13 fiches de 5 points au plus**, sans doublons : 3 431 mots narrés avant, 2 186 après. Nouvelle fiche « Vos droits et vos obligations », avec le droit de refus.
 
 ### 0.9.63
 

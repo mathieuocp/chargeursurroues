@@ -27,7 +27,8 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
     ce qui l'arrête (`roomBehind`). Films vus : `store 'films'` ; le quiz des films (`demo`) s'ouvre quand tous sont vus.
   - **Sécurité** = `SAFETY` (`src/data.js`) : cadre légal (`THEORY[0]`), fiches de stabilité (`STAB_SLIDES`, après le
     cadre légal comme Stabilité et Centre de gravité au chariot), règles (`THEORY`), techniques de travail (`TECH`, signaux
-    compris). Une fiche avec `fig` (vue de côté, vue arrière, poids du godet) montre un schéma à régler à la place du dessin
+    compris), regroupées en 13 fiches de 5 points au plus (`fiche()`), dans quatre groupes (`SAFETY_GROUPS`, champ `grp`,
+    titre et court quiz `theory-1` à `theory-4` par groupe, comme le camion-grue ; plan du 19 déc. 2026). Une fiche avec `fig` (vue de côté, vue arrière, poids du godet) montre un schéma à régler à la place du dessin
     (`stabFig`, `bindStab` dans `src/main.js`). Clés « À revoir » : `theory:<titre>` ; les anciennes `tech:` et `stab:`
     sont converties au chargement (`migrateTodo`). Quiz de la section : règles, stabilité, techniques et un signal.
   - **Le chargeur** : pièces 3D, puis la catégorie **Poste de conduite** (`#tab-dash` dans `#explore`, `openDash()` dans

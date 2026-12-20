@@ -128,6 +128,18 @@ async function wide(p) {
       }, k);
       if (!r.done || r.n < 3) fail(`${tag} quiz ${k} : ${JSON.stringify(r)}`);
     }
+    // Sécurité en quatre groupes : un titre et un court quiz par groupe, 13 fiches
+    const grp = await p.evaluate(() => { app.selectTab('theory'); return { h: document.querySelectorAll('#theory .sec-grp-h').length, q: document.querySelectorAll('#theory .sec-grp-quiz').length, t: document.querySelectorAll('#theory .sec-thumb[data-slide]').length }; });
+    if (grp.h !== 4 || grp.q !== 4 || grp.t !== 13) fail(`${tag} Sécurité en groupes : ${JSON.stringify(grp)}`);
+    for (const g of [1, 2, 3, 4]) {
+      const r = await p.evaluate((g) => {
+        document.querySelector(`#theory .sec-grp-quiz[data-grp="${g}"]`).click();
+        let n = 0;
+        while (app.quiz.i < app.quiz.qs.length && n < 10) { document.querySelector('#quiz-body .quiz-a button').click(); document.querySelector('#qz-next').click(); n++; }
+        return { n, done: !!document.querySelector('#qz-close'), next: !!document.querySelector('#qz-nextsec') };
+      }, g);
+      if (!r.done || r.n < 1 || r.n > 4 || r.next) fail(`${tag} court quiz du groupe ${g} : ${JSON.stringify(r)}`);
+    }
     await p.evaluate(() => { app.startQuiz('dash', 'dash'); });
     await p.screenshot({ path: path.join(OUT, `${tag}-quiz.png`) });
     // inspection avant usage, dans le simulateur (comme le chariot) : Pourquoi inspecter ? → Tour visuel →
