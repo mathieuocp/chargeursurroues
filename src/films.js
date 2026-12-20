@@ -285,6 +285,8 @@ const CAM_LOT = { mode: 'fixed', pos: [4.5, 4.8, -11.5], look: [-2.5, 1.0, 1.5],
 const PUSH = { x: -3.4, z: 0 };                       // essieu arrière au début de la poussée
 const plow = { throttle: 0.38 };                   // poussée : lame du godet au sol (pose du setup)
 const REAR = REL(-3.3, 1.1, 0);                      // contrepoids
+// entre le préposé et le contrepoids : le trajet du préposé et le chargeur qui recule dans la même image
+const PREP_MID = (c) => { const a = PERSON(c), b = REAR(c); return [(a[0] + b[0]) / 2, 1.0, (a[2] + b[2]) / 2]; };
 
 // ---------------------------------------------------------------- film 2 : angle mort du godet (EN004234)
 // Le chargeur revient du tas vers l'ouest (cap π), godet chargé ; un piéton suit le passage pour piétons de la cour
@@ -295,9 +297,14 @@ const MEET_A = 2;
 const CAM_ANGLE = { mode: 'fixed', pos: [15.0, 5.0, -13.5], look: [8.0, 1.0, -0.5], fov: 50 };
 // vue des yeux de l'opérateur, vers l'avant
 const CAB_FWD = { mode: 'cab' };
+// entre le piéton et le godet : le chargeur arrêté et le piéton qui traverse dans la même image
+const PED_MID = (c) => { const a = PERSON(c), b = BUCKET(c); return [(a[0] + b[0]) / 2, 1.2, (a[2] + b[2]) / 2]; };
 
 // ---------------------------------------------------------------- film 3 : camion sous la ligne
-const CAM_LIGNE = { mode: 'fixed', pos: [-2.5, 5.2, -3.5], look: [10, 2.6, 12], fov: 48 };
+// spectateur à l'est, de côté (pas derrière l'opérateur) : le chargeur, le godet qui monte, les fils et le camion
+const CAM_LIGNE = { mode: 'fixed', pos: [25, 4, 4], look: [9.5, 3.6, 12], fov: 46 };
+// bonne version : le chargeur part 5,6 m plus à l'est ; la caméra recule d'autant
+const CAM_LIGNE_OK = { mode: 'fixed', pos: [29, 4.6, 0], look: [11.5, 3.6, 12], fov: 46 };
 // le camion et les fils au-dessus de la benne, vus du sud-ouest, d'en bas
 const SHOT_TRUCK_LINE = view(() => [11, 3.2, 15], [2.6, 1.7, 8.6], 64);
 // l'arc entre le fil et le godet, vu de l'ouest, à hauteur du godet levé
@@ -342,7 +349,7 @@ export const FILMS = [
     replay: true,
     reprise: { de: 8.2, a: 11.8, intro: true },   // le préposé derrière, le recul, le heurt
     stops: [
-      { seg: 'back', after: 2.6, target: PERSON, shot: view(PERSON, off(PERSON, 3.2, 0.8, 4.2), 36),
+      { seg: 'back', after: 2.6, target: PERSON, shot: view(PREP_MID, off(PREP_MID, -6.5, 1.8, -6.0), 44),
         say: 'Le préposé va chercher un panier. Son trajet passe derrière le chargeur, dans la zone de déneigement.' },
       { seg: 'back', after: 3.5, target: REAR, shot: view(REAR, off(REAR, -3.0, 2.2, -5.5), 40),
         say: 'À chaque passe, le chargeur recule de plusieurs mètres. Derrière lui, la zone cachée est grande, et rien ne sépare les piétons de la zone de déneigement.' },
@@ -392,11 +399,11 @@ export const FILMS = [
             shot: { cam: view(PERSON, off(PERSON, 6.0, 1.6, 3.0), 38) },
             every(c, h) { walkPath(c, PREP_OK, 1.1, h); } },
           { d: 3, in: { brake: 1 }, cap: 'Avant de reculer, l\'opérateur vérifie que l\'alarme de recul sonne. Elle avertit les piétons derrière la machine.',
-            shot: { cam: near(ALARM, [-7.5, 1.9, 3.4], 32) },
+            shot: { cam: near(ALARM, [-9.0, 2.2, 4.2], 34) },
             at(c) { c.S.gear = 'AR'; c.alarm(2.4); },
             every(c, h) { walkPath(c, PREP_OK, 1.1, h); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Il regarde derrière lui et dans les rétroviseurs.',
-            shot: { cam: near(FACE, [1.5, 3.05, 1.5], 24) },
+            shot: { cam: near(FACE, [-0.4, 3.0, 4.8], 30) },
             every(c, h) { c.look(-2.0 * ease((c.time - 0.4) / 1.1)); walkPath(c, PREP_OK, 1.1, h); } },
           { d: 4.5, in: { throttle: 0.35 }, cap: 'La zone derrière le chargeur est libre : il recule.',
             shot: { cam: view(REAR, off(REAR, -4.5, 2.6, -5.0), 44) },
@@ -416,7 +423,7 @@ export const FILMS = [
     replay: true,
     reprise: { de: 6.1, a: 10.0, intro: true },   // le godet levé, le piéton, la vue de la cabine, le heurt
     stops: [
-      { seg: 'go', after: 3.0, target: BUCKET, shot: near(BUCKET, [4.0, 2.4, -5.2], 40),
+      { seg: 'go', after: 3.0, target: BUCKET, shot: near(BUCKET, [5.5, 2.6, -6.8], 40),
         say: 'Le godet chargé est levé devant la cabine. Il cache le sol et les personnes devant le chargeur.' },
       { seg: 'go', after: 3.8, target: PERSON, shot: view(PERSON, off(PERSON, -3.5, 1.2, -3.0), 38),
         say: 'Un piéton traverse au passage pour piétons, devant le chargeur.' },
@@ -470,11 +477,11 @@ export const FILMS = [
             every(c, h) { walkPath(c, PED, 1.0, h); } },
           { d: 7, in: { brake: 1 }, cap: 'Le piéton traverse devant le chargeur arrêté. L\'opérateur attend que le passage soit libre.',
             end: (c) => c.W.z > 3.2 && c.time > 2.5,
-            shot: { at: 2.0, cam: CAB_FWD },
+            shot: { at: 1.0, cam: view(PED_MID, [-1.0, 2.4, -8.0], 44) },
             every(c, h) { walkPath(c, PED, 1.0, h); } },
           { d: 4, in: (c) => (c.time < 1.2 ? { brake: 1 } : { throttle: 0.3 }), cap: 'Le passage est libre : il klaxonne, puis il repart.',
             at(c) { c.horn(0.9); },
-            shot: { cam: near(BUCKET, [4.5, 2.2, 5.0], 42) },
+            shot: { cam: near(CAB, [8.0, 2.8, 6.5], 40) },
             every(c, h) { walkPath(c, PED, 1.0, h); } },
         ],
       },
@@ -523,7 +530,7 @@ export const FILMS = [
       {
         kind: 'good',
         setup(ctx) { base(ctx, { x: 13.9, z: 3.5, psi: -Math.PI / 2, lift: 0.06, load: 3.4 }); ctx.powerLine(true); },
-        cam: CAM_LIGNE,
+        cam: CAM_LIGNE_OK,
         segments: [
           { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même chargement. Avant de charger, l\'opérateur repère la ligne au-dessus du camion.' },
           { d: 5, in: { brake: 1 }, cap: 'Il demande au chauffeur d\'avancer le camion, loin de la ligne.',
@@ -534,10 +541,10 @@ export const FILMS = [
             shot: { at: 1.5, cam: near(BUCKET, [3.0, 3.0, -6.5], 46) },
             every(c) { c.state.gap = lineGap(c.S); } },
           { d: 5, in: { brake: 1, curl: -0.6 }, cap: 'Il vide le godet au centre de la benne.', end: (c) => c.S.load < 0.05 && !c.S.pouring,
-            shot: { cam: near(BUCKET, [-1.5, 4.6, -4.5], 44) },
+            shot: { cam: near(BUCKET, [10, 6, 3], 44) },
             every(c) { c.state.gap = lineGap(c.S); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Placez le camion loin de la ligne quand c\'est possible : le godet reste à plus de 3 m des fils.',
-            shot: { cam: { mode: 'fixed', pos: [-4, 6.5, -1], look: [10, 3.2, 12], fov: 50 } },
+            shot: { cam: { mode: 'fixed', pos: [27, 7, -1], look: [10, 3, 13], fov: 48 } },
             every(c) { c.state.gap = lineGap(c.S); } },
         ],
       },
@@ -559,7 +566,7 @@ export const FILMS = [
         say: 'Le travailleur se tient sous le bras levé pour remplacer un boyau hydraulique.' },
       { seg: 'work', after: 1.3, target: ARM_MID, shot: view(ARM_MID, off(ARM_MID, 4.0, 1.6, -4.2), 42),
         say: 'Aucun support ne bloque le bras, et la machine n\'est pas cadenassée : les énergies ne sont pas contrôlées.' },
-      { seg: 'drop', after: 0.05, target: HOSE, shot: view(HOSE, off(HOSE, 1.6, -0.3, -2.4), 34),
+      { seg: 'drop', after: 0.05, target: HOSE, shot: view(HOSE, off(HOSE, 3.2, -0.5, -3.4), 38),
         say: 'Le boyau est dévissé : la pression tombe dans le vérin, et le bras descend.' },
       { seg: 'impact', after: 0.5, target: PERSON, kind: 'consequence', shot: view(PERSON, off(PERSON, 2.4, 0.9, -3.6), 40),
         say: 'Le bras de levage descend sur le travailleur et le coince.' },
@@ -611,24 +618,24 @@ export const FILMS = [
           { d: 3.5, intro: true, in: { brake: 1 }, cap: 'Même travail : un boyau hydraulique du chargeur doit être remplacé. Le travailleur s\'assoit d\'abord aux commandes.',
             every(c) { opSeat(c); } },
           { d: 5, in: (c) => ({ brake: 1, lift: -1, curl: Math.max(-0.6, Math.min(0.6, flatErr(c.S) * 5)) }), cap: 'Il pose le godet à plat au sol : le bras ne peut plus descendre.',
-            shot: { cam: near(BUCKET, [3.4, 1.5, -4.0], 40) },
+            shot: { cam: near(FREL(2.0, 1.2, 0), [8.5, 2.8, -7.5], 44) },
             end: (c) => c.time > 2.4 && c.S.lift < 0.005 && Math.abs(flatErr(c.S)) < 0.03,
             every(c) { opReach(c, [-0.82, 2.2, 0.5], 0); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Il met le sélecteur au point mort, serre le frein de stationnement et verrouille les commandes.',
-            shot: { cam: near(CTRL, [0.6, 2.9, -2.6], 30) },
+            shot: { cam: near(CTRL, [-0.6, 2.9, 2.9], 34) },
             every(c) { opReach(c, [-1.02, 2.1, 0.47], c.time / 1.4); if (c.time > 0.6) c.S.gear = 'N'; if (c.time > 2.0) c.S.park = true; if (c.time > 1.4) opReach(c, [-0.98, 2.1, 0.44], (c.time - 1.4) / 1.4); } },
           { d: 3, in: { brake: 1 }, cap: 'Il arrête le moteur et retire la clé : personne ne peut démarrer la machine.',
-            shot: { cam: near(CTRL, [0.6, 2.9, -2.6], 30) },
+            shot: { cam: near(CTRL, [-0.6, 2.9, 2.9], 34) },
             every(c) { opReach(c, [-0.3, 1.98, 0.3], c.time / 1.6); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Moteur arrêté, il relâche la pression hydraulique selon le manuel.',
-            shot: { cam: near(CTRL, [0.6, 2.9, -2.6], 30) },
+            shot: { cam: near(CTRL, [-0.6, 2.9, 2.9], 34) },
             every(c) { opReach(c, [-0.82, 2.2, 0.5], Math.min(1, c.time / 0.6)); } },
           { d: T_LAND + 5.6, in: { brake: 1 }, cap: 'Il descend face à la machine, puis il pose son cadenas au point de coupure.',
             at(c) {
               const S = c.S, [x, z] = S.rearPt(LOCKOUT[0] + 0.45, LOCKOUT[2] - 0.55), [fx, fz] = S.rearPt(LOCKOUT[0], LOCKOUT[2]);
               LOCK_GOAL.to = [x, z]; LOCK_GOAL.face = [fx, fz];
             },
-            shot: { at: T_LAND + 1.2, cam: near(LOCK, [-4.9, 1.5, -2.6], 34) },
+            shot: { at: T_LAND + 1.2, cam: near(LOCK, [-6.8, 1.8, -4.6], 40) },
             every(c, h) {
               c.state.lt = (c.state.lt || 0) + h; opLeave(c, c.state.lt, c.door, LOCK_GOAL);
               if (c.time > T_LAND + 3.4) c.padlock(true);
