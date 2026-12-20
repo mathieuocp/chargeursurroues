@@ -140,9 +140,14 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.70
+### 0.9.71
 
 Mode participant : sur téléphone ou iPad à la verticale, la Sécurité montre un point par écran, comme le chariot élévateur. Le dessin d'abord, puis le titre de la fiche et le point en cours, en grand, avec de l'air autour ; glisser passe au point suivant. Le format formateur, à l'horizontale, ne change pas.
+
+### 0.9.70
+
+- Films en 1/3 – 2/3 : les plans sont recadrés pour la scène plus étroite (champ élargi, gros plans moins serrés).
+- Téléphone et tablette : aucun clavier ni nom de touche ; on voit les commandes à l'écran et la manette.
 
 ### 0.9.69
 

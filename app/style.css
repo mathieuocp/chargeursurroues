@@ -1343,8 +1343,6 @@ body.phone-ui #theory .sec-strip.sec-grouped > .sec-quiz { flex-basis: 132px; }
   .pv-text { font-size: 30px; }
   .pv-side .pv-head b { font-size: 24px; }
 }
-
-/* =====================================================================
    Mode participant (téléphone ou iPad à la verticale, plan du 19 déc. 2026, comme le chariot élévateur) :
    un point par écran. Le dessin d'abord, puis le titre de la fiche et le seul point en cours, en grand,
    avec de l'air autour. La zone du bas garde la position (2 / 5) et les flèches ; glisser la fiche passe
@@ -1377,3 +1375,8 @@ body.phone-ui #theory .sec-strip.sec-grouped > .sec-quiz { flex-basis: 132px; }
 }
 @keyframes pt-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { body :is(.sec-deck, #_p) .sec-text .pt-cur { animation: none; } }
+=======
+/* écran tactile (téléphone, tablette) : pas de clavier pour conduire ; aucun tableau ni dessin des touches (la manette reste) */
+body.touch .kbd-only { display: none !important; }
+
+/* ==============================================================

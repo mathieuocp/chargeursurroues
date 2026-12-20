@@ -1409,7 +1409,7 @@ class App {
     const notes = ex.notes || [];
     $('#brief-goals').innerHTML = notes.map((g) => `<li>${strong(g)}</li>`).join('');
     $('#brief-goals').hidden = $('#brief-goals-t').hidden = !notes.length;
-    $('#brief-keys').innerHTML = controlsArt(this.drive ? this.drive.dev() : 'kb');
+    $('#brief-keys').innerHTML = controlsArt(this.drive ? this.drive.dev() : document.body.classList.contains('touch') ? 'touch' : 'kb');
     $('#brief-demo').hidden = !hasDemo(ex);
     $('#brief-go').focus({ preventScroll: true });
     requestAnimationFrame(() => this.fitBrief());
