@@ -122,7 +122,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 
 - Le PowerPoint de l'enseignant sert **seulement de plan des sujets** : ne pas en copier les images ni les
   erreurs. Les illustrations sont dessinées (SVG) ou tirées du modèle 3D.
-- Références utilisées : LSST (art. 49, 51), RSST (art. 188.1 à 188.13, cadenassage), Code de sécurité pour
+- Références utilisées : LSST (art. 49, 51), RSST (art. 195 à 207, cadenassage), Code de sécurité pour
   les travaux de construction (art. 5.2.1, lignes électriques), ISO 3471 (ROPS), ISO 3449 (FOPS),
   ISO 14397-1 (charge nominale des chargeuses), ISO 6405 (symboles). Ne pas citer un article sans l'avoir vérifié.
 - Valeurs numériques de stabilité : fiche technique type (`STAB_EXAMPLE`), à présenter comme exemple.

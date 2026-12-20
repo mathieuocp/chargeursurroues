@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.66
+
+- Consignes internes : le cadenassage est cité aux art. 195 à 207 du RSST (les art. 188.1 à 188.13 ont été remplacés par le décret 1112-2023).
+
 ### 0.9.65
 
 - Lisibilité au téléphone : les textes des vignettes font au moins 7,5 (unités du dessin), lettres rapprochées ; quinze illustrations remises en page ; étiquettes en capitales moins espacées.
