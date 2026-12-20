@@ -75,10 +75,7 @@ jobs:
         run: npm run test:narration
 
       - name: Captures du godet et du gravier (dans tests/captures/raclage)
-        run: CAPTURE_LOG=1 npm run captures:raclage
-
-      - name: TEMPORAIRE films
-        run: npm run test:films
+        run: npm run captures:raclage
 
       - name: Captures d'écran
         if: always()
