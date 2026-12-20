@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.64
+
+- **Sécurité en quatre groupes** (comme le camion-grue) : Vos droits et obligations, Avant de commencer, Pendant le travail, À la fin du travail. Chaque groupe a son titre et son court quiz.
+- **13 fiches de 5 points au plus**, sans doublons : 3 431 mots narrés avant, 2 186 après. Nouvelle fiche « Vos droits et vos obligations », avec le droit de refus.
+
 ### 0.9.63
 
 - Prévention, films tirés d'accidents réels (demande 298) : « Tenir les piétons hors de la zone de déneigement » (rapport d'enquête EN004398, CNESST, Laval, 2023) ; « Rouler godet bas pour voir devant » (EN004234, Mont-Laurier, 2019) ; « Charger le camion loin d'une ligne électrique » (gardé) ; nouveau film « Cadenasser avant de remplacer un boyau » (EN004349, Gatineau, 2022). Retirés : pente, articulation, godet au-dessus de la cabine. Chaque film affiche sa source. 4 films.

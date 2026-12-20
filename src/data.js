@@ -16,7 +16,7 @@ export const STEPS = [
   { tab: 'home', n: 0, title: 'Accueil', icon: 'accueil', goal: 'Situer la formation', lead: '' },
   { tab: 'theory', n: 1, title: 'Sécurité', icon: 'securite', goal: 'Reconnaître les risques', min: 45,
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.',
-    voice: "Section 1 : la sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Vous verrez aussi la stabilité, la charge nominale et les techniques de travail. Les vignettes du haut de l'écran ouvrent neuf thèmes. Les cinq premières sont Loi, Charge, Stabilité, Cabine et Piétons. Les quatre suivantes sont Distances, Chargement, Manutention et Arrêt. Chaque vignette présente d'abord une situation à risque, puis les bons gestes. Regardez l'image : elle montre la situation." },
+    voice: "Section 1 : la sécurité. Vous y verrez vos droits et vos obligations, puis les règles à suivre avant, pendant et à la fin du travail. Les vignettes du haut de l'écran forment quatre groupes. Le premier, Droits, présente vos droits et vos obligations. Avant de commencer, il y a Machine, Monter, Ceinture et Charge. Pendant le travail, il y a Rouler, Piétons, Électricité, Au tas, Camion et Manutention. À la fin du travail, il y a Stationner et Entretien. Un court quiz termine chaque groupe." },
   { tab: 'discover', n: 2, title: 'Le chargeur', icon: 'chargeur', goal: 'Connaître ses pièces', min: 30,
     lead: 'Objectif : identifier les pièces du chargeur et leur rôle dans la sécurité.',
     voice: "Section 2 : le chargeur. Objectif : identifier les pièces du chargeur et leur rôle dans la sécurité. Vous apprendrez aussi à lire les voyants et les commandes du poste de conduite. Pour passer d'une pièce à l'autre, utilisez les boutons **Précédente** et **Suivante**, en bas à droite. La pièce choisie s'allume sur le chargeur. Les boutons sous la vue font bouger le bras, le godet et l'articulation." },
@@ -57,7 +57,8 @@ export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 // Durées estimées pour le participant (demande 290, même méthode et même libellé dans les quatre formations), en minutes.
 // Calcul (tools/durees.mjs) : mots narrés de la section ÷ 130 mots par minute, plus la durée des films (temps des
 // scènes), plus 30 s par question de quiz ; Simulateur : somme des durées des défis (EXERCISES). Arrondi à 5 min.
-// Le 18 déc. 2026 : Sécurité 3431 mots + quiz de 12 questions = 32 min ; Le chargeur 2087 mots + quiz des pièces (10)
+// Le 20 déc. 2026 : Sécurité en quatre groupes, 2186 mots (17 min) + quiz de 12 questions (6 min) + 4 courts quiz,
+// 14 questions (7 min) = 30 min (avant : 3431 mots + 12 questions = 32 min) ; Le chargeur 2087 mots + quiz des pièces (10)
 // et du poste (12) = 27 min ; Prévention (19 déc. 2026, 4 films) 3 min de scènes + 835 mots + quiz des films = 10 min ; Révision 172 mots +
 // quiz de 12 questions + 31 étapes à remettre en ordre (30 s chacune, comme une question) = 23 min ;
 // Simulateur 3 + 3 + 5 + 5 + 5 + 4 = 25 min. Relancer le calcul après un gros changement.
@@ -489,47 +490,160 @@ export const STAB_SLIDES = [
     p: WEIGHT_TEXT,
     img: `Cet exemple utilise un godet de ${String(STAB_EXAMPLE.godet).replace('.', ',')} m³. En braquage maximal, sa charge nominale est de ${(Math.round(STAB_EXAMPLE.baseBraq * 0.5)).toLocaleString('fr-CA')} kg. Les densités sont des moyennes : la densité réelle change avec l'humidité.` },
 ];
-// Section 1 au complet : les fiches d'origine (cadre légal, stabilité, règles, techniques, signaux) regroupées en
-// thèmes, comme les fiches de Sécurité du chariot (décision du propriétaire, décembre 2026). Aucune consigne n'est retirée (seulement les répétitions dans un même thème) :
-// le thème reprend le risque de sa première fiche (d), puis, fiche par fiche, les règles (p) ; le risque des fiches
-// suivantes devient un alinéa marqué ⚠ (risk : index dans p). g : fiche d'origine de chaque alinéa (son dessin, sa
+// Section 1 au complet, en quatre groupes (plan du 19 déc. 2026, les quatre formations) : Vos droits et obligations,
+// Avant de commencer, Pendant le travail, À la fin du travail (SAFETY_GROUPS, champ grp de chaque fiche).
+// Chaque fiche reprend une à trois fiches d'origine (cadre légal, stabilité, règles, techniques, signaux) : leurs
+// dessins, leurs schémas à régler et leurs clés (« À revoir », fiches lues, questions des quiz) restent. Le texte est
+// réécrit : 5 points au plus par fiche, sans doublons (101 points avant, 64 après).
+// d : risque de la fiche ; pts : [fiche d'origine, alinéa] ; ds : risque court des fiches d'origine suivantes,
+// affiché comme un alinéa marqué ⚠ (risk : index dans p). g : fiche d'origine de chaque alinéa (son dessin, sa
 // légende, son schéma à régler : le dessin suit le point lu). parts : dessin (ill), schéma (fig), légende (img).
 const ALL_CARDS = [...THEORY, ...STAB_SLIDES, ...TECH];
-// r : phrase clé du thème, affichée dans la barre du bas (comme le champ r des fiches du chariot)
-const theme = (t, w, titles, r) => {
+export const SAFETY_GROUPS = ['Vos droits et obligations', 'Avant de commencer', 'Pendant le travail', 'À la fin du travail'];
+// r : phrase clé de la fiche, affichée dans la barre du bas (comme le champ r des fiches du chariot)
+const fiche = (grp, t, w, titles, d, pts, r, ds = []) => {
   const cs = titles.map((x) => { const c = ALL_CARDS.find((y) => y.t === x); if (!c) throw new Error('Fiche inconnue : ' + x); return c; });
   const p = [], g = [], risk = [];
-  cs.forEach((c, i) => {
-    if (i) { risk.push(p.length); p.push(c.d); g.push(i); }
-    c.p.forEach((x) => { p.push(x); g.push(i); });
+  let cur = 0;
+  pts.forEach(([i, x]) => {
+    if (i < cur) throw new Error('Points dans le désordre : ' + t);
+    while (cur < i) { cur += 1; risk.push(p.length); p.push(ds[cur] || cs[cur].d); g.push(cur); }
+    p.push(x); g.push(i);
   });
-  return { t, w, r, d: cs[0].d, p, g, risk, ill: cs[0].ill, img: cs[0].img, fig: cs[0].fig,
+  if (cur !== cs.length - 1) throw new Error('Fiche d\'origine sans point : ' + t);
+  return { grp, t, w, r, d, p, g, risk, ill: cs[0].ill, img: cs[0].img, fig: cs[0].fig,
     parts: cs.map((c) => ({ t: c.t, ill: c.ill, fig: c.fig, img: c.img })), src: titles };
 };
 export const SAFETY = [
-  theme('Connaître sa machine et ses autocollants', 'Loi', ['Connaître sa machine et son manuel', 'Lire les autocollants de sécurité'],
-    "Connaissez votre machine : lisez le manuel, essayez les commandes, respectez les autocollants."),
-  theme('Respecter la charge nominale', 'Charge', ['Connaître la charge de basculement', 'Respecter la charge nominale', 'Calculer le poids du godet plein'],
-    "Restez sous la charge nominale : calculez le poids du godet plein."),
-  theme('Rouler godet bas, côté lourd en haut', 'Stabilité', ['Rouler godet bas et cavé', 'Pentes : côté lourd en haut', 'Garder le godet bas dans les virages et les pentes'],
-    "Roulez godet bas, gardez le côté lourd en haut et tournez sur un sol plat."),
-  theme('Monter face à la machine et rester attaché', 'Cabine', ['Rester attaché dans la cabine', 'Démarrer assis, ceinture bouclée', 'Monter et descendre face à la machine', "Porter l'équipement de protection"],
-    "Bouclez la ceinture, restez dans la cabine et montez avec trois points d'appui."),
-  theme("Garder les piétons hors du rayon d'action", 'Piétons', ["Garder les piétons hors du rayon d'action", "Rester hors de l'articulation", 'Suivre un seul signaleur'],
-    "Gardez les piétons hors du rayon d'action et restez hors de l'articulation."),
-  theme('Rester loin des lignes électriques et des surplombs', 'Distances', ['Rester loin des lignes électriques', 'Abattre un surplomb à partir du haut'],
-    "Gardez la distance minimale des lignes électriques ; restez hors de la zone sous un surplomb."),
-  theme('Charger en ligne droite, à côté de la cabine', 'Chargement', ['Charger à côté de la cabine du camion', 'Entrer dans le tas en ligne droite', 'Creuser et niveler par petits mouvements'],
+  // 1. Vos droits et obligations
+  fiche(1, 'Vos droits et vos obligations', 'Droits', ['Connaître sa machine et son manuel'],
+    "Au Québec, la **Loi sur la santé et la sécurité du travail** (LSST) donne des obligations à l'employeur et au travailleur.",
+    [[0, "**L'employeur** vous forme et vous supervise avant de vous confier le chargeur (LSST, art. 51)."],
+      [0, "**Vous** suivez les règles de l'employeur et du chantier. La loi vous demande de protéger votre santé et celle des autres (LSST, art. 49)."],
+      [0, "Ne conduisez **jamais** sous l'effet de l'**alcool**, de **médicaments** ou de **drogues**. Ils réduisent vos réflexes et votre jugement (LSST, art. 49.1)."],
+      [0, "**Droit de refus** : si un travail présente un danger, arrêtez-le et avisez tout de suite votre supérieur immédiat (LSST, art. 12 et 15)."],
+      [0, "La **CNESST** fait respecter la loi et ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter des travaux** dangereux (LSST, art. 186)."]],
+    "Suivez les règles de l'employeur et arrêtez le travail devant un danger."),
+  // 2. Avant de commencer
+  fiche(2, 'Connaître sa machine et ses autocollants', 'Machine', ['Lire les autocollants de sécurité'],
+    "Chaque modèle de chargeur a ses commandes et ses limites. Ses autocollants signalent les **dangers** à des endroits précis.",
+    [[0, "Lisez le **manuel de l'opérateur** du modèle que vous conduisez, puis gardez-le dans la cabine."],
+      [0, "Avant le travail, essayez **toutes les commandes** dans un endroit dégagé. Chaque modèle place ses commandes à sa façon."],
+      [0, "Le **mot-indicateur** donne le niveau du danger : **DANGER**, **AVERTISSEMENT**, puis **ATTENTION**. **AVIS** signale seulement un risque de dommage à la machine (ISO 3864-2 ; ANSI Z535.4)."],
+      [0, "Gardez les autocollants **propres et lisibles**. Un autocollant illisible ne signale plus le danger."],
+      [0, "Obtenez l'accord du **fabricant** avant de modifier la machine, car sa stabilité peut changer."]],
+    "Lisez le manuel, essayez les commandes et respectez les autocollants."),
+  fiche(2, "S'équiper et monter face à la machine", 'Monter', ["Porter l'équipement de protection", 'Monter et descendre face à la machine'],
+    "Hors de la cabine, vous êtes un **piéton** sur le chantier. Vous pouvez glisser, recevoir un objet ou croiser un véhicule.",
+    [[0, "Portez le **casque**, les **bottes de sécurité** et le **vêtement haute visibilité**. Selon la tâche, ajoutez des **lunettes**, des **gants** et des **protecteurs auditifs**."],
+      [0, "Portez des vêtements ajustés, sans bijoux : ils peuvent s'accrocher aux commandes ou aux poignées."],
+      [1, "Gardez **trois points d'appui**, face à la machine. Tenez les **mains courantes** plutôt que le volant ou un levier : un levier peut faire bouger le bras."],
+      [1, "**Descendez marche par marche** jusqu'au sol. Faites-vous passer vos objets une fois assis dans la cabine."],
+      [1, "Gardez les marches **propres** : sur la boue, la glace ou l'huile, le pied glisse."]],
+    "Portez votre équipement et gardez trois points d'appui, face à la machine.",
+    [, "Une **chute** peut arriver quand vous montez dans la machine ou quand vous en descendez."]),
+  fiche(2, 'Démarrer assis et rester attaché', 'Ceinture', ['Démarrer assis, ceinture bouclée', 'Rester attaché dans la cabine'],
+    "Si le moteur démarre alors que le siège est vide, le chargeur peut **avancer** vers une personne.",
+    [[0, "Bouclez la **ceinture de sécurité** avant de démarrer et gardez-la bouclée pendant tout le travail."],
+      [0, "Démarrez **seulement assis**, le **frein de stationnement** serré et le **sélecteur de marche** au **point mort**."],
+      [0, "Vérifiez que la zone est **libre**, puis **klaxonnez** : le klaxon avertit les personnes que vous ne voyez pas."],
+      [1, "La cabine **ROPS** protège contre le renversement, et la cabine **FOPS** contre la chute d'objets (ISO 3471 et 3449). Un trou ou une soudure lui fait perdre sa résistance."],
+      [1, "Si la machine se renverse, **restez dans la cabine**. Tenez le volant et penchez-vous du côté opposé au renversement."]],
+    "Démarrez assis, ceinture bouclée, et restez dans la cabine si la machine se renverse.",
+    [, "Si le chargeur se **renverse**, la cabine protège seulement la personne attachée à son siège."]),
+  fiche(2, 'Respecter la charge nominale', 'Charge', ['Connaître la charge de basculement', 'Respecter la charge nominale', 'Calculer le poids du godet plein'],
+    "Une charge plus lourde que la charge de basculement soulève les roues arrière : la machine **bascule vers l'avant**.",
+    [[0, "La **charge de basculement** soulève les roues arrière du sol. Elle est la plus petite quand la machine est pliée au maximum à l'articulation."],
+      [0, "La **charge nominale** d'un godet égale **50 %** de la charge de basculement. L'autre moitié forme une **marge** pour les bosses, les freinages et les virages."],
+      [0, "La **fiche technique** et le **manuel** de votre machine donnent ses valeurs réelles. Elles changent avec l'outil, les pneus et les options."],
+      [1, "Pour des **fourches**, la charge nominale égale **80 %** de la charge de basculement sur un sol ferme et plat, et **60 %** sur un terrain accidenté (ISO 14397-1 et EN 474-3)."],
+      [2, "Le poids du godet plein égale le **volume du godet** multiplié par la **densité du matériau**. Si ce poids dépasse la charge nominale, remplissez moins le godet ou prenez un godet plus petit."]],
+    "Restez sous la charge nominale : calculez le poids du godet plein.",
+    [, "Une charge au-dessus de la charge nominale réduit la **marge** prévue pour les bosses, les freinages et les virages.",
+      "Un godet plein d'un matériau lourd peut **dépasser la charge nominale**."]),
+  // 3. Pendant le travail
+  fiche(3, 'Rouler godet bas, côté lourd en haut', 'Rouler', ['Rouler godet bas et cavé', 'Pentes : côté lourd en haut', 'Garder le godet bas dans les virages et les pentes'],
+    "Un godet levé **cache la route** et monte le **centre de gravité**. Le chargeur devient alors moins stable.",
+    [[0, "Roulez le godet **bas** et **cavé**, juste assez haut pour franchir les obstacles. Si la charge cache la vue, roulez en **marche arrière**."],
+      [0, "Adaptez la vitesse au terrain et ralentissez avant les virages. Un virage rapide peut renverser le chargeur sur le côté."],
+      [1, "Gardez le **côté lourd** en haut de la pente. Godet chargé : montez en **marche avant** et descendez en **marche arrière**. Godet vide : faites l'inverse."],
+      [1, "Montez et descendez **en ligne droite**, une marche **engagée**, et tournez seulement sur un sol plat."],
+      [2, "Un **godet levé**, une **pente**, un **sol mou** ou une **vitesse** trop grande réduisent la marge. Si la marge est faible, **abaissez le godet** et sortez de la pente."]],
+    "Roulez godet bas, gardez le côté lourd en haut et tournez sur un sol plat.",
+    [, "En **travers d'une pente**, le chargeur peut **se renverser** sur le côté.",
+      "Si le centre de gravité passe au-delà de la ligne de basculement, la machine **se renverse** sur le côté."]),
+  fiche(3, "Garder les piétons hors du rayon d'action", 'Piétons', ["Garder les piétons hors du rayon d'action", "Rester hors de l'articulation", 'Suivre un seul signaleur'],
+    "Le godet, la cabine et le capot cachent de **grandes zones** autour du chargeur. En marche arrière, un piéton est donc difficile à voir.",
+    [[0, "Gardez les **piétons** hors du rayon d'action. Si une personne entre dans la zone, **arrêtez** la machine."],
+      [0, "Avant de reculer, regardez **derrière vous** et dans les **rétroviseurs**, et vérifiez l'**alarme de recul**. Gardez les vitres et la caméra **propres**."],
+      [0, "Circulez **seul** dans la cabine, et ne levez **jamais** une personne dans le godet."],
+      [1, "Quand le moteur tourne, restez **hors de l'espace** entre le châssis avant et le châssis arrière."],
+      [2, "Suivez **un seul signaleur**, qui reste dans votre champ de vision. Si vous le perdez de vue ou si une personne donne le signal d'**arrêt**, arrêtez."]],
+    "Gardez les piétons hors du rayon d'action et restez hors de l'articulation.",
+    [, "Quand le chargeur tourne, l'**articulation** se ferme. Une personne placée entre les châssis reste prise.",
+      "Un signal mal compris entraîne un **mauvais mouvement**, et le godet peut atteindre le signaleur."]),
+  fiche(3, 'Rester loin des lignes électriques', 'Électricité', ['Rester loin des lignes électriques'],
+    "Un godet levé près d'une **ligne électrique** peut créer un arc. Le courant passe alors dans la machine et dans le sol autour d'elle.",
+    [[0, "Respectez la **distance d'approche minimale** : **3 m** sous 125 000 volts, **5 m** jusqu'à 250 000, **8 m** jusqu'à 550 000, et **12 m** au-delà (CSTC, art. 5.2.1). Ces distances valent aussi hors des chantiers."],
+      [0, "Si la machine touche une ligne, **restez dans la cabine**. Gardez les personnes **loin** de la machine, et faites appeler le **911** et **Hydro-Québec**."],
+      [0, "S'il y a un feu, **sautez pieds joints**, loin de la machine. Si vous touchez la machine et le sol en même temps, le courant passe par votre corps."],
+      [0, "Éloignez-vous à **petits pas**, pieds rapprochés, et attendez l'accord d'Hydro-Québec avant de revenir."],
+      [0, "Avant de creuser, faites localiser les **conduites souterraines** par Info-Excavation."]],
+    "Gardez la distance minimale des lignes électriques ; après un contact, restez dans la cabine."),
+  fiche(3, 'Remplir le godet au tas', 'Au tas', ['Entrer dans le tas en ligne droite', 'Creuser et niveler par petits mouvements', 'Abattre un surplomb à partir du haut'],
+    "Si les roues **patinent**, les pneus s'usent vite et la machine devient difficile à maîtriser.",
+    [[0, "Approchez le tas **en ligne droite**, le godet **à plat** et près du sol. La machine reste stable et pousse avec toute sa force."],
+      [0, "Entrez lentement, **levez** un peu le bras, puis **cavez** le godet par petits coups, sans faire patiner les roues."],
+      [1, "Pour creuser ou niveler, bougez le bras par **petits mouvements**. Pour niveler, reculez avec le godet **à plat** sur le sol."],
+      [2, "Restez **hors de la zone** sous un surplomb, et faites tomber le surplomb **à partir du haut**, godet levé."],
+      [2, "Gardez le tas **plus bas** que le godet levé au maximum, et restez loin du **bord d'une excavation**."]],
+    "Entrez dans le tas en ligne droite et abattez les surplombs à partir du haut.",
+    [, "Un godet trop incliné **pique dans le sol** et arrête la machine d'un coup.",
+      "Un tas creusé à sa base forme un **surplomb** : le matériau peut tomber sur la cabine."]),
+  fiche(3, 'Charger le camion à côté de la cabine', 'Camion', ['Charger à côté de la cabine du camion'],
+    "Un godet qui passe au-dessus de la **cabine du camion** peut échapper du matériau sur le chauffeur.",
+    [[0, "Passez le godet **à côté** de la cabine, jamais au-dessus d'une personne. Le chauffeur reste **dans sa cabine** ou hors de la zone."],
+      [0, "Demandez que le camion soit placé **de côté** par rapport au tas, puis faites un cycle en **V**."],
+      [0, "Levez le godet **avant** d'arriver au camion, puis videz-le lentement au **centre** de la benne."],
+      [0, "Reculez **avant** d'abaisser le godet. Sinon, le godet accroche le rebord de la benne."],
+      [0, "Déversez **dos au vent** : la poussière s'éloigne de la cabine, et vous gardez la vue sur la benne."]],
     "Passez le godet à côté de la cabine du camion, jamais au-dessus d'une personne."),
-  theme('Garder la charge basse, sur fourches ou au bras', 'Manutention', ['Lever à la verticale, loin des personnes', 'Charge contre le talon, fourches basses'],
-    "Ne transportez jamais une personne ; gardez la charge basse et loin des personnes."),
-  theme("Stationner godet au sol et cadenasser avant l'entretien", 'Arrêt', ['Stationner godet au sol, clé retirée', "Cadenasser avant l'entretien", 'Chercher une fuite avec un carton', 'Faire le plein en fin de quart'],
-    "Stationnez godet au sol, clé retirée, et cadenassez avant l'entretien."),
+  fiche(3, 'Garder la charge basse, sur fourches ou au bras', 'Manutention', ['Charge contre le talon, fourches basses', 'Lever à la verticale, loin des personnes'],
+    "Une charge loin du talon des fourches ou levée haut rend le chargeur **moins stable**.",
+    [[0, "Placez la charge **contre le talon**, fourches écartées à sa largeur, et respectez la **charge nominale** des fourches."],
+      [0, "Pour rouler, **inclinez** les fourches vers l'arrière et gardez la charge **basse**."],
+      [0, "Retirez du service une fourche **fissurée**, tordue ou usée de **10 %**. Ne la réparez pas par soudage."],
+      [1, "Ne transportez **jamais** une personne. Utilisez seulement un bras **homologué**, avec sa **table de charge**, et vérifiez le **verrouillage** de l'outil."],
+      [1, "Levez **à la verticale**, loin des personnes, puis déplacez la charge **lentement** et **bas**, avec un **câble guide**. Si le vent fait balancer la charge, attendez."]],
+    "Gardez la charge basse et loin des personnes ; ne transportez jamais une personne.",
+    [, "Au bout du bras, un petit mouvement devient un **grand mouvement** de la charge, et une charge suspendue **balance**."]),
+  // 4. À la fin du travail
+  fiche(4, 'Stationner et faire le plein', 'Stationner', ['Stationner godet au sol, clé retirée', 'Faire le plein en fin de quart'],
+    "Un chargeur laissé moteur en marche peut **bouger**, et un godet levé peut **descendre** près d'une personne.",
+    [[0, "**Déposez le godet à plat au sol**, mettez le sélecteur au **point mort**, serrez le **frein de stationnement** et **verrouillez les commandes**."],
+      [0, "Arrêtez le moteur et retirez la **clé**. Stationnez sur un sol **plat et ferme** ; en pente, placez des **cales** du côté du bas."],
+      [1, "Notez les **défectuosités** dans le registre et avisez votre superviseur. La personne du quart suivant connaît alors l'état de la machine."],
+      [1, "Faites le **plein** en fin de quart, **moteur arrêté** et **sans fumer**. Un réservoir plein forme peu d'eau de condensation."]],
+    "Stationnez godet au sol, clé retirée, et faites le plein moteur arrêté.",
+    [, "Les vapeurs de carburant peuvent **prendre feu**."]),
+  fiche(4, "Cadenasser avant l'entretien", 'Entretien', ["Cadenasser avant l'entretien", 'Chercher une fuite avec un carton'],
+    "Pendant l'entretien, un godet qui descend ou une machine qui démarre peut **coincer** le travailleur.",
+    [[0, "Appliquez la procédure de **cadenassage** de l'employeur (RSST, art. 195 à 207)."],
+      [0, "**Déposez le godet au sol** et relâchez la pression selon le manuel. Pour travailler sous un godet levé, bloquez le bras avec le support du fabricant."],
+      [0, "Installez la **barre de verrouillage de l'articulation**, puis retirez-la avant de déplacer la machine."],
+      [1, "Cherchez une fuite avec un **carton**, la main loin du jet. Si de l'huile entre sous la peau, allez **immédiatement** à l'urgence."],
+      [1, "Enlevez les débris autour du moteur, et vérifiez que l'**extincteur** est en place, chargé (aiguille dans le vert)."]],
+    "Cadenassez avant l'entretien et cherchez les fuites avec un carton.",
+    [, "Un jet d'huile sous pression peut **percer la peau**."]),
 ];
-// thèmes fusionnés (11 → 9 thèmes) : nouveau thème ← anciens thèmes (clés « À revoir », fiches lues)
+// anciens thèmes (9 thèmes avant le 19 déc. 2026) et anciennes fusions : nouvelle fiche ← anciens titres
+// (clés « À revoir », fiches lues)
 export const THEME_MERGED = {
-  'Monter face à la machine et rester attaché': ["Porter l'ÉPI et monter face à la machine", 'Démarrer assis et rester attaché'],
-  "Stationner godet au sol et cadenasser avant l'entretien": ['Stationner godet au sol, clé retirée', "Cadenasser avant l'entretien"],
+  'Vos droits et vos obligations': ['Connaître sa machine et son manuel'],
+  "S'équiper et monter face à la machine": ["Porter l'ÉPI et monter face à la machine", 'Monter face à la machine et rester attaché'],
+  'Rester loin des lignes électriques': ['Rester loin des lignes électriques et des surplombs'],
+  'Charger le camion à côté de la cabine': ['Charger en ligne droite, à côté de la cabine'],
+  'Stationner et faire le plein': ["Stationner godet au sol et cadenasser avant l'entretien"],
 };
 // ancienne fiche → thème (clés « À revoir », fiches lues, questions des quiz)
 export const THEME_OF = {};
