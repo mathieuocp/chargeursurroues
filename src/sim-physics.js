@@ -103,7 +103,7 @@ export class LoaderSim {
     this.aLong = 0; this.aLat = 0;
     this.pileDepth = 0;
     this.pouring = 0; this.pourInto = null; this.inPile = false;
-    this.flatPush = 0;                  // temps passé à pousser dans le tas sans caver (s)
+    this.scraping = false;              // le godet pousse ou traîne du matériau (raclage)
     this.overBed = false;               // godet au-dessus de la benne (aide visuelle)
     this.y = 0; this.pitch = 0;         // hauteur de l'articulation et tangage (rampe)
     this.mat = null;                    // tas d'où vient le matériau du godet
@@ -130,10 +130,11 @@ export class LoaderSim {
   edgeHeight() { return this.bucket(...EDGE).y; }
   // hauteur du godet (point le plus bas), pour l'affichage
   carryHeight() { return Math.max(0, this.bucketLow(this.lift, this.curl)); }
-  // contenance retenue selon l'angle du godet : à plat, le matériau déborde ; cavé, le godet est comble
+  // contenance retenue selon l'angle du godet : à plat, le godet retient presque sa contenance à ras (2,8 m³) ; cavé,
+  // il est comble ; lame vers le bas, le matériau glisse dehors (vide à −0,45 rad, fond incliné d'environ 29°).
   // comble : 3,1 m³ × 1,1 = 3,4 m³ ; de gravier (1,8 t/m³) : 6,1 t, soit 105 % de la charge nominale (5 841 kg).
   // À ras (3,1 m³ : 5,6 t, 96 %), le godet est permis : la balance et un message signalent la surcharge.
-  heldMax(curl = this.curl) { return BUCKET_CAP * 1.1 * clamp((curl + 0.45) / 0.7, 0, 1); }
+  heldMax(curl = this.curl) { return BUCKET_CAP * 1.1 * clamp((curl + 0.45) / 0.55, 0, 1); }
   // densité du matériau dans le godet (t/m³) : celle du tas d'où il vient
   density() { return (this.mat && this.mat.density) || DENSITY; }
   loadMass() { return this.load * this.density() * 1000; }
@@ -225,6 +226,8 @@ export class LoaderSim {
         this.dug = true;
       } else if (Math.abs(this.v) > 1e-3 || dir) digRes = 0.12 + 0.15 * press;     // raclage, nivellement
     }
+    // matériau poussé ou traîné par la lame (raclage) : il freine un peu le chargeur
+    if (this.scrapeRate && !this.inPile) digRes += Math.min(0.35, this.scrapeRate * 0.15);
     this.digRes = digRes;
     const stop = resist + brake + pileRes + digRes;
     if (Math.abs(this.v) > 1e-3) {
@@ -274,6 +277,7 @@ export class LoaderSim {
     this.aLong += ((hit ? 0 : clamp(decel, 0, 6)) - this.aLong) * kf; this.aLat += (this.v * psiRate - this.aLat) * kf;
     // ---- godet dans le tas : remplissage
     this.scoop(dt, curlRate, liftRate, inp, dir);
+    this.blade(dt);
     this.stuck(dt, inp, dir, hit);
     // ---- déversement : le matériau qui dépasse la contenance retenue s'écoule par la lame
     this.spill(dt);
@@ -336,8 +340,9 @@ export class LoaderSim {
     return false;
   }
 
-  // Remplissage : la quantité dépend de la technique (le godet pousse dans le tas avec la force de
-  // traction, et il cave), pas de la vitesse d'entrée. Sans cavage, le godet se remplit à moitié au plus.
+  // Remplissage : la quantité dépend de la technique (le godet pousse dans le tas avec la force de traction, et il
+  // cave), pas de la vitesse d'entrée. Godet à plat, pousser dans le tas suffit : le godet se remplit jusqu'à ce qu'il
+  // retient à cet angle (presque à ras) ; caver en poussant le remplit plus vite et le rend comble.
   scoop(dt, curlRate, liftRate, inp, dir) {
     const e = this.bucket(...EDGE), ey = e.y;
     const P = this.yard.pileAt(...this.frontPt(e.x + 0.15, 0)) || this.yard.pile;
@@ -351,28 +356,74 @@ export class LoaderSim {
     this.pileDepth = depth;
     const was = this.inPile;
     this.inPile = depth > 0.05;
-    if (!this.inPile) { this.flatPush = 0; return; }
+    this.scraping = false;
+    if (!this.inPile) return;
     // entrée dans le tas trop rapide : choc, conseil
     if (!was && this.v > 4 / 3.6) { this.say('pile-fast', 'Approchez le tas lentement, en ligne droite.', 'warn'); this.v *= 0.5; }
     // poussée : marche avant engagée, frein relâché (même si le chargeur est presque arrêté par le tas)
     const push = dir > 0 && !this.park && inp.brake < 0.3 ? 0.55 + 0.45 * inp.throttle : 0;
     const curl = Math.max(0, curlRate), up = Math.max(0, liftRate) * 4;   // lever dans le tas remplit aussi
     if (room <= 0.01) {
-      if (push > 0) this.say('full', this.load > BUCKET_CAP * 0.95 ? 'Le godet est plein. Cavez le godet {T}, levez-le un peu {R}, puis reculez {Q}.' : 'Le matériau déborde : le godet est trop à plat. Cavez le godet pour le remplir {T}.', 'info');
+      if (push > 0 && this.v < 0.3) this.say('full', this.load > BUCKET_CAP * 0.95 ? 'Le godet est plein. Cavez le godet {T}, levez-le un peu {R}, puis reculez {Q}.' : 'Le godet est plein pour cet angle. Cavez le godet {T} pour le remplir davantage.', 'info');
       return;
     }
-    this.flatPush = push > 0 && curl + up < 0.02 ? this.flatPush + dt : 0;
-    const flatMax = BUCKET_CAP * 0.5;
-    if (this.flatPush > 2 && this.load >= flatMax - 0.05) this.say('flat-push', 'Cavez le godet en poussant dans le tas {T} : il se remplit.', 'info');
-    const pushPart = this.load < flatMax ? push * 0.9 : push * 0.3 * Math.min(1, (curl + up) / 0.3);
-    const sweep = pushPart + curl * 0.9 + (push > 0 ? up * 0.8 : 0);
+    const sweep = push * 0.9 + curl * 0.9 + (push > 0 ? up * 0.8 : 0);
     if (sweep <= 0) return;
     const want = Math.min(room, depth * 3.2 * sweep * dt);
     const a = this.psi + this.gamma, c = Math.cos(a), s = Math.sin(a);
     // bande de matériau juste devant la lame, sur la largeur du godet
     const test = (x, z) => { const dx = x - this.jx, dz = z - this.jz, u = dx * c - dz * s, w = dx * s + dz * c; return u > e.x - 0.9 && u < e.x + 0.7 && Math.abs(w) < 1.5; };
-    const got = P.take(test, ey + 0.02, want);
+    // lame au sol : les dents raclent jusqu'au sol, il ne reste pas de couche sous le godet
+    const got = P.take(test, ey < 0.06 ? 0.005 : ey + 0.02, want);
     if (got > 0) { if (this.load < 0.05) this.mat = P; this.load += got; }
+  }
+
+  // Raclage (demande du 20 déc. 2026) : le godet bas déplace le matériau qui dépasse sa lame, sur sa largeur (3 m).
+  //  - en marche avant, le matériau coupé entre dans le godet tant qu'il a de la place ; le reste (godet plein, ou lame
+  //    vers le bas : le godet retient peu) est poussé devant la lame ; en marche arrière, la lame le traîne vers le chargeur ;
+  //  - derrière la lame, il reste une couche à la hauteur de la lame : lame au sol, la surface est raclée ; lame
+  //    levée de 10 cm, le matériau s'étend en couche de 10 cm. L'éboulement (angle de talus) étale le bourrelet.
+  //  - au-delà de 1,2 m au-dessus de la lame (le tas), le matériau résiste : le godet se remplit en poussant et en cavant
+  //    (scoop), et le tas arrête le chargeur, comme avant.
+  blade(dt) {
+    const v = this.v, ds = Math.abs(v) * dt;
+    if (ds < 1e-4 || this.y > 0.03 || Math.abs(this.pitch) > 0.01) { this.scrapeRate = 0; return; }
+    const e = this.bucket(...EDGE), lvl = e.y < 0.06 ? 0.005 : e.y + 0.01;
+    if (lvl > 1.0) { this.scrapeRate = 0; return; }
+    const sg = Math.sign(v);
+    const a = this.psi + this.gamma, c = Math.cos(a), s = Math.sin(a), W = 1.5;
+    const loc = (x, z) => { const dx = x - this.jx, dz = z - this.jz; return [dx * c - dz * s, dx * s + dz * c]; };
+    // bande coupée (balayée par la lame pendant ce pas) et bande où le matériau s'accumule, dans le sens de la marche
+    const cut = sg > 0 ? [e.x - 0.05, e.x + 0.05 + ds] : [e.x - 0.05 - ds, e.x + 0.05];
+    const put = sg > 0 ? [cut[1], cut[1] + 0.6] : [cut[0] - 0.6, cut[0]];
+    const reach = Math.max(Math.abs(cut[0]), Math.abs(put[1]), Math.abs(put[0])) + W + 0.5;
+    const P = this.yard.pileAt(...this.frontPt(e.x, 0));
+    this.scrapeRate = 0;
+    if (!P) return;
+    const A = P.cell * P.cell, H = P.h, from = [], to = [];
+    let vol = 0, Wt = 0;
+    P.each(this.jx - reach, this.jx + reach, this.jz - reach, this.jz + reach, (k, x, z, edge) => {
+      const [u, w] = loc(x, z);
+      if (Math.abs(w) > W) return;
+      if (u >= cut[0] && u <= cut[1]) {
+        const ex = H[k] - lvl;
+        if (ex > 0.005 && ex < 1.2) { from.push([k, ex]); vol += ex * A; }
+      } else if (u > put[0] && u < put[1] && !edge) {
+        const q = 1 - Math.abs(u - (put[0] + put[1]) / 2) / 0.3 * 0.5;
+        to.push([k, q]); Wt += q;
+      }
+    });
+    if (vol <= 1e-5) return;
+    // en marche avant, le godet prend ce que la lame coupe tant qu'il a de la place (godet à plat ou cavé : couche
+    // étendue, petite butte) ; il pousse seulement le reste devant lui
+    const room = sg > 0 ? Math.max(0, this.heldMax() - this.load) : 0;
+    const inB = Math.min(vol, room), push = Wt ? vol - inB : 0, f = (inB + push) / vol;
+    if (f <= 1e-6) return;
+    for (const [k, ex] of from) H[k] -= ex * f;
+    if (push > 0) for (const [k, q] of to) H[k] += push * q / Wt / A;
+    if (inB > 0) { if (this.load < 0.05) this.mat = P; this.load += inB; }
+    P.dirty = true; P.active = Math.max(P.active, 60);
+    this.scraping = push > 1e-5; this.scrapeRate = push / dt;
   }
 
   // godet enfoncé dans le tas : la résistance du matériau arrête le chargeur (pas plein, pas de contact des
@@ -445,8 +496,13 @@ export class LoaderSim {
     } else if (Y.zone.inside(x, z, 0.8)) {
       Y.zone.add(x, z, q); this.delivered.zone += q * this.density(); this.pourInto = 'zone';
     } else if (Y.pileAt(x, z) && Y.pileAt(x, z).inside(x, z, 0.8)) {
-      Y.pileAt(x, z).add(x, z, q); this.pourInto = 'pile';
-      if (!this.inPile) this.say('spill-pile', 'Le matériau retombe sur le tas.', 'info');
+      // autour du tas, le matériau reste au sol : on peut l'étendre (raclage) ou le reprendre
+      const P = Y.pileAt(x, z), onPile = P.height(x, z) > 0.6;
+      P.add(x, z, q); this.pourInto = 'pile';
+      if (Math.abs(this.v) > 0.3) this.say('spill', 'Du matériau tombe du godet pendant le déplacement. Gardez le godet cavé pendant le transport {T}.', 'bad');
+      else if (this.inPile) { /* déversé dans le tas */ }
+      else if (onPile) this.say('spill-pile', 'Le matériau retombe sur le tas.', 'info');
+      else this.say('drop-ground', 'Le matériau est déposé au sol. Pour l\'étendre, reculez lame au sol {Q}. Pour le reprendre, avancez dedans godet à plat {W}.', 'info');
     } else {
       this.delivered.spilt += q * this.density(); this.pourInto = 'spill';
       if (Math.abs(this.v) > 0.3) this.say('spill', 'Du matériau tombe du godet pendant le déplacement. Gardez le godet cavé pendant le transport {T}.', 'bad');

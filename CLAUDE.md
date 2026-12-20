@@ -60,6 +60,13 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   (`src/data.js`, aide-mémoire et Outils) et README. Vérifier le sens (gauche = gauche de l'opérateur) par
   captures : `tests/interface.js` conduit le chargeur et vérifie le virage à gauche, le remplissage et le
   déversement.
+- **Godet et gravier** (demande du 20 déc. 2026) : godet à plat, entrer dans le tas suffit à remplir le godet
+  (`heldMax` : presque à ras à plat, comble cavé, vide lame vers le bas) ; `blade()` de `src/sim-physics.js` : en marche
+  avant, ce que la lame coupe entre dans le godet tant qu'il a de la place, le reste est poussé devant la lame ; en marche
+  arrière, la lame traîne le matériau et laisse une couche à sa hauteur (raclage, étendre). La grille du gravier fait
+  32 m × 18 m (x de 7 à 39) : le matériau déposé ou étendu autour du tas reste au sol et se reprend à plat (hors des
+  grilles, il disparaît encore : « renversé »). Test sans navigateur : `npm run test:raclage` (`tests/raclage.js`) ;
+  captures : `npm run captures:raclage` (`tools/raclage-captures.js`, aussi en CI dans `tests/captures/raclage`).
   `tests/orientation.js` (`npm run test:orientation`, compris dans `npm test`) vérifie par projection à l'écran
   chaque vue des pièces (côté gauche = godet à gauche de l'écran), l'accueil, les trois caméras de conduite
   et le sens de chaque commande (clavier, manette, boutons). Toute nouvelle vue ou commande : l'y ajouter.

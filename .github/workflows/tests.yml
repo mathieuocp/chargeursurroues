@@ -53,6 +53,9 @@ jobs:
       - name: Piéton du chantier (ne marche pas vers un chargeur arrêté)
         run: npm run test:pieton
 
+      - name: Godet et gravier (remplir à plat, racler pour étendre, reprendre)
+        run: npm run test:raclage
+
       - name: Timonerie du godet (la tige du vérin reste hors du godet)
         run: npm run test:timonerie
 
@@ -70,6 +73,9 @@ jobs:
 
       - name: Place de la narration
         run: npm run test:narration
+
+      - name: Captures du godet et du gravier (dans tests/captures/raclage)
+        run: npm run captures:raclage
 
       - name: Captures d'écran
         if: always()
