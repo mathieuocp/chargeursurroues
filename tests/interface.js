@@ -70,6 +70,9 @@ async function wide(p) {
       const wd = await wide(p);
       if (wd.length) fail(`${tag} ${t} : dépasse de l'écran : ${wd.join(', ')}`);
     }
+    // films en 1/3 – 2/3 (20 déc. 2026) : à l'horizontale, le texte à gauche, la scène à droite, sans chevauchement
+    const pv = await p.evaluate(() => { app.selectTab('demo'); const a = document.querySelector('#pv-side').getBoundingClientRect(), b = document.querySelector('#pv-stage').getBoundingClientRect(); return { side: [a.left, a.right, a.width], stage: [b.left, b.right, b.width], land: innerWidth > innerHeight }; });
+    if (pv.land && !(pv.side[1] <= pv.stage[0] + 1 && pv.stage[2] > pv.side[2] * 1.6)) fail(`${tag} films : le texte n'est pas à gauche de la scène en 1/3 – 2/3 : ${JSON.stringify(pv)}`);
     // fiches de la section Sécurité : signaux, puis les fiches de stabilité (schémas à régler)
     await p.evaluate(() => { app.selectTab('theory'); app.openCard('Suivre un seul signaleur'); });
     await p.waitForTimeout(200);
