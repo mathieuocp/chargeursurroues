@@ -808,6 +808,7 @@ class App {
     box.querySelectorAll('.sec-text [data-pt]').forEach((e) => {
       const on = mark && +e.dataset.pt === n;
       e.classList.toggle('pt-on', on);
+      e.classList.toggle('pt-cur', +e.dataset.pt === n);   // point en cours, même sans lecture guidée (mode participant)
       if (on) requestAnimationFrame(() => requestAnimationFrame(() => {
         const t = box.querySelector('.sec-text'), eb = e.getBoundingClientRect(), tb = t.getBoundingClientRect();
         // la page défile (Claire, fiche empilée) : le point reste visible au-dessus de la barre du bas, collée en bas (comme le chariot)
