@@ -974,6 +974,10 @@ export class Prevention {
     this.cp = this.cp && !this.camSnap ? this.cp.lerp(pos, k) : pos.clone();
     this.cl = this.cl && !this.camSnap ? this.cl.lerp(look, k) : look.clone();
     this.camSnap = false;
+    // films en 1/3 – 2/3 : la scène est plus étroite que 16:9 ; le champ vertical s'élargit pour garder le champ horizontal
+    // d'un écran 16:9 (plafonné à 75°), sinon la machine, l'opérateur et l'élément nommé sortent des côtés
+    const nw = (16 / 9) / (cam.aspect || 16 / 9);
+    if (nw > 1 && !this.camForce) fov = Math.max(fov, Math.min(75, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * nw))));
     cam.fov = fov; cam.near = 0.05;
     cam.position.copy(this.cp); cam.up.set(0, 1, 0); cam.lookAt(this.cl);
   }

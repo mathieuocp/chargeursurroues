@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.70
+
+- Films en 1/3 – 2/3 : les plans sont recadrés pour la scène plus étroite (champ élargi, gros plans moins serrés).
+- Téléphone et tablette : aucun clavier ni nom de touche ; on voit les commandes à l'écran et la manette.
+
 ### 0.9.69
 
 - **Films en 1/3 – 2/3** (choix du propriétaire, les quatre formations) : à l'horizontale, le titre, l'étiquette, la phrase dite en gros caractères et les commandes sont dans le tiers de gauche ; la scène occupe les deux tiers de droite, sans texte par-dessus. À la verticale, la scène est en haut et le texte dessous. Mise en page plus aérée.

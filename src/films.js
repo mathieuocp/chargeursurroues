@@ -302,7 +302,7 @@ const PED_MID = (c) => { const a = PERSON(c), b = BUCKET(c); return [(a[0] + b[0
 
 // ---------------------------------------------------------------- film 3 : camion sous la ligne
 // spectateur à l'est, de côté (pas derrière l'opérateur) : le chargeur, le godet qui monte, les fils et le camion
-const CAM_LIGNE = { mode: 'fixed', pos: [25, 4, 4], look: [9.5, 3.6, 12], fov: 46 };
+const CAM_LIGNE = { mode: 'fixed', pos: [25, 4, 4], look: [8.9, 3.4, 10.8], fov: 50 };   // le chargeur entier près du camion (films en 1/3 – 2/3)
 // bonne version : le chargeur part 5,6 m plus à l'est ; la caméra recule d'autant
 const CAM_LIGNE_OK = { mode: 'fixed', pos: [29, 4.6, 0], look: [11.5, 3.6, 12], fov: 46 };
 // le camion et les fils au-dessus de la benne, vus du sud-ouest, d'en bas
@@ -473,7 +473,8 @@ export const FILMS = [
             every(c, h) { walkPath(c, PED, 1.0, h); } },
           { d: 6, in: (c) => (edgeX(c.S) > WALK_X + 3.2 ? { throttle: 0.3 } : { brake: 1 }), cap: 'Il voit le piéton au passage pour piétons : il arrête le chargeur avant le passage.',
             end: (c) => c.time > 2 && Math.abs(c.S.v) < 0.02,
-            shot: { cam: view(PERSON, off(PERSON, 3.5, 1.4, -3.5), 40) },
+            // spectateur sur le côté (films en 1/3 – 2/3) : le chargeur, godet bas, qui s'arrête, et le piéton au passage
+            shot: { cam: { mode: 'fixed', pos: [11.5, 3.0, -12.0], look: [9.5, 1.0, -2.0], fov: 46 } },
             every(c, h) { walkPath(c, PED, 1.0, h); } },
           { d: 7, in: { brake: 1 }, cap: 'Le piéton traverse devant le chargeur arrêté. L\'opérateur attend que le passage soit libre.',
             end: (c) => c.W.z > 3.2 && c.time > 2.5,
