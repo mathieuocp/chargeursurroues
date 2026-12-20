@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.64
+
+- Lisibilité au téléphone : les textes des vignettes font au moins 7,5 (unités du dessin), lettres rapprochées ; quinze illustrations remises en page ; étiquettes en capitales moins espacées.
+
 ### 0.9.63
 
 - Prévention, films tirés d'accidents réels (demande 298) : « Tenir les piétons hors de la zone de déneigement » (rapport d'enquête EN004398, CNESST, Laval, 2023) ; « Rouler godet bas pour voir devant » (EN004234, Mont-Laurier, 2019) ; « Charger le camion loin d'une ligne électrique » (gardé) ; nouveau film « Cadenasser avant de remplacer un boyau » (EN004349, Gatineau, 2022). Retirés : pente, articulation, godet au-dessus de la cabine. Chaque film affiche sa source. 4 films.
