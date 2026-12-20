@@ -62,7 +62,11 @@ export const stepOf = (tab) => STEPS.find((s) => s.tab === tab);
 // et du poste (12) = 27 min ; Prévention (19 déc. 2026, 4 films) 3 min de scènes + 835 mots + quiz des films = 10 min ; Révision 172 mots +
 // quiz de 12 questions + 31 étapes à remettre en ordre (30 s chacune, comme une question) = 23 min ;
 // Simulateur 3 + 3 + 5 + 5 + 5 + 4 = 25 min. Relancer le calcul après un gros changement.
-export const DUREES = { theory: 30, discover: 25, demo: 10, synth: 25, drive: 25 };
+// Participants qui lisent en langue seconde (demande du propriétaire, 20 déc. 2026, les quatre formations) : les valeurs
+// ci-dessus valent pour une lecture dans sa langue ; lecture, écoute et quiz sont comptés une fois et demie plus lents.
+// Le simulateur garde sa durée. Arrondi à 5 min.
+const DUREES_BASE = { theory: 30, discover: 25, demo: 10, synth: 25, drive: 25 }, LENT = 1.5;
+export const DUREES = Object.fromEntries(Object.entries(DUREES_BASE).map(([k, v]) => [k, k === 'drive' ? v : Math.round((v * LENT) / 5) * 5]));
 // libellés communs (comme le chariot 1.99.85) : « ≈ 25 min » ou « ≈ 1 h 50 » sur chaque section, « Environ 3 h 35 » pour le total
 export const dureeTxt = (m) => (m < 60 ? `≈ ${m} min` : `≈ ${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
 export const dureeTotal = (m) => (m < 60 ? `Environ ${m} min` : `Environ ${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
