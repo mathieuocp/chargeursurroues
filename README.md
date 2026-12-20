@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.71
+
+- Personnage commun : il peut tomber depuis un sol surélevé (plateau du camion-grue) ; copie identique dans les quatre formations.
+
 ### 0.9.70
 
 - Films en 1/3 – 2/3 : les plans sont recadrés pour la scène plus étroite (champ élargi, gros plans moins serrés).
