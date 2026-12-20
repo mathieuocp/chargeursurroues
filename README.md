@@ -140,6 +140,10 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.68
+
+- Prévention, caméra de spectateur (demande du propriétaire) : les vues prises derrière le chargeur sont remplacées par des vues de côté ou de face (ligne, angle mort, recul, boyau) ; gros plans moins serrés (regard vers l'arrière, alarme, commandes, cadenas). Gauche et droite vérifiées du point de vue de l'opérateur.
+
 ### 0.9.67
 
 - Durées affichées pour des participants qui lisent en langue seconde : lecture, écoute et quiz comptés une fois et demie plus lents ; le simulateur garde sa durée. Total : environ 2 h 45.
