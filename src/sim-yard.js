@@ -26,22 +26,29 @@ export function gravelTex(repeat) {
   return t;
 }
 
-// Grille de hauteurs carrée : centre (cx, cz), côté size (m), n cellules par côté
+// Grille de hauteurs : centre (cx, cz), côté size (m) et n cellules par côté ; ou rectangle sx × sz (m), cellules de
+// cell m (raclage : la grille du gravier déborde du tas pour garder le matériau déposé ou étendu autour)
 export class Heightfield {
-  constructor(scene, { cx, cz, size, n, color, floor, init }) {
-    Object.assign(this, { cx, cz, size, n });
-    this.cell = size / n;
-    this.h = new Float32Array((n + 1) * (n + 1));
-    if (init) for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) this.h[j * (n + 1) + i] = init(this.x(i) - cx, this.z(j) - cz);
+  constructor(scene, { cx, cz, size, n, sx, sz, color, floor, init }) {
+    sx = sx || size; sz = sz || size;
+    const cell = sx / (n || Math.round(sx / 0.25));
+    const nx = Math.round(sx / cell), nz = Math.round(sz / cell);
+    Object.assign(this, { cx, cz, sx, sz, nx, nz, cell });
+    this.w = nx + 1;
+    this.h = new Float32Array((nx + 1) * (nz + 1));
+    if (init) for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) this.h[j * this.w + i] = init(this.x(i) - cx, this.z(j) - cz);
     this.initial = this.h.slice();
     this.repose = REPOSE; this.density = DENSITY;
-    const g = new THREE.PlaneGeometry(size, size, n, n);
+    const g = new THREE.PlaneGeometry(sx, sz, nx, nz);
     g.rotateX(-Math.PI / 2);
     this.geo = g;
     // couleur par sommet : sol à plat (floor), matériau dès qu'il y en a (color)
     this.cFloor = new THREE.Color(floor); this.cMat = new THREE.Color(color);
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
-    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, map: gravelTex(size / 4) }));
+    // grain aligné sur celui du sol (4 m par motif, sol de 140 m centré sur l'origine) : pas de raccord visible au bord
+    const tex = gravelTex(sx / 4), fr = (v) => v - Math.floor(v);
+    tex.repeat.set(sx / 4, sz / 4); tex.offset.set(fr((cx - sx / 2 + 70) / 4), fr((70 - cz - sz / 2) / 4));
+    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, map: tex }));
     this.mesh.position.set(cx, 0, cz);
     this.mesh.receiveShadow = true; this.mesh.castShadow = true;
     scene.add(this.mesh);
@@ -49,8 +56,8 @@ export class Heightfield {
     this.active = 0;      // images restantes d'éboulement
     this.sync();
   }
-  x(i) { return this.cx - this.size / 2 + i * this.cell; }
-  z(j) { return this.cz - this.size / 2 + j * this.cell; }
+  x(i) { return this.cx - this.sx / 2 + i * this.cell; }
+  z(j) { return this.cz - this.sz / 2 + j * this.cell; }
   reset() { this.h.set(this.initial); this.dirty = true; this.sync(); }
   // matériau du tas : densité (t/m³) et angle de talus naturel (degrés). La forme de départ est éboulée
   // jusqu'à cet angle (aucun éboulement au début de la conduite).
@@ -61,21 +68,28 @@ export class Heightfield {
     this.active = 0; this.initial = this.h.slice(); this.dirty = true; this.sync();
     return this;
   }
-  inside(x, z, m = 0) { const hs = this.size / 2 - m; return Math.abs(x - this.cx) < hs && Math.abs(z - this.cz) < hs; }
+  inside(x, z, m = 0) { return Math.abs(x - this.cx) < this.sx / 2 - m && Math.abs(z - this.cz) < this.sz / 2 - m; }
   // hauteur interpolée au point (x, z) du monde
   height(x, z) {
-    const n = this.n, fx = (x - this.cx + this.size / 2) / this.cell, fz = (z - this.cz + this.size / 2) / this.cell;
-    if (fx < 0 || fz < 0 || fx > n || fz > n) return 0;
-    const i = Math.min(n - 1, Math.floor(fx)), j = Math.min(n - 1, Math.floor(fz)), u = fx - i, v = fz - j, H = this.h, w = n + 1;
+    const nx = this.nx, nz = this.nz, fx = (x - this.cx + this.sx / 2) / this.cell, fz = (z - this.cz + this.sz / 2) / this.cell;
+    if (fx < 0 || fz < 0 || fx > nx || fz > nz) return 0;
+    const i = Math.min(nx - 1, Math.floor(fx)), j = Math.min(nz - 1, Math.floor(fz)), u = fx - i, v = fz - j, H = this.h, w = this.w;
     return (H[j * w + i] * (1 - u) + H[j * w + i + 1] * u) * (1 - v) + (H[(j + 1) * w + i] * (1 - u) + H[(j + 1) * w + i + 1] * u) * v;
   }
   // volume total (m³)
   volume() { let v = 0; for (const x of this.h) v += x; return v * this.cell * this.cell; }
+  // cellules de la grille dans le rectangle [x0, x1] × [z0, z1] du monde : fn(k, x, z, bord)
+  each(x0, x1, z0, z1, fn) {
+    const c = this.cell, ox = this.cx - this.sx / 2, oz = this.cz - this.sz / 2;
+    const i0 = Math.max(0, Math.ceil((x0 - ox) / c)), i1 = Math.min(this.nx, Math.floor((x1 - ox) / c));
+    const j0 = Math.max(0, Math.ceil((z0 - oz) / c)), j1 = Math.min(this.nz, Math.floor((z1 - oz) / c));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) fn(j * this.w + i, ox + i * c, oz + j * c, i === 0 || j === 0 || i === this.nx || j === this.nz);
+  }
   // retire du matériau au-dessus du niveau y, dans les cellules pour lesquelles test(x, z) est vrai ; au plus vol m³
   take(test, y, vol) {
-    const w = this.n + 1, A = this.cell * this.cell, list = [];
+    const w = this.w, A = this.cell * this.cell, list = [];
     let E = 0;
-    for (let j = 0; j <= this.n; j++) for (let i = 0; i <= this.n; i++) {
+    for (let j = 0; j <= this.nz; j++) for (let i = 0; i <= this.nx; i++) {
       const k = j * w + i, e = this.h[k] - y;
       if (e > 0 && test(this.x(i), this.z(j))) { list.push([k, e]); E += e * A; }
     }
@@ -87,16 +101,12 @@ export class Heightfield {
   }
   // ajoute vol m³ autour du point (x, z), en cloche de rayon r
   add(x, z, vol, r = 0.7) {
-    const w = this.n + 1, A = this.cell * this.cell, cells = [];
+    const A = this.cell * this.cell, cells = [];
     let W = 0;
-    for (let j = 0; j <= this.n; j++) {
-      const dz = this.z(j) - z; if (Math.abs(dz) > r) continue;
-      for (let i = 0; i <= this.n; i++) {
-        const dx = this.x(i) - x; if (Math.abs(dx) > r) continue;
-        const q = 1 - (dx * dx + dz * dz) / (r * r);
-        if (q > 0 && i > 0 && j > 0 && i < this.n && j < this.n) { cells.push([j * w + i, q]); W += q; }
-      }
-    }
+    this.each(x - r, x + r, z - r, z + r, (k, cx, cz, edge) => {
+      const dx = cx - x, dz = cz - z, q = 1 - (dx * dx + dz * dz) / (r * r);
+      if (q > 0 && !edge) { cells.push([k, q]); W += q; }
+    });
     if (!W) return false;
     for (const [k, q] of cells) this.h[k] += vol * q / W / A;
     this.dirty = true; this.active = 120;
@@ -106,10 +116,10 @@ export class Heightfield {
   relax() {
     if (this.active <= 0) return;
     this.active--;
-    const n = this.n, w = n + 1, H = this.h, lim = this.repose * this.cell;
+    const nx = this.nx, nz = this.nz, w = this.w, H = this.h, lim = this.repose * this.cell;
     let moved = 0;
     for (let pass = 0; pass < 2; pass++) {
-      for (let j = 1; j < n; j++) for (let i = 1; i < n; i++) {
+      for (let j = 1; j < nz; j++) for (let i = 1; i < nx; i++) {
         const k = j * w + i;
         for (const d of [1, w, -1, -w]) {
           const diff = H[k] - H[k + d];
@@ -124,10 +134,10 @@ export class Heightfield {
   sync() {
     if (!this.dirty) return;
     this.dirty = false;
-    const pos = this.geo.attributes.position, n = this.n, w = n + 1;
+    const pos = this.geo.attributes.position, w = this.w;
     // PlaneGeometry tournée : sommets rangés en lignes de z croissant, colonnes de x croissant
     const col = this.geo.attributes.color, c = new THREE.Color();
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    for (let j = 0; j <= this.nz; j++) for (let i = 0; i <= this.nx; i++) {
       const k = j * w + i, h = this.h[k];
       pos.setY(k, Math.max(0.012, h));
       c.copy(this.cFloor).lerp(this.cMat, Math.min(1, h / 0.12));
@@ -163,8 +173,9 @@ export class Yard {
     const line = (x, z, w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), paint); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.01, z); g.add(m); };
     // case de départ (stationnement)
     line(-5, -2.2, 10, 0.12); line(-5, 2.2, 10, 0.12); line(-10, 0, 0.12, 4.5);
-    // tas de gravier : devant le chargeur (x ≈ 22), grille de 18 m
-    this.pile = new Heightfield(g, { cx: 23, cz: 0, size: 18, n: 72, color: 0x7a6f5f, floor: 0x978d7b,
+    // tas de gravier : devant le chargeur (x ≈ 22). Grille de 32 m × 18 m (x de 7 à 39) : le matériau déposé au sol ou
+    // étendu autour du tas reste là et se reprend (raclage). Les grilles du sable et de la pierre la bordent (z = ±9).
+    this.pile = new Heightfield(g, { cx: 23, cz: 0, sx: 32, sz: 18, n: 128, color: 0x7a6f5f, floor: 0x978d7b,
       init: (dx, dz) => { const r = Math.hypot(dx, dz * 1.15); const t = Math.max(0, 1 - r / 6.2); return Math.min(2.9, 3.6 * t) + (t > 0 ? 0.05 * Math.sin(dx * 3.1) * Math.sin(dz * 2.7) : 0); } });
     // aire de dépôt : à gauche du départ (côté -z), bordée de blocs de béton
     this.zone = new Heightfield(g, { cx: 8, cz: -17, size: 9, n: 36, color: 0x7a6f5f, floor: 0x8a8170, init: () => 0 });

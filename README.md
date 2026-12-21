@@ -140,6 +140,12 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.74
+
+- Simulateur : godet à plat (angle 0), avancer dans le tas suffit à remplir le godet, presque à ras ; caver le rend comble.
+- Raclage : en reculant lame basse, le godet traîne le gravier et l'étend en couche à la hauteur de la lame ; lame vers le bas, en avançant, il coupe le tas et pousse ce qu'il ne retient pas.
+- Le gravier déposé ou étendu autour du tas reste au sol (entre le passage pour piétons et le merlon du fond) et se reprend godet à plat.
+
 ### 0.9.73
 
 Mode participant : sur téléphone ou iPad à la verticale, la Sécurité montre un point par écran, comme le chariot élévateur. Le dessin d'abord, puis le titre de la fiche et le point en cours, en grand, avec de l'air autour ; glisser passe au point suivant. Le format formateur, à l'horizontale, ne change pas.

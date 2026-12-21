@@ -50,11 +50,12 @@ export function bucketState(S) {
   const low = S.carryHeight() < 0.15;
   let txt;
   if (S.inPile) txt = 'dans le tas';
+  else if (S.scraping) txt = 'raclage';
   else if (deg > 15) txt = 'cavé';
   else if (deg > 4) txt = 'un peu cavé';
   else if (deg >= -4) txt = low ? 'à plat au sol' : 'à plat';
   else txt = low ? 'lame vers le bas' : 'déversé';
-  return { deg, txt, kind: S.inPile ? 'pile' : deg > 4 ? 'curl' : deg >= -4 ? 'flat' : 'dump' };
+  return { deg, txt, kind: S.inPile || S.scraping ? 'pile' : deg > 4 ? 'curl' : deg >= -4 ? 'flat' : 'dump' };
 }
 
 // ---------------------------------------------------------------- devant le godet
