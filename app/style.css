@@ -1361,6 +1361,8 @@ body.touch .kbd-only { display: none !important; }
   body :is(.sec-deck, #_p) .sec-slide:not(.wide) .sec-text h3 { margin: 0 0 14px; font-size: 22px; line-height: 1.25; letter-spacing: .01em; }
   body :is(.sec-deck, #_p) .sec-slide:not(.wide) .sec-text ul { margin: 0; padding: 0; list-style: none; display: block; }
   body :is(.sec-deck, #_p) .sec-slide:not(.wide) .sec-text [data-pt]:not(.pt-on):not(.pt-cur) { display: none; }
+  /* le style partagé du chariot (style-chariot.css) masque tout point sans pt-on : ici le point en cours (pt-cur) reste visible */
+  body :is(.sec-deck, #_p) .sec-slide:not(.wide) .sec-text [data-pt].pt-cur:not(#_q) { display: block; }
   body :is(.sec-deck, #_p) .sec-slide:not(.wide) .sec-text :is(.pt-on, .pt-cur) { margin: 0; font-size: 20px; line-height: 1.6; opacity: 1; box-shadow: none; }
   body :is(.sec-deck, #_p) .sec-slide:not(.wide) .sec-text li:is(.pt-on, .pt-cur) { display: block; padding: 4px 0 4px 16px; border: 0; border-left: 4px solid var(--sae-bleu, #2b7399); border-radius: 0; background: none; color: var(--text); }
   body :is(.sec-deck, #_p) .sec-slide:not(.wide) .sec-text li:is(.pt-on, .pt-cur)::before { content: none; }
