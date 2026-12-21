@@ -292,6 +292,22 @@ async function wide(p) {
     if (errs.length) fail(`${tag} : erreurs JavaScript : ${errs.slice(0, 3).join(' | ')}`);
     await c.close();
   }
+  // Mode participant (téléphone à la verticale, comme le chariot) : un seul point de la fiche visible, le dessin au-dessus du texte
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const p = await c.newPage();
+    await p.goto(URL, { timeout: 180000 }); await p.waitForTimeout(1500);
+    const r = await p.evaluate(() => {
+      const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('theory'); a.showSlide('theory', 1);
+      const box = document.querySelector('#sec-slide');
+      const vis = () => [...box.querySelectorAll('.sec-text [data-pt]')].filter((e) => e.offsetParent !== null).map((e) => +e.dataset.pt);
+      const fig = box.querySelector('.th-fig'), txt = box.querySelector('.sec-text');
+      const o = { v0: vis(), above: !!fig && fig.getBoundingClientRect().bottom <= txt.getBoundingClientRect().top + 1 };
+      a.deckStep('theory', 1); o.v1 = vis(); return o;
+    });
+    if (r.v0.join() !== '0' || r.v1.join() !== '1' || !r.above) fail(`iPhone à la verticale : mode participant (${JSON.stringify(r)})`); else ok('iPhone à la verticale : mode participant, un point par écran, dessin au-dessus');
+    await c.close();
+  }
   await b.close();
   if (fails) { console.error(`\n${fails} problème(s). Captures : ${OUT}`); process.exit(1); }
   console.log(`\nTout est conforme. Captures : ${OUT}`);
