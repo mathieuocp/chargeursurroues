@@ -90,7 +90,7 @@ body.theme-cahier #dash .sec-text ul > li.pt-on {padding-right: 8px;}
 #dash .sf-btn svg {width: 30px; height: 30px;}
 #dash .sf-btn:disabled {opacity: .35; cursor: default;}
 #dash .sf-body {min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px;}
-#dash .sf-pos {display: flex; gap: 12px; align-items: baseline; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);}
+#dash .sf-pos {display: flex; gap: 12px; align-items: baseline; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted);}
 #dash .sf-pos span {font-variant-numeric: tabular-nums; color: var(--accent-ink, #1e516d);}
 #dash .sf-text, body:not(.phone-ui) .menu-main #dash .sf-text {margin: 0; font-size: var(--read, 18px); line-height: 1.45; color: var(--text);}
 body:not(.phone-ui) #dash .sf-text {max-height: 4.4em; overflow-y: auto; scrollbar-width: thin;}
@@ -130,3 +130,39 @@ body:not(.phone-ui) #dash .sec-foot {position: sticky; bottom: 0; z-index: 3;}
 #dash .sec-text ul > li {margin-block: .5em; padding-block: .35em;}
 #dash .th-lead {margin-bottom: 14px;}
 #dash .sec-text [data-pt].pt-on, body.theme-cahier #dash .sec-text [data-pt].pt-on {box-shadow: inset 0 0 0 3px var(--sae-bleu-clair, #78b9d9);}
+#dash .sec-strip.sec-grouped {display: flex; align-items: flex-end; gap: 14px;}
+#dash .sec-grp {flex: var(--n) 0 auto; min-width: calc(var(--n) * 104px + (var(--n) - 1) * 8px); display: flex; flex-direction: column; gap: 4px;}
+#dash .sec-grp-h {display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding: 0 0 3px; border-bottom: 2px solid #4590b7; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--text);}
+#dash .sec-grp-h > span {min-width: 0;}
+#dash .sec-grp-quiz {flex: none; min-height: 28px; padding: 2px 10px; font-size: 13px; font-weight: 700; border: 1px solid #4590b7; border-radius: 4px; background: var(--card-bg); color: var(--text);}
+#dash .sec-grp-row {display: grid; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); gap: 8px;}
+#dash .sec-strip.sec-grouped > .sec-quiz {flex: 0 0 104px;}
+body.phone-ui #dash .sec-grp {min-width: calc(var(--n) * 132px + (var(--n) - 1) * 10px);}
+body.phone-ui #dash .sec-grp-row {grid-auto-columns: 132px; gap: 10px;}
+body.phone-ui #dash .sec-strip.sec-grouped > .sec-quiz {flex-basis: 132px;}
+@media (orientation: portrait) and (max-width: 1000px) {
+  body #dash .sec-slide:not(.wide) {display: flex; flex-direction: column; gap: 22px; padding: 18px 18px 26px;}
+  body #dash .sec-slide:not(.wide) .th-fig {order: -1; width: 100%; max-width: none; margin: 0; padding: 6px;}
+  body #dash .sec-slide:not(.wide) .th-fig .th-svg {max-height: 38vh;}
+  body #dash .sec-slide:not(.wide) .th-fig figcaption {display: none;}
+  body #dash .sec-slide:not(.wide) .sec-text {font-size: 1em;}
+  body #dash .sec-slide:not(.wide) .sec-text h3 {margin: 0 0 14px; font-size: 22px; line-height: 1.25; letter-spacing: .01em;}
+  body #dash .sec-slide:not(.wide) .sec-text ul {margin: 0; padding: 0; list-style: none; display: block;}
+  body #dash .sec-slide:not(.wide) .sec-text [data-pt]:not(.pt-on) {display: none;}
+  body #dash .sec-slide:not(.wide) .sec-text .pt-on {display: block; margin: 0; padding: 4px 0 4px 16px; border: 0; border-left: 4px solid var(--sae-bleu, #2b7399); border-radius: 0; background: none; box-shadow: none; font-size: 20px; line-height: 1.6; color: var(--text); opacity: 1;}
+  body #dash .sec-slide:not(.wide) .sec-text .pt-on::before {content: none;}
+  body #dash .sec-slide:not(.wide) .sec-text .pt-on b, body #dash .sec-slide:not(.wide) .sec-text .pt-on strong {color: inherit;}
+  body #dash .sec-text .pt-on {animation: pt-in .25s ease-out;}
+  body #dash .sec-foot .sf-text {display: none;}
+  body #dash .sec-foot .sf-pos {justify-content: center; font-size: 17px;}
+  body #dash .sec-foot .sf-pos b {display: none;}
+}
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 1000px) {
+  body #dash .sec-slide:not(.wide) {gap: 30px; padding: 28px 36px 36px;}
+  body #dash .sec-slide:not(.wide) .sec-text {max-width: 680px; margin: 0 auto; width: 100%;}
+  body #dash .sec-slide:not(.wide) .sec-text h3 {font-size: 28px; margin-bottom: 18px;}
+  body #dash .sec-slide:not(.wide) .sec-text .pt-on {font-size: 25px; padding-left: 20px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  body #dash .sec-text .pt-on {animation: none;}
+}
