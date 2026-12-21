@@ -140,7 +140,7 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
-### 0.9.72
+### 0.9.73
 
 Mode participant : sur téléphone ou iPad à la verticale, la Sécurité montre un point par écran, comme le chariot élévateur. Le dessin d'abord, puis le titre de la fiche et le point en cours, en grand, avec de l'air autour ; glisser passe au point suivant. Le format formateur, à l'horizontale, ne change pas.
 
