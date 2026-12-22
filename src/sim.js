@@ -502,7 +502,7 @@ export class Drive {
     // visite guidée : la conduite attend ; seul le son se règle (bouton de la carte, touche M)
     if (this.tour && this.tour.on && a !== 'mute') return;
     // démonstration : le pilote conduit seul ; la personne garde la vue, le son, la pause et l'aide
-    if (this.auto && !this.autoActing && !['camera', 'mute', 'pause', 'resume', 'esc', 'help', 'help-pause', 'quit', 'restart', 'map-heading', 'map-north', 'blind', 'cmd-fold', 'pad-on', 'pad-off', 'demo-go', 'demo-stop'].includes(a)) return;
+    if (this.auto && !this.autoActing && !['camera', 'mute', 'pause', 'resume', 'esc', 'help', 'help-pause', 'quit', 'restart', 'map-heading', 'map-north', 'blind', 'cmd-fold', 'pad-on', 'pad-off', 'demo-go', 'demo-stop', 'demo-again', 'demo-drive'].includes(a)) return;
     // pause : la manette navigue dans le menu (pavé directionnel ↑ ↓, bouton du bas (A) pour choisir)
     if (this.paused && !['pause', 'resume', 'esc', 'help', 'help-pause', 'restart', 'quit', 'pad-on', 'pad-off', 'mute'].includes(a) && !a.startsWith('level-')) {
       const btns = $$('#dr-pause button'), i = btns.indexOf(document.activeElement);

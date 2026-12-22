@@ -140,6 +140,11 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.75
+
+- Fin d'une démonstration : les boutons « À vous de conduire » et « Revoir » fonctionnent.
+- Démonstration « Charger le camion » : le deuxième godet reste sous la charge nominale et le chargeur revient au stationnement sans toucher les cônes.
+
 ### 0.9.74
 
 - Simulateur : godet à plat (angle 0), avancer dans le tas suffit à remplir le godet, presque à ras ; caver le rend comble.
