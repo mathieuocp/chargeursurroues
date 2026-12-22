@@ -140,6 +140,20 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.78
+
+- Vue Cinéma : la caméra reste à la même place quand le chargeur ne bouge pas, et garde presque le même angle pendant l'approche, le remplissage et le recul.
+- Tas de matériau : le chargeur entre dans le tas sans perdre sa vitesse d'un coup, et l'accélérateur donne plus de poussée. Godet plein, le tas résiste davantage.
+- En reculant, le tas arrête le chargeur : il ne le traverse plus.
+- Le tas garde l'empreinte du godet : le matériau entre par l'ouverture et ne traverse plus les côtés ni le dos.
+- Godet à plat : la charge se voit dans le godet, comme l'indique la jauge, avec la couleur et le grain du gravier, du sable ou de la pierre.
+
+### 0.9.77
+
+- Fenêtre Commandes ou pause ouverte : le panneau de gauche passe à la manette dès qu'on la touche (il restait au clavier).
+- Fenêtre Commandes ouverte : un geste de conduite (manche, gâchette ou touche) la ferme, et la conduite repart. Avant, la manette semblait sans effet.
+- Réglages › Avancé › « Manette : détection » : les boutons enfoncés et la position des manches s'affichent en direct.
+
 ### 0.9.76
 
 - Manette : la fiche de départ d'un défi montre les commandes de la manette dès qu'on appuie sur un de ses boutons.

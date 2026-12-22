@@ -135,5 +135,40 @@ function cour() {
   if (Math.abs(C.total() - V0) > 1e-3) fail(`lame vers le bas : volume non conservé : ${f2(V0)} → ${f2(C.total())} m³`);
 }
 
+// 5. Puissance et forme (22 déc. 2026) : entrée sans coupure de vitesse ; le tas garde l'empreinte du godet ; à fond, le
+//    chargeur pousse encore, godet plein ; la charge se voit dans le godet à plat.
+{
+  const C = cour(), { S, P } = C, V0 = C.total();
+  S.setLevel('normal'); S.x = 6; S.joint(); C.pose(0, 0);
+  let vin = null, drop = 0, prev = 0, tin = 0;
+  S.gear = 'AV';
+  C.step(12, { throttle: 1 }, (t) => { if (S.inPile && vin === null) { vin = S.v; tin = t; prev = S.v; } if (vin !== null && !S.contact) { drop = Math.max(drop, prev - S.v); prev = S.v; } return vin !== null && t - tin > 1; });
+  if (!(vin > 1.3 && drop < 0.05 && S.v > 0.8)) fail(`entrée dans le tas : ${f2(vin * 3.6)} km/h, plus grande chute ${f2(drop * 3.6)} km/h en un pas, ${f2(S.v * 3.6)} km/h après 1 s`);
+  else ok(`entrée dans le tas à ${f2(vin * 3.6)} km/h : ralentissement continu, ${f2(S.v * 3.6)} km/h après 1 s`);
+  const lip = C.lipX();
+  C.step(1.5, { throttle: 1 });
+  if (C.lipX() - lip < 0.4) fail(`à fond, godet plein : ${f2(C.lipX() - lip)} m en 1,5 s`); else ok(`à fond, le chargeur pousse encore (${f2(C.lipX() - lip)} m en 1,5 s)`);
+  // sous la charge : rien ne dépasse la surface du matériau dans le godet (45° à partir de la lame)
+  let over = 0;
+  for (let u = 0.4; u < 1.6; u += 0.2) for (const w of [-1, 0, 1]) { const e = S.bucket(1.75, -0.52).x, [x, z] = S.frontPt(e - u, w); over = Math.max(over, P.height(x, z) - u - 0.15); }
+  if (over > 0) fail(`le tas dépasse de ${f2(over)} m dans le godet`); else ok('le tas ne traverse pas le godet');
+  if (Math.abs(C.total() - V0) > 1e-3) fail(`volume non conservé : ${f2(V0)} → ${f2(C.total())} m³`);
+  const { Loader } = pack('loader.js');
+  const top = (f) => { const p = Loader.heapGeometry(f, 0).attributes.position; let y = -9; for (let k = 0; k < p.count; k++) y = Math.max(y, p.getY(k)); return y + 0.5; };
+  if (!(top(0.9) > 0.8 && top(0.9) > top(0.3))) fail(`charge à plat : ${f2(top(0.3))} m à 30 %, ${f2(top(0.9))} m à 90 %`);
+  else ok(`godet à plat : la charge se voit (${f2(top(0.3))} m de haut à 30 %, ${f2(top(0.9))} m à 90 %)`);
+}
+
+// 6. En reculant, le tas arrête le chargeur (il le traversait), et on en repart en marche avant.
+for (const [lv, range] of [['initiation', 1], ['normal', 2]]) {
+  const C = cour(), { S, P } = C;
+  S.setLevel(lv); S.range = range; S.psi = Math.PI; S.x = 6; S.z = 0; S.joint(); C.pose(0.12, 0.5);
+  S.gear = 'AR'; C.step(12, { throttle: 1 });
+  const rear = S.rearPt(-3.5, 0), h = P.height(...rear), v = S.v, msg = S.events.some((e) => /pile-rear/.test(e.id));
+  S.gear = 'AV'; const x0 = S.jx; C.step(4, { throttle: 0.5 });
+  if (!(Math.abs(v) < 0.05 && h < 0.95 && S.jx < x0 - 1)) fail(`recul dans le tas (${lv}) : ${f2(v)} m/s, arrière à ${f2(h)} m de haut, repart de ${f2(x0 - S.jx)} m`);
+  else ok(`recul dans le tas (${lv}) : le chargeur s'arrête (arrière à ${f2(h)} m de haut${msg ? ', message' : ''}), puis repart en avant`);
+}
+
 if (fails) { console.error(`\n${fails} échec(s)`); process.exit(1); }
 console.log('\nGodet et gravier : tout est correct.');

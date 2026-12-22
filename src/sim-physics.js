@@ -45,6 +45,7 @@ const HIT_MSG = {
   truck: 'Le chargeur touche le camion. Reculez {Q}, puis approchez lentement, en ligne droite.',
   block: 'Le chargeur touche les blocs de béton. Reculez {Q} et reprenez l\'approche.',
   pile: 'Les roues avant montent sur le tas. Reculez {Q} et gardez les roues au pied du tas.',
+  'pile-rear': 'L\'arrière du chargeur touche le tas. Avancez {E}. Avant de reculer, regardez derrière vous.',
   hopper: 'Le chargeur touche la trémie. Reculez {Q}, puis arrêtez les roues avant à la ligne jaune.',
   trailer: 'Le chargeur touche la roulotte. Reculez {Q} et gardez une distance avec les bâtiments.',
   barrier: 'Le chargeur touche la glissière de la zone piétonne. Reculez {Q} et reprenez l\'approche.',
@@ -202,7 +203,7 @@ export class LoaderSim {
       if (this.v * dir < -0.05) a = dir * 2.2 * (0.3 + 0.7 * thr);          // inversion en marche : la transmission freine
       else {
         const vt = dir * (0.42 + thr * (vmax - 0.42)), dv = vt - this.v;
-        a = Math.sign(dv) * Math.min(Math.abs(dv) * 1.6, dv * dir > 0 ? 1.4 * (0.35 + 0.65 * thr) : 0.8);
+        a = Math.sign(dv) * Math.min(Math.abs(dv) * 1.6, dv * dir > 0 ? (this.inPile && dir > 0 ? 2.6 : 1.4) * (0.35 + 0.65 * thr) : 0.8);   // dans le tas : le convertisseur multiplie le couple
       }
     }
     // pente : la gravité tire vers le bas ; en prise, la transmission (convertisseur) garde la vitesse visée
@@ -211,7 +212,8 @@ export class LoaderSim {
     const resist = dir ? 0.1 : 0.25;                                        // roulement
     const brake = inp.brake * 3.8 + (this.park ? 5 : 0);
     // résistance du tas sur le godet (le godet pousse dans le matériau)
-    const pileRes = this.v > 0 ? this.pileDepth * (this.load >= this.heldMax() - 0.02 ? 1.4 : 0.45) : 0;
+    // godet plein : le matériau ne peut plus entrer, la résistance monte ; entrée rapide : le tas freine sans à-coup
+    const pileRes = this.v > 0 ? this.pileDepth * ((this.load >= this.heldMax() - 0.02 ? 1.9 : 0.45) + 1.2 * Math.max(0, this.v - 1.1)) : 0;
     // godet au sol (demande 226) : dents plantées (godet piqué vers le bas) : la résistance dépasse la poussée du
     // convertisseur au ralenti, le chargeur s'arrête ; avec l'accélérateur, il racle lentement (résistance plus forte
     // si le godet est plus piqué ou appuyé sur le sol). Godet à plat : petite résistance de raclage seulement.
@@ -229,7 +231,9 @@ export class LoaderSim {
     // matériau poussé ou traîné par la lame (raclage) : il freine un peu le chargeur
     if (this.scrapeRate && !this.inPile) digRes += Math.min(0.35, this.scrapeRate * 0.15);
     this.digRes = digRes;
-    const stop = resist + brake + pileRes + digRes;
+    // en reculant dans un tas : l'arrière s'enfonce un peu, puis le tas arrête le chargeur (une couche étendue se franchit)
+    const rearRes = this.v < 0 ? Math.max(0, this.rearPile() - 0.3) * 5 : 0;
+    const stop = resist + brake + pileRes + digRes + rearRes;
     if (Math.abs(this.v) > 1e-3) {
       const vs = Math.sign(this.v);
       let nv = this.v + a * dt;
@@ -258,11 +262,12 @@ export class LoaderSim {
       const now = [this.x, this.z, this.psi, this.gamma];
       [this.x, this.z, this.psi, this.gamma] = save; this.joint(); this.groundPose();
       const before = this.collide(true);
-      if (before && before === hit && hit !== 'pile' && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); this.groundPose(); hit = null; }
+      if (before && before === hit && !hit.startsWith('pile') && this.v < 0) { [this.x, this.z, this.psi, this.gamma] = now; this.joint(); this.groundPose(); hit = null; }
       else {
-        if (hit !== this.contact && hit !== 'pile' && Math.abs(this.v) > 0.1) { this.impacts.push({ kind: hit, v: Math.abs(this.v) }); this.tires.kick(-Math.sign(this.v) * Math.min(0.25, Math.abs(this.v) * 0.08)); }
+        if (hit !== this.contact && !hit.startsWith('pile') && Math.abs(this.v) > 0.1) { this.impacts.push({ kind: hit, v: Math.abs(this.v) }); this.tires.kick(-Math.sign(this.v) * Math.min(0.25, Math.abs(this.v) * 0.08)); }
         if (Math.abs(this.v) > 0.7) this.say('hit-' + hit, HIT_MSG[hit] || 'Le chargeur touche un obstacle. Reculez et reprenez l\'approche.', 'bad');
         // roues avant au pied du tas, à basse vitesse : le chargeur s'arrête, le message dit pourquoi
+        else if (hit === 'pile-rear') this.say('pile-rear', HIT_MSG[hit], 'info');
         else if (hit === 'pile') this.say('pile-wheels', 'Les roues avant touchent le tas, et le chargeur s\'arrête. Cavez et levez le godet, puis reculez.', 'info');
         else if (hit === 'truck' && this.bucketHit() === 'truck') this.say('bucket-truck', 'Le godet touche le camion. Levez le bras {R}, puis reculez.', 'bad');
         this.v = 0;
@@ -277,6 +282,7 @@ export class LoaderSim {
     this.aLong += ((hit ? 0 : clamp(decel, 0, 6)) - this.aLong) * kf; this.aLat += (this.v * psiRate - this.aLat) * kf;
     // ---- godet dans le tas : remplissage
     this.scoop(dt, curlRate, liftRate, inp, dir);
+    this.carve(dt, curlRate, liftRate);
     this.blade(dt);
     this.stuck(dt, inp, dir, hit);
     // ---- déversement : le matériau qui dépasse la contenance retenue s'écoule par la lame
@@ -293,6 +299,10 @@ export class LoaderSim {
     return [[-3.5, -1.25], [-3.5, 1.25], [-1.65 - R, -1.4], [-1.65 - R, 1.4], [-1.7, -1.45], [-1.7, 1.45], [0, -1.3], [0, 1.3],
       [1.65 - R, -1.45], [1.65 - R, 1.45], [1.65, -1.45], [1.65, 1.45], [1.65 + R, -1.4], [1.65 + R, 1.4], [1.65 + R, 0]].map(([u, w]) => (u <= 0 ? this.rearPt(u, w) : this.frontPt(u, w)));
   }
+  // hauteur de matériau derrière les roues arrière et sous le contrepoids (m)
+  rearPile() {
+    return Math.max(...[[-2.25, -1.12], [-2.25, 1.12], [-3.5, -1.1], [-3.5, 0], [-3.5, 1.1]].map(([u, w]) => this.yard.pileHeight(...this.rearPt(u, w))));
+  }
   collide(pure = false) {
     const Y = this.yard, T = Y.truck;
     const body = this.bodyPts();
@@ -303,6 +313,8 @@ export class LoaderSim {
     const bh = this.bucketHit(); if (bh) return bh;
     // roues avant dans le tas
     for (const w of [-1.12, 1.12]) { const [x, z] = this.frontPt(1.65 + 0.6 * Math.sign(this.v || 1), w); if (Y.pileHeight(x, z) > 0.75 && this.v > 0) return 'pile'; }
+    // marche arrière : roues arrière ou contrepoids dans le tas
+    if (this.v < 0 && this.rearPile() > 0.7) return 'pile-rear';
     // godet dans la surface de la rampe (passage du sol plat à la pente)
     // (lame et talon du godet, dans le repère incliné de la machine)
     if (this.v > 0) {
@@ -359,7 +371,7 @@ export class LoaderSim {
     this.scraping = false;
     if (!this.inPile) return;
     // entrée dans le tas trop rapide : choc, conseil
-    if (!was && this.v > 4 / 3.6) { this.say('pile-fast', 'Approchez le tas lentement, en ligne droite.', 'warn'); this.v *= 0.5; }
+    if (!was && this.v > 4 / 3.6) { this.say('pile-fast', 'Approchez le tas lentement, en ligne droite.', 'warn'); }
     // poussée : marche avant engagée, frein relâché (même si le chargeur est presque arrêté par le tas)
     const push = dir > 0 && !this.park && inp.brake < 0.3 ? 0.55 + 0.45 * inp.throttle : 0;
     const curl = Math.max(0, curlRate), up = Math.max(0, liftRate) * 4;   // lever dans le tas remplit aussi
@@ -367,15 +379,51 @@ export class LoaderSim {
       if (push > 0 && this.v < 0.3) this.say('full', this.load > BUCKET_CAP * 0.95 ? 'Le godet est plein. Cavez le godet {T}, levez-le un peu {R}, puis reculez {Q}.' : 'Le godet est plein pour cet angle. Cavez le godet {T} pour le remplir davantage.', 'info');
       return;
     }
-    const sweep = push * 0.9 + curl * 0.9 + (push > 0 ? up * 0.8 : 0);
+    // caver ou lever en poussant : la lame arrache une bande étroite juste devant elle (le reste entre par l'avance : carve)
+    const sweep = curl * 0.9 + (push > 0 ? up * 0.8 : 0);
     if (sweep <= 0) return;
     const want = Math.min(room, depth * 3.2 * sweep * dt);
     const a = this.psi + this.gamma, c = Math.cos(a), s = Math.sin(a);
-    // bande de matériau juste devant la lame, sur la largeur du godet
-    const test = (x, z) => { const dx = x - this.jx, dz = z - this.jz, u = dx * c - dz * s, w = dx * s + dz * c; return u > e.x - 0.9 && u < e.x + 0.7 && Math.abs(w) < 1.5; };
+    const test = (x, z) => { const dx = x - this.jx, dz = z - this.jz, u = dx * c - dz * s, w = dx * s + dz * c; return u > e.x - 0.1 && u < e.x + 0.45 && Math.abs(w) < 1.5; };
     // lame au sol : les dents raclent jusqu'au sol, il ne reste pas de couche sous le godet
     const got = P.take(test, ey < 0.06 ? 0.005 : ey + 0.02, want);
     if (got > 0) { if (this.load < 0.05) this.mat = P; this.load += got; }
+  }
+
+  // Place du godet dans le matériau : sur sa largeur, de la lame au talon, rien ne dépasse le fond du godet. Ce qui s'y
+  // trouve entre dans le godet (il avance, cave ou lève) ; ce qui dépasse la charge (elle monte de la lame vers le dos) est
+  // poussé devant la lame. Les côtés et le dos retiennent le tas ; l'ouverture laisse le matériau s'ébouler vers la lame.
+  carve(dt, curlRate, liftRate) {
+    const e = this.bucket(...EDGE), t = this.bucket(...HEEL), [mx, mz] = this.frontPt(e.x, 0);
+    const P = this.yard.pileAt(mx, mz), low = Math.min(e.y, t.y);
+    for (const q of this.yard.piles) if (q !== P) q.setWall(null);
+    if (!P) return;
+    // en reculant, godet peu chargé, la lame traîne le matériau (raclage) : pas de parois
+    if (low > 1.5 || this.y > 0.03 || Math.abs(this.pitch) > 0.01 || (this.v < -0.01 && (!this.inPile || this.load < 0.5 * this.heldMax()))) { P.setWall(null); return; }
+    const a = this.psi + this.gamma, c = Math.cos(a), s = Math.sin(a), W = 1.5, A = P.cell * P.cell, H = P.h;
+    const floor = (u) => { const y = t.y + (e.y - t.y) * clamp((u - t.x) / Math.max(0.05, e.x - t.x), 0, 1); return y < 0.06 ? 0.005 : y; };
+    const room = Math.max(0, this.heldMax() - this.load), heap = 0.45 * clamp(this.load / Math.max(0.1, this.heldMax()), 0, 1);
+    const fills = this.v > 0.01 || (this.v > -0.01 && (curlRate > 0 || liftRate > 0));
+    const R = e.x + 1.2 + W, cells = [], front = [], wall = [], mouth = [];
+    let vol = 0, Wt = 0;
+    P.each(this.jx - R, this.jx + R, this.jz - R, this.jz + R, (k, x, z, edge) => {
+      const dx = x - this.jx, dz = z - this.jz, u = dx * c - dz * s, w = dx * s + dz * c;
+      if (Math.abs(w) > W || u < t.x || u > e.x + 1.5) return;
+      if (u > e.x) { if (u < e.x + 0.4) mouth.push(k); if (u > e.x + 0.1 && !edge) { const q = e.x + 1.6 - u; front.push([k, q]); Wt += q; } return; }
+      wall.push(k);
+      const ex = H[k] - floor(u) - heap * (e.x - u);
+      if (ex > 0.004) { cells.push([k, ex]); vol += ex * A; }
+    });
+    const back = this.v < -0.01;
+    P.setWall(wall, back ? [] : mouth);
+    if ((!fills && !back) || vol <= 1e-5) return;
+    // en reculant, le matériau éboulé contre la charge reste au tas (déplacé peu à peu, sans saut)
+    const inB = back ? 0 : Math.min(vol, room), push = Wt ? (vol - inB) * (back ? Math.min(1, 4 * dt) : 1) : 0, f = (inB + push) / vol;
+    if (f <= 1e-6) return;
+    for (const [k, ex] of cells) H[k] -= ex * f;
+    if (push > 0) for (const [k, q] of front) H[k] += push * q / Wt / A;
+    if (inB > 0) { if (this.load < 0.05) this.mat = P; this.load += inB; }
+    P.dirty = true; P.active = Math.max(P.active, 60);
   }
 
   // Raclage (demande du 20 déc. 2026) : le godet bas déplace le matériau qui dépasse sa lame, sur sa largeur (3 m).

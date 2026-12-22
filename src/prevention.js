@@ -857,7 +857,7 @@ export class Prevention {
     if (w > innerWidth || h > innerHeight || !box.width) return;
     // machine : pose, articulation, basculement (comme le simulateur)
     m.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, app.clock.elapsedTime);
-    m.setFill(S.load / 3.1);
+    m.setFill(S.load / 3.1, S.mat ? S.mat.color : undefined);
     const over = d.over; d.over = () => {}; d.pose(dt); d.over = over;
     m.rollFromWorld();
     // tête (et un peu le buste) de l'opérateur assis : regarde devant ou se tourne vers l'arrière

@@ -58,7 +58,7 @@ export class Heightfield {
   }
   x(i) { return this.cx - this.sx / 2 + i * this.cell; }
   z(j) { return this.cz - this.sz / 2 + j * this.cell; }
-  reset() { this.h.set(this.initial); this.dirty = true; this.sync(); }
+  reset() { this.setWall(null); this.h.set(this.initial); this.dirty = true; this.sync(); }
   // matériau du tas : densité (t/m³) et angle de talus naturel (degrés). La forme de départ est éboulée
   // jusqu'à cet angle (aucun éboulement au début de la conduite).
   material({ name, density, repose, color }) {
@@ -112,6 +112,20 @@ export class Heightfield {
     this.dirty = true; this.active = 120;
     return true;
   }
+  // cellules occupées par le godet : l'éboulement ne traverse pas ses côtés ni son dos ; il passe par l'ouverture
+  // (mouth : cellules devant la lame)
+  setWall(list, mouth = []) {
+    if (!list && !this.walled) return;
+    this.wall = this.wall || new Uint8Array(this.h.length);
+    const old = this.walled || [];
+    let left = false;
+    this.wall.fill(0);
+    for (const k of list || []) this.wall[k] = 1;
+    for (const k of mouth) this.wall[k] = 2;
+    for (const k of old) if (this.wall[k] !== 1) { left = true; break; }
+    this.walled = list && list.length ? list : null;
+    if (left) this.active = Math.max(this.active, 120);   // le godet se retire : le tas s'éboule dans l'espace libre
+  }
   // éboulement : le matériau trop pentu glisse vers la cellule voisine (angle de talus naturel)
   relax() {
     if (this.active <= 0) return;
@@ -122,6 +136,7 @@ export class Heightfield {
       for (let j = 1; j < nz; j++) for (let i = 1; i < nx; i++) {
         const k = j * w + i;
         for (const d of [1, w, -1, -w]) {
+          if (this.walled && this.wall[k] + this.wall[k + d] === 1) continue;   // paroi : godet (1) contre extérieur (0)
           const diff = H[k] - H[k + d];
           if (diff > lim) { const m = (diff - lim) * 0.25; H[k] -= m; H[k + d] += m; moved += m; }
         }

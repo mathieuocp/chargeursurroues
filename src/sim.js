@@ -868,7 +868,19 @@ export class Drive {
     const touring = this.tour && this.tour.on;
     // visite guidée : la conduite attend, mais la caméra garde le chargeur et la destination dans la zone libre,
     // à côté de la bulle de la visite (demande 277)
-    if (this.paused || help || over || touring || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(touring ? Math.min(dt, 0.1) : 0); this.engine.stop(); return; }
+    if (this.paused || help || over || touring || (hidden && this.portraitPause !== false)) {
+      const cmd = this.input.get(); this.sync(0);
+      // aide-mémoire ouvert : manches et pédales relâchés, puis une commande de conduite le ferme (la conduite repart)
+      if (help && !this.paused && !over && !touring) {
+        const on = ['throttle', 'brake', 'steer', 'lift', 'curl'].some((k) => Math.abs(cmd[k]) > 0.3);
+        if (!on) this.helpFree = true;
+        else if (this.helpFree) { this.helpFree = false; $('#dr-help').classList.add('hidden'); }
+      } else this.helpFree = false;
+      // aide ou pause ouverte : le panneau Commandes et la consigne suivent quand même l'appareil utilisé (clavier ou manette)
+      if ((help || this.paused) && !touring && this.dev() !== this.cmdDev) { this.syncNow(); this.fitPanels(); }
+      this.camera(touring ? Math.min(dt, 0.1) : 0); this.engine.stop(); return;
+    }
+    this.helpFree = false;
     // manette branchée pendant la visite guidée : message à la fin de la visite
     if (this.padLate) { this.padLate = false; this.action('pad-on'); }
     this.acc += dt;
@@ -986,7 +998,7 @@ export class Drive {
     const S = this.sim, m = this.app.machine;
     m.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, this.app.clock.elapsedTime);
     if (this.blind) this.blind.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, !!this.pedIn);
-    m.setFill(S.load / 3.1);
+    m.setFill(S.load / 3.1, S.mat ? S.mat.color : undefined);
     this.pose(dt);
     m.rollFromWorld();
     // tableau de bord

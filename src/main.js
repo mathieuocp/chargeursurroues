@@ -397,15 +397,17 @@ class App {
   // Réglages › Avancé : manettes détectées (celle que le simulateur utilise est marquée)
   padPanel() {
     const el = $('#pad-panel'); if (!el) return;
+    // boutons enfoncés et manches, en direct : on voit tout de suite si le navigateur reçoit les gestes
+    const live = (g) => { const b = [...g.buttons].flatMap((x, i) => (x.pressed || x.value > 0.1 ? [i] : [])); return `Boutons : ${b.join(', ') || 'aucun'} · Manches : ${[...g.axes].map((v) => v.toFixed(1).replace('.', ',').replace('-0,0', '0,0')).join(' ; ')} · Disposition ${g.mapping === 'standard' ? 'standard' : 'non standard'}`; };
     const draw = () => {
       const all = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter((g) => g && g.connected);
       const used = findGamePad();
       el.innerHTML = all.length
-        ? `<ul class="rules-list">${all.map((g) => `<li><span>${esc(g.id)}${used && used.index === g.index ? ' : <b>utilisée par le simulateur</b>' : /pupitre/i.test(g.id) ? ' : pupitre (non utilisé ici)' : ''}</span></li>`).join('')}</ul>`
+        ? `<ul class="rules-list">${all.map((g) => `<li><span>${esc(g.id)}${used && used.index === g.index ? ' : <b>utilisée par le simulateur</b>' : /pupitre/i.test(g.id) ? ' : pupitre (non utilisé ici)' : ''}<br><small>${live(g)}</small></span></li>`).join('')}</ul>`
         : '<p class="note">Aucune manette détectée. Branchez-la, puis appuyez sur un de ses boutons.</p>';
     };
     draw();
-    if (!this.padWatch) { this.padWatch = true; addEventListener('gamepadconnected', draw); addEventListener('gamepaddisconnected', draw); }
+    if (!this.padWatch) { this.padWatch = true; addEventListener('gamepadconnected', draw); addEventListener('gamepaddisconnected', draw); setInterval(() => { if (el.offsetParent) draw(); }, 150); }
   }
 
   selectTab(t) {

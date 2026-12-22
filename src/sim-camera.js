@@ -19,6 +19,8 @@
 // - Cabine : œil de l'opérateur, juste derrière sa tête (poste de conduite, volant et mains visibles).
 // - Godet : de côté, à la hauteur du godet (remplissage, hauteur au-dessus de la benne).
 // - Dessus : vue du haut, l'avant du chargeur vers le haut de l'écran.
+// Chargeur immobile et aucune commande : la caméra reste à la même place (22 déc. 2026), dans toutes les vues. Le temps du
+// caméraman ralentit jusqu'à l'arrêt (settle) et repart avec l'action ; un piéton ou un message ne le fait pas bouger.
 // Glisser (souris, un doigt) ou pavé directionnel ← → de la manette : tourner autour du chargeur ;
 // molette ou pincer : zoom. Sans geste pendant 4 s, la caméra revient doucement à son plan.
 // Mouvements amortis sans dépassement (amortissement critique) ; passage d'une vue à l'autre en fondu de 0,9 s.
@@ -27,7 +29,7 @@ import { SITE } from './sim-site.js';
 
 export const CAMS = [['operator', 'Cinéma'], ['chase', 'Arrière'], ['cab', 'Cabine'], ['bucket', 'Godet'], ['top', 'Dessus']];
 const IDLE_RETURN = 4;
-const MIN_SHOT = 3.5;          // durée minimale d'un plan du Caméraman (s)
+const MIN_SHOT = 5;            // durée minimale d'un plan du Caméraman (s)
 const UP = new THREE.Vector3(0, 1, 0);
 const BLEND = 0.9;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -40,7 +42,7 @@ const CUT_ARC = 0.75;
 // plan « Objectif » : entrée en fondu (s), tenue (s), retour au plan de conduite (s)
 const OBJ_IN = 0.9, OBJ_HOLD = 3, OBJ_OUT = 1;
 // éléments affichés par-dessus la 3D pendant la conduite : la zone libre se calcule sur leurs rectangles réels
-const COVER = '#drive .panel, #dr-top, #dr-pad > *, #dr-pad .dp-g, #dr-msgs > *, #hud-dash, #dr-ready, .dr-retro, #dr-bed, #tour .tour-card, #m-tabbar, #narr-dock';
+const COVER = '#drive .panel, #dr-top, #dr-pad > *, #dr-pad .dp-g, #hud-dash, #dr-ready, .dr-retro, #dr-bed, #tour .tour-card, #m-tabbar, #narr-dock';
 
 // amortissement critique de s[k] vers target ; time ≈ temps de réponse (s)
 function damp(s, k, target, time, dt) {
@@ -158,15 +160,26 @@ export class SimCamera {
     return p;
   }
 
+  // le chargeur bouge, ou on lui donne une commande (la personne ou le pilote de la démonstration)
+  acting(S) {
+    const I = this.d.lastInp || {};
+    return Math.abs(S.v) > 0.05 || !!S.tip || S.pouring > 0.05 || ['throttle', 'steer', 'lift', 'curl'].some((k) => Math.abs(I[k] || 0) > 0.05);
+  }
+
   update(dt) {
     const cam = this.d.app.camera, u = this.u, F = this.frame(), S = F.S, mode = this.mode;
     if (cam.aspect !== innerWidth / innerHeight) cam.aspect = innerWidth / innerHeight;
     if (this.snap) { this.s = {}; dt = 10; }
-    // retour doux au plan après 4 s sans geste
-    u.idle += dt;
+    // rien ne bouge : le temps des caméras ralentit, puis s'arrête (0,3 s d'attente, 1 s de ralenti) ; il repart en 0,4 s
+    const real = Math.min(dt, 0.1), acting = this.acting(S);
+    this.restT = acting || this.snap ? 0 : (this.restT || 0) + real;
+    this.run = this.snap ? 1 : acting ? Math.min(1, (this.run ?? 1) + real / 0.4) : Math.min(this.run ?? 1, 1 - ease(this.restT - 0.3));
+    const td = this.snap ? dt : dt * this.run;
+    // retour doux au plan après 4 s sans geste (seulement quand le chargeur travaille)
+    u.idle += td;
     if (u.idle > IDLE_RETURN) {
-      u.yaw = damp(u, 'yawR', 0, 1.0, Math.min(dt, 0.1)); u.pitch = damp(u, 'pitchR', 0, 1.0, Math.min(dt, 0.1));
-      this.zoom = damp(this, 'zoomR', 1, 1.2, Math.min(dt, 0.1));
+      u.yaw = damp(u, 'yawR', 0, 1.0, Math.min(td, 0.1)); u.pitch = damp(u, 'pitchR', 0, 1.0, Math.min(td, 0.1));
+      this.zoom = damp(this, 'zoomR', 1, 1.2, Math.min(td, 0.1));
       if (Math.abs(u.yaw) < 0.002) u.yaw = 0;
     } else { u.yawR = u.yaw; u.pitchR = u.pitch; u.yawRV = u.pitchRV = 0; this.zoomR = this.zoom; this.zoomRV = 0; }
     const pad = this.d.input.camYaw || 0;
@@ -190,10 +203,10 @@ export class SimCamera {
     cam.up.set(0, 1, 0);
     if (this.tour) { if (head) head.visible = true; this.tourShot(cam, F, Math.min(dt, 0.1)); }
     else if (mode === 'cab') this.cab(cam, F);
-    else if (mode === 'chase') this.chase(cam, F, dt);
-    else if (mode === 'operator') this.operator(cam, F, dt);
-    else if (mode === 'bucket') this.bucket(cam, F, dt);
-    else this.top(cam, F, dt);
+    else if (mode === 'chase') this.chase(cam, F, td);
+    else if (mode === 'operator') this.operator(cam, F, td);
+    else if (mode === 'bucket') this.bucket(cam, F, td);
+    else this.top(cam, F, td);
     // fondu de la vue précédente vers la nouvelle
     if (this.blend) {
       const B = this.blend; B.t += dt;
@@ -334,7 +347,6 @@ export class SimCamera {
   situation(F, dt) {
     const s = this.s, S = F.S, D = this.d, I = D.lastInp || {};
     const toolNow = Math.abs(I.lift || 0) > 0.05 || Math.abs(I.curl || 0) > 0.05;
-    if (S.gear !== 'AV' || Math.abs(S.v) < 0.5 || toolNow) s.routeT = 0;
     const active = toolNow || Math.abs(I.throttle || 0) > 0.05 || Math.abs(I.steer || 0) > 0.05 || Math.abs(S.v) > 0.1;
     s.idleT = active ? 0 : (s.idleT || 0) + dt;
     s.toolT = toolNow ? 2.5 : Math.max(0, (s.toolT || 0) - dt);
@@ -348,12 +360,8 @@ export class SimCamera {
     else if (S.inPile || (ahead && ahead.kind === 'pile' && ahead.d < 0.8 && s.toolT > 0)) c = 'remplissage';
     else if (ahead && ahead.d < (ahead.kind === 'truck' ? 11 : 9) + (inShot('approche') ? 2 : 0) && S.gear === 'AV') c = 'approche';
     else if (S.gear === 'AV' && !S.park && (Math.abs(S.v) > 0.2 || s.idleT < 3)) {
-      // longue route sans but proche : un plan large de 6 s toutes les 14 s environ (variété, on voit où l'on va)
-      s.routeT = (s.routeT || 0) + dt;
-      c = s.routeT > 14 && s.routeT < 20 && Math.abs(S.v) > 1 ? 'large' : 'route';
-      if (s.routeT >= 20) s.routeT = 0;
-    }
-    else if (s.idleT > 4) c = 'large';
+      c = 'route';
+    } else if (s.shot) c = s.shot;   // arrêt : le plan en cours reste
     return { c, G, ahead, toolNow };
   }
 
@@ -379,10 +387,11 @@ export class SimCamera {
         if (G && (G.kind === Sit.ahead?.kind || G.kind === 'target')) pts.push(...G.pts);
         else pts.push(lead((Sit.ahead ? Sit.ahead.d : 3) + 0.5));
         pts.push(lead(Math.min(4, (Sit.ahead ? Sit.ahead.d : 2) + 0.6)));
-        // tas : trois quarts avant (≈ 45° de l'avant), bas : lèvre du godet, face du tas, articulation ;
+        // angles voisins pour l'approche, le travail et le recul : la caméra reste presque à la même place
+        // tas : trois quarts avant, bas : lèvre du godet, face du tas, articulation ;
         // benne : presque de côté, à la hauteur du rebord : hauteur du godet, rebord et espace qui reste
-        o = truck ? { a: Math.PI - 1.15, pitch: 0.14, fov: 46, fill: 0.86, dMin: 7, dMax: 20 }
-          : { a: Math.PI - 0.8, pitch: 0.22, fov: 46, fill: 0.86, dMin: 7, dMax: 20 };
+        o = truck ? { a: 1.95, pitch: 0.14, fov: 46, fill: 0.86, dMin: 7, dMax: 20 }
+          : { a: 2.1, pitch: 0.22, fov: 46, fill: 0.86, dMin: 7, dMax: 20 };
         break;
       }
       case 'remplissage': {
@@ -390,21 +399,21 @@ export class SimCamera {
         // avant du chargeur (godet, roues avant, articulation) et tas autour du godet
         pts.push(...M.slice(4));
         const [ax, az] = S.frontPt(0, 0); pts.push(new V(ax, y0, az), new V(ax, y0 + 2.2, az), lead(1.5), lead(2.5).setY(y0 + 1.6));
-        o = { a: Math.PI - 1.05, pitch: 0.24, fov: 46, fill: 0.84, dMin: 6, dMax: 14 };
+        o = { a: 2.1, pitch: 0.24, fov: 46, fill: 0.84, dMin: 6, dMax: 14 };
         break;
       }
       case 'deversement': {
         pts.length = 0; pts.push(...M.slice(4));
         if (G && G.kind === 'truck') pts.push(...G.pts);
         pts.push(bk.clone().setY(y0), bk.clone().setY(bk.y + 0.6));
-        o = { a: Math.PI / 2 + 0.25, pitch: 0.2, fov: 46, fill: 0.84, dMin: 7, dMax: 18 };
+        o = { a: 1.85, pitch: 0.2, fov: 46, fill: 0.84, dMin: 7, dMax: 18 };
         break;
       }
       case 'recul': {
         // devant et en hauteur : le chargeur au premier plan, la zone où il recule derrière lui
         const Hr = S.psi - S.gamma * 0.8, k = 6 + sp * 2.5, [rx, rz] = S.rearPt(-3.4, 0);
         pts.push(new V(rx - Math.cos(Hr) * k, y0, rz + Math.sin(Hr) * k), new V(rx - Math.cos(Hr) * k * 0.6, y0, rz + Math.sin(Hr) * k * 0.6));
-        o = { a: Math.PI - 0.55, pitch: 0.5, fov: 50, fill: 0.86, dMin: 9, dMax: 26 };
+        o = { a: 2.35, pitch: 0.46, fov: 50, fill: 0.86, dMin: 9, dMax: 26 };
         break;
       }
       case 'large': {
@@ -433,10 +442,10 @@ export class SimCamera {
       if (name === 'recul') o.pitch = Math.max(o.pitch, 0.68);
       o.dMax = Math.max(o.dMax, Math.min(o.dMax + 8, dest + 6));
     }
-    // piéton à moins de 14 m : il entre dans le cadre (machine, piéton et l'espace entre eux)
+    // piéton à moins de 9 m : il entre dans le cadre (machine, piéton et l'espace entre eux)
     // les points essentiels (chargeur, espace devant, piéton, destination) passent avant le but quand tout ne tient pas
     o.core = name === 'remplissage' || name === 'deversement' ? pts : [...M, ...pts.slice(M.length).filter((q) => !G || dest < 45 || !G.pts.includes(q))];
-    if (wd < 14) {
+    if (wd < 9) {
       const P = [new V(W.x, 0, W.z), new V(W.x, 1.8, W.z)];
       pts.push(...P); if (o.core !== pts) o.core.push(...P);
       o.dMax += 5; o.ped = wd; o.pitch = Math.min(o.pitch, 0.34);
@@ -706,16 +715,7 @@ export class SimCamera {
       }
     }
     // ---- angle et plongée : amortis, vitesse limitée (le caméraman marche) ; grand déplacement : il monte un peu
-    let aT = s.side * (o.a + (s.aOff || 0));
-    if (o.ped != null) {
-      // vue de côté de la ligne chargeur → piéton : on juge la distance qui les sépare (côté de la caméra gardé)
-      const W = this.d.yard.walker, wx = W.x - F.c.x, wz = W.z - F.c.z;
-      const aw = Math.atan2(wx * F.r.x + wz * F.r.z, -(wx * F.f.x + wz * F.f.z));
-      const c1 = wrap(aw + Math.PI / 2), c2 = wrap(aw - Math.PI / 2);
-      const perp = Math.abs(wrap(c1 - aT)) < Math.abs(wrap(c2 - aT)) ? c1 : c2;
-      const k = clamp((14 - o.ped) / 7, 0, 1) * 0.7;
-      aT = aT + wrap(perp - aT) * k;
-    }
+    const aT = s.side * (o.a + (s.aOff || 0));
     // obstacle entre la caméra et le chargeur : 5 contrôles par seconde, petit décalage d'angle ou plongée plus forte
     s.occT = (s.occT ?? 0) - dt;
     if (s.occT <= 0 || s.occ == null) {
