@@ -140,6 +140,12 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.77
+
+- Fenêtre Commandes ou pause ouverte : le panneau de gauche passe à la manette dès qu'on la touche (il restait au clavier).
+- Fenêtre Commandes ouverte : un geste de conduite (manche, gâchette ou touche) la ferme, et la conduite repart. Avant, la manette semblait sans effet.
+- Réglages › Avancé › « Manette : détection » : les boutons enfoncés et la position des manches s'affichent en direct.
+
 ### 0.9.76
 
 - Manette : la fiche de départ d'un défi montre les commandes de la manette dès qu'on appuie sur un de ses boutons.
