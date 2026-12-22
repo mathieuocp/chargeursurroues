@@ -39,6 +39,13 @@ export class SimInput {
   fire(a) { for (const h of this.handlers) h(a); }
   reset() { this.keys.clear(); this.hold = {}; this.stick.lift = 0; this.stick.curl = 0; this.kbBrake = 0; }
 
+  // hors conduite (fiche de départ) : la manette dont on se sert devient l'appareil affiché ; aucune action n'est lancée
+  sense() {
+    const gp = findGamePad();
+    if (gp && (gp.buttons.some((x) => x && x.pressed) || gp.axes.some((v) => Math.abs(v) > 0.5))) this.lastDevice = 'manette';
+    return gp;
+  }
+
   // manette : manches avec courbe progressive (petit mouvement = petite commande)
   pad() {
     const gp = findGamePad();

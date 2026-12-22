@@ -45,10 +45,27 @@ export function standardPad(gp) {
   return { id: gp.id, index: gp.index, connected: gp.connected, mapping: 'standard', buttons, axes, original: gp };
 }
 
-// Manette de jeu à utiliser : disposition standard d'abord, puis manette reconnue, puis toute autre
+// Dernière manette manipulée (bouton ou manche) : avec plusieurs appareils branchés (volant, manette virtuelle), c'est
+// elle que le simulateur utilise, pas la première de la liste. On compare à la lecture précédente : une gâchette au
+// repos à −1 ou un manche décentré ne compte pas comme un geste.
+const lastRead = new Map();
+let usedKey = null;
+const padKey = (g) => g.index + '|' + g.id;
+function trackUse(pads) {
+  for (const g of pads) {
+    const k = padKey(g), old = lastRead.get(k);
+    const now = [...[...g.buttons].map((b) => (b.pressed ? 1 : b.value)), ...g.axes];
+    if (!old) { lastRead.set(k, now); if ([...g.buttons].some((b) => b.pressed)) usedKey = k; continue; }
+    // la référence reste celle du dernier geste : un mouvement lent finit par compter
+    if (now.some((v, i) => Math.abs(v - (old[i] || 0)) > 0.3)) { usedKey = k; lastRead.set(k, now); }
+  }
+}
+
+// Manette de jeu à utiliser : la dernière manipulée, sinon disposition standard d'abord, puis manette reconnue, puis toute autre
 // manette (sauf le pupitre, lu à part). Renvoyée dans la disposition standard.
 export function findGamePad(skip) {
   const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter((g) => g && g.connected && g !== skip && !/pupitre/i.test(g.id));
-  const gp = pads.find((g) => g.mapping === 'standard') || pads.find((g) => isGameController(g)) || pads[0];
+  trackUse(pads);
+  const gp = pads.find((g) => padKey(g) === usedKey) || pads.find((g) => g.mapping === 'standard') || pads.find((g) => isGameController(g)) || pads[0];
   return gp ? standardPad(gp) : null;
 }

@@ -321,6 +321,7 @@ class App {
     if (this.mode !== 'explore' && this.camera.view && this.camera.view.enabled) this.camera.clearViewOffset();
     if (this.mode === 'explore') this.explorer.update(dt);
     else if (this.mode === 'drive') this.drive.update(dt);
+    else if (this.mode === 'brief') this.briefPad();
     else if (this.mode !== 'shot') { if (!this.home3d.update(dt)) this.machine.update(this.machine.state, t); this.idleCamera(t); }
     // Prévention : le film est dessiné dans le cadre de la page (src/prevention.js)
     if (this.prev && this.prev.active && this.mode === 'menu' && this.currentTab === 'demo' && this.menuEl && !this.menuEl.classList.contains('hidden')) this.prev.update(dt);
@@ -1409,10 +1410,20 @@ class App {
     const notes = ex.notes || [];
     $('#brief-goals').innerHTML = notes.map((g) => `<li>${strong(g)}</li>`).join('');
     $('#brief-goals').hidden = $('#brief-goals-t').hidden = !notes.length;
-    $('#brief-keys').innerHTML = controlsArt(this.drive ? this.drive.dev() : document.body.classList.contains('touch') ? 'touch' : 'kb');
+    if (this.drive && this.drive.input.sense() && !document.body.classList.contains('touch') && !this.drive.input.lastDevice) this.drive.input.lastDevice = 'manette';
+    this.briefKeys();
     $('#brief-demo').hidden = !hasDemo(ex);
     $('#brief-go').focus({ preventScroll: true });
     requestAnimationFrame(() => this.fitBrief());
+  }
+  // commandes dessinées de l'appareil utilisé ; une manette branchée ou touchée pendant la fiche s'affiche aussitôt
+  briefKeys() {
+    this.briefDev = this.drive ? this.drive.dev() : document.body.classList.contains('touch') ? 'touch' : 'kb';
+    $('#brief-keys').innerHTML = controlsArt(this.briefDev);
+  }
+  briefPad() {
+    this.drive.input.sense();
+    if (this.drive.dev() !== this.briefDev) { this.briefKeys(); this.fitBrief(); }
   }
   // tout tient dans la fenêtre, sans ascenseur (bureau, téléviseur), comme au chariot
   // la fiche tient dans la fenêtre : le contenu se réduit un peu (15 % au plus), sinon la fiche défile (boutons visibles)
