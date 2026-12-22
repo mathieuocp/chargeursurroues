@@ -10,6 +10,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Logos intégrés au paquet (data URL), comme le chariot : Pavillon de l'Avenir (version foncée, lisible sur le
 // jaune) et SAE (Service aux entreprises, qui offre la formation), comme sur le chariot élévateur
+import { gravelTex } from './sim-yard.js';
 import { makeHead, makeTorse, matPerso } from './personnage.js';
 import logoPavillon from './decal-pavillon-fonce.webp';
 import logoCss from './decal-css.webp';         // Centre de services scolaire de Kamouraska–Rivière-du-Loup
@@ -502,13 +503,17 @@ export class Loader {
   // remplissage du godet : 0 = vide, 1 = plein à ras (plan de raclage : de la lame au bord du dos),
   // jusqu'à 1,1 = comble. Comme dans un vrai godet, le matériau en plus forme un dôme arrondi
   // au-dessus du bord (pente naturelle d'environ 2 pour 1, norme ISO 7546 / SAE J742).
-  // La surface du matériau reste horizontale (gravité) : quand le godet bascule pour déverser, le matériau
+  // La surface monte de la lame vers le dos, jusqu'à la pente naturelle du matériau s'il le faut : godet à plat, la charge
+  // indiquée par la jauge se voit dans le godet. Quand le godet bascule pour déverser, le matériau
   // glisse vers la lame et sort entre les dents ; il ne reste pas collé au plan d'ouverture du godet.
   // Géométries calculées une fois par palier (5 % de remplissage, 2° d'angle), puis réutilisées.
-  setFill(f) {
+  // color : teinte du tas d'où vient le matériau (gravier, sable, pierre)
+  setFill(f, color) {
     const h = this.heap;
     h.visible = f > 0.01;
     if (!h.visible) return;
+    if (!this.heapMat.map) { this.heapMat.map = gravelTex(1); this.heapMat.needsUpdate = true; }
+    this.heapMat.color.setHex(color === undefined ? 0x8a7d68 : color);
     const i = Math.max(1, Math.min(22, Math.round(f * 20)));
     // verticale du monde dans le repère du godet : angle du godet par rapport à l'horizontale
     this.bucketG.updateWorldMatrix(true, false);
@@ -520,6 +525,9 @@ export class Loader {
     if (!g) {
       if (this.heapGeo.size > 600) { for (const [k, v] of this.heapGeo) if (v !== h.geometry) v.dispose(); this.heapGeo.clear(); }
       g = Loader.heapGeometry(i / 20, ai * 2 * Math.PI / 180);
+      // grain du matériau (4 m par motif, comme les tas)
+      const p = g.attributes.position;
+      if (p) { const uv = new Float32Array(p.count * 2); for (let k = 0; k < p.count; k++) { uv[k * 2] = (p.getX(k) - p.getY(k)) / 4; uv[k * 2 + 1] = p.getZ(k) / 4; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
       this.heapGeo.set(key, g);
     }
     h.geometry = g;
@@ -539,8 +547,8 @@ export class Loader {
     const sec = [];
     for (let k = 0; k <= 8; k++) { const y = LIP[1] - k * (LIP[1] + 0.44) / 8; sec.push([back(y) + 0.02, y]); }
     sec.push([1.55, -0.5], BLADE, LIP);
-    // surface du matériau horizontale : coupe limitée au demi-plan n·p ≤ niveau (n = verticale du monde)
-    const n = [Math.sin(a), Math.cos(a)], dn = (p) => p[0] * n[0] + p[1] * n[1];
+    // surface du matériau : coupe limitée au demi-plan n·p ≤ niveau (n = verticale du monde, puis inclinée : voir plus bas)
+    let n = [Math.sin(a), Math.cos(a)], dn = (p) => p[0] * n[0] + p[1] * n[1];
     const clip = (poly, lim) => {
       const out = [];
       for (let k = 0; k < poly.length; k++) {
@@ -551,15 +559,21 @@ export class Loader {
       return out;
     };
     const area = (P) => { let A = 0; for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; } return Math.abs(A) / 2; };
-    const ds = sec.map(dn), hMin = Math.min(...ds), hMax = Math.max(...ds);
-    // le matériau déborde par-dessus la lame, entre les dents (bord avant de la lame) : niveau au plus haut
-    const hCap = Math.min(hMax, dn([1.8, -0.47]));
-    const fl = Math.min(1, f / 0.8), A0 = area(sec);
     // godet cavé (transport) : le matériau comble tient en dôme (pente naturelle) ; godet à plat ou déversé :
     // le dôme s'aplatit et le niveau ne dépasse pas la lame
     const ux = LIP[0] - BLADE[0], uy = LIP[1] - BLADE[1], L = Math.hypot(ux, uy);
     const nx = uy / L, ny = -ux / L;                       // normale au plan de raclage, vers le haut et l'avant
     const tilt = Math.max(0, Math.min(1, (nx * n[0] + ny * n[1] - 0.1) / 0.4));
+    const fl = Math.min(1, f / 0.8), A0 = area(sec);
+    // le matériau déborde par-dessus la lame, entre les dents (bord avant de la lame) : niveau au plus haut. Une surface
+    // horizontale n'y suffit pas (godet à plat) : elle s'incline, du bord vers le dos, jusqu'à 45° (matériau tassé)
+    let hMin, hMax, hCap;
+    for (let sl = 0; sl <= 45; sl += 3) {
+      n = [Math.sin(a + sl * Math.PI / 180), Math.cos(a + sl * Math.PI / 180)];
+      const ds = sec.map(dn); hMin = Math.min(...ds); hMax = Math.max(...ds);
+      hCap = Math.min(hMax, dn([1.8, -0.47]));
+      if (area(clip(sec, hCap)) >= A0 * fl) break;
+    }
     let poly = sec;
     if (fl < 1 || (tilt < 1 && hCap < hMax - 1e-4)) {
       const target = Math.min(A0 * fl, area(clip(sec, hCap)));

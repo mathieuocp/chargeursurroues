@@ -998,7 +998,7 @@ export class Drive {
     const S = this.sim, m = this.app.machine;
     m.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, this.app.clock.elapsedTime);
     if (this.blind) this.blind.update({ lift: S.lift, curl: S.curl, steer: S.gamma }, !!this.pedIn);
-    m.setFill(S.load / 3.1);
+    m.setFill(S.load / 3.1, S.mat ? S.mat.color : undefined);
     this.pose(dt);
     m.rollFromWorld();
     // tableau de bord

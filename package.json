@@ -1,6 +1,6 @@
 {
   "name": "formation-chargeur-sur-roues",
-  "version": "0.9.77",
+  "version": "0.9.78",
   "description": "Formation à la conduite sécuritaire du chargeur sur roues, avec modèle 3D (Pavillon de l'Avenir, Service aux entreprises Kamouraska–Rivière-du-Loup).",
   "private": true,
   "scripts": {
@@ -12,7 +12,7 @@
     "test:interface": "node tests/interface.js",
     "test:timonerie": "node tests/timonerie-godet.js",
     "test": "npm run build && npm run test:pieton && npm run test:raclage && npm run test:timonerie && npm run test:interface && npm run test:orientation && npm run test:mobile && npm run test:cadrage && npm run test:debordements && npm run test:narration && npm run test:visite && npm run test:films && npm run test:plein-ecran",
-    "test:visite": "node tests/visite-demo.js && node tests/demo-fin.js && node tests/manette.js",
+    "test:visite": "node tests/visite-demo.js && node tests/demo-fin.js && node tests/manette.js && node tests/camera.js",
     "test:films": "node tests/films.js",
     "test:pieton": "node tests/pieton.js",
     "test:raclage": "node tests/raclage.js",

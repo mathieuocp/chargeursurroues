@@ -32,7 +32,7 @@ de la littérature sur la cinématographie virtuelle et les caméras de jeux vid
   travaille ; l'espace où il va quand il roule ou recule ; un piéton proche.
 - **Situation → plan** (source 1) : une machine à états choisit un plan ; chaque plan a son angle autour du
   chargeur, sa plongée, son champ et ses points à cadrer.
-- **Durée minimale d'un plan (hystérésis)** (sources 1, 5) : un plan dure au moins 3,5 s ; une nouvelle
+- **Durée minimale d'un plan (hystérésis)** (sources 1, 5) : un plan dure au moins 5 s ; une nouvelle
   situation doit durer 0,7 s avant d'être retenue. Exceptions : changement de marche (l'apprenant vient de
   décider : la caméra décide aussi, en 0,25 s) et renversement.
 - **Doute → plan neutre** : arrêt, point mort, frein serré : trois quarts arrière, mi-hauteur, chargeur au centre.
@@ -61,7 +61,8 @@ de la littérature sur la cinématographie virtuelle et les caméras de jeux vid
 - **Vue de côté pour juger une distance** (source 7) : pour juger l'écart entre deux objets, on les regarde
   perpendiculairement à la ligne qui les relie. Approche du camion, déversement, piéton proche : la caméra se
   place de côté.
-- **Variété** (source 1) : plan large de quelques secondes pendant une longue route ; gros plan au travail.
+- **Calme** (consigne du propriétaire, 22 déc. 2026) : chargeur immobile et aucune commande, la caméra reste à la même
+  place ; pas de plan large de variété ; approche, travail et recul ont des angles voisins.
 - **Le joueur garde la main** (sources 5, 6) : glisser tourne autour du chargeur ; après 4 s sans geste, la
   caméra revient doucement à son plan.
 
@@ -70,15 +71,15 @@ de la littérature sur la cinématographie virtuelle et les caméras de jeux vid
 | Situation | Plan | Angle (0 = derrière, 180° = devant) | Hauteur | Points cadrés |
 |---|---|---|---|---|
 | Rouler en marche avant | Route | ≈ 30° (trois quarts arrière), un peu vers l'extérieur du virage | moyenne | chargeur, espace devant, but s'il est à moins de 28 m |
-| Longue route (> 14 s) | Large (6 s) | ≈ 45° | haute | chargeur, but, espace devant |
-| Tas devant à moins de 9 m | Approche du tas | ≈ 135° (**trois quarts avant, 45° de l'avant**) | basse | lèvre du godet, face du tas, articulation |
+| Tas devant à moins de 9 m | Approche du tas | ≈ 120° (trois quarts avant) | basse | lèvre du godet, face du tas, articulation |
 | Benne devant à moins de 11 m | Approche du camion | ≈ 115° (presque de côté) | à hauteur du rebord | godet, rebord de la benne, espace qui reste |
 | Godet dans le tas | Remplissage | ≈ 120° | basse | avant du chargeur, godet, tas autour |
 | Godet au-dessus de la benne, déversement | Déversement | ≈ 105° (de côté) | à hauteur du rebord | godet, rebords de la benne |
-| Marche arrière | Recul | ≈ 150° (devant, en hauteur) | haute | chargeur et zone où il recule (dans la courbe) |
+| Marche arrière | Recul | ≈ 135° (devant, en hauteur) | haute | chargeur et zone où il recule (dans la courbe) |
 | Arrêt, point mort, frein serré | Neutre | ≈ 30° | moyenne | chargeur au centre |
-| Arrêt prolongé (> 4 s), renversement | Large | ≈ 45° | haute | chargeur, but |
-| Piéton à moins de 14 m (tous plans) | + piéton | tourne vers la vue de côté de la ligne chargeur–piéton | plongée ≤ 20° | piéton ajouté |
+| Chargeur immobile, aucune commande | Le plan en cours | inchangé | inchangée | la caméra ne bouge pas (22 déc. 2026) |
+| Renversement | Large | ≈ 45° | haute | chargeur, but |
+| Piéton à moins de 9 m (tous plans) | + piéton | inchangé | plongée ≤ 20° | piéton ajouté |
 | Défi : destination devant (tous plans sauf remplissage et déversement) | + destination | aucun changement d'angle | — | cible ajoutée, recul de 8 m au plus ; destination derrière : rien |
 
 ## Près du camion (approche, déversement, recul)
@@ -119,7 +120,7 @@ droite, chaque élément qui reste dans la zone la rogne par le côté qui garde
 ## Transitions
 
 - Changement de marche : nouveau plan tout de suite (0,25 s), sans attendre la durée minimale.
-- Autre changement : la situation doit durer 0,7 s et le plan en cours au moins 3,5 s.
+- Autre changement : la situation doit durer 0,7 s et le plan en cours au moins 5 s.
 - Changement de vue (bouton Caméra) : fondu de 0,9 s.
 - Changement de pose décidé (côté, nouveau plan) : coupe franche au-delà de 0,75 rad, sinon déplacement de
   0,55 à 0,8 s ; jamais un tour lent autour du chargeur.
