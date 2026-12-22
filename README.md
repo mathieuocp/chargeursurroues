@@ -140,6 +140,12 @@ Les textes suivent le français du Québec et les règles de rédaction simplifi
 
 ## Nouveautés
 
+### 0.9.76
+
+- Manette : la fiche de départ d'un défi montre les commandes de la manette dès qu'on appuie sur un de ses boutons.
+- Avec plusieurs appareils branchés, le simulateur utilise la dernière manette manipulée.
+- Manette branchée pendant la visite guidée : le message « Manette connectée » s'affiche à la fin de la visite.
+
 ### 0.9.75
 
 - Fin d'une démonstration : les boutons « À vous de conduire » et « Revoir » fonctionnent.

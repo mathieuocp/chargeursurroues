@@ -500,7 +500,7 @@ export class Drive {
     const S = this.sim;
     if (this.app.mode !== 'drive') return;
     // visite guidée : la conduite attend ; seul le son se règle (bouton de la carte, touche M)
-    if (this.tour && this.tour.on && a !== 'mute') return;
+    if (this.tour && this.tour.on && a !== 'mute') { if (a === 'pad-on') this.padLate = true; return; }
     // démonstration : le pilote conduit seul ; la personne garde la vue, le son, la pause et l'aide
     if (this.auto && !this.autoActing && !['camera', 'mute', 'pause', 'resume', 'esc', 'help', 'help-pause', 'quit', 'restart', 'map-heading', 'map-north', 'blind', 'cmd-fold', 'pad-on', 'pad-off', 'demo-go', 'demo-stop', 'demo-again', 'demo-drive'].includes(a)) return;
     // pause : la manette navigue dans le menu (pavé directionnel ↑ ↓, bouton du bas (A) pour choisir)
@@ -869,6 +869,8 @@ export class Drive {
     // visite guidée : la conduite attend, mais la caméra garde le chargeur et la destination dans la zone libre,
     // à côté de la bulle de la visite (demande 277)
     if (this.paused || help || over || touring || (hidden && this.portraitPause !== false)) { this.input.get(); this.sync(0); this.camera(touring ? Math.min(dt, 0.1) : 0); this.engine.stop(); return; }
+    // manette branchée pendant la visite guidée : message à la fin de la visite
+    if (this.padLate) { this.padLate = false; this.action('pad-on'); }
     this.acc += dt;
     let n = 0;
     // démonstration : le pilote écrit dans les mêmes entrées qu'un joueur (src/pilote.js)
