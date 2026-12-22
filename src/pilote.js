@@ -60,7 +60,7 @@ const FILL = (first, approach, aim = [23, 0]) => [
   { stop: true },
   { arm: { lift: 0, curl: -0.015 } },
   ...(first ? [{ cap: 'Il pousse et cave le godet.', say: 'Il pousse dans le tas et cave le godet en même temps. Il remplit le godet sans dépasser la charge nominale.', kb: 'Il pousse dans le tas et cave le godet en même temps, touche T. Il remplit le godet sans dépasser la charge nominale.', target: '#bk-gauge' }] : []),
-  { fill: aim, to: first ? 2.3 : 2.75 },
+  { fill: aim, to: first ? 2.3 : 2.35 },   // caver ajoute environ 0,5 m³ : godet plein, sous la charge nominale
   { stop: true },
   { arm: { curl: 0.62 } },
   { arm: { h: 0.45 } },
@@ -121,7 +121,8 @@ export const DEMO_PLANS = {
     ...TO_TRUCK(false),
     { cap: 'Il retourne au stationnement en marche arrière.', say: 'Il retourne au stationnement en marche arrière, godet bas. Il regarde derrière lui pendant toute la manœuvre.' },
     ...REVERSE(false),
-    { path: [[9.1, 6.9]], v: 0.8, rev: true, h: 0.45, tol: 0.3 },
+    // recul droit assez long : le virage finit au centre de l'allée, loin des cônes (z = 3,6)
+    { path: [[9.1, 4.2]], v: 0.8, rev: true, h: 0.45, tol: 0.3 },
     { arc: { g: -0.66, psi: 0, v: 0.8, rev: true }, h: 0.45 },
     { path: [[-2.85, 0]], v: 1.0, rev: true, h: 0.45, tol: 0.3 },
     { stop: true },
